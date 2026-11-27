@@ -511,7 +511,7 @@ function var_0_0.updateCardInfoArea(arg_19_0)
 
 	local var_19_0 = lc.h(arg_19_0) - 200
 	local var_19_1 = ClientView.createFrameBox(var_0_2)
-	local var_19_2 = require("CardInfoWidget").create(arg_19_0._infoId, arg_19_0._level, cc.size(lc.w(var_19_1) - ClientView.FRAME_INNER_LEFT - ClientView.FRAME_INNER_RIGHT, lc.h(var_19_1) - ClientView.FRAME_INNER_TOP - ClientView.FRAME_INNER_BOTTOM), false)
+	local var_19_2 = require("CardInfoWidget").create(arg_19_0._infoId, arg_19_0._level, cc.size(lc.w(var_19_1) - 100, lc.h(var_19_1) - 100), false)
 
 	var_19_2:setAnchorPoint(0.5, 0.5)
 	lc.addChildToCenter(var_19_1, var_19_2, -1)
@@ -540,7 +540,7 @@ function var_0_0.updateCardUpgradeArea(arg_20_0)
 	var_20_0:setPosition(lc.w(arg_20_0) / 2, lc.top(arg_20_0._leftThumbnail) - lc.h(var_20_0) / 2)
 	arg_20_0:addChild(var_20_0)
 
-	local var_20_1 = lc.List.create(cc.size(lc.w(var_20_0) - ClientView.FRAME_INNER_LEFT - ClientView.FRAME_INNER_RIGHT, lc.h(var_20_0) - ClientView.FRAME_INNER_TOP - ClientView.FRAME_INNER_BOTTOM), 20, 20)
+	local var_20_1 = lc.List.create(cc.size(lc.w(var_20_0) - 100, lc.h(var_20_0) - 100), 20, 20)
 
 	lc.addChildToCenter(var_20_0, var_20_1, -1)
 

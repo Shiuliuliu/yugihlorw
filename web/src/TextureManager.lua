@@ -1,9 +1,9 @@
 local var_0_0 = {}
-local var_0_1 = (JDZC_IS_IOS or JDZC_IS_MOBILE) and 80 or 300
+local var_0_1 = (JDZC_IS_IOS or JDZC_IS_MOBILE) and 180 or 300
 
 function var_0_0.init()
 	if JDZC_IS_IOS or JDZC_IS_MOBILE then
-		var_0_1 = 80
+		var_0_1 = 180
 	else
 		var_0_1 = 300
 	end

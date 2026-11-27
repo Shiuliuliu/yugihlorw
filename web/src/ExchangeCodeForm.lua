@@ -57,6 +57,10 @@ end
 function var_0_0.onExit(arg_6_0)
 	var_0_0.super.onExit(arg_6_0)
 	ClientData.removeMsgListener(arg_6_0)
+	if arg_6_0._indTimer then
+		pcall(function() lc.Director:getScheduler():unscheduleScriptEntry(arg_6_0._indTimer) end)
+		arg_6_0._indTimer = nil
+	end
 end
 
 function var_0_0.onMsg(arg_7_0, arg_7_1)
@@ -95,9 +99,16 @@ function var_0_0.onExchange(arg_8_0)
 		ClientView.getActiveIndicator():show(Str(STR.WAITING))
 		pcall(function()
 			if lc and lc.Director and lc.Director.getScheduler then
-				local entry
-				entry = lc.Director:getScheduler():scheduleScriptFunc(function()
-					if entry then lc.Director:getScheduler():unscheduleScriptEntry(entry) end
+				local sched = lc.Director:getScheduler()
+				if arg_8_0._indTimer then
+					sched:unscheduleScriptEntry(arg_8_0._indTimer)
+					arg_8_0._indTimer = nil
+				end
+				arg_8_0._indTimer = sched:scheduleScriptFunc(function()
+					if arg_8_0._indTimer then
+						sched:unscheduleScriptEntry(arg_8_0._indTimer)
+						arg_8_0._indTimer = nil
+					end
 					pcall(function() ClientView.getActiveIndicator():hide() end)
 				end, 6.0, false)
 			end

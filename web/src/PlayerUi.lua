@@ -1264,10 +1264,6 @@ function var_0_0.updateBoardCardsActive(arg_52_0)
 	for iter_52_0, iter_52_1 in pairs(arg_52_0._pBoardCards) do
 		iter_52_1:updateBoardActive()
 	end
-
-	pcall(function()
-		arg_52_0:updateBoardCardsInitialSkills(true)
-	end)
 end
 
 function var_0_0.updateFortressActive(arg_53_0, arg_53_1)
@@ -1317,7 +1313,10 @@ function var_0_0.onChoiceDialogOpened(arg_x_0)
 end
 
 function var_0_0.updateBoardCardsInitialSkills(arg_54_0, force)
-	if arg_54_0._isController and arg_54_0._player == arg_54_0._player:getActionPlayer() and arg_54_0._battleUi and arg_54_0._battleUi._dropLayer == nil and not arg_54_0._battleUi._isAuto then
+	if not arg_54_0._isController then
+		return
+	end
+	if arg_54_0._player == arg_54_0._player:getActionPlayer() and arg_54_0._battleUi and arg_54_0._battleUi._dropLayer == nil and not arg_54_0._battleUi._isAuto then
 		if arg_54_0._battleUi._btnInitiative then
 			arg_54_0._battleUi._btnInitiative:setEnabled(#arg_54_0._player:getBattleCardsByCanCastInitiativeSkill("BSDGHL", nil, nil, true) > 0)
 		end
@@ -1504,7 +1503,7 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			var_55_12 = B.sortCardsByBoardPos(arg_55_0._player:getLinkCandidatesByTriggerCard(var_55_11, var_55_11))
 		end
 
-		local linkVal = (var_55_11._linkCountNode and var_55_11._linkCountNode._subNodes and var_55_11._linkCountNode._subNodes[2] and var_55_11._linkCountNode._subNodes[2]:value()) or (var_55_11._infoId == 40776 and 5) or (var_55_11:getLink() or 1)
+		local linkVal = (var_55_11._infoId == 40776 or var_55_11._infoId == 40796) and 5 or ((var_55_11._infoId == 40805 or var_55_11._infoId == 40810) and 4) or (var_55_11._linkCountNode and var_55_11._linkCountNode._subNodes and var_55_11._linkCountNode._subNodes[2] and var_55_11._linkCountNode._subNodes[2]:value()) or (var_55_11:getLink() or 1)
 		arg_55_0:showChoiceGrave(var_55_0, nil, var_55_12, linkVal, var_55_4 * BattleData.ChoiceId.stage_3 + 1, var_55_11)
 	elseif arg_55_1:hasSkillFast(9431) then
 		arg_55_0:showChoiceNumber(var_55_0, nil, 1, math.min(3, #arg_55_0._player._pileCards), var_55_4 * BattleData.ChoiceId.stage_3)
@@ -1693,7 +1692,8 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 		local oppo = arg_55_0._player._opponent
 		if oppo then
 			for _, hc in ipairs(oppo:getBattleCards("H")) do
-				if (hc:isMagic() or hc:isTrap() or hc._type == Data.CardType.magic or hc._type == Data.CardType.trap) and hc:canChangeToHand() then
+				if (hc:isMagic() or hc:isTrap() or hc._type == Data.CardType.magic or hc._type == Data.CardType.trap)
+					and not hc:isChangingToStatus({ BattleData.CardStatus.grave, BattleData.CardStatus.leave, BattleData.CardStatus.board, BattleData.CardStatus.hand }) then
 					table.insert(cands, hc)
 				end
 			end
@@ -1896,16 +1896,17 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			return
 		end
 	elseif arg_55_2._id == 20216 then
-		-- LABRYNTH LABYRINTH (21173): Select 1 oppo board card to grave
-		local cands = {}
+		-- LABRYNTH LABYRINTH (21173): Select 1 self board card then 1 oppo board card to grave
+		local selfCands = B.mergeTable({ arg_55_0._player:getBoardCards(), arg_55_0._player:getBattleCards("C"), arg_55_0._player:getBattleCards("S") })
+		local oppoCands = {}
 		local oppo = arg_55_0._player._opponent
 		if oppo then
 			for _, c in ipairs(B.mergeTable({ oppo:getBoardCards(), oppo:getBattleCards("C"), oppo:getBattleCards("S") })) do
-				table.insert(cands, c)
+				table.insert(oppoCands, c)
 			end
 		end
-		if #cands > 0 then
-			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3)
+		if #selfCands > 0 and #oppoCands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, selfCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "lab_20216_self")
 		else
 			if ToastManager then ToastManager.push("Không có mục tiêu phù hợp") end
 			return
@@ -2014,16 +2015,11 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3)
 		end
 	elseif arg_55_2._id == 20173 then
-		-- LADY (12379): Banish up to 2 monsters from opponent Extra Deck
-		local cands = {}
-		for _, c in ipairs(arg_55_0._player._opponent:getBattleCards("Z")) do
-			if c:canChangeToLeave() then
-				table.insert(cands, c)
-			end
-		end
-		if #cands > 0 then
-			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, math.min(2, #cands), var_55_4 * BattleData.ChoiceId.stage_3)
-		end
+		-- LADY (12379): Randomly banish up to 2 monsters from opponent Extra Deck
+		return arg_55_0:sendEvent(var_0_0.EventType.send_use_card, {
+			_card = arg_55_1,
+			_choice = var_55_4 * BattleData.ChoiceId.stage_3
+		})
 	elseif arg_55_2._id == 20175 then
 		-- LADY (12379): Add 1 Labrynth Trap from Grave or Banish to hand
 		local cands = {}
@@ -2139,16 +2135,11 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3)
 		end
 	elseif arg_55_2._id == 20193 then
-		-- PRINCESS (12381): Banish 2 cards in oppo grave -> special summon self
-		local cands = {}
-		for _, c in ipairs(arg_55_0._player._opponent:getBattleCards("G")) do
-			if c:canChangeToLeave() then
-				table.insert(cands, c)
-			end
-		end
-		if #cands >= 2 and arg_55_0._player:getEmptyBoardPos(arg_55_1) ~= nil and arg_55_0._player:canSpecialSummon(arg_55_1) then
-			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 2, var_55_4 * BattleData.ChoiceId.stage_3)
-		end
+		-- PRINCESS (12381): Oppo draws 1 & gains 2000 LP -> special summon self
+		return arg_55_0:sendEvent(var_0_0.EventType.send_use_card, {
+			_card = arg_55_1,
+			_choice = var_55_4 * BattleData.ChoiceId.stage_3
+		})
 	elseif arg_55_2._id == 20230 then
 		-- AIRI - THU NGUYEN VE THAN (12384): Sac 2 "liqi" monsters on board -> special summon self
 		local cands = {}
@@ -2182,16 +2173,160 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 		if #handCands > 0 then
 			return arg_55_0:showChoiceGrave(var_55_0, nil, handCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "tel_discard_hand")
 		end
+	elseif arg_55_2._id == 20393 then
+		local cands = B.getErza20393Targets(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "ft_erza_armor")
+		end
+	elseif arg_55_2._id == 20394 then
+		local handCands = B.getErza20394HandTargets(arg_55_0._player)
+		if #handCands > 0 and #B.getErza20394DeckTargets(arg_55_0._player) > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, handCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "ft_erza_hand")
+		end
+	elseif arg_55_2._id == 20430 then
+		local handCands = B.getMinerva20430HandCands(arg_55_0._player)
+		if #handCands >= 1 and #B.getMinerva20430YakumaCands(arg_55_0._player) >= 1 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, handCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "ft_minerva_hand")
+		end
+	elseif arg_55_2._id == 20436 then
+		local oppoCands = B.getSorano20436OppoCands(arg_55_0._player, arg_55_1)
+		local handCands = B.getSorano20436HandCands(arg_55_0._player, arg_55_1)
+		if #oppoCands > 0 and #handCands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, oppoCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "ft_sorano_20436_oppo")
+		end
+	elseif arg_55_2._id == 20445 then
+		local cands = B.getJupiter20445SacCands(arg_55_0._player)
+		if #cands > 0 and #B.getJupiter20445DestroyCands(arg_55_0._player) > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "ft_20445_sac")
+		end
+	elseif arg_55_2._id == 20455 then
+		local sacCands = B.getZeref20455SacCands(arg_55_0._player)
+		if #sacCands >= 3 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, sacCands, 3, var_55_4 * BattleData.ChoiceId.stage_3, "ft_zeref_20455_sac")
+		end
+	elseif arg_55_2._id == 20396 or arg_55_2._id == 20397 or arg_55_2._id == 20399 or arg_55_2._id == 20412 or arg_55_2._id == 20421 or arg_55_2._id == 20422 or arg_55_2._id == 20424 or arg_55_2._id == 20425 or arg_55_2._id == 20426 or arg_55_2._id == 20435 or arg_55_2._id == 20438 or arg_55_2._id == 20439 or arg_55_2._id == 20442 or arg_55_2._id == 20458 then
+		local ftChoiceGetters = {
+			[20396] = { fn = B.getLucy20396Targets, tag = "ft_lucy_20396" },
+			[20397] = { fn = B.getLucy20397Targets, tag = "ft_lucy_20397" },
+			[20399] = { fn = B.getWendy20399Targets, tag = "ft_wendy_20399" },
+			[20412] = { fn = B.getFairyTailFieldSearchCands, tag = "ft_hoiquan_20412" },
+			[20421] = { fn = B.getTinhLinhBoardCands, tag = "ft_20421_board" },
+			[20422] = { fn = B.getFairyTailSpellDeckCands, tag = "ft_20422_spell" },
+			[20424] = { fn = B.getZodiacGate20424SacCands, tag = "ft_20424_sac" },
+			[20425] = { fn = B.getEmblem30611GraveSummonCands, tag = "ft_20425_gy" },
+			[20426] = { fn = B.getEmblem30611BoostTarget1Cands, tag = "ft_20426_t1" },
+			[20435] = { fn = B.getHappy20435TrapCands, tag = "ft_happy_20435" },
+			[20438] = { fn = B.getSorano20438TargetCands, tag = "ft_sorano_20438" },
+			[20439] = { fn = B.getSorano20439DeckCands, tag = "ft_sorano_20439" },
+			[20442] = { fn = B.getVirgo20442GraveCands, tag = "ft_virgo_20442" },
+			[20458] = { fn = B.getSageIrene20458SacCands, tag = "ft_irene_20458_sac" }
+		}
+		local entry = ftChoiceGetters[arg_55_2._id]
+		local cands = entry and entry.fn and entry.fn(arg_55_0._player, arg_55_1) or {}
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, entry.tag)
+		end
+	elseif arg_55_2._id == 20472 or arg_55_2._id == 20476 or arg_55_2._id == 20484 or arg_55_2._id == 20485 or arg_55_2._id == 20493 or arg_55_2._id == 20518 or arg_55_2._id == 20545 or arg_55_2._id == 20550 or arg_55_2._id == 20587 or arg_55_2._id == 20590 or arg_55_2._id == 20606 or arg_55_2._id == 20612 or arg_55_2._id == 20615 or arg_55_2._id == 20622 then
+		return arg_55_0:sendEvent(var_0_0.EventType.send_use_card, {
+			_choice = var_55_4 * BattleData.ChoiceId.stage_3,
+			_card = var_55_0._card
+		})
+	elseif arg_55_2._id == 20461 or arg_55_2._id == 20463 or arg_55_2._id == 20464 or arg_55_2._id == 20465 or arg_55_2._id == 20466 or arg_55_2._id == 20468 or arg_55_2._id == 20469 or arg_55_2._id == 20470 or arg_55_2._id == 20473 or arg_55_2._id == 20474 or arg_55_2._id == 20475 or arg_55_2._id == 20477 or arg_55_2._id == 20480 or arg_55_2._id == 20482 or arg_55_2._id == 20486 or arg_55_2._id == 20487 or arg_55_2._id == 20489 or arg_55_2._id == 20490 or arg_55_2._id == 20491 or arg_55_2._id == 20494 or arg_55_2._id == 20495 or arg_55_2._id == 20498 or arg_55_2._id == 20499 or arg_55_2._id == 20500 or arg_55_2._id == 20501 or arg_55_2._id == 20502 or arg_55_2._id == 20508 or arg_55_2._id == 20509 or arg_55_2._id == 20512 or arg_55_2._id == 20513 or arg_55_2._id == 20514 or arg_55_2._id == 20515 or arg_55_2._id == 20524 or arg_55_2._id == 20529 or arg_55_2._id == 20530 or arg_55_2._id == 20531 or arg_55_2._id == 20532 or arg_55_2._id == 20533 or arg_55_2._id == 20535 or arg_55_2._id == 20541 or arg_55_2._id == 20543 or arg_55_2._id == 20544 or arg_55_2._id == 20549 or arg_55_2._id == 20551 or arg_55_2._id == 20552 or arg_55_2._id == 20553 or arg_55_2._id == 20556 or arg_55_2._id == 20559 or arg_55_2._id == 20560 or arg_55_2._id == 20562 or arg_55_2._id == 20563 or arg_55_2._id == 20565 or arg_55_2._id == 20566 or arg_55_2._id == 20578 or arg_55_2._id == 20579 or arg_55_2._id == 20588 or arg_55_2._id == 20589 or arg_55_2._id == 20598 or arg_55_2._id == 20599 or arg_55_2._id == 20603 or arg_55_2._id == 20611 or arg_55_2._id == 20614 or arg_55_2._id == 20619 or arg_55_2._id == 20620 or arg_55_2._id == 20625 or arg_55_2._id == 20626 or arg_55_2._id == 20627 or arg_55_2._id == 20628 then
+		local sangenChoiceGetters = {
+			[20461] = { fn = B.getSangenFuro20461Cands, tag = "sangen_20461_deck" },
+			[20463] = { fn = B.getSangenFuro20463Cands, tag = "sangen_20463_gy" },
+			[20464] = { fn = B.getSangenKaimen20464Cands, tag = "sangen_20464_deck" },
+			[20465] = { fn = B.getSangenKaimen20465Cands, tag = "sangen_20465_hand" },
+			[20466] = { fn = B.getSangenKaimen20466Cands, tag = "sangen_20466_gy" },
+			[20468] = { fn = B.getSangenSummoning20468SearchCands, tag = "sangen_20468_search" },
+			[20469] = { fn = B.getSangenSummoning20469Cands, tag = "sangen_20469_hand" },
+			[20470] = { fn = B.getSangenSummoning20470OppoFieldCands, tag = "sangen_20470_oppo" },
+			[20473] = { fn = B.getSangenKaiho20473Cands, tag = "sangen_20473_gl" },
+			[20474] = { fn = B.getSangenKaiho20474Cands, tag = "sangen_20474_hand" },
+			[20475] = { fn = B.getSangenKaiho20475Cands, tag = "sangen_20475_gy", maxCount = 2 },
+			[20477] = { fn = B.getTenpaiChundra20477Cands, tag = "tenpai_20477_deck" },
+			[20480] = { fn = B.getTenpaiFadra20480Cands, tag = "tenpai_20480_gl" },
+			[20482] = { fn = B.getTenpaiPaidra20482Cands, tag = "tenpai_20482_deck" },
+			[20486] = { fn = B.getTenpaiGenroku20486Cands, tag = "tenpai_20486_deck" },
+			[20487] = { fn = B.getTenpaiGenroku20487Cands, tag = "tenpai_20487_oppo" },
+			[20489] = { fn = B.getBident20489Cands, tag = "tenpai_20489_gl" },
+			[20490] = { fn = B.getBident20490Cands, tag = "tenpai_20490_oppogy" },
+			[20491] = { fn = B.getBident20491DestroyCands, tag = "tenpai_20491_oppo", allowEmptyDirect = true },
+			[20494] = { fn = B.getTranscendent20494Cands, tag = "tenpai_20494_oppo" },
+			[20495] = { fn = B.getTranscendent20495Cands, tag = "tenpai_20495_oppogy", maxCount = 2 },
+			[20498] = { fn = B.getTrident20498DeckCands, tag = "tenpai_20498_deck" },
+			[20499] = { fn = B.getTrident20499Cands, tag = "tenpai_20499_oppo", maxCount = 2 },
+			[20500] = { fn = B.getTuDoNam20500Cands, tag = "tn_20500_sac" },
+			[20501] = { fn = B.getTuDoNam20501Cands, tag = "tn_20501_oppo" },
+			[20502] = { fn = B.getTuDoNam20502Cands, tag = "tn_20502_gy" },
+			[20508] = { fn = B.getThanhThuy20508Cands, tag = "tn_20508_hand" },
+			[20509] = { fn = B.getThanhThuy20509Cands, tag = "tn_20509_st", maxCount = 2 },
+			[20512] = { fn = B.getSucDia20512Cands, tag = "tn_20512_hand" },
+			[20513] = { fn = B.getSucDia20513Cands, tag = "tn_20513_board" },
+			[20514] = { fn = B.getSucThon20514Cands, tag = "tn_20514_deck" },
+			[20515] = { fn = B.getSucThon20515Cands, tag = "tn_20515_board" },
+			[20524] = { fn = B.getLyNguyen20524Cands, tag = "tn_20524_trap" },
+			[20529] = { fn = B.getLyNguyen20529Cands, tag = "tn_20529_banish" },
+			[20530] = { fn = B.getLyNguyen20530Cands, tag = "tn_20530_traps", maxCount = 2 },
+			[20531] = { allowEmptyDirect = true },
+			[20532] = { fn = B.getDoKien20532Cands, tag = "tn_20532_oppo" },
+			[20533] = { fn = B.getDonThien20533Cands, tag = "tn_20533_gy" },
+			[20535] = { fn = B.getVuongLamPT14723OppoCands, tag = "tn_20535_target", allowEmptyDirect = true },
+			[20541] = { fn = B.getZeref20541Cands, tag = "ft_zeref_20541_oppo" },
+			[20543] = { fn = B.getTrungRongEnder20543Cands, tag = "mc_20543_deck" },
+			[20544] = { fn = B.getEnderDragon20544Cands, tag = "mc_20544_oppo", maxCount = 2 },
+			[20549] = { fn = B.getWolf20549Cands, tag = "mc_20549_sac" },
+			[20551] = { fn = B.getFox20551DiscardCands, tag = "mc_20551_discard" },
+			[20552] = { fn = B.getDrowned20552SacCands, tag = "mc_20552_sac" },
+			[20553] = { fn = B.getSteveMiner20553Cands, tag = "mc_20553_deck", maxCount = math.min(2, math.max(1, Data.MAX_CARD_COUNT_IN_HAND - #arg_55_0._player._handCards)) },
+			[20556] = { fn = B.getArmoredWolf20556Cands, tag = "mc_20556_sac" },
+			[20559] = { fn = B.getWither20559Cands, tag = "mc_20559_spell" },
+			[20560] = { fn = B.getHusk20560Cands, tag = "mc_20560_deck" },
+			[20562] = { fn = B.getTheEnd20562Cands, tag = "mc_20562_deck" },
+			[20563] = { fn = B.getMineshaft20563Cands, tag = "mc_20563_deck" },
+			[20565] = { fn = B.getMineshaft20565Cands, tag = "mc_20565_deck" },
+			[20566] = { fn = B.getCreeperXyz20566Cands, tag = "mc_20566_oppo" },
+			[20578] = { fn = B.getDuaHau20578Cands, tag = "pvz_20578_oppo" },
+			[20579] = { fn = B.getDuaHau20579HandSunCands, tag = "pvz_20579_sun" },
+			[20611] = { fn = B.getDuaHauBang20611Cands, tag = "pvz_20611_oppo" },
+			[20614] = { fn = B.getChomper20614Cands, tag = "pvz_20614_oppo" },
+			[20588] = { fn = B.getBoomAnhDao20588Cands, tag = "pvz_20588_oppo", maxCount = 2 },
+			[20589] = { fn = B.getMamCay20589Cands, tag = "pvz_20589_gy" },
+			[20598] = { fn = B.getSanVuon20598Cands, tag = "pvz_20598_deck" },
+			[20599] = { fn = B.getSanVuon20599Cands, tag = "pvz_20599_deck" },
+			[20603] = { fn = B.getXeng20603BoardCands, tag = "pvz_20603_board" },
+			[20619] = { fn = B.getHuongDuong2_20619Cands, tag = "pvz_20619_deck" },
+			[20620] = { fn = B.getPtbd20620Cands, tag = "ptbd_20620_deck" },
+			[20625] = { fn = B.getWitchHazel20625Cands, tag = "pvz_20625_deck" },
+			[20626] = { fn = B.getWitchHazel20626Cands, tag = "pvz_20626_oppo" },
+			[20627] = { fn = B.getWitchHazel20627Cands, tag = "pvz_20627_hand" },
+			[20628] = { fn = B.getWitchHazel20628Cands, tag = "pvz_20628_board" }
+		}
+		local entry = sangenChoiceGetters[arg_55_2._id]
+		local cands = entry and entry.fn and entry.fn(arg_55_0._player, arg_55_1) or {}
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, entry.maxCount or 1, var_55_4 * BattleData.ChoiceId.stage_3, entry.tag)
+		elseif entry and entry.allowEmptyDirect then
+			return arg_55_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_choice = var_55_4 * BattleData.ChoiceId.stage_3,
+				_card = var_55_0._card
+			})
+		end
 	elseif arg_55_2._id == 20241 then
-		-- SUN (21176): Chọn 1 quái "pvz" trên tay triệu hồi đặc biệt
-		local cands = {}
-		for _, c in ipairs(arg_55_0._player:getBattleCards("H")) do
-			if c ~= arg_55_1 and (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare) and (c:isKeyword(309) or (c._info and c._info._keyword == 309)) and arg_55_0._player:canSpecialSummon(c) then
-				table.insert(cands, c)
+		-- SUN (21176): 1 luot toi da 5 la, chon 1 quai "pvz" trong Bo bai phe ta them len tay
+		if B and B.getSun20241Cands and B.canSun20241Use and B.canSun20241Use(arg_55_0._player, arg_55_1) then
+			local cands = B.getSun20241Cands(arg_55_0._player)
+			if #cands > 0 then
+				return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "pvz_20241_deck")
 			end
 		end
-		if #cands > 0 and arg_55_0._player:getEmptyBoardPos() ~= nil and not arg_55_0._player._isSummonDisabled and not arg_55_0._player._isSpecialSummonDisabled then
-			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "pvz_sun")
+	elseif arg_55_2._id == 20571 then
+		-- DAU 1 (12390 / 20571): Chon 1 quai tren san doi phuong de pha huy
+		if B and B.getDau1Board20571Cands then
+			local cands = B.getDau1Board20571Cands(arg_55_0._player, arg_55_1)
+			if #cands > 0 then
+				return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "pvz_20571_oppo")
+			end
 		end
 	elseif arg_55_2._id == 20242 then
 		-- CÀ RỐT (21177): Chọn 1 quái "pvz" trong mộ triệu hồi đặc biệt
@@ -2203,22 +2338,6 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 		end
 		if #cands > 0 and arg_55_0._player:getEmptyBoardPos() ~= nil and not arg_55_0._player._isSummonDisabled and not arg_55_0._player._isSpecialSummonDisabled then
 			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "pvz_carot")
-		end
-	elseif arg_55_2._id == 20246 then
-		-- ĐẬU 1 (12390): Hi sinh bản thân và 1 Đậu 1 khác trên tay/sân để triệu hồi Đậu 2
-		local cands = {}
-		for _, c in ipairs(arg_55_0._player:getBattleCards("H")) do
-			if c ~= arg_55_1 and (c:isInfoId(12390) or c._infoId == 12390) then
-				table.insert(cands, c)
-			end
-		end
-		for _, c in ipairs(arg_55_0._player:getBoardCards()) do
-			if c ~= arg_55_1 and (c:isInfoId(12390) or c._infoId == 12390) then
-				table.insert(cands, c)
-			end
-		end
-		if #cands > 0 then
-			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "pvz_dau1")
 		end
 	elseif arg_55_2._id == 20250 then
 		-- LAURIEL - THU NGUYEN VE THAN (12393): Chon 1 quai "liqi" tu deck vao mo -> trieu hoi dac biet
@@ -2241,6 +2360,379 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 		end
 		if #cands > 0 then
 			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "lau_gr_discard_spell")
+		end
+	elseif arg_55_2._id == 20255 then
+		-- CHIEC BINH MI XI (21179): Loai bo ban than, chon 1 la bai trong mo loai bo phe ta dua ve bo bai
+		local cands = arg_55_0._player:getBattleCards("L")
+		if #cands > 0 and arg_55_1:canChangeToLeave() then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "cbmx_leave_to_deck")
+		end
+	elseif arg_55_2._id == 20257 then
+		-- SHINOBU (12395): Chon 1 quai tren san doi phuong giam 1000 ATK
+		local cands = {}
+		local oppo = arg_55_0._player._opponent
+		if oppo then
+			for _, c in ipairs(oppo:getBoardCards()) do
+				if c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare then
+					table.insert(cands, c)
+				end
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_shinobu_atk")
+		end
+	elseif arg_55_2._id == 20258 then
+		-- SHINOBU (12395): Two-stage GY (1 quai "Demon slayer" Deck -> Mo, roi 1 Phep/Bay "Demon slayer" Deck -> Tay)
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:getBattleCards("P")) do
+			if (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare)
+				and (c:isKeyword(310) or (c._info and c._info._keyword == 310)) then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_shinobu_gy_mon")
+		end
+	elseif arg_55_2._id == 20259 then
+		-- INOSUKE (12396): Chon lay 1 quai thu khac ten "Demon slayer" tu Bo bai len tay
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:filterCanChangeToHandCards(arg_55_0._player:getBattleCards("P"))) do
+			if (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare)
+				and (c:isKeyword(310) or (c._info and c._info._keyword == 310))
+				and not c:isSameNameWith(arg_55_1) then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_inosuke_search")
+		end
+	elseif arg_55_2._id == 20260 then
+		-- TONG BO SAT QUY DOI (21180): Chon lay 1 quai "Demon slayer" tu Bo bai len tay
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:filterCanChangeToHandCards(arg_55_0._player:getBattleCards("P"))) do
+			if (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare)
+				and (c:isKeyword(310) or (c._info and c._info._keyword == 310)) then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_tongbo_search")
+		end
+	elseif arg_55_2._id == 20262 or arg_55_2._id == 20266 then
+		return arg_55_0:sendEvent(var_0_0.EventType.send_use_card, {
+			_card = arg_55_1,
+			_choice = var_55_4 * BattleData.ChoiceId.stage_3
+		})
+	elseif arg_55_2._id == 20268 then
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:getBoardCards()) do
+			if B.isDemonSlayerMonster(c) then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_hoitho")
+		end
+	elseif arg_55_2._id == 20270 then
+		-- QUA KASUGAI TRUYEN TIN (21181): Chon 2 la "Demon slayer" duoi Mo xao vao Bo bai, sau do rut 1 la
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:getBattleCards("G")) do
+			if c ~= arg_55_1 and B.isDemonSlayerCard(c) then
+				table.insert(cands, c)
+			end
+		end
+		if #cands >= 2 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 2, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_qua_gy")
+		end
+	elseif arg_55_2._id == 20294 then
+		-- BINH MINH CUA SAT QUY DOAN (21182): Chon toi da 3 quai "Demon slayer" trong Mo/Mo loai bo dua ve Bo bai, sau do rut 1 la
+		local cands = B.getBinhMinhRecycleCandidates(arg_55_0._player)
+		if #cands >= 1 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, math.min(3, #cands), var_55_4 * BattleData.ChoiceId.stage_3, "dsl_binhminh_gy")
+		end
+	elseif arg_55_2._id == 20271 then
+		-- NEZUKO KAMADO (12399): Chon 1 quai "Demon slayer" tren tay dua vao mo -> trieu hoi dac biet
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:getBattleCards("H")) do
+			if c ~= arg_55_1 and B.isDemonSlayerMonster(c) and c:canChangeToGrave() then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_nezuko_discard")
+		end
+	elseif arg_55_2._id == 20272 or arg_55_2._id == 20274 or arg_55_2._id == 20282 or arg_55_2._id == 20284 or arg_55_2._id == 20288 or arg_55_2._id == 20290 or arg_55_2._id == 20331 then
+		return arg_55_0:sendEvent(var_0_0.EventType.send_use_card, {
+			_card = arg_55_1,
+			_choice = var_55_4 * BattleData.ChoiceId.stage_3
+		})
+	elseif arg_55_2._id == 20278 then
+		-- TENGEN UZUI (12401): Chon toi da 2 bai tren tay dua vao mo -> pha huy so bai phep tuong ung tren san doi thu
+		local handCands = {}
+		for _, hc in ipairs(arg_55_0._player:getBattleCards("H")) do
+			if hc:canChangeToGrave() then
+				table.insert(handCands, hc)
+			end
+		end
+		local oppoSpells = arg_55_0._player._opponent and B.getUzuiOppoSpellCandidates(arg_55_0._player._opponent) or {}
+		local maxPick = math.min(2, #handCands, #oppoSpells)
+		if maxPick > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, handCands, maxPick, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_uzui_discard")
+		end
+	elseif arg_55_2._id == 20281 then
+		-- KYOJURO RENGOKU (12402): Chon 1 quai "Demon slayer" trong mo phe ta, trieu hoi dac biet len san
+		local cands = {}
+		for _, gc in ipairs(arg_55_0._player:getBattleCards("G")) do
+			if B.isDemonSlayerMonster(gc) and arg_55_0._player:canSpecialSummon(gc) then
+				table.insert(cands, gc)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_kyojuro_gy")
+		end
+	elseif arg_55_2._id == 20286 then
+		-- MITSURI KANROJI (12404): Chon 1 quai "Demon slayer" trong mo/tren tay phe ta, trieu hoi dac biet len san trong the thu
+		local cands = {}
+		for _, c in ipairs(B.mergeTable({ arg_55_0._player:getBattleCards("G"), arg_55_0._player:getBattleCards("H") })) do
+			if B.isDemonSlayerMonster(c) and arg_55_0._player:canSpecialSummon(c) then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_mitsuri_gh")
+		end
+	elseif arg_55_2._id == 20289 then
+		-- IGURO OBANAI (12405): Chon 1 quai thu ngua mat doi phuong de pha huy (xuyen 12008), doi phuong chiu 500 thiet hai
+		local cands = {}
+		local oppo = arg_55_0._player._opponent
+		if oppo then
+			for _, c in ipairs(oppo:getBoardCards()) do
+				if B.isAnyMonster(c) and B.canDestroyMonsterBypass12008(c) then
+					table.insert(cands, c)
+				end
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_iguro_destroy")
+		end
+	elseif arg_55_2._id == 20291 then
+		-- GYOMEI HIMEJIMA (40784): 1 luot 1 lan, bo 1 la tren tay, chon 1 la tren san doi thu gui xuong Mo (khong tinh la tieu diet)
+		local handCands = {}
+		for _, hc in ipairs(arg_55_0._player:getBattleCards("H")) do
+			if hc:canChangeToGrave() then
+				table.insert(handCands, hc)
+			end
+		end
+		local oppoCands = arg_55_0._player._opponent and B.getGyomeiOppoFieldCandidates(arg_55_0._player._opponent) or {}
+		if #handCands > 0 and #oppoCands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, handCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "dsl_gyomei_discard")
+		end
+	elseif arg_55_2._id == 20296 then
+		-- MAI HARPIE LADY (12407): Chon 5 quai "harpie" trong mo phe ta de loai bo -> trieu hoi dac biet
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:getBattleCards("G")) do
+			if B.isHarpieMonster(c) and c:canChangeToLeave() then
+				table.insert(cands, c)
+			end
+		end
+		arg_55_1._byMaiHarpieSummon = true
+		local canSp = (arg_55_0._player:getEmptyBoardPos(arg_55_1) ~= nil and arg_55_0._player:canSpecialSummon(arg_55_1))
+		arg_55_1._byMaiHarpieSummon = nil
+		if #cands >= 5 and canSp then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 5, var_55_4 * BattleData.ChoiceId.stage_3, "mai_harpie_banish5")
+		end
+	elseif arg_55_2._id == 20297 then
+		-- MAI HARPIE LADY (12407): Lay 1 la bai phep co tu khoa "harpie" tu bo bai len tay
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:filterCanChangeToHandCards(arg_55_0._player:getBattleCards("P"))) do
+			if B.isHarpieSpell(c) then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "mai_harpie_spell")
+		end
+	elseif arg_55_2._id == 20298 then
+		-- MAI HARPIE LADY (12407): Chon toi da 2 quai co tu khoa "harpie" tu bo bai trieu hoi dac biet len san
+		local freeCount = arg_55_0._player:getEmptyBoardPosCount()
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:getBattleCards("P")) do
+			if B.isHarpieMonster(c) and arg_55_0._player:canSpecialSummon(c) then
+				table.insert(cands, c)
+			end
+		end
+		local maxPick = math.min(2, freeCount, #cands)
+		if maxPick > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, maxPick, var_55_4 * BattleData.ChoiceId.stage_3, "mai_harpie_sp2")
+		end
+	elseif arg_55_2._id == 20307 then
+		-- KOKUSHIBO (40787): Chon toi da 2 la bai tren san doi thu tieu diet (xuyen 12008)
+		local cands = B.getKokushiboOppoFieldCandidates(arg_55_0._player._opponent)
+		local maxPick = math.min(2, #cands)
+		if maxPick > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, maxPick, var_55_4 * BattleData.ChoiceId.stage_3, "koku_20307_targets")
+		end
+	elseif arg_55_2._id == 20310 then
+		-- MUZAN (40788): Chon 1 quai "demon slayer" tren san phe ta nhan 6318 Nhip Dieu Synchro
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:getBoardCards()) do
+			if B.isAlive(c) and B.isDemonSlayerMonster(c) and not c:hasSkillFast(6318) then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "muzan_20310_tuner")
+		end
+	elseif arg_55_2._id == 20402 then
+		local cands = B.getIrene20402Targets(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "ft_irene_20402")
+		end
+	elseif arg_55_2._id == 20407 then
+		local wendyCands = B.getWendy40804WendyCands(arg_55_0._player)
+		if #wendyCands > 0 and #B.getWendy40804DragonCands(arg_55_0._player) > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, wendyCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "ft_wendy40804_w")
+		end
+	elseif arg_55_2._id == 20311 then
+		-- MUZAN (40788): Chon hy sinh 1 quai "demon slayer" tren san phe ta
+		local cands = {}
+		for _, c in ipairs(arg_55_0._player:getBoardCards()) do
+			if c ~= arg_55_1._card and B.isAlive(c) and B.isDemonSlayerMonster(c) and c:canBeSacrificed() and c:canChangeToGrave() then
+				table.insert(cands, c)
+			end
+		end
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "muzan_20311_sac")
+		end
+	elseif arg_55_2._id == 20317 then
+		local cands = B.getShin20317HandMonsters(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "shin_20317_discard")
+		end
+	elseif arg_55_2._id == 20319 then
+		local cands = B.getShin20319ExtraMonsters(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "shin_20319_banish_extra")
+		end
+	elseif arg_55_2._id == 20321 then
+		local cands = B.getOnePiece20321GraveCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20321_gy")
+		end
+	elseif arg_55_2._id == 20328 then
+		local cands = B.getOnePiece20328ExtraCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20328_extra")
+		end
+	elseif arg_55_2._id == 20332 then
+		local cands = B.getOnePiece20332OppoMonsterCands(arg_55_0._player._opponent, arg_55_1)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20332_destroy")
+		end
+	elseif arg_55_2._id == 20333 then
+		local cands = B.getOnePieceByInfoIdDeckCands(arg_55_0._player, 12413)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20333_sabo")
+		end
+	elseif arg_55_2._id == 20335 then
+		local cands = B.getOnePieceByInfoIdDeckCands(arg_55_0._player, 12412)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20335_luffy")
+		end
+	elseif arg_55_2._id == 20338 then
+		local cands = B.getKaidoDestroyOppoMonsterCands(arg_55_0._player._opponent, arg_55_1)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20338_destroy")
+		end
+	elseif arg_55_2._id == 20339 then
+		local cands = B.getOnePieceHandSacrificeCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20339_sac")
+		end
+	elseif arg_55_2._id == 20341 then
+		local cands = B.getKaidoDestroyOppoMonsterCands(arg_55_0._player._opponent, arg_55_1)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20341_destroy")
+		end
+	elseif arg_55_2._id == 20342 then
+		local cands = B.getOnePieceHandSacrificeCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20342_sac")
+		end
+	elseif arg_55_2._id == 20344 then
+		local cands = B.getKaidoDestroyOppoMonsterCands(arg_55_0._player._opponent, arg_55_1)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20344_destroy")
+		end
+	elseif arg_55_2._id == 20349 then
+		local cands = B.getShankNegateOppoMonsterCands(arg_55_0._player._opponent, arg_55_1)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20349_negate")
+		end
+	elseif arg_55_2._id == 20352 then
+		local cands = B.getMakinoSearchMonsterCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20352_mon4")
+		end
+	elseif arg_55_2._id == 20353 or arg_55_2._id == 20360 then
+		local cands = B.getOnePieceSpellSearchCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_onepiece_spell")
+		end
+	elseif arg_55_2._id == 20355 then
+		local cands = B.getTube20355HandDiscardCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20355_discard")
+		end
+	elseif arg_55_2._id == 20356 then
+		local cands = B.getVivreSearchMonsterCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20356_mon_gp")
+		end
+	elseif arg_55_2._id == 20357 then
+		local cands = B.getVivreHandSpecialCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20357_sp_hand")
+		end
+	elseif arg_55_2._id == 20364 or arg_55_2._id == 20365 or arg_55_2._id == 20366 or arg_55_2._id == 20367 then
+		local dbSacParams = {
+			[20364] = "db_20364_sac",
+			[20365] = "db_20365_sac",
+			[20366] = "db_20366_sac",
+			[20367] = "db_20367_sac"
+		}
+		local cands = B.getDragonBallHandSacrificeCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, dbSacParams[arg_55_2._id])
+		end
+	elseif arg_55_2._id == 20359 or arg_55_2._id == 20361 or arg_55_2._id == 20363 or arg_55_2._id == 20368 or arg_55_2._id == 20372 or arg_55_2._id == 20377 or arg_55_2._id == 20379 or arg_55_2._id == 20383 or arg_55_2._id == 20384 or arg_55_2._id == 20392 or arg_55_2._id == 20395 or arg_55_2._id == 20398 or arg_55_2._id == 20403 or arg_55_2._id == 20409 or arg_55_2._id == 20429 or arg_55_2._id == 20434 or arg_55_2._id == 20453 then
+		return arg_55_0:sendEvent(var_0_0.EventType.send_use_card, {
+			_card = arg_55_1,
+			_choice = var_55_4 * BattleData.ChoiceId.stage_3
+		})
+	elseif arg_55_2._id == 20362 or arg_55_2._id == 20370 then
+		local cands = B.getZoro20362HandCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20362_hand_mon")
+		end
+	elseif arg_55_2._id == 20371 then
+		local cands = B.getNami20371HandMagicCands(arg_55_0._player)
+		if #cands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "op_20371_discard")
+		end
+	elseif arg_55_2._id == 20373 then
+		local cands = B.getLaw20373GraveCands(arg_55_0._player)
+		local freeSlots = math.max(0, Data.MAX_CARD_COUNT_ON_BOARD - #arg_55_0._player:getBoardCards())
+		local maxPick = math.min(2, freeSlots, #cands)
+		if #cands > 0 and maxPick > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, maxPick, var_55_4 * BattleData.ChoiceId.stage_3, "op_20373_gy")
+		end
+	elseif arg_55_2._id == 20629 then
+		local cands = B.getNewgate20629Cands(arg_55_0._player)
+		local freeSlots = math.max(0, Data.MAX_CARD_COUNT_ON_BOARD - #arg_55_0._player:getBoardCards())
+		local maxPick = math.min(3, freeSlots, #cands)
+		if #cands > 0 and maxPick > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, maxPick, var_55_4 * BattleData.ChoiceId.stage_3, "op_20629_ss")
 		end
 	elseif var_55_1 then
 		arg_55_0:showChoiceGrave(var_55_0, nil, var_55_2, var_55_3, var_55_4 * BattleData.ChoiceId.stage_3)
@@ -2525,9 +3017,9 @@ function var_0_0.onChoiceSummon(arg_70_0, arg_70_1, arg_70_2)
 					or var_72_0._card:hasSkillFast(20146) or var_72_0._card:hasSkillFast(20149) or var_72_0._card:hasSkillFast(20155) or var_72_0._card:hasSkillFast(20163)
 					or var_72_0._card:hasSkillFast(20166) or var_72_0._card:hasSkillFast(20176) or var_72_0._card:hasSkillFast(20185) or var_72_0._card:hasSkillFast(20232)
 					or var_72_0._card:hasSkillFast(20233) or var_72_0._card:hasSkillFast(20235) or var_72_0._card:hasSkillFast(20238) or var_72_0._card:hasSkillFast(20239) or var_72_0._card:hasSkillFast(20240)
-					or var_72_0._card:hasSkillFast(20241) or var_72_0._card:hasSkillFast(20242) or var_72_0._card:hasSkillFast(20246) or var_72_0._card:hasSkillFast(20247) or var_72_0._card:hasSkillFast(20250) or var_72_0._card:hasSkillFast(20252) then
+					or var_72_0._card:hasSkillFast(20241) or var_72_0._card:hasSkillFast(20242) or var_72_0._card:hasSkillFast(20247) or var_72_0._card:hasSkillFast(20250) or var_72_0._card:hasSkillFast(20252) or var_72_0._card:hasSkillFast(20256) or var_72_0._card:hasSkillFast(20257) or var_72_0._card:hasSkillFast(20258) or var_72_0._card:hasSkillFast(20259) or var_72_0._card:hasSkillFast(20260) or var_72_0._card:hasSkillFast(20262) or var_72_0._card:hasSkillFast(20266) or var_72_0._card:hasSkillFast(20270) or var_72_0._card:hasSkillFast(20271) or var_72_0._card:hasSkillFast(20274) or var_72_0._card:hasSkillFast(20282) or var_72_0._card:hasSkillFast(20284) or var_72_0._card:hasSkillFast(20290) or var_72_0._card:hasSkillFast(20296) or var_72_0._card:hasSkillFast(20331) or var_72_0._card:hasSkillFast(20359) or var_72_0._card:hasSkillFast(20361) or var_72_0._card:hasSkillFast(20372) or var_72_0._card:hasSkillFast(20379) or var_72_0._card:hasSkillFast(20384) or var_72_0._card:hasSkillFast(20392) or var_72_0._card:hasSkillFast(20395) or var_72_0._card:hasSkillFast(20398) or var_72_0._card:hasSkillFast(20409) or var_72_0._card:hasSkillFast(20429) or var_72_0._card:hasSkillFast(20434) or var_72_0._card:hasSkillFast(20436) or (var_72_0._card:hasSkillFast(20500) and B and B.canTuDoNam20500Use and B.canTuDoNam20500Use(arg_70_0._player, var_72_0._card)) or (var_72_0._card:hasSkillFast(20524) and B and B.canLyNguyen20524Use and B.canLyNguyen20524Use(arg_70_0._player, var_72_0._card)) or (var_72_0._card:hasSkillFast(20531) and B and B.canVuongLam20531Use and B.canVuongLam20531Use(arg_70_0._player, var_72_0._card)) or (var_72_0._card:hasSkillFast(20535) and B and B.canVuongLamPT20535Use and B.canVuongLamPT20535Use(arg_70_0._player, var_72_0._card)) or (var_72_0._card:hasSkillFast(20590) and B and B.canOtCay20590Use and B.canOtCay20590Use(arg_70_0._player, var_72_0._card)) or (var_72_0._card:hasSkillFast(20615) and B and B.canChomper20615Use and B.canChomper20615Use(arg_70_0._player, var_72_0._card)) or (var_72_0._card:hasSkillFast(20622) and B and B.canArisu20622Use and B.canArisu20622Use(arg_70_0._player, var_72_0._card)) then
 					local var_sk_custom = nil
-					for _, sid in ipairs({ 20121, 20131, 20222, 20230, 20135, 20137, 20140, 20143, 20146, 20149, 20155, 20163, 20166, 20176, 20185, 20232, 20233, 20235, 20238, 20239, 20240, 20241, 20242, 20246, 20247, 20250, 20252 }) do
+					for _, sid in ipairs({ 20121, 20131, 20222, 20230, 20135, 20137, 20140, 20143, 20146, 20149, 20155, 20163, 20166, 20176, 20185, 20232, 20233, 20235, 20238, 20239, 20240, 20241, 20242, 20247, 20250, 20252, 20256, 20257, 20258, 20259, 20260, 20262, 20266, 20270, 20271, 20274, 20282, 20284, 20290, 20296, 20331, 20359, 20361, 20372, 20379, 20384, 20392, 20395, 20398, 20409, 20429, 20434, 20436, 20500, 20524, 20531, 20535, 20590, 20615, 20622 }) do
 						if var_72_0._card:hasSkillFast(sid) then
 							var_sk_custom = var_72_0._card:getSkillById(sid)
 							if var_sk_custom then break end
@@ -2564,7 +3056,7 @@ function var_0_0.onChoiceSummon(arg_70_0, arg_70_1, arg_70_2)
 					elseif var_72_0._card:hasSkills({
 						3491,
 						3651
-					}) or var_72_0._card._infoId == 11364 or var_72_0._card:hasSkillFast(14621) or var_72_0._card:hasSkillFast(14618) or var_72_0._card:hasSkillFast(14627) or var_72_0._card:hasSkillFast(14717) or var_72_0._card:hasSkillFast(14747) or var_72_0._card._infoId == 12333 then
+					}) or var_72_0._card._infoId == 11364 or var_72_0._card:hasSkillFast(14621) or var_72_0._card:hasSkillFast(14618) or var_72_0._card:hasSkillFast(14627) or var_72_0._card:hasSkillFast(14747) or var_72_0._card._infoId == 12333 then
 						return arg_70_0:sendEvent(var_0_0.EventType.send_use_card, {
 							_card = var_72_0._card,
 							_target = var_72_1 ~= nil and var_72_1._card or nil,
@@ -3100,13 +3592,13 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 		var_85_1 = "Chọn 2 quái thú 'liqi' trên sân để hi sinh"
 	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20241, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(20241) then
 		var_85_0 = BattleListDialog.Mode.choice
-		var_85_1 = "Chọn 1 quái thú 'pvz' trên tay để Triệu hồi Đặc biệt"
+		var_85_1 = "Chọn 1 quái thú 'pvz' trong Bộ bài để thêm lên tay"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20571, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái trên sân đối phương để phá hủy"
 	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20242, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(20242) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 quái thú 'pvz' trong Mộ để Triệu hồi Đặc biệt"
-	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20246, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(20246) then
-		var_85_0 = BattleListDialog.Mode.choice
-		var_85_1 = "Chọn 1 thẻ Đậu 1 làm nguyên liệu Dung Hợp"
 	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20232, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(20232) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 quái thú 'liqi' 6 sao trở xuống từ trên tay để Triệu hồi Đặc biệt"
@@ -3116,6 +3608,140 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 			var_85_1 = "Chọn 1 lá bài trên tay đưa vào Mộ"
 		else
 			var_85_1 = "Chọn 1 quái thú 'liqi' 6 sao trở xuống từ Bộ bài lên tay"
+		end
+	elseif arg_85_6 == "ft_erza_armor" or (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20393, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 Giáp <Erza Scarlet> từ Bộ bài thêm để Triệu hồi Đặc biệt"
+	elseif arg_85_6 == "ft_erza_hand" or arg_85_6 == "ft_erza_deck" or (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20394, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
+		var_85_0 = BattleListDialog.Mode.choice
+		if arg_85_6 == "ft_erza_hand" then
+			var_85_1 = "Chọn 1 quái thú \"Fairy Tail\" trên tay đưa về Bộ bài"
+		else
+			var_85_1 = "Chọn 1 quái thú \"Fairy Tail\" từ Bộ bài lên tay"
+		end
+	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20407, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(20407) then
+		var_85_0 = BattleListDialog.Mode.choice
+		if arg_85_6 == "ft_wendy40804_w" then
+			var_85_1 = "Chọn hy sinh 1 <Wendy Marvell> từ Bộ bài vào Mộ"
+		else
+			var_85_1 = "Chọn hy sinh 1 quái tộc Rồng từ Bộ bài vào Mộ"
+		end
+	elseif arg_85_6 == "ft_20421_board" or arg_85_6 == "ft_20421_hand_gy" or arg_85_6 == "ft_20422_spell" or arg_85_6 == "ft_20423_ss" or arg_85_6 == "ft_20424_sac" or arg_85_6 == "ft_20424_deck" or arg_85_6 == "ft_20425_gy" or arg_85_6 == "ft_20426_t1" or arg_85_6 == "ft_20426_t2" or arg_85_6 == "ft_minerva_hand" or arg_85_6 == "ft_minerva_yakuma" or arg_85_6 == "ft_happy_20435" or arg_85_6 == "ft_sorano_20436_oppo" or arg_85_6 == "ft_sorano_20436_hand" or arg_85_6 == "ft_sorano_20438" or arg_85_6 == "ft_sorano_20439" or arg_85_6 == "ft_virgo_20442" or arg_85_6 == "ft_20445_sac" or arg_85_6 == "ft_20445_destroy" or arg_85_6 == "ft_zeref_20455_sac" or arg_85_6 == "ft_irene_20458_sac" or arg_85_6 == "sangen_20461_deck" or arg_85_6 == "sangen_20463_gy" or arg_85_6 == "sangen_20464_deck" or arg_85_6 == "sangen_20465_hand" or arg_85_6 == "sangen_20466_gy" or arg_85_6 == "sangen_20468_search" or arg_85_6 == "sangen_20468_discard" or arg_85_6 == "sangen_20469_hand" or arg_85_6 == "sangen_20470_oppo" or arg_85_6 == "sangen_20473_gl" or arg_85_6 == "sangen_20474_hand" or arg_85_6 == "sangen_20475_gy" or arg_85_6 == "tenpai_20477_deck" or arg_85_6 == "tenpai_20480_gl" or arg_85_6 == "tenpai_20482_deck" or arg_85_6 == "tenpai_20486_deck" or arg_85_6 == "tenpai_20487_oppo" or arg_85_6 == "tenpai_20489_gl" or arg_85_6 == "tenpai_20490_oppogy" or arg_85_6 == "tenpai_20491_oppo" or arg_85_6 == "tenpai_20494_oppo" or arg_85_6 == "tenpai_20495_oppogy" or arg_85_6 == "tenpai_20498_deck" or arg_85_6 == "tenpai_20498_oppo" or arg_85_6 == "tenpai_20499_oppo" or arg_85_6 == "tn_20500_sac" or arg_85_6 == "tn_20501_oppo" or arg_85_6 == "tn_20502_gy" or arg_85_6 == "tn_20508_hand" or arg_85_6 == "tn_20509_st" or arg_85_6 == "tn_20512_hand" or arg_85_6 == "tn_20513_board" or arg_85_6 == "tn_20514_deck" or arg_85_6 == "tn_20515_board" or arg_85_6 == "tn_20524_trap" or arg_85_6 == "tn_20529_banish" or arg_85_6 == "tn_20532_oppo" or arg_85_6 == "tn_20533_gy" or arg_85_6 == "tn_20535_target" or arg_85_6 == "ft_zeref_20541_oppo" or arg_85_6 == "mc_20543_deck" or arg_85_6 == "mc_20544_oppo" or arg_85_6 == "mc_20549_sac" or arg_85_6 == "mc_20551_discard" or arg_85_6 == "mc_20551_spell" or arg_85_6 == "mc_20552_sac" or arg_85_6 == "mc_20553_deck" or arg_85_6 == "mc_20556_sac" or arg_85_6 == "mc_20559_spell" or arg_85_6 == "mc_20560_deck" or arg_85_6 == "mc_20562_deck" or arg_85_6 == "mc_20563_deck" or arg_85_6 == "mc_20565_deck" or arg_85_6 == "mc_20566_oppo" or arg_85_6 == "pvz_20578_oppo" or arg_85_6 == "pvz_20579_sun" or arg_85_6 == "pvz_20588_oppo" or arg_85_6 == "pvz_20589_gy" or arg_85_6 == "pvz_20598_deck" or arg_85_6 == "pvz_20599_deck" or arg_85_6 == "pvz_20603_board" or arg_85_6 == "pvz_20611_oppo" or arg_85_6 == "pvz_20614_oppo" or arg_85_6 == "pvz_20619_deck" or arg_85_6 == "ptbd_20620_deck" or arg_85_6 == "pvz_20625_deck" or arg_85_6 == "pvz_20626_oppo" or arg_85_6 == "pvz_20627_hand" or arg_85_6 == "pvz_20628_board" then
+		local ftParamPrompts = {
+			lab_20216_self = "Chọn 1 lá bài trên sân phe ta để đưa vào Mộ",
+			lab_20216_oppo = "Chọn 1 lá bài trên sân đối phương để đưa vào Mộ (bỏ qua Tường Chắn Phép)",
+			ft_20421_board = "Chọn 1 quái thú \"Fairy Tail\" trên sân phe ta để trả về tay",
+			ft_20421_hand_gy = "Chọn 1 quái thú \"Fairy Tail\" khác tên từ trên tay hoặc Mộ để Triệu hồi Đặc biệt",
+			ft_20422_spell = "Chọn 1 lá Phép \"Fairy Tail\" từ Bộ bài lên tay",
+			ft_20423_ss = "Chọn 1 quái thú Thiên Sứ \"Fairy Tail\" từ Bộ bài/Mộ/tay để Triệu hồi Đặc biệt",
+			ft_20424_sac = "Chọn 1 quái thú Thiên Sứ \"Fairy Tail\" trên sân để hi sinh",
+			ft_20424_deck = "Chọn 1 quái thú \"Fairy Tail\" khác tộc Thiên Sứ (từ 7 sao trở lên) trong Bộ bài để Triệu hồi Đặc biệt",
+			ft_20425_gy = "Chọn 1 quái thú \"Fairy Tail\" trong Mộ để Triệu hồi Đặc biệt ở thế Thủ",
+			ft_20426_t1 = "Chọn 1 quái thú \"Fairy Tail\" bạn điều khiển để tăng ATK",
+			ft_20426_t2 = "Chọn 1 quái thú \"Fairy Tail\" khác trên sân để cộng ATK gốc (quái này không thể tấn công lượt này)",
+			ft_minerva_hand = "Chọn hy sinh 1 lá bài trên tay để tìm <Thập bát chiến thần - Yakuma> rồi rút 1 lá",
+			ft_minerva_yakuma = "Chọn 1 lá <Thập bát chiến thần - Yakuma> từ Bộ bài hoặc Mộ bài lên tay",
+			ft_happy_20435 = "Chọn 1 lá Bẫy \"Fairy Tail\" từ Bộ bài lên tay",
+			ft_sorano_20436_oppo = "Chọn 1 quái thú trên sân đối phương để đưa vào Mộ loại bỏ",
+			ft_sorano_20436_hand = "Chọn 1 lá bài khác trên tay phe ta để đưa vào Mộ loại bỏ",
+			ft_sorano_20438 = "Chọn 1 quái thú trên sân đối phương để giảm một nửa ATK",
+			ft_sorano_20439 = "Chọn 1 quái thú Thiên Sứ \"Fairy Tail\" từ Bộ bài lên tay",
+			ft_virgo_20442 = "Chọn 1 bài Phép hoặc Bẫy \"Fairy Tail\" từ Mộ phe ta về tay",
+			ft_20445_sac = "Chọn hy sinh 1 quái thú \"Fairy Tail\" trên sân phe ta",
+			ft_20445_destroy = "Chọn phá hủy 1 quái thú trên sân đối phương",
+			ft_zeref_20455_sac = "Chọn hy sinh 3 quái thú \"Fairy Tail\" trên sân phe ta để triệu hồi",
+			ft_zeref_20541_oppo = "Chọn 1 quái thú trên sân đối phương đưa vào Mộ (xuyên Khiên & Tường Chắn Quái)",
+			ft_irene_20458_sac = "Chọn hy sinh 1 quái thú \"Fairy Tail\" trên sân phe ta để cộng Công",
+			sangen_20461_deck = "Chọn 1 lá Phép/Bẫy \"Sangen\" từ Bộ bài lên tay",
+			sangen_20463_gy = "Chọn 1 lá Phép/Bẫy \"Sangen\" trong Mộ về Bộ bài",
+			sangen_20464_deck = "Chọn 1 quái thú Rồng hệ Lửa cấp 4 trở xuống từ Bộ bài lên tay",
+			sangen_20465_hand = "Chọn 1 quái thú Rồng hệ Lửa trên tay để Triệu hồi Đặc biệt",
+			sangen_20466_gy = "Chọn 1 quái thú Rồng hệ Lửa trong Mộ để Triệu hồi Đặc biệt",
+			sangen_20468_search = "Chọn 1 quái thú \"Tenpai Dragon\" từ Bộ bài lên tay",
+			sangen_20468_discard = "Chọn 1 lá bài trên tay để bỏ vào Mộ",
+			sangen_20469_hand = "Chọn 1 quái thú \"Tenpai Dragon\" trên tay để Triệu hồi Đặc biệt",
+			sangen_20470_oppo = "Chọn 1 lá bài trên sân đối thủ đưa vào Mộ",
+			sangen_20473_gl = "Chọn 1 lá \"Tenpai Dragon\" từ Mộ hoặc Mộ Loại Bỏ lên tay",
+			sangen_20474_hand = "Chọn 1 quái thú \"Tenpai Dragon\" trên tay để Triệu hồi Đặc biệt",
+			sangen_20475_gy = "Chọn tối đa 2 lá \"Tenpai Dragon\" hoặc \"Sangen\" trong Mộ về Bộ bài",
+			tenpai_20477_deck = "Chọn 1 quái thú tộc Rồng hệ Hỏa 4 sao trở xuống từ Bộ bài để Triệu hồi Đặc biệt",
+			tenpai_20480_gl = "Chọn 1 quái thú tộc Rồng hệ Hỏa 4 sao trở xuống từ Mộ hoặc Mộ Loại Bỏ để Triệu hồi Đặc biệt",
+			tenpai_20482_deck = "Chọn 1 lá Phép/Bẫy \"Sangen\" từ Bộ bài lên tay",
+			tenpai_20486_deck = "Chọn 1 quái thú \"Tenpai Dragon\" khác \"Tenpai Dragon Genroku\" từ Bộ bài để Triệu hồi Đặc biệt",
+			tenpai_20487_oppo = "Chọn 1 quái thú trên sân đối thủ để giảm ATK về 0",
+			tenpai_20489_gl = "Chọn 1 quái thú tộc Rồng hệ Hỏa trong Mộ hoặc Mộ Loại Bỏ để Triệu hồi Đặc biệt",
+			tenpai_20490_oppogy = "Chọn 1 quái thú không phải Dung Hợp hoặc Đồng Bộ trong Mộ đối thủ để Triệu hồi Đặc biệt",
+			tenpai_20491_oppo = "Chọn 1 lá bài trên sân đối thủ để phá hủy (ưu tiên Phép/Bẫy)",
+			tenpai_20494_oppo = "Chọn 1 quái thú trên sân đối thủ để phá hủy",
+			tenpai_20495_oppogy = "Chọn tối đa 2 lá bài trong Mộ đối thủ đưa vào Mộ phe ta",
+			tenpai_20498_deck = "Chọn 1 quái thú tộc Rồng hệ Hỏa từ Bộ bài để hy sinh",
+			tenpai_20498_oppo = "Chọn 1 lá bài trên sân đối thủ đưa vào Mộ",
+			tenpai_20499_oppo = "Chọn tối đa 2 quái thú trên sân đối thủ để phá hủy",
+			tn_20500_sac = "Chọn hy sinh 1 quái thú \"Tiên nghịch\" trên sân phe ta để Triệu hồi Đặc biệt",
+			tn_20501_oppo = "Chọn 1 quái thú trên sân đối phương để phá hủy (xuyên Tường Chắn Quái) và hồi LP",
+			tn_20502_gy = "Chọn 1 quái thú trong Mộ 2 bên để loại bỏ (+ATK & miễn nhiễm 1 lượt)",
+			tn_20508_hand = "Chọn đưa 1 lá bài trên tay vào Mộ để triệu hồi 1 Token Đậu Binh ở thế Thủ",
+			tn_20509_st = "Chọn tối đa 2 lá Phép/Bẫy trên sân đối phương trả về tay",
+			tn_20512_hand = "Chọn 1 quái tộc Phù Thủy \"Tiên nghịch\" trên tay để Triệu hồi Đặc biệt",
+			tn_20513_board = "Chọn 1 quái tộc Phù Thủy \"Tiên nghịch\" trên sân phe ta trả về tay",
+			tn_20514_deck = "Chọn 1 quái tộc Phù Thủy \"Tiên nghịch\" từ Bộ bài để Triệu hồi Đặc biệt (nhận Khiên Chắn Hiệu Quả)",
+			tn_20515_board = "Chọn 1 quái tộc Phù Thủy \"Tiên nghịch\" trên sân phe ta trả về tay",
+			tn_20524_trap = "Chọn lấy 1 lá bài Bẫy có từ khóa \"Tiên nghịch\" trong Bộ bài lên tay",
+			tn_20529_banish = "Chọn loại bỏ 1 lá bài Bẫy có từ khóa \"Tiên nghịch\" trong Mộ để rút 1 lá",
+			tn_20530_traps = "Chọn 2 lá bài Bẫy trong Mộ / Mộ loại bỏ (ít nhất 1 lá \"Tiên nghịch\") đẩy về Bộ bài",
+			tn_20532_oppo = "Chọn 1 quái thú trên sân đối phương để giảm ATK và phá hủy nếu thấp hơn ATK bản thân",
+			tn_20533_gy = "Chọn 1 quái thú \"Tiên nghịch\" trong Mộ phe ta để Triệu hồi Đặc biệt (nhận Quá Tải)",
+			tn_20535_target = "Chọn 1 quái thú trên sân đối phương để Định Thân Thuật (thủ & vô hiệu 1 lượt)",
+			tn_14723_enter = "Chọn 1 quái thú trên sân đối phương để Định Thân Thuật (thủ & vô hiệu 1 lượt)",
+			vl_14709_oppo = "Chọn 1 quái thú trên sân đối phương để phá hủy (xuyên Khiên & Tường Chắn Quái)",
+			mc_20543_deck = "Chọn 1 quái thú có từ khóa \"minecraft\" trong Bộ bài phe ta lên tay",
+			mc_20544_oppo = "Chọn tối đa 2 lá bài trên sân đối phương đưa vào Mộ",
+			mc_20549_sac = "Chọn hy sinh 1 <Skeleton> trên sân phe ta",
+			mc_20551_discard = "Chọn bỏ 1 lá bài trên tay phe ta vào Mộ",
+			mc_20551_spell = "Chọn 1 lá bài Phép có từ khóa \"minecraft\" từ Bộ bài lên tay",
+			mc_20552_sac = "Chọn hy sinh 1 quái thú tộc Xác Sống trên sân phe ta",
+			mc_20553_deck = "Chọn 2 lá bài có từ khóa \"minecraft\" từ Bộ bài lên tay",
+			mc_20556_sac = "Chọn hy sinh 1 quái thú trên sân phe ta (ngoại trừ <Sói mặc giáp>)",
+			mc_20559_spell = "Chọn 1 lá bài Phép có từ khóa \"minecraft\" từ Bộ bài lên tay",
+			mc_20560_deck = "Chọn 1 quái thú tộc Xác Sống từ 4 sao trở xuống có từ khóa \"minecraft\" trong Bộ bài để Triệu hồi Đặc biệt",
+			mc_20562_deck = "Chọn lấy 1 lá <Ender Dragon> hoặc <Enderman> từ Bộ bài lên tay",
+			mc_20563_deck = "Chọn lấy 1 lá bài có từ khóa \"minecraft\" từ Bộ bài lên tay",
+			mc_20565_deck = "Chọn lấy 1 quái thú tộc Xác Sống có từ khóa \"minecraft\" từ Bộ bài lên tay",
+			mc_20566_oppo = "Chọn phá hủy 1 quái thú trên sân đối phương",
+			pvz_20578_oppo = "Chọn 1 quái thú trên sân đối phương giảm 2000 ATK (phá hủy nếu <= 2000)",
+			pvz_20579_sun = "Chọn hy sinh 1 lá <Sun> trên tay phe ta để nhận 1 chỉ thị XYZ",
+			pvz_20588_oppo = "Chọn 2 quái thú trên sân đối phương để phá hủy (xuyên Tường Chắn Quái)",
+			pvz_20589_gy = "Chọn 1 quái thú \"pvz\" trong Mộ phe ta để lấy lên tay",
+			pvz_20598_deck = "Chọn lấy 1 quái thú có từ khóa \"pvz\" từ Bộ bài lên tay",
+			pvz_20599_deck = "Chọn lấy 1 lá Phép/Bẫy có từ khóa \"pvz\" từ Bộ bài lên tay",
+			pvz_20603_board = "Chọn 1 quái thú \"pvz\" tộc Cây Cối trên sân phe ta để trả về tay",
+			pvz_20611_oppo = "Chọn 1 quái thú trên sân đối phương để vô hiệu hóa hiệu quả (xuyên Khiên Chắn Quái/Phép/Bẫy)",
+			pvz_20614_oppo = "Chọn 1 quái thú trên sân đối phương để đưa vào Mộ phe ta (xuyên Tường Chắn Quái)",
+			pvz_20619_deck = "Chọn lấy 1 lá bài Phép có từ khóa \"pvz\" từ Bộ bài lên tay",
+			ptbd_20620_deck = "Chọn lấy 1 lá bài Phép có từ khóa \"phù thủy đen\" từ Bộ bài lên tay",
+			pvz_20625_deck = "Chọn lấy 1 lá bài Phép có từ khóa \"pvz\" từ Bộ bài lên tay",
+			pvz_20626_oppo = "Chọn 1 quái thú trên sân đối phương để chiếm quyền điều khiển lượt này (xuyên qua Tường Chắn Quái)",
+			pvz_20627_hand = "Chọn 1 quái thú trên tay phe ta để Triệu hồi Đặc biệt lên sân",
+			pvz_20628_board = "Chọn 1 quái thú \"pvz\" tộc Cây Cối trên sân phe ta để chuyển thành 4 sao",
+			op_20629_ss = "Chọn tối đa 3 quái \"one piece\" (<= 7 sao) từ Tay / Mộ / Bộ bài để triệu hồi đặc biệt"
+		}
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = ftParamPrompts[arg_85_6]
+	elseif arg_85_5 ~= nil and (arg_85_1._card:isSkillAtIndex(20396, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) or arg_85_1._card:isSkillAtIndex(20397, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) or arg_85_1._card:isSkillAtIndex(20399, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) or arg_85_1._card:isSkillAtIndex(20402, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) or arg_85_1._card:isSkillAtIndex(20412, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
+		local ftPrompts = {
+			[20396] = "Chọn 1 lá Phép \"Fairy Tail\" từ Bộ bài lên tay",
+			[20397] = "Chọn 1 quái thú \"Fairy Tail\" từ Bộ bài lên tay",
+			[20399] = "Chọn 1 quái thú \"Fairy Tail\" ngửa mặt bạn điều khiển",
+			[20402] = "Chọn 1 quái thú \"Fairy Tail\" có số sao trên sân phe ta để nhận Nhịp Điệu Synchro",
+			[20412] = "Chọn 1 quái thú \"Fairy Tail\" từ Bộ bài lên tay"
+		}
+		local idx3 = math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)
+		for fSid, fMsg in pairs(ftPrompts) do
+			if arg_85_1._card:isSkillAtIndex(fSid, idx3) then
+				var_85_0 = BattleListDialog.Mode.choice
+				var_85_1 = fMsg
+				break
+			end
 		end
 	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(14785, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(14785) then
 		var_85_0 = BattleListDialog.Mode.choice
@@ -3144,9 +3770,6 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(14770, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(14770) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 quái thú trên sân đối phương để loại bỏ"
-	elseif arg_85_1._card:hasSkillFast(14723) or (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(14723, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
-		var_85_0 = BattleListDialog.Mode.choice
-		var_85_1 = "Chọn 1 quái thú trên sân đối thủ để loại bỏ"
 	elseif arg_85_1._card:hasSkillFast(14724) or (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(14724, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 quái thú trong Mộ để triệu hồi đặc biệt"
@@ -3192,6 +3815,9 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20091, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or (arg_85_5 == nil and arg_85_1._card:hasSkillFast(20091)) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 quái thú có từ khóa \"7 viên ngọc rồng\" từ mộ"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20135, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 lá bài Phép/Bẫy trên tay đối thủ để lấy về tay"
 	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20137, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = (arg_85_6 == "lab_discard_hand") and "Chọn 1 lá bài trên tay đưa vào mộ" or "Chọn 1 lá Phép/Bẫy \"Labrynth\" từ bộ bài vào tay"
@@ -3254,7 +3880,11 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 		var_85_1 = "Chọn 1 quái thú \"Labrynth\" từ trên tay lên sân"
 	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20216, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
 		var_85_0 = BattleListDialog.Mode.choice
-		var_85_1 = "Chọn 1 lá bài trên sân đối thủ để đưa vào mộ"
+		if arg_85_6 == "lab_20216_self" then
+			var_85_1 = "Chọn 1 lá bài trên sân phe ta để đưa vào Mộ"
+		else
+			var_85_1 = "Chọn 1 lá bài trên sân đối phương để đưa vào Mộ (bỏ qua Tường Chắn Phép)"
+		end
 	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20217, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 lá bài Phép/Bẫy \"Labrynth\" từ mộ/loại bỏ vào tay"
@@ -3309,6 +3939,160 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20225, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 quái thú \"liqi\" từ bộ bài vào tay"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20255, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 lá bài trong mộ loại bỏ để đưa về bộ bài"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20257, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú trên sân đối phương giảm 1000 ATK"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20258, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		if arg_85_6 == "dsl_shinobu_gy_mon" then
+			var_85_1 = "Chọn 1 quái thú 'Demon slayer' từ Bộ bài đưa vào Mộ"
+		else
+			var_85_1 = "Chọn 1 lá bài Phép/Bẫy 'Demon slayer' từ Bộ bài lên tay"
+		end
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20259, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú khác tên 'Demon slayer' từ Bộ bài lên tay"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20260, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú 'Demon slayer' từ Bộ bài lên tay"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20268, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú \"Demon slayer\" trên sân phe ta"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20269, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		if arg_85_6 == "dsl_qua_discard" then
+			var_85_1 = "Chọn 1 lá bài trên tay để bỏ"
+		else
+			var_85_1 = "Chọn 1 quái thú \"Demon slayer\" từ Bộ bài lên tay"
+		end
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20270, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 2 lá bài \"Demon slayer\" dưới Mộ để xào vào Bộ bài"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20294, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = string.format("Chọn tối đa %d quái \"Demon slayer\" trong Mộ/Mộ loại bỏ về Bộ bài", arg_85_4 or 3)
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20271, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú \"Demon slayer\" trên tay đưa vào Mộ"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20278, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		if arg_85_6 == "dsl_uzui_discard" then
+			var_85_1 = string.format("Chọn tối đa %d lá bài trên tay đưa vào Mộ", arg_85_4 or 2)
+		else
+			var_85_1 = string.format("Chọn %d lá bài Phép trên sân đối thủ để phá hủy", arg_85_4 or 1)
+		end
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20281, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú \"Demon slayer\" trong Mộ để Triệu hồi Đặc biệt"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20286, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú \"Demon slayer\" trong Mộ hoặc trên tay để Triệu hồi Đặc biệt (thế Thủ)"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20289, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú trên sân đối phương để phá hủy (xuyên Tường Chắn Quái)"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20291, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		if arg_85_6 == "dsl_gyomei_discard" then
+			var_85_1 = "Chọn 1 lá bài trên tay để bỏ vào Mộ"
+		else
+			var_85_1 = "Chọn 1 lá bài trên sân đối thủ để gửi xuống Mộ"
+		end
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20296, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 5 quái thú \"Harpie\" dưới Mộ để loại bỏ"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20297, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 lá bài Phép \"Harpie\" từ Bộ bài lên tay"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20298, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = string.format("Chọn tối đa %d quái thú \"Harpie\" từ Bộ bài để Triệu hồi Đặc biệt", arg_85_4 or 2)
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20307, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = string.format("Chọn tối đa %d lá bài trên sân đối thủ để tiêu diệt", arg_85_4 or 2)
+	elseif arg_85_1._card:hasSkillFast(20310) or (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20310, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú \"Demon slayer\" trên sân phe ta để nhận Nhịp Điệu Synchro"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20311, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú \"Demon slayer\" trên sân phe ta để hy sinh"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20317, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú trên tay để bỏ vào Mộ"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20319, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú trong Bộ bài thêm để loại bỏ"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20321, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"one piece\" trong Mộ để Triệu hồi Đặc biệt"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20328, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 <Monkey D. Luffy gear> từ Bộ bài thêm để Triệu hồi Đặc biệt"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20329, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"one piece\" trên sân hoặc trên tay để loại bỏ"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20332, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú trên sân đối phương để phá hủy"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20333, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 <Sabo> trong Bộ bài để Triệu hồi Đặc biệt"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20335, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 <Monkey D. Luffy> trong Bộ bài để Triệu hồi Đặc biệt ở thế thủ"
+	elseif arg_85_1._card:hasSkillFast(20336) and arg_85_1._card._status == BattleData.CardStatus.hand then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 3 quái \"one piece\" trên sân để hiến tế"
+	elseif arg_85_5 ~= nil and (arg_85_1._card:isSkillAtIndex(20338, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) or arg_85_1._card:isSkillAtIndex(20341, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) or arg_85_1._card:isSkillAtIndex(20344, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú trên sân đối phương để phá hủy"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20339, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"one piece\" trên tay để hy sinh triệu hồi <Kaido bán long>"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20342, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"one piece\" trên tay để hy sinh triệu hồi <Kaido hóa long>"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20364, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"7 viên ngọc rồng\" trên tay để hy sinh triệu hồi <Goku - SSJ 1>"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20365, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"7 viên ngọc rồng\" trên tay để hy sinh triệu hồi <Goku - SSJ 2>"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20366, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"7 viên ngọc rồng\" trên tay để hy sinh triệu hồi <Goku - SSJ 3>"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20367, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"7 viên ngọc rồng\" trên tay để hy sinh triệu hồi <Goku - SSJ Blue>"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20349, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú trên sân đối phương để vô hiệu hóa hiệu quả"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20352, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"one piece\" từ 4 sao trở xuống từ Bộ bài lên tay"
+	elseif arg_85_5 ~= nil and (arg_85_1._card:isSkillAtIndex(20353, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) or arg_85_1._card:isSkillAtIndex(20360, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 lá bài phép có từ khóa \"one piece\" từ Bộ bài lên tay"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20355, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 lá bài trên tay đưa vào Mộ để lấy <Tu bi con tờ neo>"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20356, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú \"one piece\" từ Mộ hoặc Bộ bài lên tay"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20357, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"one piece\" trên tay để Triệu hồi Đặc biệt"
+	elseif arg_85_5 ~= nil and (arg_85_1._card:isSkillAtIndex(20362, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) or arg_85_1._card:isSkillAtIndex(20370, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái \"one piece\" từ 4 sao trở xuống trên tay để Triệu hồi Đặc biệt"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20371, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 lá bài Phép \"one piece\" trên tay để bỏ vào Mộ"
+	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20373, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn tối đa 2 quái \"one piece\" trong Mộ để Triệu hồi Đặc biệt ở thế thủ"
 	elseif arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20193, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3)) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 2 lá bài trong mộ đối thủ để loại bỏ"
@@ -4892,6 +5676,7 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 		6650,
 		6691,
 		6692,
+		20336,
 		6754,
 		6882,
 		6883,
@@ -4928,6 +5713,27 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 	end
 
 	local var_89_1 = 0
+
+	if arg_89_1 and arg_89_1._mode ~= nil and BattleListDialog and BattleListDialog.Mode and BattleListDialog.Mode.sync ~= nil and arg_89_1._mode == BattleListDialog.Mode.sync then
+		local syncCard = arg_89_1._choiceParam
+		if syncCard then
+			local syncCands = arg_89_0._player:getSyncCandidatesByTriggerCard(syncCard, arg_89_2._card)
+			var_89_1 = B.getChoiceByCandidatePos(syncCands, var_89_0)
+			if arg_89_1._choiceBase and arg_89_1._choiceBase % 10 == 0 then
+				var_89_1 = var_89_1 * 100
+			end
+		end
+		if arg_89_2._card._status == BattleData.CardStatus.rare and arg_89_1._choiceBase and arg_89_2._card:isSkillAtIndex(3851, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) then
+			return arg_89_0:showChoicePos(arg_89_2, arg_89_3, nil, var_89_1 * BattleData.ChoiceId.stage_2 + arg_89_1._choiceBase, {
+				arg_89_2._card
+			}, B.filterBoardCards(arg_89_0._player._boardCards, var_89_0), BattlePosDialog.Mode.sync)
+		end
+		return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+			_card = arg_89_2._card,
+			_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+			_choice = var_89_1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+		})
+	end
 
 	if arg_89_1._choiceBase and arg_89_2._card:isSkillAtIndex(14764, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) then
 		local id1 = (var_89_0 and var_89_0[1]) and var_89_0[1]._id or 0
@@ -4990,7 +5796,8 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 		if arg_89_2._card:isSkillAtIndex(20232, telIdx) or arg_89_2._card:hasSkillFast(20232)
 			or arg_89_2._card:isSkillAtIndex(20241, telIdx) or arg_89_2._card:hasSkillFast(20241)
 			or arg_89_2._card:isSkillAtIndex(20242, telIdx) or arg_89_2._card:hasSkillFast(20242)
-			or arg_89_2._card:isSkillAtIndex(20246, telIdx) or arg_89_2._card:hasSkillFast(20246) then
+			or arg_89_1._choiceParam == "pvz_20241_deck"
+			or arg_89_1._choiceParam == "pvz_20571_oppo" then
 			local targetCard = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
 			local chVal = targetCard and targetCard._id or 0
 			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
@@ -5028,14 +5835,463 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
 				})
 			end
+		elseif arg_89_1._choiceParam == "ft_erza_armor" or arg_89_2._card:isSkillAtIndex(20393, telIdx) then
+			local targetArmor = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local var_choice = targetArmor and targetArmor._id or 0
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = targetArmor or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+			})
+		elseif arg_89_1._choiceParam == "ft_erza_hand" or arg_89_1._choiceParam == "ft_erza_deck" or arg_89_2._card:isSkillAtIndex(20394, telIdx) then
+			if arg_89_1._choiceParam == "ft_erza_hand" then
+				arg_89_2._card._erzaStage1Id = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				local stage2Cands = B.getErza20394DeckTargets(arg_89_0._player)
+				if #stage2Cands > 0 then
+					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "ft_erza_deck")
+				end
+				local s1 = arg_89_2._card._erzaStage1Id or 0
+				arg_89_2._card._erzaStage1Id = nil
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = s1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			else
+				local s1 = arg_89_2._card._erzaStage1Id or 0
+				local s2 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				arg_89_2._card._erzaStage1Id = nil
+				local var_choice = s2 * BattleData.UseCardId.id_group + s1
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			end
+		elseif arg_89_2._card:isSkillAtIndex(20407, telIdx) or arg_89_2._card:hasSkillFast(20407) then
+			if arg_89_1._choiceParam == "ft_wendy40804_w" then
+				local wendyCard = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+				arg_89_2._card._wendy40804Stage1Id = wendyCard and wendyCard._id or 0
+				local stage2Cands = B.getWendy40804DragonCands(arg_89_0._player, wendyCard)
+				if #stage2Cands > 0 then
+					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "ft_wendy40804_d")
+				end
+				local s1 = arg_89_2._card._wendy40804Stage1Id or 0
+				arg_89_2._card._wendy40804Stage1Id = nil
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = s1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			else
+				local s1 = arg_89_2._card._wendy40804Stage1Id or 0
+				local s2 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				arg_89_2._card._wendy40804Stage1Id = nil
+				local var_choice = s2 * BattleData.UseCardId.id_group + s1
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			end
+		elseif arg_89_1._choiceParam == "ft_minerva_hand" then
+			local picks = var_89_0 or {}
+			local h1 = picks[1] and picks[1]._id or 0
+			arg_89_2._card._ftMinerva20430Ids = { h1, 0 }
+			local stage2Cands = B.getMinerva20430YakumaCands(arg_89_0._player)
+			if #stage2Cands > 0 then
+				return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "ft_minerva_yakuma")
+			end
+			arg_89_2._card._ftMinerva20430Ids = nil
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+				_choice = h1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [2] = { h1, 0 } }
+			})
+		elseif arg_89_1._choiceParam == "ft_minerva_yakuma" then
+			local handIds = arg_89_2._card._ftMinerva20430Ids or {}
+			arg_89_2._card._ftMinerva20430Ids = nil
+			local h1 = handIds[1] or 0
+			local yPick = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local yId = yPick and yPick._id or 0
+			arg_89_2._card._ftMinerva20430Ids = { h1, yId }
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = yPick or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = h1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [2] = { h1, yId } }
+			})
+		elseif arg_89_1._choiceParam == "ft_20421_board" or arg_89_1._choiceParam == "ft_20424_sac" or arg_89_1._choiceParam == "ft_20426_t1" or arg_89_1._choiceParam == "ft_20445_sac" then
+			local stage2Map = {
+				ft_20421_board = { key = "_ft20421Stage1Id", fn = B.getTinhLinhHandGraveCands, tag = "ft_20421_hand_gy" },
+				ft_20424_sac = { key = "_ft20424Stage1Id", fn = B.getZodiacGate20424DeckCands, tag = "ft_20424_deck" },
+				ft_20426_t1 = { key = "_ft20426Stage1Id", fn = B.getEmblem30611DonateTarget2Cands, tag = "ft_20426_t2" },
+				ft_20445_sac = { key = "_ft20445Stage1Id", fn = B.getJupiter20445DestroyCands, tag = "ft_20445_destroy" }
+			}
+			local cfg = stage2Map[arg_89_1._choiceParam]
+			local s1Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			arg_89_2._card[cfg.key] = s1Card and s1Card._id or 0
+			local stage2Cands = cfg.fn(arg_89_0._player, s1Card)
+			if #stage2Cands > 0 then
+				return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, cfg.tag)
+			end
+			arg_89_2._card[cfg.key] = nil
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+				_choice = (s1Card and s1Card._id or 0) * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+			})
+		elseif arg_89_1._choiceParam == "ft_sorano_20436_oppo" then
+			local s1Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			arg_89_2._card._ft20436Stage1Id = s1Card and s1Card._id or 0
+			local stage2Cands = B.getSorano20436HandCands(arg_89_0._player, arg_89_2._card)
+			if #stage2Cands > 0 then
+				return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "ft_sorano_20436_hand")
+			end
+			arg_89_2._card._ft20436Stage1Id = nil
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+				_choice = (s1Card and s1Card._id or 0) * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+			})
+		elseif arg_89_1._choiceParam == "ft_20421_hand_gy" or arg_89_1._choiceParam == "ft_20424_deck" or arg_89_1._choiceParam == "ft_20426_t2" or arg_89_1._choiceParam == "ft_sorano_20436_hand" or arg_89_1._choiceParam == "ft_20445_destroy" then
+			local keyMap = { ft_20421_hand_gy = "_ft20421Stage1Id", ft_20424_deck = "_ft20424Stage1Id", ft_20426_t2 = "_ft20426Stage1Id", ft_sorano_20436_hand = "_ft20436Stage1Id", ft_20445_destroy = "_ft20445Stage1Id" }
+			local sKey = keyMap[arg_89_1._choiceParam]
+			local s1 = arg_89_2._card[sKey] or 0
+			local s2 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+			arg_89_2._card[sKey] = nil
+			local var_choice = s2 * BattleData.UseCardId.id_group + s1
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+				_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+			})
+		elseif arg_89_1._choiceParam == "ft_20423_ss" or arg_89_1._choiceParam == "ft_happy_20435" or arg_89_1._choiceParam == "ft_sorano_20438" or arg_89_1._choiceParam == "ft_sorano_20439" or arg_89_1._choiceParam == "ft_virgo_20442" or arg_89_1._choiceParam == "ft_irene_20458_sac" or arg_89_2._card:isSkillAtIndex(20257, telIdx) or arg_89_2._card:isSkillAtIndex(20259, telIdx) or arg_89_2._card:isSkillAtIndex(20260, telIdx) or arg_89_2._card:isSkillAtIndex(20268, telIdx) or arg_89_2._card:isSkillAtIndex(20271, telIdx) or arg_89_2._card:isSkillAtIndex(20281, telIdx) or arg_89_2._card:isSkillAtIndex(20286, telIdx) or arg_89_2._card:isSkillAtIndex(20289, telIdx) or arg_89_2._card:isSkillAtIndex(20297, telIdx) or arg_89_2._card:isSkillAtIndex(20310, telIdx) or arg_89_2._card:isSkillAtIndex(20311, telIdx) or arg_89_2._card:isSkillAtIndex(20317, telIdx) or arg_89_2._card:isSkillAtIndex(20319, telIdx) or arg_89_2._card:isSkillAtIndex(20321, telIdx) or arg_89_2._card:isSkillAtIndex(20328, telIdx) or arg_89_2._card:isSkillAtIndex(20329, telIdx) or arg_89_2._card:isSkillAtIndex(20332, telIdx) or arg_89_2._card:isSkillAtIndex(20333, telIdx) or arg_89_2._card:isSkillAtIndex(20335, telIdx) or arg_89_2._card:isSkillAtIndex(20338, telIdx) or arg_89_2._card:isSkillAtIndex(20339, telIdx) or arg_89_2._card:isSkillAtIndex(20341, telIdx) or arg_89_2._card:isSkillAtIndex(20342, telIdx) or arg_89_2._card:isSkillAtIndex(20344, telIdx) or arg_89_2._card:isSkillAtIndex(20349, telIdx) or arg_89_2._card:isSkillAtIndex(20352, telIdx) or arg_89_2._card:isSkillAtIndex(20353, telIdx) or arg_89_2._card:isSkillAtIndex(20355, telIdx) or arg_89_2._card:isSkillAtIndex(20356, telIdx) or arg_89_2._card:isSkillAtIndex(20357, telIdx) or arg_89_2._card:isSkillAtIndex(20360, telIdx) or arg_89_2._card:isSkillAtIndex(20362, telIdx) or arg_89_2._card:isSkillAtIndex(20364, telIdx) or arg_89_2._card:isSkillAtIndex(20365, telIdx) or arg_89_2._card:isSkillAtIndex(20366, telIdx) or arg_89_2._card:isSkillAtIndex(20367, telIdx) or arg_89_2._card:isSkillAtIndex(20370, telIdx) or arg_89_2._card:isSkillAtIndex(20371, telIdx) or arg_89_2._card:isSkillAtIndex(20372, telIdx) or arg_89_2._card:isSkillAtIndex(20396, telIdx) or arg_89_2._card:isSkillAtIndex(20397, telIdx) or arg_89_2._card:isSkillAtIndex(20399, telIdx) or arg_89_2._card:isSkillAtIndex(20402, telIdx) or arg_89_2._card:isSkillAtIndex(20412, telIdx) or arg_89_2._card:isSkillAtIndex(20422, telIdx) or arg_89_2._card:isSkillAtIndex(20423, telIdx) or arg_89_2._card:isSkillAtIndex(20425, telIdx) or arg_89_2._card:isSkillAtIndex(20435, telIdx) or arg_89_2._card:isSkillAtIndex(20438, telIdx) or arg_89_2._card:isSkillAtIndex(20439, telIdx) or arg_89_2._card:isSkillAtIndex(20442, telIdx) or arg_89_2._card:isSkillAtIndex(20458, telIdx) then
+			local targetCard = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local chVal = targetCard and targetCard._id or 0
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = targetCard,
+				_choice = chVal * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+			})
+		elseif arg_89_1._choiceParam == "mc_20551_discard" then
+			local s1Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			if not s1Card then return end
+			arg_89_2._card._mc20551Stage1Id = s1Card._id
+			return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, B.getFox20551SpellCands(arg_89_0._player), 1, arg_89_1._choiceBase or 0, "mc_20551_spell")
+		elseif arg_89_1._choiceParam == "mc_20551_spell" then
+			local s1Id = arg_89_2._card._mc20551Stage1Id or 0
+			local s2Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local s2Id = s2Card and s2Card._id or 0
+			arg_89_2._card._mc20551Stage1Id = nil
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+				_choice = s1Id * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [9] = { s1Id, s2Id } }
+			})
+		elseif arg_89_1._choiceParam == "sangen_20468_search" then
+			local s1Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			if not s1Card then return end
+			arg_89_2._card._sangen20468Stage1Id = s1Card._id
+			return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, B.getSangenSummoning20468DiscardCands(arg_89_0._player, s1Card), 1, arg_89_1._choiceBase or 0, "sangen_20468_discard")
+		elseif arg_89_1._choiceParam == "sangen_20468_discard" then
+			local s1Id = arg_89_2._card._sangen20468Stage1Id or 0
+			local s2Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local s2Id = s2Card and s2Card._id or 0
+			arg_89_2._card._sangen20468Stage1Id = nil
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+				_choice = s1Id * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [9] = { s1Id, s2Id } }
+			})
+		elseif arg_89_1._choiceParam == "tenpai_20498_deck" then
+			local s1Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			if not s1Card then return end
+			arg_89_2._card._tenpai20498Stage1Id = s1Card._id
+			return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, B.getTrident20498OppoFieldCands(arg_89_0._player), 1, arg_89_1._choiceBase or 0, "tenpai_20498_oppo")
+		elseif arg_89_1._choiceParam == "tenpai_20498_oppo" then
+			local s1Id = arg_89_2._card._tenpai20498Stage1Id or 0
+			local s2Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local s2Id = s2Card and s2Card._id or 0
+			arg_89_2._card._tenpai20498Stage1Id = nil
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = s2Card or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = s1Id * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [9] = { s1Id, s2Id } }
+			})
+		elseif arg_89_1._choiceParam == "sangen_20475_gy" or arg_89_1._choiceParam == "tenpai_20495_oppogy" or arg_89_1._choiceParam == "tenpai_20499_oppo" or arg_89_1._choiceParam == "tn_20509_st" or arg_89_1._choiceParam == "mc_20544_oppo" or arg_89_1._choiceParam == "mc_20553_deck" or arg_89_1._choiceParam == "pvz_20588_oppo" or arg_89_1._choiceParam == "op_20629_ss" then
+			local picks = var_89_0 or {}
+			local pIds = {}
+			for _, c in ipairs(picks) do
+				table.insert(pIds, c._id)
+			end
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = picks[1] or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = (pIds[1] or 0) * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [9] = pIds }
+			})
+		elseif arg_89_1._choiceParam == "vl_14709_oppo" then
+			local stage1Id = arg_89_2._card._vl14709Stage1Id or 0
+			local oppTarget = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local oppId = oppTarget and oppTarget._id or 0
+			arg_89_2._card._vl14709Stage1Id = nil
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = oppTarget or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = stage1Id * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [9] = { oppId } }
+			})
+		elseif arg_89_1._choiceParam == "tn_14723_enter" then
+			local targetCard = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			if arg_89_2 and arg_89_2._card then
+				arg_89_2._card._vlpt14723TargetId = targetCard and targetCard._id or nil
+			end
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = targetCard or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = arg_89_1._choiceBase or 0
+			})
+		elseif arg_89_1._choiceParam == "sangen_20461_deck" or arg_89_1._choiceParam == "sangen_20463_gy" or arg_89_1._choiceParam == "sangen_20464_deck" or arg_89_1._choiceParam == "sangen_20465_hand" or arg_89_1._choiceParam == "sangen_20466_gy" or arg_89_1._choiceParam == "sangen_20469_hand" or arg_89_1._choiceParam == "sangen_20470_oppo" or arg_89_1._choiceParam == "sangen_20473_gl" or arg_89_1._choiceParam == "sangen_20474_hand" or arg_89_1._choiceParam == "tenpai_20477_deck" or arg_89_1._choiceParam == "tenpai_20480_gl" or arg_89_1._choiceParam == "tenpai_20482_deck" or arg_89_1._choiceParam == "tenpai_20486_deck" or arg_89_1._choiceParam == "tenpai_20487_oppo" or arg_89_1._choiceParam == "tenpai_20489_gl" or arg_89_1._choiceParam == "tenpai_20490_oppogy" or arg_89_1._choiceParam == "tenpai_20491_oppo" or arg_89_1._choiceParam == "tenpai_20494_oppo" or arg_89_1._choiceParam == "tn_20500_sac" or arg_89_1._choiceParam == "tn_20501_oppo" or arg_89_1._choiceParam == "tn_20502_gy" or arg_89_1._choiceParam == "tn_20508_hand" or arg_89_1._choiceParam == "tn_20512_hand" or arg_89_1._choiceParam == "tn_20513_board" or arg_89_1._choiceParam == "tn_20514_deck" or arg_89_1._choiceParam == "tn_20515_board" or arg_89_1._choiceParam == "tn_20532_oppo" or arg_89_1._choiceParam == "tn_20533_gy" or arg_89_1._choiceParam == "tn_20535_target" or arg_89_1._choiceParam == "tn_20524_trap" or arg_89_1._choiceParam == "tn_20529_banish" or arg_89_1._choiceParam == "ft_zeref_20541_oppo" or arg_89_1._choiceParam == "mc_20543_deck" or arg_89_1._choiceParam == "mc_20549_sac" or arg_89_1._choiceParam == "mc_20552_sac" or arg_89_1._choiceParam == "mc_20556_sac" or arg_89_1._choiceParam == "mc_20559_spell" or arg_89_1._choiceParam == "mc_20560_deck" or arg_89_1._choiceParam == "mc_20562_deck" or arg_89_1._choiceParam == "mc_20563_deck" or arg_89_1._choiceParam == "mc_20565_deck" or arg_89_1._choiceParam == "mc_20566_oppo" or arg_89_1._choiceParam == "pvz_20578_oppo" or arg_89_1._choiceParam == "pvz_20579_sun" or arg_89_1._choiceParam == "pvz_20589_gy" or arg_89_1._choiceParam == "pvz_20598_deck" or arg_89_1._choiceParam == "pvz_20599_deck" or arg_89_1._choiceParam == "pvz_20603_board" or arg_89_1._choiceParam == "pvz_20611_oppo" or arg_89_1._choiceParam == "pvz_20614_oppo" or arg_89_1._choiceParam == "pvz_20619_deck" or arg_89_1._choiceParam == "ptbd_20620_deck" or arg_89_1._choiceParam == "pvz_20625_deck" or arg_89_1._choiceParam == "pvz_20626_oppo" or arg_89_1._choiceParam == "pvz_20627_hand" or arg_89_1._choiceParam == "pvz_20628_board" then
+			local targetCard = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local chVal = targetCard and targetCard._id or 0
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = targetCard,
+				_choice = chVal * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [9] = { chVal } }
+			})
+		elseif arg_89_1._choiceParam == "ft_zeref_20455_sac" then
+			local picks = var_89_0 or {}
+			local pIds = {}
+			for _, c in ipairs(picks) do
+				table.insert(pIds, c._id)
+			end
+			arg_89_2._card._ftZeref20455Ids = pIds
+			local var_choice = (pIds[1] or 0) + (pIds[2] or 0) * BattleData.UseCardId.id_group
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = picks[1] or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [2] = pIds }
+			})
+		elseif arg_89_2._card:isSkillAtIndex(20296, telIdx) then
+			local picks = var_89_0 or {}
+			local pIds = {}
+			for _, c in ipairs(picks) do
+				table.insert(pIds, c._id)
+			end
+			arg_89_2._card._maiHarpieBanishIds = pIds
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+				_choice = arg_89_1._choiceBase or 0,
+				_extra = { [2] = pIds }
+			})
+		elseif arg_89_2._card:isSkillAtIndex(20298, telIdx) then
+			local picks = var_89_0 or {}
+			local pIds = {}
+			for _, c in ipairs(picks) do
+				table.insert(pIds, c._id)
+			end
+			arg_89_2._card._maiHarpieSp2Ids = pIds
+			local var_choice = (pIds[1] or 0) + (pIds[2] or 0) * BattleData.UseCardId.id_group
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = picks[1] or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [2] = pIds }
+			})
+		elseif arg_89_2._card:isSkillAtIndex(20373, telIdx) then
+			local picks = var_89_0 or {}
+			local pIds = {}
+			for _, c in ipairs(picks) do
+				table.insert(pIds, c._id)
+			end
+			arg_89_2._card._law20373Ids = pIds
+			local var_choice = (pIds[1] or 0) + (pIds[2] or 0) * BattleData.UseCardId.id_group
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = picks[1] or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [2] = pIds }
+			})
+		elseif arg_89_2._card:isSkillAtIndex(20307, telIdx) then
+			local picks = var_89_0 or {}
+			local pIds = {}
+			for _, c in ipairs(picks) do
+				table.insert(pIds, c._id)
+			end
+			arg_89_2._card._koku20307Ids = pIds
+			local var_choice = (pIds[1] or 0) + (pIds[2] or 0) * BattleData.UseCardId.id_group
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = picks[1] or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [2] = pIds }
+			})
+		elseif arg_89_2._card:isSkillAtIndex(20278, telIdx) then
+			if arg_89_1._choiceParam == "dsl_uzui_discard" then
+				arg_89_2._card._dslUzuiStage1 = var_89_0 or {}
+				local reqSpells = #(arg_89_2._card._dslUzuiStage1)
+				local stage2Cands = arg_89_0._player._opponent and B.getUzuiOppoSpellCandidates(arg_89_0._player._opponent) or {}
+				if reqSpells > 0 and #stage2Cands >= reqSpells then
+					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, reqSpells, arg_89_1._choiceBase, "dsl_uzui_spells")
+				end
+				arg_89_2._card._dslUzuiStage1 = nil
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = arg_89_1._choiceBase or 0
+				})
+			else
+				local stage1Cards = arg_89_2._card._dslUzuiStage1 or {}
+				local stage2Cards = var_89_0 or {}
+				arg_89_2._card._dslUzuiStage1 = nil
+				local dIds, sIds = {}, {}
+				for _, c in ipairs(stage1Cards) do table.insert(dIds, c._id) end
+				for _, c in ipairs(stage2Cards) do table.insert(sIds, c._id) end
+				arg_89_2._card._dslUzuiChoices = { discards = dIds, spells = sIds }
+				local var_choice = 0
+				if #stage1Cards == 1 then
+					var_choice = (sIds[1] or 0) * BattleData.UseCardId.id_group + (dIds[1] or 0)
+				elseif #stage1Cards >= 2 then
+					local handList = {}
+					for _, hc in ipairs(arg_89_0._player:getBattleCards("H")) do
+						if hc:canChangeToGrave() then table.insert(handList, hc) end
+					end
+					local spellList = arg_89_0._player._opponent and B.getUzuiOppoSpellCandidates(arg_89_0._player._opponent) or {}
+					local function idxOf(tbl, target)
+						for i, v in ipairs(tbl) do if v == target then return i end end
+						return 0
+					end
+					local h1 = idxOf(handList, stage1Cards[1])
+					local h2 = idxOf(handList, stage1Cards[2])
+					local s1 = idxOf(spellList, stage2Cards[1])
+					local s2 = idxOf(spellList, stage2Cards[2])
+					var_choice = 9000000 + h1 + h2 * 30 + s1 * 900 + s2 * 27000
+				end
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = stage2Cards[1] or (arg_89_3 ~= nil and arg_89_3._card or nil),
+					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			end
+		elseif arg_89_2._card:isSkillAtIndex(20291, telIdx) then
+			if arg_89_1._choiceParam == "dsl_gyomei_discard" then
+				arg_89_2._card._telStage1Id = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				local stage2Cands = arg_89_0._player._opponent and B.getGyomeiOppoFieldCandidates(arg_89_0._player._opponent) or {}
+				if arg_89_2._card._telStage1Id > 0 and #stage2Cands > 0 then
+					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "dsl_gyomei_send")
+				end
+				arg_89_2._card._telStage1Id = nil
+			else
+				local s1 = arg_89_2._card._telStage1Id or 0
+				local s2 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				arg_89_2._card._telStage1Id = nil
+				local var_choice = s2 * BattleData.UseCardId.id_group + s1
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or (arg_89_3 ~= nil and arg_89_3._card or nil),
+					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			end
+		elseif arg_89_2._card:isSkillAtIndex(20294, telIdx) then
+			local picks = var_89_0 or {}
+			local candList = B.getBinhMinhRecycleCandidates(arg_89_0._player)
+			local function idxOfCand(tbl, target)
+				for i, v in ipairs(tbl) do
+					if v == target then
+						return i
+					end
+				end
+				return 0
+			end
+			local pIds, idxs = {}, {}
+			for _, c in ipairs(picks) do
+				table.insert(pIds, c._id)
+				table.insert(idxs, idxOfCand(candList, c))
+			end
+			arg_89_2._card._dslBinhMinhPicks = pIds
+			local var_choice = (idxs[1] or 0) + (idxs[2] or 0) * 100 + (idxs[3] or 0) * 10000
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+				_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+			})
+		elseif arg_89_2._card:isSkillAtIndex(20269, telIdx) then
+			if arg_89_1._choiceParam == "dsl_qua_discard" then
+				arg_89_2._card._dslStage1Id = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				local stage2Cands = {}
+				for _, c in ipairs(arg_89_0._player:filterCanChangeToHandCards(arg_89_0._player:getBattleCards("P"))) do
+					if B.isDemonSlayerMonster(c) then
+						table.insert(stage2Cands, c)
+					end
+				end
+				if #stage2Cands > 0 then
+					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "dsl_qua_search")
+				end
+				local s1 = arg_89_2._card._dslStage1Id or 0
+				arg_89_2._card._dslStage1Id = nil
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = s1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			else
+				local s1 = arg_89_2._card._dslStage1Id or 0
+				local s2 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				arg_89_2._card._dslStage1Id = nil
+				local var_choice = s2 * BattleData.UseCardId.id_group + s1
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			end
+		elseif arg_89_2._card:isSkillAtIndex(20258, telIdx) then
+			if arg_89_1._choiceParam == "dsl_shinobu_gy_mon" then
+				arg_89_2._card._dslStage1Id = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				local stage2Cands = {}
+				for _, c in ipairs(arg_89_0._player:filterCanChangeToHandCards(arg_89_0._player:getBattleCards("P"))) do
+					if (c:isMagic() or c:isTrap() or c._type == Data.CardType.magic or c._type == Data.CardType.trap)
+						and (c:isKeyword(310) or (c._info and c._info._keyword == 310)) then
+						table.insert(stage2Cands, c)
+					end
+				end
+				if #stage2Cands > 0 then
+					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "dsl_shinobu_gy_st")
+				end
+				local s1 = arg_89_2._card._dslStage1Id or 0
+				arg_89_2._card._dslStage1Id = nil
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = s1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			else
+				local s1 = arg_89_2._card._dslStage1Id or 0
+				local s2 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				arg_89_2._card._dslStage1Id = nil
+				local var_choice = s2 * BattleData.UseCardId.id_group + s1
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
+				})
+			end
 		end
 	end
 
 	-- Labrynth two-stage choices (20137, 20140, 20148)
 	if arg_89_1._choiceBase then
 		local labIdx = math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)
-		if arg_89_2._card:isSkillAtIndex(20137, labIdx) or arg_89_2._card:isSkillAtIndex(20140, labIdx) or arg_89_2._card:isSkillAtIndex(20148, labIdx) or arg_89_2._card:isSkillAtIndex(20176, labIdx) then
-			if arg_89_1._choiceParam == "lab_discard_hand" or arg_89_1._choiceParam == "lab_banish_grave" or arg_89_1._choiceParam == "lab_oppo_monster" then
+		if arg_89_2._card:isSkillAtIndex(20137, labIdx) or arg_89_2._card:isSkillAtIndex(20140, labIdx) or arg_89_2._card:isSkillAtIndex(20148, labIdx) or arg_89_2._card:isSkillAtIndex(20176, labIdx) or arg_89_2._card:isSkillAtIndex(20216, labIdx) then
+			if arg_89_1._choiceParam == "lab_discard_hand" or arg_89_1._choiceParam == "lab_banish_grave" or arg_89_1._choiceParam == "lab_oppo_monster" or arg_89_1._choiceParam == "lab_20216_self" then
 				arg_89_2._card._labStage1Id = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
 				local stage2Cands = {}
 				if arg_89_2._card:isSkillAtIndex(20137, labIdx) then
@@ -5062,9 +6318,17 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 							table.insert(stage2Cands, c)
 						end
 					end
+				elseif arg_89_2._card:isSkillAtIndex(20216, labIdx) then
+					local oppo = arg_89_0._player._opponent
+					if oppo then
+						for _, c in ipairs(B.mergeTable({ oppo:getBoardCards(), oppo:getBattleCards("C"), oppo:getBattleCards("S") })) do
+							table.insert(stage2Cands, c)
+						end
+					end
 				end
 				if #stage2Cands > 0 then
-					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "lab_stage2")
+					local stage2Param = arg_89_2._card:isSkillAtIndex(20216, labIdx) and "lab_20216_oppo" or "lab_stage2"
+					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, stage2Param)
 				end
 				local s1 = arg_89_2._card._labStage1Id or 0
 				arg_89_2._card._labStage2Id = 0
@@ -5084,7 +6348,7 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
 				})
 			end
-		elseif arg_89_2._card:isSkillAtIndex(20173, labIdx) or arg_89_2._card:isSkillAtIndex(20182, labIdx) or arg_89_2._card:isSkillAtIndex(20189, labIdx) or arg_89_2._card:isSkillAtIndex(20193, labIdx) or arg_89_2._card:isSkillAtIndex(20212, labIdx) or arg_89_2._card:isSkillAtIndex(20210, labIdx) then
+		elseif arg_89_2._card:isSkillAtIndex(20173, labIdx) or arg_89_2._card:isSkillAtIndex(20182, labIdx) or arg_89_2._card:isSkillAtIndex(20189, labIdx) or arg_89_2._card:isSkillAtIndex(20212, labIdx) or arg_89_2._card:isSkillAtIndex(20210, labIdx) then
 			local id1 = (var_89_0 and var_89_0[1]) and var_89_0[1]._id or 0
 			local id2 = (var_89_0 and var_89_0[2]) and var_89_0[2]._id or 0
 			local var_choice = id2 * BattleData.UseCardId.id_group + id1
@@ -5093,7 +6357,7 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 				_target = arg_89_3 ~= nil and arg_89_3._card or nil,
 				_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
 			})
-		elseif arg_89_2._card:isSkillAtIndex(20135, labIdx) or arg_89_2._card:hasSkillFast(20135) or arg_89_2._card:isSkillAtIndex(20143, labIdx) or arg_89_2._card:isSkillAtIndex(20144, labIdx) or arg_89_2._card:isSkillAtIndex(20145, labIdx) or arg_89_2._card:isSkillAtIndex(20146, labIdx) or arg_89_2._card:isSkillAtIndex(20147, labIdx) or arg_89_2._card:isSkillAtIndex(20154, labIdx) or arg_89_2._card:isSkillAtIndex(20155, labIdx) or arg_89_2._card:isSkillAtIndex(20156, labIdx) or arg_89_2._card:isSkillAtIndex(20158, labIdx) or arg_89_2._card:isSkillAtIndex(20164, labIdx) or arg_89_2._card:isSkillAtIndex(20170, labIdx) or arg_89_2._card:isSkillAtIndex(20171, labIdx) or arg_89_2._card:isSkillAtIndex(20175, labIdx) or arg_89_2._card:isSkillAtIndex(20183, labIdx) or arg_89_2._card:isSkillAtIndex(20184, labIdx) or arg_89_2._card:isSkillAtIndex(20190, labIdx) or arg_89_2._card:isSkillAtIndex(20195, labIdx) or arg_89_2._card:isSkillAtIndex(20198, labIdx) or arg_89_2._card:isSkillAtIndex(20207, labIdx) or arg_89_2._card:isSkillAtIndex(20208, labIdx) or arg_89_2._card:isSkillAtIndex(20211, labIdx) or arg_89_2._card:isSkillAtIndex(20215, labIdx) or arg_89_2._card:isSkillAtIndex(20216, labIdx) or arg_89_2._card:isSkillAtIndex(20217, labIdx) or arg_89_2._card:isSkillAtIndex(20218, labIdx) or arg_89_2._card:isSkillAtIndex(20223, labIdx) or arg_89_2._card:isSkillAtIndex(20225, labIdx) or arg_89_2._card:isSkillAtIndex(20120, labIdx) or arg_89_2._card:isSkillAtIndex(20202, labIdx) or arg_89_2._card:isSkillAtIndex(20206, labIdx) or arg_89_2._card:isSkillAtIndex(20210, labIdx) or arg_89_2._card:hasSkillFast(20120) or arg_89_2._card:hasSkillFast(20202) or arg_89_2._card:hasSkillFast(20206) or arg_89_2._card:hasSkillFast(20210) then
+		elseif arg_89_2._card:isSkillAtIndex(20135, labIdx) or arg_89_2._card:hasSkillFast(20135) or arg_89_2._card:isSkillAtIndex(20143, labIdx) or arg_89_2._card:isSkillAtIndex(20144, labIdx) or arg_89_2._card:isSkillAtIndex(20145, labIdx) or arg_89_2._card:isSkillAtIndex(20146, labIdx) or arg_89_2._card:isSkillAtIndex(20147, labIdx) or arg_89_2._card:isSkillAtIndex(20154, labIdx) or arg_89_2._card:isSkillAtIndex(20155, labIdx) or arg_89_2._card:isSkillAtIndex(20156, labIdx) or arg_89_2._card:isSkillAtIndex(20158, labIdx) or arg_89_2._card:isSkillAtIndex(20164, labIdx) or arg_89_2._card:isSkillAtIndex(20170, labIdx) or arg_89_2._card:isSkillAtIndex(20171, labIdx) or arg_89_2._card:isSkillAtIndex(20175, labIdx) or arg_89_2._card:isSkillAtIndex(20183, labIdx) or arg_89_2._card:isSkillAtIndex(20184, labIdx) or arg_89_2._card:isSkillAtIndex(20190, labIdx) or arg_89_2._card:isSkillAtIndex(20195, labIdx) or arg_89_2._card:isSkillAtIndex(20198, labIdx) or arg_89_2._card:isSkillAtIndex(20207, labIdx) or arg_89_2._card:isSkillAtIndex(20208, labIdx) or arg_89_2._card:isSkillAtIndex(20211, labIdx) or arg_89_2._card:isSkillAtIndex(20215, labIdx) or arg_89_2._card:isSkillAtIndex(20217, labIdx) or arg_89_2._card:isSkillAtIndex(20218, labIdx) or arg_89_2._card:isSkillAtIndex(20223, labIdx) or arg_89_2._card:isSkillAtIndex(20225, labIdx) or arg_89_2._card:isSkillAtIndex(20120, labIdx) or arg_89_2._card:isSkillAtIndex(20202, labIdx) or arg_89_2._card:isSkillAtIndex(20206, labIdx) or arg_89_2._card:isSkillAtIndex(20210, labIdx) or arg_89_2._card:hasSkillFast(20120) or arg_89_2._card:hasSkillFast(20202) or arg_89_2._card:hasSkillFast(20206) or arg_89_2._card:hasSkillFast(20210) then
 			var_89_1 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
 			arg_89_2._card._labChosenId = var_89_1
 			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
@@ -5139,7 +6403,7 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 		})
 	end
 
-	if (arg_89_2._card._status ~= BattleData.CardStatus.rare) and (arg_89_2._card:hasSkillFast(14805) or arg_89_2._card:isInfoId(12341) or (arg_89_1._choiceBase and (arg_89_2._card:isSkillAtIndex(14825, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14831, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3))))) then
+	if (arg_89_2._card._status ~= BattleData.CardStatus.rare) and (arg_89_2._card:hasSkillFast(14805) or arg_89_2._card:isInfoId(12341) or (arg_89_1._choiceBase and (arg_89_2._card:isSkillAtIndex(14825, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14831, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(20255, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3))))) then
 		var_89_1 = 0
 		if var_89_0 and #var_89_0 > 0 then
 			var_89_1 = var_89_0[1]._id
@@ -5151,7 +6415,7 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 		})
 	end
 
-	if arg_89_2._card:hasSkillFast(14785) or arg_89_2._card:hasSkillFast(20226) or arg_89_2._card:isInfoId(21174) or (arg_89_1._choiceBase ~= nil and (arg_89_2._card:isSkillAtIndex(14785, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(20226, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)))) then
+	if arg_89_2._card:hasSkillFast(14785) or arg_89_2._card:hasSkillFast(20226) or arg_89_2._card:isInfoId(21174) or arg_89_2._card:hasSkillFast(20270) or (arg_89_1._choiceBase ~= nil and (arg_89_2._card:isSkillAtIndex(14785, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(20226, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(20270, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)))) then
 		var_89_1 = 0
 		if var_89_0 and #var_89_0 > 0 then
 			local id1 = var_89_0[1]._id
@@ -5217,7 +6481,7 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 		})
 	end
 
-	if arg_89_2._card._status == BattleData.CardStatus.board and (arg_89_2._card:isInfoId(40750) or arg_89_2._card:hasSkillFast(14819) or (arg_89_1._choiceBase and arg_89_2._card:isSkillAtIndex(14819, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)))) then
+	if not arg_89_1._choiceParam and arg_89_2._card._status == BattleData.CardStatus.board and (arg_89_2._card:isInfoId(40750) or arg_89_2._card:hasSkillFast(14819) or (arg_89_1._choiceBase and arg_89_2._card:isSkillAtIndex(14819, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)))) then
 		if var_89_0 and #var_89_0 > 0 then
 			var_89_1 = var_89_0[1]._id
 		end
@@ -5230,7 +6494,7 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 		})
 	end
 
-	if arg_89_2._card._status == BattleData.CardStatus.board and (arg_89_2._card:isInfoId(40751) or arg_89_2._card:hasSkillFast(14824) or (arg_89_1._choiceBase and arg_89_2._card:isSkillAtIndex(14824, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)))) then
+	if not arg_89_1._choiceParam and arg_89_2._card._status == BattleData.CardStatus.board and (arg_89_2._card:isInfoId(40751) or arg_89_2._card:hasSkillFast(14824) or (arg_89_1._choiceBase and arg_89_2._card:isSkillAtIndex(14824, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)))) then
 		if var_89_0 and #var_89_0 > 0 then
 			var_89_1 = var_89_0[1]._id
 		end
@@ -5439,7 +6703,8 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 	elseif arg_89_2._card:hasSkills({
 		3456,
 		6691,
-		6692
+		6692,
+		20336
 	}) and arg_89_1._choiceBase == 3 then
 		for iter_89_0 = 1, #var_89_0 do
 			var_89_1 = var_89_1 + 2^(var_89_0[iter_89_0]._pos - 1)
@@ -7600,7 +8865,11 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 			_target = arg_89_3 ~= nil and arg_89_3._card or nil,
 			_choice = var_89_1 * BattleData.ChoiceId.stage_2 + arg_89_1._choiceBase
 		})
-	elseif (arg_89_2._card:isSkillAtIndex(14709, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14703, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14704, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14698, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14634, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14678, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14684, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14685, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14687, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14689, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3))) and arg_89_1._choiceParam == nil then
+	elseif arg_89_2._card:isSkillAtIndex(14709, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) and arg_89_1._choiceParam == nil then
+		var_89_1 = var_89_0[1]._id
+		arg_89_2._card._vl14709Stage1Id = var_89_1
+		return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, B.getVuongLam14709OppoCands(arg_89_0._player), 1, arg_89_1._choiceBase, "vl_14709_oppo")
+	elseif (arg_89_2._card:isSkillAtIndex(14703, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14704, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14698, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14634, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14678, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14684, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14685, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14687, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_89_2._card:isSkillAtIndex(14689, math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3))) and arg_89_1._choiceParam == nil then
 		var_89_1 = var_89_0[1]._id
 
 		return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
@@ -8684,6 +9953,12 @@ end
 
 function var_0_0.cancelChoiceGrave(arg_90_0, arg_90_1, arg_90_2, arg_90_3)
 	arg_90_0._battleUi._choiceGraveDialog = nil
+	if arg_90_2 and arg_90_2._card then
+		arg_90_2._card._sangen20468Stage1Id = nil
+		arg_90_2._card._mc20551Stage1Id = nil
+		arg_90_2._card._vl14709Stage1Id = nil
+		arg_90_2._card._vlpt14723TargetId = nil
+	end
 
 	if arg_90_2._card._status == BattleData.CardStatus.hand then
 		arg_90_0:playAction(arg_90_2, var_0_0.Action.replace_hand_card, 0, 1)
@@ -8732,6 +10007,36 @@ function var_0_0.checkChoiceGrave(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91
 		return #selCards > 0
 	end
 
+	if arg_91_1 and arg_91_1._mode ~= nil and BattleListDialog and BattleListDialog.Mode and BattleListDialog.Mode.sync ~= nil and arg_91_1._mode == BattleListDialog.Mode.sync then
+		local selCards = arg_91_1:getSelectedCards()
+		local syncCard = arg_91_1._choiceParam
+		local triggerCard = arg_91_2 and arg_91_2._card
+		local owner = (triggerCard and triggerCard._owner) or (syncCard and syncCard._owner) or arg_91_0._player
+		if not syncCard or not owner then
+			return false
+		end
+		if arg_91_1._choiceBase ~= nil and triggerCard then
+			local sIdx = math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)
+			if triggerCard:isSkillAtIndex(2611, sIdx) then
+				if #selCards ~= 2 or (selCards[1] ~= triggerCard and selCards[2] ~= triggerCard) then
+					return false
+				end
+				return owner:isValidSyncComponents(syncCard, selCards, true, false, triggerCard)
+			elseif triggerCard:hasSkills({
+				2437,
+				2560,
+				2781,
+				3940,
+				6349,
+				9453,
+				9462
+			}) then
+				return owner:isValidSyncComponents(syncCard, selCards, true, false, triggerCard)
+			end
+		end
+		return owner:isValidSyncComponents(syncCard, selCards, true, false, nil)
+	end
+
 	-- Labrynth and Custom card skills target validation
 	local dbCard = (arg_91_2 and (arg_91_2._card or arg_91_2)) or (arg_91_1 and (arg_91_1._card or (arg_91_1._choiceCard and (arg_91_1._choiceCard._card or arg_91_1._choiceCard)) or (arg_91_1._choiceParam and (arg_91_1._choiceParam._card or arg_91_1._choiceParam))))
 	local cInfoId = dbCard and (dbCard._infoId or (dbCard._info and dbCard._info._id))
@@ -8740,6 +10045,33 @@ function var_0_0.checkChoiceGrave(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91
 		for _, sk in ipairs(dbCard._skills) do
 			if sk and sk._id and sk._id >= 20000 then hasCustomSkill = true; break end
 		end
+	end
+	local sBasePre = arg_91_1 and arg_91_1._choiceBase and math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3) or nil
+	if (dbCard and sBasePre and dbCard:isSkillAtIndex(20270, sBasePre)) or (arg_91_1 and arg_91_1._choiceParam == "dsl_qua_gy") then
+		return var_91_0 == 2
+	end
+	if arg_91_1 and arg_91_1._choiceParam == "dsl_uzui_discard" then
+		return var_91_0 >= 1 and var_91_0 <= (arg_91_4 or 2)
+	elseif arg_91_1 and arg_91_1._choiceParam == "dsl_uzui_spells" then
+		return var_91_0 == (arg_91_4 or 1)
+	elseif arg_91_1 and arg_91_1._choiceParam == "mai_harpie_banish5" then
+		return var_91_0 == 5
+	elseif arg_91_1 and arg_91_1._choiceParam == "mai_harpie_spell" then
+		return var_91_0 == 1
+	elseif arg_91_1 and (arg_91_1._choiceParam == "mai_harpie_sp2" or arg_91_1._choiceParam == "op_20373_gy" or arg_91_1._choiceParam == "sangen_20475_gy" or arg_91_1._choiceParam == "tenpai_20495_oppogy" or arg_91_1._choiceParam == "tenpai_20499_oppo" or arg_91_1._choiceParam == "tn_20509_st" or arg_91_1._choiceParam == "mc_20544_oppo") then
+		return var_91_0 >= 1 and var_91_0 <= (arg_91_4 or 2)
+	elseif arg_91_1 and (arg_91_1._choiceParam == "mc_20553_deck" or arg_91_1._choiceParam == "pvz_20588_oppo") then
+		return var_91_0 == (arg_91_4 or 2)
+	elseif arg_91_1 and arg_91_1._choiceParam == "op_20629_ss" then
+		return var_91_0 >= 1 and var_91_0 <= (arg_91_4 or 3)
+	elseif arg_91_1 and arg_91_1._choiceParam == "ft_zeref_20455_sac" then
+		return var_91_0 == 3
+	elseif arg_91_1 and arg_91_1._choiceParam == "tn_20530_traps" then
+		return var_91_0 == 2 and B and B.isValidLyNguyen20530Selection and B.isValidLyNguyen20530Selection(arg_91_1:getSelectedCards())
+	elseif arg_91_1 and (arg_91_1._choiceParam == "ft_minerva_hand" or arg_91_1._choiceParam == "ft_minerva_yakuma" or arg_91_1._choiceParam == "shin_20317_discard" or arg_91_1._choiceParam == "shin_20319_banish_extra" or arg_91_1._choiceParam == "op_20321_gy" or arg_91_1._choiceParam == "op_20328_extra" or arg_91_1._choiceParam == "op_20329_banish" or arg_91_1._choiceParam == "op_20332_destroy" or arg_91_1._choiceParam == "op_20333_sabo" or arg_91_1._choiceParam == "op_20335_luffy" or arg_91_1._choiceParam == "op_20338_destroy" or arg_91_1._choiceParam == "op_20339_sac" or arg_91_1._choiceParam == "op_20341_destroy" or arg_91_1._choiceParam == "op_20342_sac" or arg_91_1._choiceParam == "op_20344_destroy" or arg_91_1._choiceParam == "op_20349_negate" or arg_91_1._choiceParam == "op_20371_discard" or arg_91_1._choiceParam == "db_20364_sac" or arg_91_1._choiceParam == "db_20365_sac" or arg_91_1._choiceParam == "db_20366_sac" or arg_91_1._choiceParam == "db_20367_sac" or arg_91_1._choiceParam == "ft_20421_board" or arg_91_1._choiceParam == "ft_20421_hand_gy" or arg_91_1._choiceParam == "ft_20422_spell" or arg_91_1._choiceParam == "ft_20423_ss" or arg_91_1._choiceParam == "ft_20424_sac" or arg_91_1._choiceParam == "ft_20424_deck" or arg_91_1._choiceParam == "ft_20425_gy" or arg_91_1._choiceParam == "ft_20426_t1" or arg_91_1._choiceParam == "ft_20426_t2" or arg_91_1._choiceParam == "ft_happy_20435" or arg_91_1._choiceParam == "ft_sorano_20436_oppo" or arg_91_1._choiceParam == "ft_sorano_20436_hand" or arg_91_1._choiceParam == "ft_sorano_20438" or arg_91_1._choiceParam == "ft_sorano_20439" or arg_91_1._choiceParam == "ft_virgo_20442" or arg_91_1._choiceParam == "ft_20445_sac" or arg_91_1._choiceParam == "ft_20445_destroy" or arg_91_1._choiceParam == "ft_irene_20458_sac" or arg_91_1._choiceParam == "sangen_20461_deck" or arg_91_1._choiceParam == "sangen_20463_gy" or arg_91_1._choiceParam == "sangen_20464_deck" or arg_91_1._choiceParam == "sangen_20465_hand" or arg_91_1._choiceParam == "sangen_20466_gy" or arg_91_1._choiceParam == "sangen_20468_search" or arg_91_1._choiceParam == "sangen_20468_discard" or arg_91_1._choiceParam == "sangen_20469_hand" or arg_91_1._choiceParam == "sangen_20470_oppo" or arg_91_1._choiceParam == "sangen_20473_gl" or arg_91_1._choiceParam == "sangen_20474_hand" or arg_91_1._choiceParam == "tenpai_20477_deck" or arg_91_1._choiceParam == "tenpai_20480_gl" or arg_91_1._choiceParam == "tenpai_20482_deck" or arg_91_1._choiceParam == "tenpai_20486_deck" or arg_91_1._choiceParam == "tenpai_20487_oppo" or arg_91_1._choiceParam == "tenpai_20489_gl" or arg_91_1._choiceParam == "tenpai_20490_oppogy" or arg_91_1._choiceParam == "tenpai_20491_oppo" or arg_91_1._choiceParam == "tenpai_20494_oppo" or arg_91_1._choiceParam == "tenpai_20498_deck" or arg_91_1._choiceParam == "tenpai_20498_oppo" or arg_91_1._choiceParam == "tn_20500_sac" or arg_91_1._choiceParam == "tn_20501_oppo" or arg_91_1._choiceParam == "tn_20502_gy" or arg_91_1._choiceParam == "tn_20508_hand" or arg_91_1._choiceParam == "tn_20512_hand" or arg_91_1._choiceParam == "tn_20513_board" or arg_91_1._choiceParam == "tn_20514_deck" or arg_91_1._choiceParam == "tn_20515_board" or arg_91_1._choiceParam == "tn_20524_trap" or arg_91_1._choiceParam == "tn_20529_banish" or arg_91_1._choiceParam == "ft_zeref_20541_oppo" or arg_91_1._choiceParam == "mc_20543_deck" or arg_91_1._choiceParam == "mc_20549_sac" or arg_91_1._choiceParam == "mc_20551_discard" or arg_91_1._choiceParam == "mc_20551_spell" or arg_91_1._choiceParam == "mc_20552_sac" or arg_91_1._choiceParam == "mc_20556_sac" or arg_91_1._choiceParam == "mc_20559_spell" or arg_91_1._choiceParam == "mc_20560_deck" or arg_91_1._choiceParam == "mc_20562_deck" or arg_91_1._choiceParam == "mc_20563_deck" or arg_91_1._choiceParam == "mc_20565_deck" or arg_91_1._choiceParam == "mc_20566_oppo" or arg_91_1._choiceParam == "lab_20216_self" or arg_91_1._choiceParam == "lab_20216_oppo" or arg_91_1._choiceParam == "pvz_20241_deck" or arg_91_1._choiceParam == "pvz_20571_oppo" or arg_91_1._choiceParam == "pvz_20578_oppo" or arg_91_1._choiceParam == "pvz_20579_sun" or arg_91_1._choiceParam == "pvz_20589_gy" or arg_91_1._choiceParam == "pvz_20598_deck" or arg_91_1._choiceParam == "pvz_20599_deck" or arg_91_1._choiceParam == "pvz_20603_board" or arg_91_1._choiceParam == "pvz_20611_oppo" or arg_91_1._choiceParam == "pvz_20614_oppo" or arg_91_1._choiceParam == "pvz_20619_deck" or arg_91_1._choiceParam == "ptbd_20620_deck" or arg_91_1._choiceParam == "pvz_20625_deck" or arg_91_1._choiceParam == "pvz_20626_oppo" or arg_91_1._choiceParam == "pvz_20627_hand" or arg_91_1._choiceParam == "pvz_20628_board") then
+		return var_91_0 == 1
+	elseif dbCard and dbCard:hasSkillFast(20336) and arg_91_1._choiceBase == 3 then
+		return var_91_0 == 3
 	end
 	if (cInfoId and ((cInfoId >= 30598 and cInfoId <= 30605) or (cInfoId >= 21172 and cInfoId <= 21175) or (cInfoId >= 12371 and cInfoId <= 12383))) or hasCustomSkill then
 		local reqCount = arg_91_4 or 1
@@ -8752,8 +10084,8 @@ function var_0_0.checkChoiceGrave(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91
 	if dbCard then
 		local sBase = arg_91_1._choiceBase and math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)
 		-- 1 card target skills
-		if (sBase and (dbCard:isSkillAtIndex(20120, sBase) or dbCard:isSkillAtIndex(20195, sBase) or dbCard:isSkillAtIndex(20198, sBase) or dbCard:isSkillAtIndex(20200, sBase) or dbCard:isSkillAtIndex(20202, sBase) or dbCard:isSkillAtIndex(20206, sBase) or dbCard:isSkillAtIndex(20207, sBase) or dbCard:isSkillAtIndex(20208, sBase) or dbCard:isSkillAtIndex(20211, sBase) or dbCard:isSkillAtIndex(20215, sBase) or dbCard:isSkillAtIndex(20216, sBase) or dbCard:isSkillAtIndex(20217, sBase) or dbCard:isSkillAtIndex(20218, sBase) or dbCard:isSkillAtIndex(20223, sBase) or dbCard:isSkillAtIndex(20225, sBase) or dbCard:isSkillAtIndex(20108, sBase)))
-			or dbCard:hasSkillFast(20120) or dbCard:hasSkillFast(20195) or dbCard:hasSkillFast(20198) or dbCard:hasSkillFast(20200) or dbCard:hasSkillFast(20202) or dbCard:hasSkillFast(20206) or dbCard:hasSkillFast(20207) or dbCard:hasSkillFast(20208) or dbCard:hasSkillFast(20211) or dbCard:hasSkillFast(20215) or dbCard:hasSkillFast(20216) or dbCard:hasSkillFast(20217) or dbCard:hasSkillFast(20218) or dbCard:hasSkillFast(20223) or dbCard:hasSkillFast(20225) or dbCard:hasSkillFast(20108) then
+		if (sBase and (dbCard:isSkillAtIndex(20120, sBase) or dbCard:isSkillAtIndex(20195, sBase) or dbCard:isSkillAtIndex(20198, sBase) or dbCard:isSkillAtIndex(20200, sBase) or dbCard:isSkillAtIndex(20202, sBase) or dbCard:isSkillAtIndex(20206, sBase) or dbCard:isSkillAtIndex(20207, sBase) or dbCard:isSkillAtIndex(20208, sBase) or dbCard:isSkillAtIndex(20211, sBase) or dbCard:isSkillAtIndex(20215, sBase) or dbCard:isSkillAtIndex(20216, sBase) or dbCard:isSkillAtIndex(20217, sBase) or dbCard:isSkillAtIndex(20218, sBase) or dbCard:isSkillAtIndex(20223, sBase) or dbCard:isSkillAtIndex(20225, sBase) or dbCard:isSkillAtIndex(20255, sBase) or dbCard:isSkillAtIndex(20257, sBase) or dbCard:isSkillAtIndex(20258, sBase) or dbCard:isSkillAtIndex(20259, sBase) or dbCard:isSkillAtIndex(20260, sBase) or dbCard:isSkillAtIndex(20108, sBase)))
+			or dbCard:hasSkillFast(20120) or dbCard:hasSkillFast(20195) or dbCard:hasSkillFast(20198) or dbCard:hasSkillFast(20200) or dbCard:hasSkillFast(20202) or dbCard:hasSkillFast(20206) or dbCard:hasSkillFast(20207) or dbCard:hasSkillFast(20208) or dbCard:hasSkillFast(20211) or dbCard:hasSkillFast(20215) or dbCard:hasSkillFast(20216) or dbCard:hasSkillFast(20217) or dbCard:hasSkillFast(20218) or dbCard:hasSkillFast(20223) or dbCard:hasSkillFast(20225) or dbCard:hasSkillFast(20255) or dbCard:hasSkillFast(20257) or dbCard:hasSkillFast(20258) or dbCard:hasSkillFast(20259) or dbCard:hasSkillFast(20260) or dbCard:hasSkillFast(20108) then
 			return var_91_0 == 1
 		end
 		-- Up to 2 cards target skills
@@ -8800,10 +10132,7 @@ function var_0_0.checkChoiceGrave(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91
 			if dbCard:isSkillAtIndex(20113, sBase) or dbCard:isSkillAtIndex(20173, sBase) or dbCard:isSkillAtIndex(20182, sBase) or dbCard:isSkillAtIndex(20189, sBase) then
 				return var_91_0 > 0 and var_91_0 <= (arg_91_4 or 2)
 			end
-			if dbCard:isSkillAtIndex(20193, sBase) or dbCard:isSkillAtIndex(20212, sBase) then
-				return var_91_0 == 2
-			end
-			if dbCard:isSkillAtIndex(20193, sBase) then
+			if dbCard:isSkillAtIndex(20212, sBase) then
 				return var_91_0 == 2
 			end
 			if dbCard:isSkillAtIndex(20137, sBase) or dbCard:isSkillAtIndex(20140, sBase) or dbCard:isSkillAtIndex(20143, sBase) or dbCard:isSkillAtIndex(20144, sBase) or dbCard:isSkillAtIndex(20145, sBase) or dbCard:isSkillAtIndex(20146, sBase) or dbCard:isSkillAtIndex(20147, sBase) or dbCard:isSkillAtIndex(20148, sBase) or dbCard:isSkillAtIndex(20154, sBase) or dbCard:isSkillAtIndex(20155, sBase) or dbCard:isSkillAtIndex(20156, sBase) or dbCard:isSkillAtIndex(20158, sBase) or dbCard:isSkillAtIndex(20164, sBase) or dbCard:isSkillAtIndex(20170, sBase) or dbCard:isSkillAtIndex(20171, sBase) or dbCard:isSkillAtIndex(20175, sBase) or dbCard:isSkillAtIndex(20176, sBase) or dbCard:isSkillAtIndex(20183, sBase) or dbCard:isSkillAtIndex(20184, sBase) or dbCard:isSkillAtIndex(20190, sBase) or dbCard:isSkillAtIndex(20223, sBase) then
@@ -9399,11 +10728,13 @@ function var_0_0.checkChoiceGrave(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91
 		7579,
 		7622,
 		7631,
+		20102,
+		20104,
 		7731,
 		14733,
 		14743,
 		7753
-	}) and (not arg_91_2._card:isSkillAtIndex(7733, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) and not arg_91_2._card:isSkillAtIndex(14735, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3))) or arg_91_2._card:isSkillAtIndex(3705, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(3850, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(2324, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5430, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5431, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5452, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5470, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5485, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5544, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5549, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7673, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7674, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7732, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14734, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7785, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7831, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(9796, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(9868, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13119, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13259, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13264, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13292, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13348, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13718, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13850, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13920, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13989, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14390, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14487, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14519, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14541, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14555, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14753, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) then
+	}) and (not arg_91_2._card:isSkillAtIndex(7733, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) and not arg_91_2._card:isSkillAtIndex(14735, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3))) or arg_91_2._card:isSkillAtIndex(3705, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(3850, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(2324, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5430, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5431, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5452, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5470, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5485, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5544, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(5549, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7673, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7674, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7732, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14734, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7785, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(7831, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(9796, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(9868, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13119, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13259, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13264, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13292, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13348, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13718, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13850, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13920, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(13989, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14390, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14487, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14519, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14541, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14555, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(14753, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(20102, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(20104, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card._infoId == 21169 or arg_91_2._card._infoId == 21170 then
 		local var_91_29 = (arg_91_2._card:isSkillAtIndex(3705, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(3850, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3)) or arg_91_2._card:isSkillAtIndex(2324, math.floor(arg_91_1._choiceBase / BattleData.ChoiceId.stage_3))) and arg_91_2._card or nil
 
 		local selCards = arg_91_1:getSelectedCards()
@@ -9699,6 +11030,8 @@ function var_0_0.showChoiceSacrifice(arg_92_0, arg_92_1, arg_92_2, arg_92_3, arg
 		var_92_4 = B.sortCardsByBoardPos(B.filterCanSacrificeCards(var_92_3:getBoardCards(), var_92_0))
 	elseif arg_92_3 % BattleData.ChoiceId.stage_size_1 == 7 then
 		var_92_4 = B.sortCardsByBoardPos(B.filterCanSacrificeCards(var_92_3:getBoardCards(), var_92_0, true))
+	elseif var_92_0:isInfoId(12440) or var_92_0._infoId == 12440 or var_92_0:hasSkillFast(20585) then
+		var_92_4 = B.filterCanSacrificeCards(B.sortCardsByBoardPos(B.filterCanActionCards(var_92_3:getBoardCards())), var_92_0)
 	elseif arg_92_0._player._mark14429 and (var_92_0._maxAtk == 2800 or var_92_0._maxAtk == 2400) and var_92_0._maxHp == 1000 then
 		var_92_4 = B.filterCanSacrificeCards(B.mergeTable({
 			B.sortCardsByBoardPos(var_92_3._opponent:getBoardCards()),
@@ -9875,13 +11208,6 @@ end
 function var_0_0.showChoiceSkill(arg_96_0, arg_96_1, arg_96_2, arg_96_3, arg_96_4)
 	local var_96_0 = arg_96_1._card
 
-	if var_96_0:hasSkillFast(14724) or var_96_0:hasSkillFast(14723) then
-		local turnId = (arg_96_0._player._round or 0) * 1000 + (arg_96_0._player._round or 0)
-		if var_96_0._vlptUsedTurn == turnId then
-			return
-		end
-	end
-
 	if var_96_0:hasSkillFast(14721) then
 		local turnId = (arg_96_0._player._round or 0) * 1000 + (arg_96_0._player._round or 0)
 		if var_96_0._tsDiscardTurn == turnId or (var_96_0:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) <= 0 then
@@ -9905,6 +11231,12 @@ function var_0_0.showChoiceSkill(arg_96_0, arg_96_1, arg_96_2, arg_96_3, arg_96_
 		local var_96_1, var_96_2 = var_96_0:hasChoiceSkill()
 
 		if not var_96_1 or not B.isSkillChoiceSkill(var_96_2) then
+			if (var_96_0:isInfoId(12328) or var_96_0:hasSkillFast(14723)) and var_96_0._status == BattleData.CardStatus.hand and arg_96_2 == nil and B and B.getVuongLamPT14723OppoCands then
+				local oppCands = B.getVuongLamPT14723OppoCands(arg_96_0._player)
+				if #oppCands > 0 then
+					return arg_96_0:showChoiceGrave(arg_96_1, arg_96_2, oppCands, 1, arg_96_4, "tn_14723_enter")
+				end
+			end
 			return arg_96_0:sendEvent(var_0_0.EventType.send_use_card, {
 				_card = arg_96_1._card,
 				_target = arg_96_2 ~= nil and arg_96_2._card or nil,
@@ -10095,29 +11427,16 @@ function var_0_0.onChoiceSkill(arg_98_0, arg_98_1, arg_98_2)
 			local tnHand = B.sortCardsByBoardPos(var_98_5._owner:getBattleCardsBy14735())
 			return arg_98_0:showChoiceGrave(var_98_1, var_98_2, tnHand, 1, 3 * BattleData.ChoiceId.stage_3)
 		end
-	elseif (var_98_4 ~= nil and var_98_4._id == 14724) or (var_98_5._skills[2] ~= nil and var_98_5._skills[2]._id == 14724) then
-		if var_98_0 == 1 then
-			local oppo_monsters = B.sortCardsByBoardPos(var_98_5._owner._opponent:getBoardCards())
-			if #oppo_monsters > 0 then
-				return arg_98_0:showChoiceGrave(var_98_1, var_98_2, oppo_monsters, 1, var_98_0 * BattleData.ChoiceId.stage_3 + var_98_3)
-			else
-				arg_98_0:sendEvent(var_0_0.EventType.send_use_card, {
-					_card = var_98_1._card,
-					_target = var_98_2 ~= nil and var_98_2._card or nil,
-					_choice = var_98_0 * BattleData.ChoiceId.stage_3 + var_98_3
-				})
-			end
-		elseif var_98_0 == 2 then
-			local grave_monsters = B.filterCanSpecialSummonCards(var_98_5._owner:getBattleCards("G"))
-			if #grave_monsters > 0 and #var_98_5._owner:getBoardCards() < Data.MAX_CARD_COUNT_ON_BOARD then
-				return arg_98_0:showChoiceGrave(var_98_1, var_98_2, grave_monsters, 1, var_98_0 * BattleData.ChoiceId.stage_3 + var_98_3)
-			else
-				arg_98_0:sendEvent(var_0_0.EventType.send_use_card, {
-					_card = var_98_1._card,
-					_target = var_98_2 ~= nil and var_98_2._card or nil,
-					_choice = var_98_0 * BattleData.ChoiceId.stage_3 + var_98_3
-				})
-			end
+	elseif var_98_4 ~= nil and var_98_4._id == 14724 then
+		local grave_monsters = B.filterCanSpecialSummonCards(var_98_5._owner:getBattleCards("G"))
+		if #grave_monsters > 0 and #var_98_5._owner:getBoardCards() < Data.MAX_CARD_COUNT_ON_BOARD then
+			return arg_98_0:showChoiceGrave(var_98_1, var_98_2, grave_monsters, 1, var_98_0 * BattleData.ChoiceId.stage_3 + var_98_3)
+		else
+			arg_98_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = var_98_1._card,
+				_target = var_98_2 ~= nil and var_98_2._card or nil,
+				_choice = var_98_0 * BattleData.ChoiceId.stage_3 + var_98_3
+			})
 		end
 	elseif var_98_5._skills[1] ~= nil and var_98_5._skills[1]._id == 3108 and var_98_0 == 2 then
 		return arg_98_0:showChoiceGrave(var_98_1, var_98_2, var_98_5._owner:getBoardCards(), 2, var_98_0 * BattleData.ChoiceId.stage_3 + var_98_3)

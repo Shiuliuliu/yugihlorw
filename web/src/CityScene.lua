@@ -20,15 +20,15 @@ local var_0_7 = {
 	Data.FixityId.skin_shop
 }
 local var_0_8 = {
-	"city_btn_depot",
-	"city_btn_union",
-	"city_btn_troop",
-	"city_btn_tavern",
+	"res/new/boxmagic.png",
+	"res/new/guild.png",
+	"res/new/deck.png",
+	"res/new/shop.png",
 	{
-		_bones = "juedou",
-		_size = cc.size(180, 180)
+		_img = "res/new/pvp.png",
+		_size = cc.size(218, 193)
 	},
-	"city_btn_skin"
+	"res/new/fashion.png"
 }
 local var_0_9 = {
 	cc.p(1178, ClientView.SCR_CH + 28 - 90),
@@ -96,24 +96,18 @@ function var_0_0.initButtons(arg_4_0)
 
 	for iter_4_0 = 1, #var_0_7 do
 		local var_4_0 = var_0_8[iter_4_0]
-		local var_4_1
+		local btnImg = type(var_4_0) == "string" and var_4_0 or var_4_0._img
+		local targetSize = type(var_4_0) == "table" and var_4_0._size or cc.size(156, 138)
+		local var_4_1 = ClientView.createShaderButton(btnImg, function(arg_5_0)
+			arg_4_0:onButton(var_0_7[iter_4_0])
+		end)
 
-		if type(var_4_0) == "string" then
-			var_4_1 = ClientView.createShaderButton(var_4_0, function(arg_5_0)
-				arg_4_0:onButton(var_0_7[iter_4_0])
-			end)
-		else
-			var_4_1 = ClientView.createShaderButton(nil, function(arg_6_0)
-				arg_4_0:onButton(var_0_7[iter_4_0])
-			end)
-
-			var_4_1:setContentSize(var_4_0._size)
-
-			local var_4_2 = DragonBones.create(var_4_0._bones)
-
-			var_4_2:setScale(0.9)
-			lc.addChildToCenter(var_4_1, var_4_2)
-			var_4_2:gotoAndPlay("effect")
+		if var_4_1.ignoreContentAdaptWithSize then
+			var_4_1:ignoreContentAdaptWithSize(false)
+		end
+		var_4_1:setContentSize(targetSize)
+		if var_4_1.setPressedShader and ClientView.SHADER_PRESS then
+			var_4_1:setPressedShader(ClientView.SHADER_PRESS)
 		end
 
 		lc.addChildToPos(arg_4_0._bg, var_4_1, var_0_9[iter_4_0], 1, iter_4_0)

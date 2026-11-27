@@ -1,7 +1,7 @@
 local var_0_0 = class("CardInfoWidget", lc.ExtendUIWidget)
 local var_0_1 = require("CardInfoPanel")
 local var_0_2 = 12
-local var_0_3 = 6
+local var_0_3 = 12
 local var_0_4 = 255
 local var_0_5 = 128
 local var_0_6 = ClientView.COLOR_TEXT_GREEN_DARK
@@ -93,7 +93,7 @@ end
 
 function var_0_0.createItemBegin(arg_4_0, arg_4_1)
 	local var_4_0 = 12
-	local var_4_1 = lc.w(arg_4_0._list) - 20
+	local var_4_1 = lc.w(arg_4_0._list) - 10
 	local var_4_2 = ccui.Widget:create()
 
 	var_4_2:setContentSize(var_4_1, 0)
@@ -120,7 +120,7 @@ function var_0_0.createItemBegin(arg_4_0, arg_4_1)
 	end
 
 	if arg_4_1 then
-		local var_4_3 = ClientView.addDecoratedLabel(var_4_2, arg_4_1, cc.p(var_4_1 / 2 - 20, 0), var_0_2)
+		local var_4_3 = ClientView.addDecoratedLabel(var_4_2, arg_4_1, cc.p(var_4_1 / 2 - 12, 0), var_0_2)
 
 		var_4_2._title = var_4_3
 		var_4_0 = var_4_0 + lc.h(var_4_3) + 4
@@ -165,7 +165,7 @@ function var_0_0.createCategory(arg_8_0)
 		end
 	end
 
-	local var_8_7 = var_8_0:createText(Str(STR.CARD_CATEGORY_BEGIN + var_8_4._category) .. " - " .. var_8_6, ClientView.COLOR_TEXT_LIGHT, var_8_2 - 10)
+	local var_8_7 = var_8_0:createText(Str(STR.CARD_CATEGORY_BEGIN + var_8_4._category) .. " - " .. var_8_6, ClientView.COLOR_TEXT_LIGHT, var_8_2 - 24)
 
 	lc.addChildToPos(var_8_0, var_8_7, cc.p(var_8_2 / 2, var_8_3))
 
@@ -201,10 +201,24 @@ function var_0_0.createKeyword(arg_9_0)
 		kwStr = "shin"
 	elseif var_9_4._keyword == 308 then
 		kwStr = "Labrynth"
+	elseif var_9_4._keyword == 309 then
+		kwStr = "pvz"
+	elseif var_9_4._keyword == 310 then
+		kwStr = "Demon slayer"
+	elseif var_9_4._keyword == 311 then
+		kwStr = "one piece"
+	elseif var_9_4._keyword == 312 then
+		kwStr = "Fairy Tail"
+	elseif var_9_4._keyword == 313 then
+		kwStr = "Sangen"
+	elseif var_9_4._keyword == 314 then
+		kwStr = "Tenpai Dragon"
+	elseif var_9_4._keyword == 315 then
+		kwStr = "bồ cào vườn"
 	else
 		kwStr = Str(STR.CARD_KEYWORD_BEGIN + var_9_4._keyword)
 	end
-	local var_9_5 = var_9_0:createText(kwStr, ClientView.COLOR_TEXT_LIGHT, var_9_2 - 10)
+	local var_9_5 = var_9_0:createText(kwStr, ClientView.COLOR_TEXT_LIGHT, var_9_2 - 24)
 
 	lc.addChildToPos(var_9_0, var_9_5, cc.p(var_9_2 / 2, var_9_3))
 
@@ -222,7 +236,7 @@ function var_0_0.createDesc(arg_10_0)
 	end
 
 	local var_10_0, var_10_1, var_10_2, var_10_3 = arg_10_0:createItemBegin(Str(STR.MEMOIR))
-	local var_10_5 = var_10_0:createRichText(descStr, ClientView.COLOR_TEXT_LIGHT, var_10_2 - 10)
+	local var_10_5 = var_10_0:createRichText(descStr, ClientView.COLOR_TEXT_LIGHT, var_10_2 - 24)
 
 	lc.addChildToPos(var_10_0, var_10_5, cc.p(var_0_3, var_10_3))
 
@@ -232,7 +246,7 @@ end
 function var_0_0.createGuide(arg_11_0)
 	local var_11_0, var_11_1, var_11_2, var_11_3 = arg_11_0:createItemBegin()
 	local var_11_4 = Data.getInfo(var_11_1)
-	local var_11_5 = var_11_0:createRichText(Str(var_11_4._guideSid, true), ClientView.COLOR_TEXT_LIGHT, var_11_2 - 10)
+	local var_11_5 = var_11_0:createRichText(Str(var_11_4._guideSid, true), ClientView.COLOR_TEXT_LIGHT, var_11_2 - 24)
 
 	lc.addChildToPos(var_11_0, var_11_5, cc.p(var_0_3, var_11_3))
 
@@ -242,7 +256,7 @@ end
 function var_0_0.createUseLimit(arg_12_0)
 	local var_12_0, var_12_1, var_12_2, var_12_3 = arg_12_0:createItemBegin(Str(STR.USE_LIMITED))
 	local var_12_4 = Data.getInfo(var_12_1)
-	local var_12_5 = var_12_0:createText(string.format(Str(STR.USE_LIMIT_DESC), var_12_4._maxCount), ClientView.COLOR_TEXT_LIGHT, var_12_2 - 10)
+	local var_12_5 = var_12_0:createText(string.format(Str(STR.USE_LIMIT_DESC), var_12_4._maxCount), ClientView.COLOR_TEXT_LIGHT, var_12_2 - 24)
 
 	lc.addChildToPos(var_12_0, var_12_5, cc.p(var_12_2 / 2, var_12_3))
 
@@ -447,7 +461,7 @@ function var_0_0.createSkill(arg_13_0)
 		end
 
 		local var_13_39 = var_13_0:createText(var_13_31)
-		local availW = var_13_2 - 10 - lc.w(var_13_33) - var_13_13
+		local availW = var_13_2 - 24 - lc.w(var_13_33) - var_13_13
 		local var_13_40
 		if string.find(var_13_32, "|") then
 			var_13_40 = var_13_0:createRichText(var_13_32, nil, availW)
@@ -466,7 +480,7 @@ function var_0_0.createSkill(arg_13_0)
 		var_13_42:setContentSize(var_13_2, var_13_41)
 		ClientView.addSkillTapHandler(var_13_42, iter_13_5._skillInfo._id, iter_13_5._skillLevel)
 		lc.addChildToPos(var_13_0, var_13_42, cc.p(var_13_2 / 2, var_13_3))
-		lc.addChildToPos(var_13_42, var_13_33, cc.p(lc.w(var_13_33) / 2, lc.h(var_13_42) - lc.h(var_13_33) / 2))
+		lc.addChildToPos(var_13_42, var_13_33, cc.p(12 + lc.w(var_13_33) / 2, lc.h(var_13_42) - lc.h(var_13_33) / 2))
 		lc.addChildToPos(var_13_42, var_13_39, cc.p(lc.right(var_13_33) + lc.w(var_13_39) / 2 + var_13_13, lc.top(var_13_33) - lc.h(var_13_39) / 2))
 		lc.addChildToPos(var_13_42, var_13_40, cc.p(lc.left(var_13_39) + lc.w(var_13_40) / 2, lc.bottom(var_13_39) - lc.h(var_13_40) / 2 - var_13_12))
 

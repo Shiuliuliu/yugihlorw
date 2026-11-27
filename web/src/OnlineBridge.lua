@@ -30,22 +30,23 @@ function OnlineBridge.buildLoginData(acc, cards, decks, cur_levels, checkins, ef
 	end
 
 	-- Build troops and deck marks (custom names) from decks with aggregated card counts
+	local max_troop_slots = (Data and Data.MAX_SAVED_TROOP_COUNT) or 20
 	local troops_list = {}
 	local deck_marks = {}
-	for i = 1, 10 do
+	for i = 1, max_troop_slots do
 		troops_list[i] = pbMock({ troop_item = {} })
 		deck_marks[i] = (lc.UserDefault and lc.UserDefault:getStringForKey("troop_remark_" .. i, "")) or ""
 	end
 	for _, d in ipairs(decks or {}) do
 		local slot = tonumber(d.deck_slot) or 1
-		if slot >= 1 and slot <= 10 then
+		if slot >= 1 and slot <= max_troop_slots then
 			if d.deck_name and d.deck_name ~= "" and d.deck_name ~= "Deck" then
 				deck_marks[slot] = d.deck_name
 				if lc.UserDefault and lc.UserDefault.setStringForKey then
 					lc.UserDefault:setStringForKey("troop_remark_" .. slot, d.deck_name)
 				end
 			end
-			local BANNED_DECK_CARDS = { [40657] = true, [40693] = true, [40694] = true }
+			local BANNED_DECK_CARDS = { [40693] = true, [40694] = true }
 			local counts, order = {}, {}
 			for _, cid in ipairs(d.cards or {}) do
 				cid = tonumber(cid)
@@ -89,17 +90,34 @@ function OnlineBridge.buildLoginData(acc, cards, decks, cur_levels, checkins, ef
 	local char_gold_c = tonumber(acc.gold_cup) or 0
 	local char_silver_c = tonumber(acc.silver_cup) or 0
 	local char_bronze_c = tonumber(acc.bronze_cup) or 0
-	local crown_id = nil
-	local crown_num = 0
-	if char_gold_c > 0 then
-		crown_id = 7204
-		crown_num = char_gold_c
-	elseif char_silver_c > 0 then
-		crown_id = 7205
-		crown_num = char_silver_c
-	elseif char_bronze_c > 0 then
-		crown_id = 7206
-		crown_num = char_bronze_c
+	local props_tbl = acc.props or {}
+	local crown_id = tonumber(acc.crown_id or (type(acc.crown) == "table" and (acc.crown.info_id or acc.crown._infoId))) or 0
+	local crown_num = tonumber(acc.crown_num or (type(acc.crown) == "table" and (acc.crown.num or acc.crown._num))) or 0
+	if crown_id <= 0 then
+		for _, icId in ipairs({ 7201, 7202, 7203 }) do
+			local cnt = tonumber(props_tbl[icId] or props_tbl[tostring(icId)]) or 0
+			if cnt > 0 then
+				crown_id = icId
+				crown_num = cnt
+				break
+			end
+		end
+	end
+	if crown_id <= 0 then
+		if char_gold_c > 0 then
+			crown_id = 7204
+			crown_num = char_gold_c
+		elseif char_silver_c > 0 then
+			crown_id = 7205
+			crown_num = char_silver_c
+		elseif char_bronze_c > 0 then
+			crown_id = 7206
+			crown_num = char_bronze_c
+		else
+			crown_id = nil
+		end
+	elseif crown_num <= 0 then
+		crown_num = 1
 	end
 
 	local user_info_fields = {
@@ -129,6 +147,7 @@ function OnlineBridge.buildLoginData(acc, cards, decks, cur_levels, checkins, ef
 		privilege = 0,
 		last_login = now_ms,
 		reg_date = now_ms,
+		def_troop = tonumber(acc.cur_troop) or 1,
 		card_back = (Data and Data.PropsId and Data.PropsId.card_back) or 7600,
 		code = ""
 	}
@@ -319,7 +338,7 @@ function OnlineBridge.buildLoginData(acc, cards, decks, cur_levels, checkins, ef
 	end
 
 	local card_data = pbMock({
-		extra_troop_count = 10,
+		extra_troop_count = max_troop_slots,
 		levels = card_levels,
 		cards = card_list,
 		unlocked = card_unlocked,
@@ -491,13 +510,16 @@ function OnlineBridge.buildLoginData(acc, cards, decks, cur_levels, checkins, ef
 			chests = {},
 			crowns = (function()
 				local cList = {}
+				for _, icId in ipairs({ 7201, 7202, 7203 }) do
+					local cnt = tonumber(props_tbl[icId] or props_tbl[tostring(icId)]) or 0
+					if cnt > 0 then table.insert(cList, pbMock({ info_id = icId, num = cnt })) end
+				end
 				if char_gold_c > 0 then table.insert(cList, pbMock({ info_id = 7204, num = char_gold_c })) end
 				if char_silver_c > 0 then table.insert(cList, pbMock({ info_id = 7205, num = char_silver_c })) end
 				if char_bronze_c > 0 then table.insert(cList, pbMock({ info_id = 7206, num = char_bronze_c })) end
 				return cList
 			end)(),
-			legend_crowns = {},
-			marks = {}
+			legend_crowns = {}
 		}),
 		shop = pbMock({
 			rare_bundles = {},

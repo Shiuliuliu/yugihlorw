@@ -21,6 +21,26 @@ import urllib.request
 import urllib.parse
 import queue
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shop_catalog_helper import (
+    parse_lua_products,
+    refresh_shop_products_if_stale,
+    resolve_shop_card_item,
+    get_card_max_count,
+    parse_gift_cards,
+    QUALITY_FALLBACK_ORDER,
+    fetch_owned_card_counts,
+    has_eligible_in_pool,
+    pick_eligible_from_pools,
+    pick_fairy_gr_or_fallback,
+    pick_fairy_non_ur_fallback,
+    pick_fairy_ur_or_gr,
+    pick_gr_card,
+    parse_buy_package_request,
+    compute_package_gold_cost,
+    compute_fairy_hero_ur_target,
+)
+
 try:
     sys.stdout.reconfigure(encoding='utf-8', line_buffering=True)
     sys.stderr.reconfigure(encoding='utf-8', line_buffering=True)
@@ -55,50 +75,18 @@ ALL_SHOP_PRODUCTS = {
     'goods': {},
     'privilege': {}
 }
+_SHOP_DATA_MTIMES = {}
 
 ALL_CARDS_MAP = {}
 
-def parse_lua_products(fp):
-    items = {}
-    if not os.path.exists(fp):
-        return items
-    try:
-        with open(fp, 'r', encoding='utf-8', errors='ignore') as f:
-            txt = f.read()
-        import re
-        for m in re.finditer(r'\[(\d+)\]\s*=\s*\{([^}]+)\}', txt):
-            pid = int(m.group(1))
-            d = {}
-            for p in re.finditer(r'\[\"_(\w+)\"\]\s*=\s*([^,]+)', m.group(2)):
-                val = p.group(2).strip().strip('"')
-                try:
-                    if '.' in val: val = float(val)
-                    else: val = int(val)
-                except: pass
-                d[p.group(1)] = val
-            items[pid] = d
-    except Exception as e:
-        print(f"[SHOP LOAD ERROR] {fp}: {e}")
-    return items
-
 def load_all_shop_data():
-    global ALL_SHOP_PRODUCTS
+    global ALL_SHOP_PRODUCTS, _SHOP_DATA_MTIMES
     data_dir = os.path.join(WEB_DIR, "data")
-    file_map = {
-        'depot': 'products_ex.lua',
-        'rare': 'rare_products.lua',
-        'diamond': 'diamond_products.lua',
-        'union': 'union_products_ex.lua',
-        'collect': 'collection_products.lua',
-        'ancient': 'ancient_products.lua',
-        'vote': 'vote_products.lua',
-        'goods': 'products.lua',
-        'privilege': 'privilege_products.lua'
-    }
-    for stype, fname in file_map.items():
-        fp = os.path.join(data_dir, fname)
-        ALL_SHOP_PRODUCTS[stype] = parse_lua_products(fp)
-    print(f"[SHOP DATA] Loaded products: {', '.join(f'{k}:{len(v)}' for k, v in ALL_SHOP_PRODUCTS.items())}")
+    refresh_shop_products_if_stale(data_dir, ALL_SHOP_PRODUCTS, _SHOP_DATA_MTIMES, "[SHOP DATA]")
+
+def ensure_shop_data_fresh():
+    data_dir = os.path.join(WEB_DIR, "data")
+    refresh_shop_products_if_stale(data_dir, ALL_SHOP_PRODUCTS, _SHOP_DATA_MTIMES, "[SHOP DATA]")
 
 DB_CONFIG = {
     'host': '127.0.0.1',
@@ -166,6 +154,7 @@ SERVER_EXPANSION_CARDS_MAP = {}
 SERVER_FAIRY_HERO_CARDS_MAP = {}
 PACK_QUALITY_DISTRIBUTION = {}
 ANCIENT_CARD_IDS = set()
+UNRELEASED_PVZ_CARD_IDS = set()
 
 def load_pack_mappings():
     global SERVER_LIYA_CARDS_MAP, SERVER_CHAR_CARDS_MAP, SERVER_EXTRA_CARDS_MAP, SERVER_EXPANSION_CARDS_MAP, SERVER_FAIRY_HERO_CARDS_MAP, PACK_QUALITY_DISTRIBUTION, ANCIENT_CARD_IDS, FIXED_DEPOT_PRICES
@@ -252,15 +241,50 @@ def load_pack_mappings():
     except Exception as e:
         print(f"[WEB SERVER] Error loading fixed_depot_prices.json: {e}")
 
+SERVER_SKIN_CATALOG = {}
+
+def load_skin_catalog():
+    global SERVER_SKIN_CATALOG
+    if SERVER_SKIN_CATALOG:
+        return SERVER_SKIN_CATALOG
+    skin_path = os.path.join(WEB_DIR, 'data', 'skin.lua')
+    if not os.path.isfile(skin_path):
+        return SERVER_SKIN_CATALOG
+    try:
+        with open(skin_path, 'r', encoding='utf-8') as f:
+            txt = f.read()
+        entry_pat = re.compile(r'^\s*\[(\d+)\]=\{([^\r\n]+)\}', re.M)
+        loaded = {}
+        for m in entry_pat.finditer(txt):
+            sid = int(m.group(1))
+            body = m.group(2)
+            def _num(field, default=0):
+                fm = re.search(r'\["' + field + r'"\]=(-?\d+)', body)
+                return int(fm.group(1)) if fm else default
+            loaded[sid] = {
+                'id': sid,
+                'info_id': _num('_infoId', 0),
+                'price': _num('_price', 0),
+                'price3d': _num('_price3D', 0),
+                'price7d': _num('_price7D', 0),
+                'res_type': _num('_resType', 3),
+                'type': _num('_type', 0),
+            }
+        SERVER_SKIN_CATALOG = loaded
+        print(f"[WEB SERVER] Loaded {len(SERVER_SKIN_CATALOG)} entries from skin.lua.")
+    except Exception as e:
+        print(f"[WEB SERVER] Error loading skin.lua: {e}")
+    return SERVER_SKIN_CATALOG
+
 def init_global_cards_cache(cur=None):
-    global ALL_CARDS_MAP, ALL_CARDS_BY_QUALITY, ALL_SR_AND_BELOW_CARDS, ALL_CARD_MAX_COUNTS
+    global ALL_CARDS_MAP, ALL_CARDS_BY_QUALITY, ALL_SR_AND_BELOW_CARDS, ALL_CARD_MAX_COUNTS, UNRELEASED_PVZ_CARD_IDS
     def _do(cursor):
         cursor.execute("""
-            SELECT id, name, quality, max_count FROM (
-                SELECT id, name, quality, max_count FROM card_monsters
-                UNION ALL SELECT id, name, quality, max_count FROM card_spells
-                UNION ALL SELECT id, name, quality, max_count FROM card_traps
-                UNION ALL SELECT id, name, quality, 3 AS max_count FROM card_extra
+            SELECT id, name, quality, max_count, keyword FROM (
+                SELECT id, name, quality, max_count, keyword FROM card_monsters
+                UNION ALL SELECT id, name, quality, max_count, keyword FROM card_spells
+                UNION ALL SELECT id, name, quality, max_count, keyword FROM card_traps
+                UNION ALL SELECT id, name, quality, 3 AS max_count, keyword FROM card_extra
             ) AS all_cards
         """)
         rows = cursor.fetchall()
@@ -287,6 +311,7 @@ def init_global_cards_cache(cur=None):
         ALL_CARD_MAX_COUNTS[12172] = 1
         ALL_CARD_MAX_COUNTS[40686] = 2
         ALL_CARD_MAX_COUNTS[12257] = 2
+        ALL_CARD_MAX_COUNTS[40657] = 1
         print(f"[WEB SERVER] Loaded {len(ALL_CARDS_MAP)} cards cache (GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
     try:
         if cur:
@@ -302,6 +327,7 @@ try:
     load_all_shop_data()
     init_global_cards_cache()
     load_pack_mappings()
+    load_skin_catalog()
 except Exception as ex:
     print(f"[STARTUP SHOP INIT WARN] {ex}")
 
@@ -500,7 +526,7 @@ def resolve_pack_cards(pkg_num, req_pool=None):
         prefix = (pkg_num // 1000) * 1000
         base_val = prefix + 10
         cards = SERVER_EXPANSION_CARDS_MAP.get(pkg_num) or SERVER_EXPANSION_CARDS_MAP.get(base_val) or []
-    elif 221001 <= pkg_num <= 230050:
+    elif 221001 <= pkg_num <= 233050:
         prefix = (pkg_num // 1000) * 1000
         base_val = prefix + 10
         cards = SERVER_FAIRY_HERO_CARDS_MAP.get(pkg_num) or SERVER_FAIRY_HERO_CARDS_MAP.get(base_val) or []
@@ -509,10 +535,11 @@ def resolve_pack_cards(pkg_num, req_pool=None):
     if not cards and req_pool and len(req_pool) > 0:
         cards = req_pool
 
-    return [int(x) for x in cards if int(x) in ALL_CARDS_MAP]
+    return [int(x) for x in cards if int(x) in ALL_CARDS_MAP and int(x) not in UNRELEASED_PVZ_CARD_IDS]
 
-def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, broadcast_fn=None, user_tru_tien_pity=0, user_gr_pity=None):
+def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, broadcast_fn=None, user_tru_tien_pity=0, user_gr_pity=None, owned_counts=None):
     curr_gr_pity = int(user_gr_pity if user_gr_pity is not None else (user_tru_tien_pity or 0))
+    running_counts = {int(k): int(v or 0) for k, v in (owned_counts or {}).items()}
     is_tru_tien = (221001 <= pkg_num <= 221050) or (pkg_num == 1)
     is_tien_nghich = (222001 <= pkg_num <= 222050) or (pkg_num == 2)
     is_kmr = (223001 <= pkg_num <= 223050) or (pkg_num == 3)
@@ -521,7 +548,12 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
     is_dragon_ball = (226001 <= pkg_num <= 226050) or (pkg_num == 6)
     is_liqi = (227001 <= pkg_num <= 227050) or (pkg_num == 7)
     is_labrynth = (228001 <= pkg_num <= 228050) or (pkg_num == 8)
-    is_fairy_hero = is_tru_tien or is_tien_nghich or is_kmr or is_minecraft or is_sky_striker or is_dragon_ball or is_liqi or is_labrynth or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
+    is_demon_slayer = (229001 <= pkg_num <= 229050)
+    is_one_piece = (230001 <= pkg_num <= 230050)
+    is_fairy_tail = (231001 <= pkg_num <= 231050)
+    is_tenpai = (232001 <= pkg_num <= 232050)
+    is_pvz = (233001 <= pkg_num <= 233050)
+    is_fairy_hero = is_tru_tien or is_tien_nghich or is_kmr or is_minecraft or is_sky_striker or is_dragon_ball or is_liqi or is_labrynth or is_demon_slayer or is_one_piece or is_fairy_tail or is_tenpai or is_pvz or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
     if is_fairy_hero:
         sr_pool = []
         if is_dragon_ball or (pkg_num in (6, 226001, 226010, 226050)):
@@ -531,13 +563,38 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
             sr_pool = [12361, 40775]
         elif is_liqi or (pkg_num in (7, 227001, 227010, 227050)):
             series_name = "Liên Quân"
-            gr_pool = [40781]
-            ur_pool = [12382, 12383, 12384, 12385, 12386, 12387, 12388, 40782, 21174, 21175, 30606]
+            gr_pool = [40781, 12394]
+            ur_pool = [12382, 12383, 12384, 12385, 12386, 12387, 12388, 12393, 40782, 21174, 21175, 30606]
             sr_pool = []
         elif is_labrynth or (pkg_num in (8, 228001, 228010, 228050)):
             series_name = "Mê Cung Labrynth"
             gr_pool = [12381]
             ur_pool = [12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 21172, 21173, 30598, 30599, 30601, 30602, 30603, 30604, 30605]
+            sr_pool = []
+        elif is_demon_slayer or (pkg_num in (229001, 229010, 229050)):
+            series_name = "Sát Quỷ Đoàn"
+            gr_pool = []
+            ur_pool = [12395, 12397, 12398, 12399, 12400, 12401, 12402, 12403, 12404, 12405, 12406, 21180, 21181, 21182, 30608, 40784, 40785, 40786, 40787, 40788]
+            sr_pool = [12396]
+        elif is_fairy_tail or (pkg_num in (231001, 231010, 231050)):
+            series_name = "Fairy Tail"
+            gr_pool = [40803, 21191]
+            ur_pool = [12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431, 40798, 40799, 40800, 40801, 40802, 40804, 21188, 21189, 21190, 21192, 21193, 30610, 30611, 30612]
+            sr_pool = []
+        elif is_tenpai or (pkg_num in (232001, 232010, 232050)):
+            series_name = "Tenpai Dragon"
+            gr_pool = [40808]
+            ur_pool = [12432, 12433, 12434, 12435, 40807, 40809, 21194, 21195, 21196, 30613]
+            sr_pool = []
+        elif is_pvz or (pkg_num in (233001, 233010, 233050)):
+            series_name = "Plant vs Zombie"
+            gr_pool = [12440, 12446]
+            ur_pool = [12390, 12391, 12392, 12439, 12441, 12442, 40783, 40812, 40813, 40814, 40815, 40816, 40817, 40818, 21177, 21178, 21201, 21202, 30607, 30616, 30617]
+            sr_pool = [12389, 21176, 21203, 30618]
+        elif is_one_piece or (pkg_num in (230001, 230010, 230050)):
+            series_name = "One Piece"
+            gr_pool = [12415, 40793, 40794, 40795, 40796, 40797]
+            ur_pool = [12411, 12412, 12413, 12414, 12416, 12417, 12418, 12419, 21183, 21184, 21185, 21186, 21187, 30609, 40789, 40790, 40791, 40792]
             sr_pool = []
         elif is_sky_striker or (pkg_num in (5, 225001, 225010, 225050)):
             series_name = "Thiên Không Hoàng"
@@ -547,15 +604,15 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
         elif is_minecraft or (pkg_num in (4, 224001, 224010, 224050)):
             series_name = "Minecraft"
             gr_pool = [12339, 40753]
-            ur_pool = [12337, 12338, 12340, 12341, 12342, 12343, 12344, 12345, 12346, 12347, 21148, 21149, 21150, 30596, 30597, 40747, 40748, 40749, 40750, 40751, 40752, 40754]
+            ur_pool = [12337, 12338, 12340, 12341, 12342, 12343, 12344, 12345, 12346, 12347, 21148, 21149, 21150, 21199, 21200, 30596, 30597, 40747, 40748, 40749, 40750, 40751, 40752, 40754, 40811]
         elif is_kmr or (pkg_num in (3, 223001, 223010, 223050)):
             series_name = "Hiệp sĩ mặt nạ"
             gr_pool = [40739]
             ur_pool = [12331, 12332, 12333, 12334, 12335, 21143, 21144, 40734, 40735, 40737, 40738, 40740, 40741]
         elif is_tien_nghich or (pkg_num in (2, 222001, 222010, 222050)):
             series_name = "Tiên Nghịch"
-            gr_pool = [40730]
-            ur_pool = [12322, 12323, 12324, 12325, 12326, 12327, 12328, 12329, 21141, 21134, 40732, 21142, 40733]
+            gr_pool = [40730, 40810, 21198, 30615]
+            ur_pool = [12322, 12323, 12324, 12325, 12326, 12327, 12328, 12329, 12436, 12438, 21141, 21134, 40732, 21142, 40733, 21197, 30614]
         else:
             series_name = "Tru Tiên"
             gr_pool = [12316, 12320, 21139]
@@ -568,14 +625,15 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
         packs = max(1, (total_cards + 2) // 3)
 
         if total_cards >= 150:
-            target_ur_count = random.choice([1, 2])
+            target_ur_count = compute_fairy_hero_ur_target(packs, total_cards)
             all_indices = list(range(total_cards))
             random.shuffle(all_indices)
             ur_indices = set(all_indices[:target_ur_count])
 
             for p_idx in range(packs):
-                curr_gr_pity += 1
-                force_gr_in_pack = (curr_gr_pity >= 1500)
+                if gr_pool:
+                    curr_gr_pity += 1
+                force_gr_in_pack = has_eligible_in_pool(gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS) and (curr_gr_pity >= 1500)
                 card_base_idx = p_idx * 3
                 gr_offset = random.randint(0, 2) if force_gr_in_pack else -1
 
@@ -585,35 +643,40 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                         break
 
                     roll = random.random()
-                    if (force_gr_in_pack and offset == gr_offset) or (roll < 0.000005):
-                        target_quality = 'GR'
-                        picked_cid = random.choice(gr_pool)
-                        curr_gr_pity = 0
-                        force_gr_in_pack = False
+                    if gr_pool and ((force_gr_in_pack and offset == gr_offset) or (roll < 0.000005)):
+                        target_quality, picked_cid = pick_fairy_gr_or_fallback(
+                            gr_pool, ur_pool, sr_pool, r_pool, n_pool,
+                            running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS
+                        )
+                        if target_quality == 'GR':
+                            curr_gr_pity = 0
+                            force_gr_in_pack = False
+                        elif target_quality == 'UR':
+                            has_ur = True
                     elif card_idx in ur_indices:
-                        target_quality = 'UR'
-                        picked_cid = random.choice(ur_pool)
-                        has_ur = True
+                        target_quality, picked_cid = pick_fairy_ur_or_gr(
+                            ur_pool, gr_pool, sr_pool, r_pool, n_pool,
+                            running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS
+                        )
+                        if target_quality == 'GR':
+                            curr_gr_pity = 0
+                            force_gr_in_pack = False
+                            has_ur = True
+                        elif target_quality == 'UR':
+                            has_ur = True
                     else:
-                        if sr_pool and random.random() < 0.20:
-                            target_quality = 'SR'
-                            picked_cid = random.choice(sr_pool)
-                        elif random.random() < 0.60:
-                            target_quality = 'R'
-                            picked_cid = random.choice(r_pool)
-                        else:
-                            target_quality = 'N'
-                            picked_cid = random.choice(n_pool)
+                        target_quality, picked_cid = pick_fairy_non_ur_fallback(sr_pool, r_pool, n_pool)
 
                     picked = ALL_CARDS_MAP.get(picked_cid) or ALL_CARDS_MAP[10001]
                     cid = picked['id']
                     cname = picked['name']
                     cquality = picked['quality']
+                    running_counts[cid] = running_counts.get(cid, 0) + 1
 
                     if cquality == 'GR':
                         curr_gr_pity = 0
                         char_name = user_acc.get('character_name', '') if user_acc else ''
-                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth"):
+                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie"):
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được {series_name} cấp GR [{cname}]!"
                         else:
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được Thần Khí {series_name} cấp GR [{cname}]!"
@@ -641,8 +704,9 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
         else:
             ur_count_this_batch = 0
             for p_idx in range(packs):
-                curr_gr_pity += 1
-                force_gr_in_pack = (curr_gr_pity >= 1500)
+                if gr_pool:
+                    curr_gr_pity += 1
+                force_gr_in_pack = has_eligible_in_pool(gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS) and (curr_gr_pity >= 1500)
                 card_base_idx = p_idx * 3
                 gr_offset = random.randint(0, 2) if force_gr_in_pack else -1
 
@@ -652,43 +716,52 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                         break
 
                     user_pity += (1.0 / 3.0)
-                    force_ur = (user_pity >= 50.0) and (not has_ur)
+                    force_ur = (round(user_pity, 6) >= 50.0) and ((not has_ur) or packs > 50)
                     roll = random.random()
 
-                    if (force_gr_in_pack and offset == gr_offset) or (roll < 0.000005):
-                        target_quality = 'GR'
-                        picked_cid = random.choice(gr_pool)
-                        curr_gr_pity = 0
-                        force_gr_in_pack = False
+                    if gr_pool and ((force_gr_in_pack and offset == gr_offset) or (roll < 0.000005)):
+                        target_quality, picked_cid = pick_fairy_gr_or_fallback(
+                            gr_pool, ur_pool, sr_pool, r_pool, n_pool,
+                            running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS
+                        )
+                        if target_quality == 'GR':
+                            curr_gr_pity = 0
+                            force_gr_in_pack = False
+                        elif target_quality == 'UR':
+                            has_ur = True
+                            ur_count_this_batch += 1
+                            user_pity = 0.0
                     elif force_ur or (roll < 0.010 and ur_count_this_batch < 2):
-                        target_quality = 'UR'
-                        picked_cid = random.choice(ur_pool)
-                        has_ur = True
-                        ur_count_this_batch += 1
-                        user_pity = 0.0
+                        target_quality, picked_cid = pick_fairy_ur_or_gr(
+                            ur_pool, gr_pool, sr_pool, r_pool, n_pool,
+                            running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS
+                        )
+                        if target_quality == 'GR':
+                            curr_gr_pity = 0
+                            force_gr_in_pack = False
+                            has_ur = True
+                            ur_count_this_batch += 1
+                            user_pity = 0.0
+                        elif target_quality == 'UR':
+                            has_ur = True
+                            ur_count_this_batch += 1
+                            user_pity = 0.0
                     else:
-                        if sr_pool and random.random() < 0.20:
-                            target_quality = 'SR'
-                            picked_cid = random.choice(sr_pool)
-                        elif random.random() < 0.60:
-                            target_quality = 'R'
-                            picked_cid = random.choice(r_pool)
-                        else:
-                            target_quality = 'N'
-                            picked_cid = random.choice(n_pool)
+                        target_quality, picked_cid = pick_fairy_non_ur_fallback(sr_pool, r_pool, n_pool)
 
-                    if user_pity >= 50.0:
+                    if round(user_pity, 6) >= 50.0:
                         user_pity = 0.0
 
                     picked = ALL_CARDS_MAP.get(picked_cid) or ALL_CARDS_MAP[10001]
                     cid = picked['id']
                     cname = picked['name']
                     cquality = picked['quality']
+                    running_counts[cid] = running_counts.get(cid, 0) + 1
 
                     if cquality == 'GR':
                         curr_gr_pity = 0
                         char_name = user_acc.get('character_name', '') if user_acc else ''
-                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth"):
+                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie"):
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được {series_name} cấp GR [{cname}]!"
                         else:
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được Thần Khí {series_name} cấp GR [{cname}]!"
@@ -783,7 +856,8 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
 
     for p_idx in range(packs):
         curr_gr_pity += 1
-        force_gr_in_pack = (curr_gr_pity >= 1500) and has_gr
+        has_eligible_gr = has_eligible_in_pool(pack_gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
+        force_gr_in_pack = (curr_gr_pity >= 1500) and has_eligible_gr
         gr_offset = random.randint(0, 2) if force_gr_in_pack else -1
         card_base_idx = p_idx * 3
 
@@ -793,7 +867,7 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                 break
 
             user_pity += (1.0 / 3.0)
-            force_ur = (user_pity >= 50.0) and (not has_ur)
+            force_ur = (round(user_pity, 6) >= 50.0) and ((not has_ur) or packs > 50)
             
             roll = random.random()
             # Exact drop rates:
@@ -803,7 +877,8 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
             # SR: 5% (0.050000)
             # R: 40% (0.400000)
             # N: 50% + remainder (~0.524995)
-            if (force_gr_in_pack and offset == gr_offset) or (has_gr and roll < 0.000005):
+            can_drop_gr = has_gr and has_eligible_in_pool(pack_gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
+            if (force_gr_in_pack and offset == gr_offset) or (can_drop_gr and roll < 0.000005):
                 target_quality = 'GR'
                 curr_gr_pity = 0
                 force_gr_in_pack = False
@@ -821,34 +896,38 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                 target_quality = 'N'
 
             picked_cid = None
-            if target_quality == 'GR':
-                picked_cid = random.choice(pack_gr_pool) if pack_gr_pool else None
-            elif target_quality == 'UR_ANCIENT':
-                pool = q_pools.get('UR_ANCIENT') or q_pools.get('UR')
-                picked_cid = random.choice(pool) if pool else None
-            elif target_quality == 'UR':
-                pool = q_pools.get('UR') or q_pools.get('UR_ANCIENT')
-                picked_cid = random.choice(pool) if pool else None
-            elif target_quality == 'SR':
-                pool = q_pools.get('SR') or q_pools.get('R') or q_pools.get('N') or q_pools.get('UR')
-                picked_cid = random.choice(pool) if pool else None
-            elif target_quality == 'R':
-                pool = q_pools.get('R') or q_pools.get('N') or q_pools.get('SR') or q_pools.get('UR')
-                picked_cid = random.choice(pool) if pool else None
-            else: # N
-                pool = q_pools.get('N') or q_pools.get('R') or q_pools.get('SR') or q_pools.get('UR')
-                picked_cid = random.choice(pool) if pool else None
+            if target_quality in ('UR', 'UR_ANCIENT'):
+                ur_order = ('UR_ANCIENT', 'UR') if target_quality == 'UR_ANCIENT' else ('UR', 'UR_ANCIENT')
+                picked_cid = pick_eligible_from_pools([q_pools.get(qk) for qk in ur_order], running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
+                if picked_cid is None and pack_gr_pool:
+                    picked_cid = pick_gr_card(pack_gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
+                    if picked_cid is not None:
+                        target_quality = 'GR'
+                        has_ur = True
+                        curr_gr_pity = 0
+                        force_gr_in_pack = False
+
+            if picked_cid is None:
+                order = QUALITY_FALLBACK_ORDER.get(target_quality, ('N', 'R', 'SR', 'UR', 'UR_ANCIENT'))
+                candidate_pools = [q_pools.get(qk) for qk in order] + [all_pack_cids]
+                picked_cid = pick_eligible_from_pools(candidate_pools, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
 
             if not picked_cid and all_pack_cids:
-                picked_cid = random.choice(all_pack_cids)
+                non_gr_fallback = [c for c in all_pack_cids if ALL_CARDS_MAP.get(c, {}).get('quality') != 'GR']
+                picked_cid = random.choice(non_gr_fallback or all_pack_cids)
 
-            picked = ALL_CARDS_MAP.get(picked_cid) if picked_cid else random.choice(list(ALL_CARDS_MAP.values()))
+            if picked_cid:
+                picked = ALL_CARDS_MAP.get(picked_cid)
+            else:
+                sellable_pool = [v for k, v in ALL_CARDS_MAP.items() if k not in UNRELEASED_PVZ_CARD_IDS]
+                picked = random.choice(sellable_pool or list(ALL_CARDS_MAP.values()))
             cid = picked['id']
             cname = picked['name']
             cquality = picked['quality']
+            running_counts[cid] = running_counts.get(cid, 0) + 1
 
             # Check for ancient UR or GR announcement
-            is_ancient_ur = (target_quality == 'UR_ANCIENT' or cid in ANCIENT_CARD_IDS)
+            is_ancient_ur = (cid in ANCIENT_CARD_IDS) or (target_quality == 'UR_ANCIENT' and cquality == 'UR')
             if cquality == 'GR' or is_ancient_ur or cquality == 'UR':
                 user_pity = 0.0
                 if cquality == 'UR':
@@ -881,6 +960,9 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                         broadcast_fn(broadcast_msg)
                     except Exception as b_ex:
                         print(f"[BROADCAST ERROR] {b_ex}")
+
+            if round(user_pity, 6) >= 50.0:
+                user_pity = 0.0
 
             cards_won.append({"info_id": cid, "num": 1, "name": cname, "quality": cquality})
 
@@ -935,6 +1017,42 @@ def calc_account_reputation(reputation, updated_at, now=None):
         return new_rep, new_up
     return rep, up
 
+INTER_CROWN_IDS = (7201, 7202, 7203)
+
+def resolve_crown_info(props_map=None, gold_cup=0, silver_cup=0, bronze_cup=0):
+    """Resolve active crown (info_id, num), prioritizing inter-server crowns (7201..7203) over gold/silver/bronze_cup."""
+    pmap = props_map or {}
+    for cid in INTER_CROWN_IDS:
+        cnt = int(pmap.get(cid) or pmap.get(str(cid)) or 0)
+        if cnt > 0:
+            return cid, cnt
+    gc = int(gold_cup or 0)
+    sc = int(silver_cup or 0)
+    bc = int(bronze_cup or 0)
+    if gc > 0:
+        return 7204, gc
+    if sc > 0:
+        return 7205, sc
+    if bc > 0:
+        return 7206, bc
+    return 0, 0
+
+def fetch_inter_crowns_map(cur, account_ids):
+    """Batch-fetch inter-server crowns (7201..7203) from user_props for given account IDs."""
+    ids = [int(x) for x in set(account_ids or []) if x]
+    if not ids:
+        return {}
+    placeholders = ','.join(['%s'] * len(ids))
+    cur.execute(
+        f"SELECT account_id, prop_id, count FROM user_props WHERE prop_id IN (7201, 7202, 7203) AND count > 0 AND account_id IN ({placeholders})",
+        tuple(ids),
+    )
+    out = {}
+    for r in cur.fetchall():
+        aid = int(r['account_id'])
+        out.setdefault(aid, {})[int(r['prop_id'])] = int(r['count'])
+    return out
+
 def authenticate_account(username, password):
     with get_db() as conn:
         with conn.cursor() as cur:
@@ -969,6 +1087,9 @@ def authenticate_account(username, password):
                     acc_clean['props'] = {int(r['prop_id']): int(r['count']) for r in props_rows}
                 except Exception as ep:
                     acc_clean['props'] = {}
+                cid_cr, cnum_cr = resolve_crown_info(acc_clean['props'], acc_clean['gold_cup'], acc_clean['silver_cup'], acc_clean['bronze_cup'])
+                acc_clean['crown_id'] = cid_cr
+                acc_clean['crown_num'] = cnum_cr
                 if acc_clean.get('last_login'): acc_clean['last_login'] = str(acc_clean['last_login'])
                 if acc_clean.get('created_at'): acc_clean['created_at'] = str(acc_clean['created_at'])
                 return acc_clean, "Đăng nhập thành công!"
@@ -992,17 +1113,17 @@ def register_account(username, password, character_name=None):
             """, (username, hashed, character_name))
             acc_id = cur.lastrowid
             
-            # Grant starter package: 20 monsters, 10 spells, 10 traps, 20 extra deck cards (non-GR)
-            cur.execute("SELECT id FROM card_monsters WHERE quality != 'GR' ORDER BY RAND() LIMIT 20")
+            # Grant starter package: 25 monsters, 15 spells, 10 traps, 20 extra deck cards (non-GR, exclude unreleased PVZ)
+            cur.execute("SELECT id FROM card_monsters WHERE quality != 'GR' AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 25")
             monster_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
-            cur.execute("SELECT id FROM card_spells WHERE quality != 'GR' ORDER BY RAND() LIMIT 10")
+            cur.execute("SELECT id FROM card_spells WHERE quality != 'GR' AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 15")
             spell_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
-            cur.execute("SELECT id FROM card_traps WHERE quality != 'GR' ORDER BY RAND() LIMIT 10")
+            cur.execute("SELECT id FROM card_traps WHERE quality != 'GR' AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 10")
             trap_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
-            cur.execute("SELECT id FROM card_extra WHERE quality != 'GR' ORDER BY RAND() LIMIT 20")
+            cur.execute("SELECT id FROM card_extra WHERE quality != 'GR' AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 20")
             extra_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
             main_deck = monster_ids + spell_ids + trap_ids
@@ -1133,8 +1254,11 @@ def get_player_full_data(account_id):
             achievements = [{"id": r['achieve_id'], "progress": r['progress'], "is_claimed": r['is_claimed']} for r in cur.fetchall()]
             cur.execute("SELECT id, character_name, level, trophy, vip_level, character_id, avatar, gold_cup, silver_cup, bronze_cup, last_login FROM accounts WHERE status = 1 ORDER BY trophy DESC, level DESC, id ASC LIMIT 10")
             top_rows = cur.fetchall()
-            leaderboard = [
-                {
+            top_crowns = fetch_inter_crowns_map(cur, [r['id'] for r in top_rows])
+            leaderboard = []
+            for idx, r in enumerate(top_rows):
+                r_cid, r_cnum = resolve_crown_info(top_crowns.get(int(r['id'])), r.get('gold_cup', 0), r.get('silver_cup', 0), r.get('bronze_cup', 0))
+                leaderboard.append({
                     "rank": idx + 1,
                     "id": r['id'],
                     "name": r['character_name'] or f"Duelist_{r['id']}",
@@ -1146,11 +1270,11 @@ def get_player_full_data(account_id):
                     "gold_cup": r.get('gold_cup', 0) or 0,
                     "silver_cup": r.get('silver_cup', 0) or 0,
                     "bronze_cup": r.get('bronze_cup', 0) or 0,
+                    "crown_id": r_cid,
+                    "crown_num": r_cnum,
                     "last_login": int(r['last_login'].timestamp() * 1000) if (r.get('last_login') and hasattr(r['last_login'], 'timestamp')) else int(time.time() * 1000),
                     "is_online": (r.get('last_login') and hasattr(r['last_login'], 'timestamp') and (time.time() - r['last_login'].timestamp() < 180)) or (int(r['id']) == int(account_id))
-                }
-                for idx, r in enumerate(top_rows)
-            ]
+                })
             sign_in_days = max(1, len(checkins))
             user_mails_list = get_player_mails(account_id)
             today_str = str(datetime.date.today())
@@ -1160,6 +1284,9 @@ def get_player_full_data(account_id):
             props_raw = cur.fetchall()
             props_map = {int(r['prop_id']): int(r['count']) for r in props_raw}
             acc_clean['props'] = props_map
+            acc_cid, acc_cnum = resolve_crown_info(props_map, acc_clean.get('gold_cup', 0), acc_clean.get('silver_cup', 0), acc_clean.get('bronze_cup', 0))
+            acc_clean['crown_id'] = acc_cid
+            acc_clean['crown_num'] = acc_cnum
 
             # Load user unlocked and equipped card effects
             cur.execute("SELECT card_id, effect_id, effect_type, is_equipped FROM user_card_effects WHERE account_id = %s", (account_id,))
@@ -2434,28 +2561,18 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
             elif self.path == '/api/buy_package':
                 acc_id = req.get('account_id')
                 cost_type = req.get('cost_type', 'gold')
-                raw_count = int(req.get('count', 1))
+                raw_count = req.get('count', 1)
                 package_id = req.get('package_id', 1)
                 pkg_num = int(package_id) if str(package_id).isdigit() else 0
-                if raw_count >= 10000:
-                    packs = raw_count % 100
-                    total_cards = packs * 3
-                elif raw_count in (1, 10, 50):
-                    total_cards = raw_count * 3
-                else:
-                    total_cards = raw_count
-                if total_cards <= 0: total_cards = 3
+                packs, total_cards = parse_buy_package_request(raw_count, req.get('pack_count'))
                 
                 raw_card_pool = req.get('card_pool') or []
                 req_pool = [int(x) for x in raw_card_pool if str(x).isdigit()]
 
+                is_rare_or_extra = (101001 <= pkg_num <= 233050) or (pkg_num in SERVER_LIYA_CARDS_MAP) or (pkg_num in SERVER_EXTRA_CARDS_MAP) or (pkg_num in SERVER_EXPANSION_CARDS_MAP) or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
                 cost_val = int(req.get('cost_val', 0))
-                if cost_val <= 0:
-                    packs = total_cards // 3 or 1
-                    if 101001 <= pkg_num <= 230050:
-                        cost_val = (28500 if packs >= 50 else (6000 if packs >= 10 else 600 * packs))
-                    else:
-                        cost_val = (22500 if packs >= 50 else (4500 if packs >= 10 else 500 * packs))
+                if cost_type == 'gold' or cost_val <= 0:
+                    cost_val = compute_package_gold_cost(packs, is_rare_or_extra)
                 with get_db() as conn:
                     with conn.cursor() as cur:
                         cur.execute("SELECT gold, gem, pity_count, tru_tien_pity, gr_pity, character_name FROM accounts WHERE id = %s", (acc_id,))
@@ -2474,6 +2591,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 
                                 user_pity = user_acc.get('pity_count', 0) or 0
                                 user_gr_pity = user_acc.get('gr_pity', 0) or user_acc.get('tru_tien_pity', 0) or 0
+                                owned_counts = fetch_owned_card_counts(cur, acc_id)
                                 cards_won, user_pity, user_gr_pity, has_ur = execute_pack_lottery(
                                     pkg_num=pkg_num,
                                     total_cards=total_cards,
@@ -2482,7 +2600,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     user_acc=user_acc,
                                     broadcast_fn=broadcast_main_server,
                                     user_tru_tien_pity=user_gr_pity,
-                                    user_gr_pity=user_gr_pity
+                                    user_gr_pity=user_gr_pity,
+                                    owned_counts=owned_counts,
                                 )
 
                                 card_counts = {}
@@ -2520,6 +2639,10 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 gc = int(req.get('gold_cup', 0))
                 sc = int(req.get('silver_cup', 0))
                 bc = int(req.get('bronze_cup', 0))
+                crown_id = int(req.get('crown_id', 0) or 0)
+                crown_num = int(req.get('crown_num', 0) or 0)
+                if crown_id <= 0:
+                    crown_id, crown_num = resolve_crown_info(None, gc, sc, bc)
                 trophy = int(req.get('trophy', 800))
                 union_id = int(req.get('union_id', 0) or 0)
 
@@ -2527,6 +2650,9 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 try:
                     with get_db() as conn:
                         with conn.cursor() as cur:
+                            if crown_id <= 0 and acc_id > 0:
+                                ic_map = fetch_inter_crowns_map(cur, [acc_id]).get(acc_id)
+                                crown_id, crown_num = resolve_crown_info(ic_map, gc, sc, bc)
                             if union_id == 0 and acc_id > 0:
                                 cur.execute("SELECT union_id FROM union_members WHERE account_id = %s", (acc_id,))
                                 um = cur.fetchone()
@@ -2567,6 +2693,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     "gold_cup": gc,
                     "silver_cup": sc,
                     "bronze_cup": bc,
+                    "crown_id": crown_id,
+                    "crown_num": crown_num,
                     "trophy": trophy
                 }
                 send_chat_broadcast_to_server(msg_obj)
@@ -2655,110 +2783,92 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 else:
                     resp = {"code": 400, "msg": "Missing account_id"}
 
+            elif self.path == '/api/buy_dust':
+                acc_id = req.get('account_id')
+                prop_id = int(req.get('prop_id', 7109) or 7109)
+                tier = int(req.get('tier', 1) or 1)
+                DUST_EXCHANGE_CONFIGS = {
+                    7109: {
+                        "name": "Ảo Tinh",
+                        "tiers": {1: (100, 1000), 2: (1000, 10000), 3: (6000, 60000)},
+                    },
+                    7103: {
+                        "name": "Bình Không Gian",
+                        "tiers": {1: (60, 1), 2: (600, 10), 3: (2850, 50)},
+                    },
+                    7113: {
+                        "name": "Vé Gói Thời Gian",
+                        "tiers": {1: (300, 5), 2: (600, 10), 3: (1500, 25)},
+                    },
+                }
+                dust_cfg = DUST_EXCHANGE_CONFIGS.get(prop_id)
+                if not acc_id:
+                    resp = {"code": 400, "msg": "Missing account_id"}
+                elif not dust_cfg or tier not in dust_cfg["tiers"]:
+                    resp = {"code": 400, "msg": "Thông số quy đổi không hợp lệ!"}
+                else:
+                    gem_cost, prop_gain = dust_cfg["tiers"][tier]
+                    with get_db() as conn:
+                        with conn.cursor() as cur:
+                            cur.execute("SELECT gem FROM accounts WHERE id = %s", (acc_id,))
+                            acc = cur.fetchone()
+                            cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = %s", (acc_id, prop_id))
+                            pr = cur.fetchone()
+                            cur_prop = int(pr['count']) if pr else 0
+                            if not acc:
+                                resp = {"code": 404, "msg": "Tài khoản không tồn tại!"}
+                            elif int(acc.get('gem') or 0) < gem_cost:
+                                resp = {
+                                    "code": 400,
+                                    "msg": f"Không đủ Linh Thạch Cao Cấp để đổi {dust_cfg['name']}!",
+                                    "gem": int(acc.get('gem') or 0),
+                                    "prop_id": prop_id,
+                                    "prop_count": cur_prop,
+                                }
+                            else:
+                                cur.execute("UPDATE accounts SET gem = gem - %s WHERE id = %s", (gem_cost, acc_id))
+                                cur.execute("""
+                                    INSERT INTO user_props (account_id, prop_id, count)
+                                    VALUES (%s, %s, %s)
+                                    ON DUPLICATE KEY UPDATE count = count + %s
+                                """, (acc_id, prop_id, prop_gain, prop_gain))
+                                cur.execute("SELECT gem FROM accounts WHERE id = %s", (acc_id,))
+                                acc_after = cur.fetchone() or {'gem': 0}
+                                cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = %s", (acc_id, prop_id))
+                                pr_after = cur.fetchone() or {'count': cur_prop + prop_gain}
+                                new_gem = int(acc_after['gem'])
+                                new_prop = int(pr_after['count'])
+                                resp = {
+                                    "code": 200,
+                                    "msg": f"Đổi thành công {prop_gain:,} {dust_cfg['name']}!",
+                                    "gem": new_gem,
+                                    "prop_id": prop_id,
+                                    "prop_count": new_prop,
+                                    "delta": prop_gain,
+                                }
+                                print(f"[BUY DUST] Account {acc_id}: -{gem_cost} Gem -> +{prop_gain} prop {prop_id} (new gem={new_gem}, prop={new_prop})")
+
             elif self.path in ('/api/buy_card', '/api/buy_depot'):
                 acc_id = req.get('account_id')
                 card_id = int(req.get('card_id', 0))
                 prod_id = int(req.get('product_id') or req.get('depot_id') or 0)
                 count = max(1, min(3, int(req.get('count', 1))))
-                shop_type = str(req.get('shop_type', 'depot')).lower()
+                raw_shop_type = str(req.get('shop_type', 'depot')).lower()
 
-                # Authoritative price resolution from server catalogs
-                server_cost = 0
-                server_cost_type = 1  # 1: gold, 3: gem
-                is_legit_item = False
-
-                special_fixed = {
-                    15: (12330, 7000, 3),
-                    16: (12336, 50000, 3),
-                    17: (40745, 20000, 3),
-                    24: (12367, 5000, 3),
-                    59: (40209, 200000, 1),
-                    60: (20005, 5000, 1),
-                    61: (20051, 100000, 1),
-                    62: (20030, 100000, 1),
-                    63: (40713, 500000, 1),
-                    546: (12330, 7000, 3),
-                    547: (12336, 50000, 3),
-                    548: (40745, 20000, 3),
-                    559: (12367, 5000, 3),
-                    583: (12330, 7000, 3),
-                }
-                is_diamond_product = False
-                if prod_id in special_fixed:
-                    card_id, server_cost, server_cost_type = special_fixed[prod_id]
-                    is_legit_item = True
-                    if shop_type == 'diamond' or prod_id in (546, 547, 548, 559, 583):
-                        is_diamond_product = True
-                elif card_id == 40209:
-                    server_cost, server_cost_type, is_legit_item = 200000, 1, True
-                elif card_id == 20005:
-                    server_cost, server_cost_type, is_legit_item = 5000, 1, True
-                elif card_id == 20051:
-                    server_cost, server_cost_type, is_legit_item = 100000, 1, True
-                elif card_id == 20030:
-                    server_cost, server_cost_type, is_legit_item = 100000, 1, True
-                elif card_id == 20230:
-                    server_cost, server_cost_type, is_legit_item = 1000000, 3, True
-                elif card_id == 40713:
-                    server_cost, server_cost_type, is_legit_item = 500000, 1, True
-                elif card_id == 12248:
-                    server_cost, server_cost_type, is_legit_item = 500000, 1, True
-                elif card_id == 12330:
-                    server_cost, server_cost_type, is_legit_item = 7000, 3, True
-                elif card_id == 12336:
-                    server_cost, server_cost_type, is_legit_item = 50000, 3, True
-                    is_diamond_product = True
-                elif card_id == 40745:
-                    server_cost, server_cost_type, is_legit_item = 20000, 3, True
-                elif card_id == 30592:
-                    server_cost, server_cost_type, is_legit_item = 50000, 3, True
-                elif card_id == 40731:
-                    server_cost, server_cost_type, is_legit_item = 5000, 3, True
-                elif card_id == 40732:
-                    server_cost, server_cost_type, is_legit_item = 5000, 3, True
-                elif card_id == 12367:
-                    server_cost, server_cost_type, is_legit_item = 5000, 3, True
-                elif prod_id > 0:
-                    pool = ALL_SHOP_PRODUCTS.get(shop_type, {})
-                    pinfo = pool.get(prod_id)
-                    matched_diamond = (shop_type == 'diamond' and pinfo is not None)
-                    if not pinfo:
-                        for st, sp in ALL_SHOP_PRODUCTS.items():
-                            if prod_id in sp:
-                                pinfo = sp[prod_id]
-                                if st == 'diamond':
-                                    matched_diamond = True
-                                break
-                    if pinfo:
-                        cid = int(pinfo.get('cardId', 0) or pinfo.get('infoId', 0))
-                        c_cost = int(pinfo.get('cost', 0) or pinfo.get('price', 0))
-                        c_type = pinfo.get('resType', 1)
-                        if cid > 0 and c_cost > 0:
-                            card_id = cid
-                            server_cost = c_cost
-                            server_cost_type = c_type
-                            is_legit_item = True
-                            if matched_diamond:
-                                is_diamond_product = True
-
-                if not is_legit_item and card_id in FIXED_DEPOT_PRICES:
-                    f_cost = FIXED_DEPOT_PRICES[card_id]
-                    if f_cost > 0:
-                        server_cost = f_cost
-                        server_cost_type = 1
-                        is_legit_item = True
-
-                card_info = ALL_CARDS_MAP.get(card_id)
-                is_gr = (card_info and card_info.get('quality') == 'GR' and card_id != 12336 and not is_diamond_product)
+                # Authoritative price resolution strictly scoped to requested shop_type
+                ensure_shop_data_fresh()
+                shop_type, card_id, server_cost, server_cost_type, is_legit_item = resolve_shop_card_item(
+                    raw_shop_type, prod_id, card_id, ALL_SHOP_PRODUCTS, FIXED_DEPOT_PRICES,
+                    extra_special_card_prices={20230: (1000000, 3)},
+                )
 
                 if not acc_id or card_id <= 0:
                     resp = {"code": 400, "msg": "Thông tin thẻ bài hoặc tài khoản không hợp lệ!"}
+                elif card_id in UNRELEASED_PVZ_CARD_IDS:
+                    resp = {"code": 400, "msg": "Thẻ bài PVZ hiện tại chưa mở bán!"}
                 elif not is_legit_item or server_cost <= 0:
                     resp = {"code": 400, "msg": "Thẻ bài này không được bán trong Shop!"}
                     print(f"[SECURITY BLOCKED] Account {acc_id} tried to buy unlisted card {card_id} (cost={server_cost})")
-                elif is_gr:
-                    resp = {"code": 403, "msg": "Thẻ bài cấp GR không thể mua trực tiếp từ Shop!"}
-                    print(f"[SECURITY BLOCKED] Account {acc_id} tried to buy GR card {card_id}!")
                 else:
                     total_cost = server_cost * count
                     is_gold = (server_cost_type in (1, '1', 'gold'))
@@ -2775,7 +2885,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 cur.execute("SELECT count FROM user_cards WHERE account_id = %s AND card_id = %s", (acc_id, card_id))
                                 card_row = cur.fetchone() or {}
                                 cur_owned = card_row.get('count', 0)
-                                max_allowed = ALL_CARD_MAX_COUNTS.get(card_id, 3)
+                                max_allowed = get_card_max_count(cur, card_id, ALL_CARD_MAX_COUNTS)
 
                                 cur_yubi = 0
                                 if is_yubi:
@@ -2908,8 +3018,10 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 else:
                     with get_db() as conn:
                         with conn.cursor() as cur:
+                            # Giữ nguyên row skin/effect đã mở khóa, chỉ bỏ trạng thái is_equipped cũ
                             cur.execute("""
-                                DELETE FROM user_card_effects
+                                UPDATE user_card_effects
+                                SET is_equipped = 0
                                 WHERE account_id = %s AND card_id = %s AND effect_type = %s AND is_equipped = 1
                             """, (acc_id, card_id, effect_type))
 
@@ -3148,6 +3260,35 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             "count": 1
                                         }
 
+                                # Phần thưởng Ảo Tinh (7109 - skin_crystal) sau mỗi trận PvP / Phòng (trừ đầu hàng):
+                                # Khớp mức thưởng global.lua: Thua=1; Thắng Đồng=2, Bạc=4, Vàng=6, Bạch Kim+=8; Phòng: Thắng=2, Thua=1
+                                if is_surrender:
+                                    delta_skin_crystal = 0
+                                elif battle_type == 'room':
+                                    delta_skin_crystal = 2 if result == 1 else 1
+                                elif result == 1:
+                                    if player_trophy < 1200:
+                                        delta_skin_crystal = 2
+                                    elif player_trophy < 1600:
+                                        delta_skin_crystal = 4
+                                    elif player_trophy < 1900:
+                                        delta_skin_crystal = 6
+                                    else:
+                                        delta_skin_crystal = 8
+                                else:
+                                    delta_skin_crystal = 1
+
+                                if delta_skin_crystal > 0:
+                                    cur.execute("""
+                                        INSERT INTO user_props (account_id, prop_id, count)
+                                        VALUES (%s, 7109, %s)
+                                        ON DUPLICATE KEY UPDATE count = count + %s
+                                    """, (acc_id, delta_skin_crystal, delta_skin_crystal))
+
+                                cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = 7109", (acc_id,))
+                                row_7109 = cur.fetchone()
+                                total_7109 = int(row_7109['count']) if row_7109 else 0
+
                                 if battle_type == 'room':
                                     cur.execute("""
                                         UPDATE accounts
@@ -3172,13 +3313,15 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     "trophy": new_trophy,
                                     "delta_gold": delta_gold,
                                     "delta_trophy": delta_trophy,
+                                    "delta_skin_crystal": delta_skin_crystal,
+                                    "prop_7109": total_7109,
                                     "reputation": new_rep,
                                     "delta_reputation": delta_rep,
                                     "next_reputation_in": 0 if new_rep >= 55 else max(0, 900 - (int(time.time()) - cur_rep_time)),
                                     "is_bot": is_bot,
                                     "is_surrender": is_surrender
                                 }
-                                print(f"[PVP REWARD] Account {acc_id} ({'BOT' if is_bot else 'PVP'}) {'WIN' if result==1 else 'LOSS'}{' [SURRENDER]' if is_surrender else ''}: +{delta_gold} gold, {delta_trophy:+d} trophy (player={player_trophy}, oppo={oppo_trophy}) -> total: {new_trophy} trophy, rep: {new_rep}/55.")
+                                print(f"[PVP REWARD] Account {acc_id} ({'BOT' if is_bot else 'PVP'}) {'WIN' if result==1 else 'LOSS'}{' [SURRENDER]' if is_surrender else ''}: +{delta_gold} gold, {delta_trophy:+d} trophy, +{delta_skin_crystal} Ao Tinh (#7109={total_7109}) -> total: {new_trophy} trophy, rep: {new_rep}/55.")
                             else:
                                 resp = {"code": 404, "msg": "Account not found"}
                 else:
@@ -3451,6 +3594,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 """)
                                 rows = cur.fetchall()
 
+                            rows_crowns = fetch_inter_crowns_map(cur, [r['id'] for r in rows] + ([req_acc_id] if req_acc_id else []))
                             ranks = []
                             for idx, r in enumerate(rows):
                                 char_av = r.get('avatar')
@@ -3461,6 +3605,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 r_ll = r.get('last_login')
                                 r_last_ms = int(r_ll.timestamp() * 1000) if (r_ll and hasattr(r_ll, 'timestamp')) else int(now_ts * 1000)
                                 r_is_online = (int(r['id']) in online_uids) or (r_ll and hasattr(r_ll, 'timestamp') and (now_ts - r_ll.timestamp() < 180))
+                                r_cid, r_cnum = resolve_crown_info(rows_crowns.get(int(r['id'])), r.get('gold_cup', 0), r.get('silver_cup', 0), r.get('bronze_cup', 0))
                                 ranks.append({
                                     "rank": idx + 1,
                                     "id": r['id'],
@@ -3474,6 +3619,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     "gold_cup": r.get('gold_cup', 0) or 0,
                                     "silver_cup": r.get('silver_cup', 0) or 0,
                                     "bronze_cup": r.get('bronze_cup', 0) or 0,
+                                    "crown_id": r_cid,
+                                    "crown_num": r_cnum,
                                     "last_login": r_last_ms,
                                     "is_online": bool(r_is_online)
                                 })
@@ -3517,6 +3664,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
 
                                         s_ll = self_acc.get('last_login')
                                         s_last_ms = int(s_ll.timestamp() * 1000) if (s_ll and hasattr(s_ll, 'timestamp')) else int(now_ts * 1000)
+                                        s_cid, s_cnum = resolve_crown_info(rows_crowns.get(int(self_acc['id'])), self_acc.get('gold_cup', 0), self_acc.get('silver_cup', 0), self_acc.get('bronze_cup', 0))
                                         self_rank = {
                                             "rank": my_rank,
                                             "id": self_acc['id'],
@@ -3530,6 +3678,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             "gold_cup": self_acc.get('gold_cup', 0) or 0,
                                             "silver_cup": self_acc.get('silver_cup', 0) or 0,
                                             "bronze_cup": self_acc.get('bronze_cup', 0) or 0,
+                                            "crown_id": s_cid,
+                                            "crown_num": s_cnum,
                                             "last_login": s_last_ms,
                                             "is_online": True
                                         }
@@ -3538,6 +3688,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
 
             elif self.path == '/api/user_visit':
                 uid = req.get('user_id') or req.get('id') or 1
+                visit_crowns = {}
                 with get_db() as conn:
                     with conn.cursor() as cur:
                         cur.execute("""
@@ -3549,6 +3700,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             u_trophy = user.get('trophy', 0) or 0
                             cur.execute("SELECT COUNT(*) as higher FROM accounts WHERE status = 1 AND trophy > %s", (u_trophy,))
                             rank = cur.fetchone()['higher'] + 1
+                            visit_crowns = fetch_inter_crowns_map(cur, [user['id']]).get(int(user['id']), {})
                 if not user:
                     self._send_json({"code": 404, "msg": "Tài khoản không tồn tại hoặc đã bị khóa!"})
                     return
@@ -3566,21 +3718,30 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         except Exception:
                             cur_troop_arg = None
                 chosen_slot, deck_name, troop = get_user_visit_deck(uid, req_cur_troop=cur_troop_arg)
+                u_cid, u_cnum = resolve_crown_info(visit_crowns, user.get('gold_cup', 0), user.get('silver_cup', 0), user.get('bronze_cup', 0))
+                u_info_payload = {
+                    "id": user['id'],
+                    "name": user['character_name'] or f"Duelist_{user['id']}",
+                    "level": user.get('level') or 1,
+                    "trophy": user.get('trophy') if user.get('trophy') is not None else 800,
+                    "avatar": char_av,
+                    "gold": 0, "grain": 0, "ingot": 0, "exp": 0, "vip": user.get('vip_level', 0) or 0, "shield": 0,
+                    "union_id": 0, "union_name": "", "union_title": 0, "union_avatar": 0, "union_tag": "",
+                    "gold_cup": user.get('gold_cup', 0) or 0,
+                    "silver_cup": user.get('silver_cup', 0) or 0,
+                    "bronze_cup": user.get('bronze_cup', 0) or 0,
+                    "crown_id": u_cid,
+                    "crown_num": u_cnum,
+                    "last_login": int(time.time() * 1000),
+                    "rid": 10001, "privilege": 0, "month_card": 0
+                }
+                if u_cid > 0:
+                    u_info_payload["crown"] = {"info_id": u_cid, "num": u_cnum}
 
                 resp = {
                     "code": 200,
                     "visit": {
-                        "user_info": {
-                            "id": user['id'],
-                            "name": user['character_name'] or f"Duelist_{user['id']}",
-                            "level": user.get('level') or 1,
-                            "trophy": user.get('trophy') if user.get('trophy') is not None else 800,
-                            "avatar": char_av,
-                            "gold": 0, "grain": 0, "ingot": 0, "exp": 0, "vip": user.get('vip_level', 0) or 0, "shield": 0,
-                            "union_id": 0, "union_name": "", "union_title": 0, "union_avatar": 0, "union_tag": "",
-                            "last_login": int(time.time() * 1000),
-                            "rid": 10001, "privilege": 0, "month_card": 0
-                        },
+                        "user_info": u_info_payload,
                         "troop": troop,
                         "deck_slot": chosen_slot,
                         "deck_name": deck_name,
@@ -3655,31 +3816,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             reward_gold = int(gcode['gold'] or 0)
                                             reward_cards = gcode.get('cards')
 
-                                            # Parse and grant cards if present
-                                            card_items = []
-                                            if reward_cards:
-                                                try:
-                                                    parsed = json.loads(reward_cards)
-                                                    if isinstance(parsed, list):
-                                                        for item in parsed:
-                                                            if isinstance(item, dict):
-                                                                cid = int(item.get('card_id') or item.get('id') or item.get('info_id') or 0)
-                                                                cnt = int(item.get('count') or item.get('num') or 1)
-                                                                if cid > 0:
-                                                                    card_items.append((cid, cnt))
-                                                            elif isinstance(item, (int, str)):
-                                                                cid = int(item)
-                                                                if cid > 0:
-                                                                    card_items.append((cid, 1))
-                                                except Exception:
-                                                    for part in str(reward_cards).split(','):
-                                                        part = part.strip()
-                                                        if not part: continue
-                                                        if ':' in part:
-                                                            p_cid, p_cnt = part.split(':', 1)
-                                                            card_items.append((int(p_cid.strip()), int(p_cnt.strip())))
-                                                        else:
-                                                            card_items.append((int(part), 1))
+                                            # Parse and aggregate card quantities so RewardPanel shows grouped xN cleanly
+                                            card_items = parse_gift_cards(reward_cards)
 
                                             for cid, cnt in card_items:
                                                 cur.execute("""
@@ -3867,8 +4005,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
 
             elif self.path == '/api/buy_skin':
                 acc_id = req.get('account_id')
-                skin_id = int(req.get('skin_id', 0))
-                skin_type = int(req.get('skin_type', 0))
+                skin_id = int(req.get('skin_id', 0) or 0)
+                skin_type = int(req.get('skin_type', 0) or 0)
                 raw_price = req.get('price', 100)
                 if isinstance(raw_price, (list, tuple)):
                     price = int(raw_price[0] if raw_price else 100)
@@ -3878,7 +4016,25 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     except (ValueError, TypeError):
                         price = 100
                 res_type = int(req.get('res_type', 3) or 3)
-                card_id = int(req.get('card_id', 0))
+                card_id = int(req.get('card_id', 0) or 0)
+
+                skin_catalog = load_skin_catalog()
+                skin_entry = skin_catalog.get(skin_id)
+                if skin_entry:
+                    res_type = skin_entry['res_type'] or res_type
+                    if card_id <= 0 and skin_entry['info_id'] > 0:
+                        card_id = skin_entry['info_id']
+                    if skin_type == 3 and skin_entry['price3d'] > 0:
+                        price = skin_entry['price3d']
+                    elif skin_type == 7 and skin_entry['price7d'] > 0:
+                        price = skin_entry['price7d']
+                    elif skin_entry['price'] > 0:
+                        price = skin_entry['price']
+
+                if not acc_id or skin_id <= 0 or price < 0:
+                    self._send_json({"code": 400, "msg": "Thông số mua skin không hợp lệ!"})
+                    return
+
                 with get_db() as conn:
                     with conn.cursor() as cur:
                         cur.execute("SELECT gold, gem FROM accounts WHERE id = %s", (acc_id,))
@@ -3886,24 +4042,35 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         if not acc_row:
                             self._send_json({"code": 404, "msg": "Tài khoản không tồn tại!"})
                             return
+                        prop_count_after = None
                         if res_type == 1:
-                            cur_gold = acc_row.get('gold', 0)
+                            cur_gold = int(acc_row.get('gold') or 0)
                             if cur_gold < price:
-                                self._send_json({"code": 400, "msg": f"Không đủ Vàng (cần {price}, hiện có {cur_gold})!"})
+                                self._send_json({"code": 400, "msg": f"Không đủ Vàng (cần {price}, hiện có {cur_gold})!", "gold": cur_gold})
                                 return
                             cur.execute("UPDATE accounts SET gold = gold - %s WHERE id = %s", (price, acc_id))
-                        elif res_type == 7109:
-                            cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = 7109", (acc_id,))
+                        elif res_type >= 7000:
+                            cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = %s", (acc_id, res_type))
                             pr = cur.fetchone()
-                            cur_cnt = pr['count'] if pr else 0
+                            cur_cnt = int(pr['count']) if pr else 0
+                            prop_name = "Ảo Tinh" if res_type == 7109 else f"Vật phẩm #{res_type}"
                             if cur_cnt < price:
-                                self._send_json({"code": 400, "msg": f"Không đủ Pha Lê Thời Trang (cần {price}, hiện có {cur_cnt})!"})
+                                self._send_json({
+                                    "code": 400,
+                                    "msg": f"Không đủ {prop_name} (cần {price}, hiện có {cur_cnt})!",
+                                    "prop_id": res_type,
+                                    "prop_count": cur_cnt,
+                                    **({"prop_7109": cur_cnt} if res_type == 7109 else {}),
+                                })
                                 return
-                            cur.execute("UPDATE user_props SET count = count - %s WHERE account_id = %s AND prop_id = 7109", (price, acc_id))
+                            cur.execute("UPDATE user_props SET count = count - %s WHERE account_id = %s AND prop_id = %s", (price, acc_id, res_type))
+                            cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = %s", (acc_id, res_type))
+                            pr_after = cur.fetchone()
+                            prop_count_after = int(pr_after['count']) if pr_after else max(0, cur_cnt - price)
                         else:
-                            cur_gem = acc_row.get('gem', 0)
+                            cur_gem = int(acc_row.get('gem') or 0)
                             if cur_gem < price:
-                                self._send_json({"code": 400, "msg": f"Không đủ Linh Thạch Cao Cấp (cần {price}, hiện có {cur_gem})!"})
+                                self._send_json({"code": 400, "msg": f"Không đủ Linh Thạch Cao Cấp (cần {price}, hiện có {cur_gem})!", "gem": cur_gem})
                                 return
                             cur.execute("UPDATE accounts SET gem = gem - %s WHERE id = %s", (price, acc_id))
                         cur.execute("""
@@ -3913,9 +4080,26 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         """, (acc_id, card_id, skin_id))
                         cur.execute("SELECT gold, gem FROM accounts WHERE id = %s", (acc_id,))
                         uacc = cur.fetchone() or {'gold': 0, 'gem': 0}
-                resp = {"code": 200, "msg": "Mua thời trang thành công!", "gold": uacc['gold'], "gem": uacc['gem'], "skin_id": skin_id}
+                        cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = 7109", (acc_id,))
+                        r7109 = cur.fetchone()
+                        val_7109 = int(r7109['count']) if r7109 else 0
+                resp = {
+                    "code": 200,
+                    "msg": "Mua thời trang thành công!",
+                    "gold": int(uacc['gold']),
+                    "gem": int(uacc['gem']),
+                    "skin_id": skin_id,
+                    "card_id": card_id,
+                    "skin_type": skin_type,
+                    "price": price,
+                    "res_type": res_type,
+                    "prop_7109": val_7109,
+                }
+                if prop_count_after is not None:
+                    resp["prop_id"] = res_type
+                    resp["prop_count"] = prop_count_after
                 self._send_json(resp)
-                print(f"[BUY SKIN] Account {acc_id} bought skin {skin_id} (card_id={card_id}) for {price} (res_type={res_type})")
+                print(f"[BUY SKIN] Account {acc_id} bought skin {skin_id} (card_id={card_id}, type={skin_type}) for {price} (res_type={res_type}, prop_7109={val_7109})")
                 return
 
             elif self.path == '/api/claim_achievement':
@@ -3986,6 +4170,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
 
                 my_trophy = 800
                 my_gc, my_sc, my_bc = 0, 0, 0
+                my_cid, my_cnum = 0, 0
                 with get_db() as conn:
                     with conn.cursor() as cur:
                         cur.execute("SELECT status, trophy, gold_cup, silver_cup, bronze_cup, reputation, reputation_updated_at FROM accounts WHERE id = %s", (acc_id,))
@@ -3999,6 +4184,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             my_gc = int(t_row.get('gold_cup', 0) or 0)
                             my_sc = int(t_row.get('silver_cup', 0) or 0)
                             my_bc = int(t_row.get('bronze_cup', 0) or 0)
+                            my_ic = fetch_inter_crowns_map(cur, [acc_id]).get(int(acc_id), {})
+                            my_cid, my_cnum = resolve_crown_info(my_ic, my_gc, my_sc, my_bc)
 
                             # Calculate reputation regen and check ban for ranked matches (< 45)
                             my_rep, my_rep_time = calc_account_reputation(t_row.get('reputation', 50), t_row.get('reputation_updated_at', 0))
@@ -4073,6 +4260,9 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 "gold_cup": other_data.get('gold_cup', 0),
                                 "silver_cup": other_data.get('silver_cup', 0),
                                 "bronze_cup": other_data.get('bronze_cup', 0),
+                                "crown_id": other_data.get('crown_id', 0),
+                                "crown_num": other_data.get('crown_num', 0),
+                                "crown": {"info_id": other_data['crown_id'], "num": other_data.get('crown_num', 1)} if other_data.get('crown_id', 0) > 0 else None,
                                 "is_real_player": True
                             }
                             other_first = random.choice([True, False])
@@ -4081,6 +4271,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 "status": "matched",
                                 "match_id": match_id,
                                 "seed": seed,
+                                "hp": 10000 if other_mode in ('clash', 'clash_ex', 'ladder') else 8000,
                                 "is_attacker": other_first,
                                 "first": other_first,
                                 "is_real_player": True,
@@ -4097,6 +4288,9 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     "gold_cup": my_gc,
                                     "silver_cup": my_sc,
                                     "bronze_cup": my_bc,
+                                    "crown_id": my_cid,
+                                    "crown_num": my_cnum,
+                                    "crown": {"info_id": my_cid, "num": my_cnum} if my_cid > 0 else None,
                                     "is_real_player": True
                                 }
                             }
@@ -4105,6 +4299,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 "status": "matched",
                                 "match_id": match_id,
                                 "seed": seed,
+                                "hp": 10000 if my_mode in ('clash', 'clash_ex', 'ladder') else 8000,
                                 "is_attacker": not other_first,
                                 "first": not other_first,
                                 "is_real_player": True,
@@ -4139,6 +4334,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 "gold_cup": my_gc,
                                 "silver_cup": my_sc,
                                 "bronze_cup": my_bc,
+                                "crown_id": my_cid,
+                                "crown_num": my_cnum,
                                 "find_strong": bool(req.get('find_strong', False))
                             }
 
@@ -4177,7 +4374,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                         ORDER BY ABS(a.trophy - %s) ASC LIMIT 5
                                     """, (acc_id, my_trophy))
                                     real_rows = cur.fetchall()
-                            real_row = random.choice(real_rows) if real_rows else None
+                                    real_row = random.choice(real_rows) if real_rows else None
+                                    real_ic = fetch_inter_crowns_map(cur, [real_row['id']]).get(int(real_row['id']), {}) if real_row else {}
                             if real_row:
                                 c_list = real_row['cards']
                                 if isinstance(c_list, str):
@@ -4187,6 +4385,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 if isinstance(ec_list, str):
                                     try: ec_list = json.loads(ec_list)
                                     except: ec_list = []
+                                r_cid, r_cnum = resolve_crown_info(real_ic, real_row.get('gold_cup', 0), real_row.get('silver_cup', 0), real_row.get('bronze_cup', 0))
                                 oppo_data = {
                                     "name": real_row['character_name'],
                                     "level": real_row['level'],
@@ -4197,6 +4396,9 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     "gold_cup": int(real_row.get('gold_cup', 0) or 0),
                                     "silver_cup": int(real_row.get('silver_cup', 0) or 0),
                                     "bronze_cup": int(real_row.get('bronze_cup', 0) or 0),
+                                    "crown_id": r_cid,
+                                    "crown_num": r_cnum,
+                                    "crown": {"info_id": r_cid, "num": r_cnum} if r_cid > 0 else None,
                                     "is_real_player": False
                                 }
                             else:
@@ -4215,6 +4417,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 "status": "matched",
                                 "match_id": f"bot_{int(time.time()*1000)}",
                                 "seed": random.randint(1, 65535),
+                                "hp": 10000 if my_mode in ('clash', 'clash_ex', 'ladder') else 8000,
                                 "is_attacker": ai_first,
                                 "first": ai_first,
                                 "is_real_player": False,
@@ -4232,19 +4435,14 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 my_avatar = int(req.get('avatar', 201))
                 my_cards, my_extra = ensure_deck_cards(acc_id, req.get('cards', []), req.get('extra_cards', []))
                 room_type = int(req.get('room_type', 1))
-                match_hp = int(req.get('hp', 8000))
-
-                now = time.time()
-                for c, r in list(CUSTOM_PVP_ROOMS.items()):
-                    if now - r.get('last_activity', r.get('created_at', now)) > 1800:
-                        CUSTOM_PVP_ROOMS.pop(c, None)
-
-                for _ in range(100):
-                    code = str(random.randint(100000, 499999))
-                    if code not in CUSTOM_PVP_ROOMS:
-                        break
+                raw_hp = int(req.get('hp') or req.get('match_hp') or 8000)
+                match_hp = raw_hp if raw_hp in (8000, 12000, 16000) else 8000
+                troop_ids = [int(t) for t in (req.get('troop_ids') or []) if str(t).isdigit()]
+                cur_troop_id = int(req.get('cur_troop_id') or (troop_ids[0] if troop_ids else 121))
+                dark_troops = req.get('dark_troops') if isinstance(req.get('dark_troops'), dict) else {}
 
                 acc_gc, acc_sc, acc_bc, acc_trophy = 0, 0, 0, 800
+                acc_cid, acc_cnum = 0, 0
                 try:
                     with get_db() as conn:
                         with conn.cursor() as cur:
@@ -4258,6 +4456,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 acc_sc = int(row.get('silver_cup', 0) or 0)
                                 acc_bc = int(row.get('bronze_cup', 0) or 0)
                                 acc_trophy = int(row.get('trophy', 800) or 800)
+                                acc_ic = fetch_inter_crowns_map(cur, [acc_id]).get(int(acc_id), {})
+                                acc_cid, acc_cnum = resolve_crown_info(acc_ic, acc_gc, acc_sc, acc_bc)
                 except Exception as e:
                     print(f"[ROOM DB ERR] {e}")
 
@@ -4274,51 +4474,145 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     "gold_cup": acc_gc,
                     "silver_cup": acc_sc,
                     "bronze_cup": acc_bc,
+                    "crown_id": acc_cid,
+                    "crown_num": acc_cnum,
+                    "crown": {"info_id": acc_cid, "num": acc_cnum} if acc_cid > 0 else None,
                     "cards": my_cards,
-                    "extra_cards": my_extra
+                    "extra_cards": my_extra,
+                    "troop_ids": troop_ids or [121, 122, 123],
+                    "cur_troop_id": cur_troop_id,
+                    "dark_troops": dark_troops
                 }
 
-                CUSTOM_PVP_ROOMS[code] = {
-                    "id": int(code),
-                    "code": code,
-                    "type": room_type,
-                    "match_hp": match_hp,
-                    "creator_id": acc_id,
-                    "creator": creator_user,
-                    "status": "waiting",
-                    "created_at": time.time(),
-                    "last_activity": time.time(),
-                    "slot_host": 1,
-                    "playerO": creator_user,
-                    "playerA": None,
-                    "playerB": None,
-                    "match_id": None,
-                    "seed": None
-                }
-                print(f"[CUSTOM ROOM] Created room {code} by {my_name} (acc {acc_id})")
-                resp = {"code": 200, "room": CUSTOM_PVP_ROOMS[code]}
+                with ROOM_LOCK:
+                    now = time.time()
+                    for c, r in list(CUSTOM_PVP_ROOMS.items()):
+                        if now - r.get('last_activity', r.get('created_at', now)) > 1800:
+                            CUSTOM_PVP_ROOMS.pop(c, None)
+
+                    code = str(random.randint(100000, 499999))
+                    for _ in range(100):
+                        cand = str(random.randint(100000, 499999))
+                        if cand not in CUSTOM_PVP_ROOMS:
+                            code = cand
+                            break
+
+                    CUSTOM_PVP_ROOMS[code] = {
+                        "id": int(code),
+                        "code": code,
+                        "type": room_type,
+                        "match_hp": match_hp,
+                        "creator_id": acc_id,
+                        "creator": creator_user,
+                        "status": "waiting",
+                        "created_at": now,
+                        "last_activity": now,
+                        "slot_host": 1,
+                        "playerO": creator_user,
+                        "playerA": None,
+                        "playerB": None,
+                        "match_id": None,
+                        "seed": None,
+                        "first_player_id": None,
+                        "first_slot": None,
+                        "last_finished_match_id": None,
+                        "finished_matches": []
+                    }
+                    print(f"[CUSTOM ROOM] Created room {code} (type={room_type}, hp={match_hp}) by {my_name} (acc {acc_id})")
+                    resp = {"code": 200, "room": CUSTOM_PVP_ROOMS[code]}
 
             elif self.path == '/api/toggle_room_slot':
-                code = str(req.get('room_id', ''))
+                code = str(req.get('room_id', '')).strip()
                 acc_id = req.get('account_id')
-                room = CUSTOM_PVP_ROOMS.get(code)
-                if not room:
-                    resp = {"code": 404, "msg": "Phòng không tồn tại!"}
-                else:
-                    room['last_activity'] = time.time()
-                    if room['creator_id'] == acc_id:
-                        if room.get('slot_host') == 1:
-                            if room['playerA'] is None or room['playerA']['id'] == acc_id:
-                                room['slot_host'] = 2
-                                room['playerA'] = room['creator']
-                                room['playerO'] = None
-                                print(f"[CUSTOM ROOM] Host {room['creator']['name']} moved to Player A (Duelist)")
-                        else:
-                            room['slot_host'] = 1
-                            room['playerO'] = room['creator']
-                            room['playerA'] = None
-                            print(f"[CUSTOM ROOM] Host {room['creator']['name']} moved to Player O (Observer)")
-                    resp = {"code": 200, "room": room}
+                with ROOM_LOCK:
+                    room = _find_custom_room(code)
+                    if not room:
+                        resp = {"code": 404, "msg": "Phòng không tồn tại!"}
+                    elif room.get('status') == 'battle':
+                        resp = {"code": 400, "msg": "Trận đấu đang diễn ra!"}
+                    else:
+                        room['last_activity'] = time.time()
+                        if _same_acc_id(room.get('creator_id'), acc_id):
+                            creator = room['creator']
+                            pO = room.get('playerO')
+                            pA = room.get('playerA')
+                            pB = room.get('playerB')
+                            if pO and _same_acc_id(pO.get('id'), acc_id):
+                                if pA is None:
+                                    room['slot_host'] = 2
+                                    room['playerA'] = creator
+                                    room['playerO'] = None
+                                    print(f"[CUSTOM ROOM] Host {creator['name']} moved to Player A (Duelist)")
+                                elif pB is None:
+                                    room['slot_host'] = 3
+                                    room['playerB'] = creator
+                                    room['playerO'] = None
+                                    print(f"[CUSTOM ROOM] Host {creator['name']} moved to Player B (Duelist)")
+                                else:
+                                    resp = {"code": 400, "msg": "Cả 2 vị trí đấu thủ đã có người!"}
+                                    self._send_json(resp)
+                                    return
+                            elif (pA and _same_acc_id(pA.get('id'), acc_id)) or (pB and _same_acc_id(pB.get('id'), acc_id)):
+                                if pO is None:
+                                    if pA and _same_acc_id(pA.get('id'), acc_id):
+                                        room['playerA'] = None
+                                    if pB and _same_acc_id(pB.get('id'), acc_id):
+                                        room['playerB'] = None
+                                    room['slot_host'] = 1
+                                    room['playerO'] = creator
+                                    print(f"[CUSTOM ROOM] Host {creator['name']} moved to Player O (Observer)")
+                                else:
+                                    resp = {"code": 400, "msg": "Vị trí quan chiến đã có người!"}
+                                    self._send_json(resp)
+                                    return
+                        resp = {"code": 200, "room": room}
+
+            elif self.path == '/api/set_room_hp':
+                code = str(req.get('room_id', '')).strip()
+                acc_id = req.get('account_id')
+                hp = int(req.get('hp', 8000))
+                if hp not in (8000, 12000, 16000):
+                    hp = 8000
+                with ROOM_LOCK:
+                    room = _find_custom_room(code)
+                    if not room:
+                        resp = {"code": 404, "msg": "Phòng không tồn tại!"}
+                    elif room.get('status') == 'battle':
+                        resp = {"code": 400, "msg": "Không thể đổi LP khi đang đấu!"}
+                    elif not _same_acc_id(room.get('creator_id'), acc_id):
+                        resp = {"code": 403, "msg": "Chỉ chủ phòng mới có thể đổi LP!"}
+                    else:
+                        room['match_hp'] = hp
+                        room['last_activity'] = time.time()
+                        print(f"[CUSTOM ROOM] Room {code} HP updated to {hp}")
+                        resp = {"code": 200, "room": room}
+
+            elif self.path == '/api/select_room_troop':
+                code = str(req.get('room_id', '')).strip()
+                acc_id = req.get('account_id')
+                troop_id = int(req.get('troop_id', 121))
+                sel_cards = req.get('cards')
+                sel_extra = req.get('extra_cards')
+                with ROOM_LOCK:
+                    room = _find_custom_room(code)
+                    if not room:
+                        resp = {"code": 404, "msg": "Phòng không tồn tại!"}
+                    elif room.get('status') == 'battle':
+                        resp = {"code": 400, "msg": "Trận đấu đang diễn ra!"}
+                    else:
+                        def _upd_troop(u):
+                            u['cur_troop_id'] = troop_id
+                            if isinstance(sel_cards, list) and len(sel_cards) > 0:
+                                c_list, e_list = ensure_deck_cards(acc_id, sel_cards, sel_extra or [])
+                                u['cards'] = c_list
+                                u['extra_cards'] = e_list
+                            elif isinstance(u.get('dark_troops'), dict):
+                                dt = u['dark_troops'].get(str(troop_id)) or u['dark_troops'].get(troop_id)
+                                if isinstance(dt, dict) and dt.get('cards'):
+                                    u['cards'], u['extra_cards'] = ensure_deck_cards(acc_id, dt.get('cards', []), dt.get('extra_cards', []))
+                        _sync_room_member_field(room, acc_id, _upd_troop)
+                        room['last_activity'] = time.time()
+                        resp = {"code": 200, "room": room}
 
             elif self.path == '/api/query_room':
                 raw_code = str(req.get('room_id', '')).strip()
@@ -4327,149 +4621,223 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 my_level = int(req.get('level', 50))
                 my_avatar = int(req.get('avatar', 201))
                 my_cards, my_extra = ensure_deck_cards(acc_id, req.get('cards', []), req.get('extra_cards', []))
+                troop_ids = [int(t) for t in (req.get('troop_ids') or []) if str(t).isdigit()]
+                cur_troop_id = req.get('cur_troop_id')
+                dark_troops = req.get('dark_troops') if isinstance(req.get('dark_troops'), dict) else None
 
-                room = CUSTOM_PVP_ROOMS.get(raw_code)
-                if not room and raw_code.isdigit():
-                    room = CUSTOM_PVP_ROOMS.get(int(raw_code))
-                if not room:
-                    for k, v in list(CUSTOM_PVP_ROOMS.items()):
-                        if str(k).strip() == raw_code:
-                            room = v
-                            break
+                guest_gc, guest_sc, guest_bc, guest_trophy = 0, 0, 0, 800
+                try:
+                    with get_db() as conn:
+                        with conn.cursor() as cur:
+                            cur.execute("SELECT status, gold_cup, silver_cup, bronze_cup, trophy FROM accounts WHERE id = %s", (acc_id,))
+                            row = cur.fetchone()
+                            if not row or row.get('status') == 0:
+                                self._send_json({"code": 403, "msg": "Tài khoản bị khóa!"})
+                                return
+                            if row:
+                                guest_gc = int(row.get('gold_cup', 0) or 0)
+                                guest_sc = int(row.get('silver_cup', 0) or 0)
+                                guest_bc = int(row.get('bronze_cup', 0) or 0)
+                                guest_trophy = int(row.get('trophy', 800) or 800)
+                except Exception as e:
+                    print(f"[ROOM DB ERR] {e}")
 
-                if not room:
-                    resp = {"code": 404, "msg": "Phòng không tồn tại hoặc đã đóng!"}
-                else:
-                    room['last_activity'] = time.time()
-                    guest_gc, guest_sc, guest_bc, guest_trophy = 0, 0, 0, 800
-                    try:
-                        with get_db() as conn:
-                            with conn.cursor() as cur:
-                                cur.execute("SELECT status, gold_cup, silver_cup, bronze_cup, trophy FROM accounts WHERE id = %s", (acc_id,))
-                                row = cur.fetchone()
-                                if not row or row.get('status') == 0:
-                                    self._send_json({"code": 403, "msg": "Tài khoản bị khóa!"})
-                                    return
-                                if row:
-                                    guest_gc = int(row.get('gold_cup', 0) or 0)
-                                    guest_sc = int(row.get('silver_cup', 0) or 0)
-                                    guest_bc = int(row.get('bronze_cup', 0) or 0)
-                                    guest_trophy = int(row.get('trophy', 800) or 800)
-                    except Exception as e:
-                        print(f"[ROOM DB ERR] {e}")
+                with ROOM_LOCK:
+                    room = _find_custom_room(raw_code)
+                    if not room:
+                        resp = {"code": 404, "msg": "Phòng không tồn tại hoặc đã đóng!"}
+                    else:
+                        room['last_activity'] = time.time()
+                        existing_user = None
+                        for sk in ('playerA', 'playerB', 'playerO', 'creator'):
+                            u = room.get(sk)
+                            if isinstance(u, dict) and _same_acc_id(u.get('id'), acc_id):
+                                existing_user = u
+                                break
 
-                    guest_user = {
-                        "id": acc_id,
-                        "name": my_name,
-                        "level": my_level,
-                        "avatar": my_avatar,
-                        "gold": 100000,
-                        "ingot": 10000,
-                        "trophy": guest_trophy,
-                        "win": 0,
-                        "is_online": True,
-                        "gold_cup": guest_gc,
-                        "silver_cup": guest_sc,
-                        "bronze_cup": guest_bc,
-                        "cards": my_cards,
-                        "extra_cards": my_extra
-                    }
-                    if room['creator_id'] != acc_id:
-                        if room.get('playerA') and room['playerA'].get('id') == acc_id:
-                            room['playerA'] = guest_user
-                        elif room.get('playerB') and room['playerB'].get('id') == acc_id:
-                            room['playerB'] = guest_user
-                        elif room.get('playerO') and room['playerO'].get('id') == acc_id:
-                            room['playerO'] = guest_user
-                        elif room['playerA'] is None and room.get('slot_host') != 2:
-                            room['playerA'] = guest_user
-                            print(f"[CUSTOM ROOM] {my_name} joined room {raw_code} as Player A")
-                        elif room['playerB'] is None:
-                            room['playerB'] = guest_user
-                            print(f"[CUSTOM ROOM] {my_name} joined room {raw_code} as Player B")
-                        elif room.get('playerO') is None:
-                            room['playerO'] = guest_user
-                            print(f"[CUSTOM ROOM] {my_name} joined room {raw_code} as Observer (Player O)")
+                        preserved_win = int(existing_user.get('win', 0) or 0) if existing_user else 0
+                        preserved_troop_ids = troop_ids or (existing_user.get('troop_ids') if existing_user else None) or [121, 122, 123]
+                        preserved_cur_troop = int(cur_troop_id) if cur_troop_id else (int(existing_user.get('cur_troop_id') or preserved_troop_ids[0]) if existing_user else preserved_troop_ids[0])
+                        preserved_dark = dark_troops if dark_troops is not None else (existing_user.get('dark_troops') if existing_user else {})
+
+                        updated_user = {
+                            "id": acc_id,
+                            "name": my_name,
+                            "level": my_level,
+                            "avatar": my_avatar,
+                            "gold": 100000,
+                            "ingot": 10000,
+                            "trophy": guest_trophy,
+                            "win": preserved_win,
+                            "is_online": True,
+                            "gold_cup": guest_gc,
+                            "silver_cup": guest_sc,
+                            "bronze_cup": guest_bc,
+                            "cards": my_cards,
+                            "extra_cards": my_extra,
+                            "troop_ids": preserved_troop_ids,
+                            "cur_troop_id": preserved_cur_troop,
+                            "dark_troops": preserved_dark
+                        }
+
+                        if _same_acc_id(room.get('creator_id'), acc_id):
+                            was_A = room.get('playerA') and _same_acc_id(room['playerA'].get('id'), acc_id)
+                            was_B = room.get('playerB') and _same_acc_id(room['playerB'].get('id'), acc_id)
+                            was_O = room.get('playerO') and _same_acc_id(room['playerO'].get('id'), acc_id)
+                            room['creator'] = updated_user
+                            if was_A:
+                                room['playerA'] = updated_user
+                            elif was_B:
+                                room['playerB'] = updated_user
+                            elif was_O:
+                                room['playerO'] = updated_user
                         else:
-                            room.setdefault('spectators', []).append(guest_user)
-                            print(f"[CUSTOM ROOM] {my_name} joined room {raw_code} as Spectator")
-                    resp = {"code": 200, "room": room}
+                            if room.get('playerA') and _same_acc_id(room['playerA'].get('id'), acc_id):
+                                room['playerA'] = updated_user
+                            elif room.get('playerB') and _same_acc_id(room['playerB'].get('id'), acc_id):
+                                room['playerB'] = updated_user
+                            elif room.get('playerO') and _same_acc_id(room['playerO'].get('id'), acc_id):
+                                room['playerO'] = updated_user
+                            elif room.get('playerA') is None:
+                                room['playerA'] = updated_user
+                                print(f"[CUSTOM ROOM] {my_name} joined room {raw_code} as Player A")
+                            elif room.get('playerB') is None:
+                                room['playerB'] = updated_user
+                                print(f"[CUSTOM ROOM] {my_name} joined room {raw_code} as Player B")
+                            elif room.get('playerO') is None:
+                                room['playerO'] = updated_user
+                                print(f"[CUSTOM ROOM] {my_name} joined room {raw_code} as Observer (Player O)")
+                            else:
+                                resp = {"code": 400, "msg": "Phòng đã đầy (tối đa 3 người)!"}
+                                self._send_json(resp)
+                                return
+                        resp = {"code": 200, "room": room}
 
             elif self.path == '/api/get_room_status':
-                code = str(req.get('room_id', ''))
-                room = CUSTOM_PVP_ROOMS.get(code)
-                if not room:
-                    resp = {"code": 404, "msg": "Phòng đã đóng!"}
-                else:
-                    room['last_activity'] = time.time()
-                    resp = {"code": 200, "room": room}
+                code = str(req.get('room_id', '')).strip()
+                with ROOM_LOCK:
+                    room = _find_custom_room(code)
+                    if not room:
+                        resp = {"code": 404, "msg": "Phòng đã đóng!"}
+                    else:
+                        room['last_activity'] = time.time()
+                        resp = {"code": 200, "room": room}
 
             elif self.path == '/api/start_room_battle':
-                code = str(req.get('room_id', ''))
+                code = str(req.get('room_id', '')).strip()
                 acc_id = req.get('account_id')
-                room = CUSTOM_PVP_ROOMS.get(code)
-                if not room:
-                    resp = {"code": 404, "msg": "Phòng không tồn tại!"}
-                else:
-                    pA = room.get('playerA')
-                    pB = room.get('playerB')
-                    if not pA or not pB:
-                        resp = {"code": 400, "msg": "Chưa đủ 2 người chơi tham chiến!"}
+                with ROOM_LOCK:
+                    room = _find_custom_room(code)
+                    if not room:
+                        resp = {"code": 404, "msg": "Phòng không tồn tại!"}
                     else:
-                        pA['cards'], pA['extra_cards'] = ensure_deck_cards(pA.get('id'), pA.get('cards'), pA.get('extra_cards'))
-                        pB['cards'], pB['extra_cards'] = ensure_deck_cards(pB.get('id'), pB.get('cards'), pB.get('extra_cards'))
-                        match_id = f"m_room_{code}_{int(time.time()*1000)}"
-                        seed = random.randint(1, 65535)
-                        room['status'] = "battle"
-                        room['match_id'] = match_id
-                        room['seed'] = seed
-                        print(f"[CUSTOM ROOM] Room {code} starting battle! Match ID: {match_id}")
-                        resp = {"code": 200, "room": room, "match_id": match_id, "seed": seed}
+                        pA = room.get('playerA')
+                        pB = room.get('playerB')
+                        if not pA or not pB:
+                            resp = {"code": 400, "msg": "Chưa đủ 2 người chơi tham chiến!"}
+                        elif not _same_acc_id(room.get('creator_id'), acc_id):
+                            resp = {"code": 403, "msg": "Chỉ chủ phòng mới có thể bắt đầu trận đấu!"}
+                        elif room.get('status') == 'battle' and room.get('match_id'):
+                            resp = {
+                                "code": 200,
+                                "room": room,
+                                "match_id": room['match_id'],
+                                "seed": room.get('seed'),
+                                "first_player_id": room.get('first_player_id'),
+                                "first_slot": room.get('first_slot')
+                            }
+                        else:
+                            for duelist in (pA, pB):
+                                if room.get('type') == 2 and isinstance(duelist.get('dark_troops'), dict):
+                                    cur_tid = str(duelist.get('cur_troop_id') or 121)
+                                    dt = duelist['dark_troops'].get(cur_tid) or duelist['dark_troops'].get(int(cur_tid) if cur_tid.isdigit() else 121)
+                                    if isinstance(dt, dict) and dt.get('cards'):
+                                        duelist['cards'], duelist['extra_cards'] = ensure_deck_cards(duelist.get('id'), dt.get('cards', []), dt.get('extra_cards', []))
+                                        continue
+                                duelist['cards'], duelist['extra_cards'] = ensure_deck_cards(duelist.get('id'), duelist.get('cards'), duelist.get('extra_cards'))
+
+                            match_id = f"m_room_{code}_{int(time.time()*1000)}_{random.randint(10, 99)}"
+                            seed = random.randint(1, 65535)
+                            first_slot = random.choice(["A", "B"])
+                            first_player_id = pA.get('id') if first_slot == "A" else pB.get('id')
+
+                            room['status'] = "battle"
+                            room['match_id'] = match_id
+                            room['seed'] = seed
+                            room['first_slot'] = first_slot
+                            room['first_player_id'] = first_player_id
+                            room['last_activity'] = time.time()
+                            print(f"[CUSTOM ROOM] Room {code} starting battle! Match ID: {match_id}, first_slot={first_slot}, first_player_id={first_player_id}, hp={room.get('match_hp', 8000)}")
+                            resp = {
+                                "code": 200,
+                                "room": room,
+                                "match_id": match_id,
+                                "seed": seed,
+                                "first_player_id": first_player_id,
+                                "first_slot": first_slot
+                            }
+
+            elif self.path == '/api/finish_room_battle':
+                code = str(req.get('room_id', '')).strip()
+                match_id = str(req.get('match_id', '')).strip()
+                acc_id = req.get('account_id')
+                result = req.get('result')
+                is_watcher = bool(req.get('is_watcher', False))
+                with ROOM_LOCK:
+                    room = _find_custom_room(code, match_id)
+                    if not room:
+                        resp = {"code": 200, "msg": "Room not active", "room": None}
+                    else:
+                        _finish_room_battle_state(room, match_id=match_id, acc_id=acc_id, result=result, is_watcher=is_watcher)
+                        print(f"[CUSTOM ROOM] Match finished in room {room.get('code')} (match={match_id}), returned to waiting state")
+                        resp = {"code": 200, "msg": "Returned to waiting room", "room": room}
 
             elif self.path == '/api/leave_room':
                 code = str(req.get('room_id', '')).strip()
                 acc_id = req.get('account_id')
-                room = CUSTOM_PVP_ROOMS.get(code)
-                if room:
-                    if room.get('creator_id') == acc_id and room.get('status') != 'battle':
-                        CUSTOM_PVP_ROOMS.pop(code, None)
-                        print(f"[CUSTOM ROOM] Room {code} closed/destroyed on leave by host")
-                    elif room.get('status') == 'battle':
-                        pA = room.get('playerA') or {}
-                        pB = room.get('playerB') or {}
-                        pA_id = pA.get('id') if isinstance(pA, dict) else None
-                        pB_id = pB.get('id') if isinstance(pB, dict) else None
-                        if acc_id == pA_id or acc_id == pB_id:
-                            CUSTOM_PVP_ROOMS.pop(code, None)
-                            print(f"[CUSTOM ROOM] Room {code} destroyed because duelist {acc_id} left during battle")
+                with ROOM_LOCK:
+                    room = _find_custom_room(code)
+                    if room:
+                        if _same_acc_id(room.get('creator_id'), acc_id):
+                            CUSTOM_PVP_ROOMS.pop(str(room.get('code')), None)
+                            print(f"[CUSTOM ROOM] Room {room.get('code')} closed/destroyed on exit by host {acc_id}")
                         else:
-                            print(f"[CUSTOM ROOM] Spectator {acc_id} left room {code} during battle (duel unaffected)")
-                    else:
-                        if room.get('playerB') and room['playerB']['id'] == acc_id:
-                            room['playerB'] = None
-                        elif room.get('playerA') and room['playerA']['id'] == acc_id:
-                            room['playerA'] = None
-                        elif room.get('playerO') and room['playerO']['id'] == acc_id:
-                            room['playerO'] = None
-                        if room.get('playerA') is None and room.get('playerB') is None and room.get('playerO') is None:
-                            CUSTOM_PVP_ROOMS.pop(code, None)
+                            if room.get('status') == 'battle':
+                                pA = room.get('playerA') or {}
+                                pB = room.get('playerB') or {}
+                                pA_id = pA.get('id') if isinstance(pA, dict) else None
+                                pB_id = pB.get('id') if isinstance(pB, dict) else None
+                                if _same_acc_id(acc_id, pA_id) or _same_acc_id(acc_id, pB_id):
+                                    _finish_room_battle_state(room, match_id=room.get('match_id'), acc_id=acc_id, result=2, is_watcher=False)
+                            if room.get('playerB') and _same_acc_id(room['playerB'].get('id'), acc_id):
+                                room['playerB'] = None
+                            elif room.get('playerA') and _same_acc_id(room['playerA'].get('id'), acc_id):
+                                room['playerA'] = None
+                            elif room.get('playerO') and _same_acc_id(room['playerO'].get('id'), acc_id):
+                                room['playerO'] = None
+                            room['last_activity'] = time.time()
+                            if room.get('playerA') is None and room.get('playerB') is None and room.get('playerO') is None:
+                                CUSTOM_PVP_ROOMS.pop(str(room.get('code')), None)
                 resp = {"code": 200, "msg": "OK"}
 
             elif self.path == '/api/destroy_room':
                 code = str(req.get('room_id', '')).strip()
                 match_id = str(req.get('match_id', '')).strip()
                 acc_id = req.get('account_id')
-                removed = []
-                for c, r in list(CUSTOM_PVP_ROOMS.items()):
-                    pA = r.get('playerA') or {}
-                    pB = r.get('playerB') or {}
-                    pA_id = pA.get('id') if isinstance(pA, dict) else None
-                    pB_id = pB.get('id') if isinstance(pB, dict) else None
-                    if str(c) == code or (match_id and r.get('match_id') == match_id) or (acc_id and (r.get('creator_id') == acc_id or pA_id == acc_id or pB_id == acc_id)):
-                        CUSTOM_PVP_ROOMS.pop(c, None)
-                        removed.append(str(c))
-                print(f"[CUSTOM ROOM] Destroyed room(s) {removed} on duel finish / destroy request")
-                resp = {"code": 200, "msg": "Room destroyed", "removed": removed}
+                force_close = bool(req.get('force_close', False))
+                result = req.get('result')
+                with ROOM_LOCK:
+                    room = _find_custom_room(code, match_id)
+                    if not room:
+                        resp = {"code": 200, "msg": "OK", "removed": []}
+                    elif force_close and _same_acc_id(room.get('creator_id'), acc_id):
+                        c_key = str(room.get('code'))
+                        CUSTOM_PVP_ROOMS.pop(c_key, None)
+                        print(f"[CUSTOM ROOM] Force closed room {c_key}")
+                        resp = {"code": 200, "msg": "Room closed", "removed": [c_key]}
+                    else:
+                        _finish_room_battle_state(room, match_id=match_id, acc_id=acc_id, result=result, is_watcher=False)
+                        resp = {"code": 200, "msg": "Room returned to waiting", "room": room, "removed": []}
 
             elif self.path == '/api/save_replay':
                 acc_id = req.get('account_id')
@@ -4478,11 +4846,10 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 oppo_level = int(req.get('opponent_level', 1))
                 oppo_avatar = int(req.get('opponent_avatar', 201))
                 result = int(req.get('result', 1))
-                btype = int(req.get('battle_type', 17))
+                btype = int(req.get('battle_type', 212))
 
-                # Never save Adventure / Story / PVE duels (battle_type < 200 and not 17) into match_replays / chiến báo
-                if btype < 200 and btype != 17:
-                    resp = {"code": 200, "msg": "Skipped saving PVE replay", "replay_id": rep_id}
+                if not _is_valid_pvp_replay_type(btype):
+                    resp = {"code": 200, "msg": "Skipped saving non-PVP replay", "replay_id": rep_id}
                     self.send_response(200)
                     self.send_header('Content-Type', 'application/json; charset=utf-8')
                     self.send_header('Access-Control-Allow-Origin', '*')
@@ -4495,25 +4862,19 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 oppo_tr = req.get('opponent_trophy')
                 rd_obj = req.get('replay_data', {})
                 if isinstance(rd_obj, dict):
+                    rd_obj.setdefault('battle_type', btype)
+                    rd_obj.setdefault('account_id', int(acc_id) if str(acc_id or '').isdigit() else acc_id)
+                    rd_obj.setdefault('replay_id', rep_id)
+                    rd_obj.setdefault('result', result)
                     if player_tr is not None:
                         rd_obj['player_trophy'] = int(player_tr)
-                        if 'player' in rd_obj and isinstance(rd_obj['player'], dict):
+                        if isinstance(rd_obj.get('player'), dict):
                             rd_obj['player']['_trophy'] = int(player_tr)
                     if oppo_tr is not None:
                         rd_obj['opponent_trophy'] = int(oppo_tr)
-                        if 'opponent' in rd_obj and isinstance(rd_obj['opponent'], dict):
+                        if isinstance(rd_obj.get('opponent'), dict):
                             rd_obj['opponent']['_trophy'] = int(oppo_tr)
                 rep_data = json.dumps(rd_obj, ensure_ascii=False)
-
-                # Tự động hủy phòng PVP nếu trận đấu này xuất phát từ phòng
-                for c, r in list(CUSTOM_PVP_ROOMS.items()):
-                    pA = r.get('playerA') or {}
-                    pB = r.get('playerB') or {}
-                    pA_id = pA.get('id') if isinstance(pA, dict) else None
-                    pB_id = pB.get('id') if isinstance(pB, dict) else None
-                    if r.get('creator_id') == acc_id or pA_id == acc_id or pB_id == acc_id or r.get('match_id') == rep_id:
-                        CUSTOM_PVP_ROOMS.pop(c, None)
-                        print(f"[CUSTOM ROOM] Auto-destroyed room {c} upon match completion (save_replay for acc {acc_id})")
 
                 with get_db() as conn:
                     with conn.cursor() as cur:
@@ -4524,110 +4885,172 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             ON DUPLICATE KEY UPDATE replay_data = VALUES(replay_data)
                         """, (rep_id, acc_id, oppo_name, oppo_level, oppo_avatar, result, btype, trophy_chg, rep_data))
                 resp = {"code": 200, "msg": "Lưu trận đấu thành công!", "replay_id": rep_id}
-                print(f"[REPLAY] Saved match replay {rep_id} for account {acc_id}")
+                print(f"[REPLAY] Saved match replay {rep_id} (type={btype}) for account {acc_id}")
 
             elif self.path == '/api/get_replays':
                 acc_id = req.get('account_id')
                 btype = req.get('battle_type')
+                filter_sql = _replay_filter_clause(btype)
                 with get_db() as conn:
                     with conn.cursor() as cur:
-                        cur.execute("SELECT trophy FROM accounts WHERE id = %s", (acc_id,))
-                        acc_row = cur.fetchone()
-                        default_user_trophy = int(acc_row['trophy']) if acc_row and 'trophy' in acc_row else 800
-
-                        if btype and int(btype) not in [0, 17, 211, 241]:
-                            cur.execute("""
-                                SELECT replay_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data, UNIX_TIMESTAMP(created_at) as ts
-                                FROM match_replays
-                                WHERE account_id = %s AND battle_type = %s AND (battle_type >= 200 OR battle_type = 17)
-                                ORDER BY id DESC LIMIT 20
-                            """, (acc_id, btype))
-                        else:
-                            cur.execute("""
-                                SELECT replay_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data, UNIX_TIMESTAMP(created_at) as ts
-                                FROM match_replays
-                                WHERE account_id = %s AND (battle_type >= 200 OR battle_type = 17)
-                                ORDER BY id DESC LIMIT 20
-                            """, (acc_id,))
+                        cur.execute(f"""
+                            SELECT replay_id, account_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data, UNIX_TIMESTAMP(created_at) as ts
+                            FROM match_replays
+                            WHERE account_id = %s AND {filter_sql}
+                            ORDER BY id DESC LIMIT 30
+                        """, (acc_id,))
                         rows = cur.fetchall()
 
-                        oppo_names = list(set(r['opponent_name'] for r in rows if r.get('opponent_name')))
-                        oppo_trophies = {}
-                        if oppo_names:
-                            fmt = ','.join(['%s'] * len(oppo_names))
-                            cur.execute(f"SELECT username, character_name, trophy FROM accounts WHERE character_name IN ({fmt}) OR username IN ({fmt})", oppo_names + oppo_names)
-                            for o_row in cur.fetchall():
-                                if o_row.get('character_name'):
-                                    oppo_trophies[o_row['character_name']] = int(o_row['trophy'])
-                                if o_row.get('username'):
-                                    oppo_trophies[o_row['username']] = int(o_row['trophy'])
+                        opp_ids = []
+                        opp_names = []
+                        parsed_rds = []
+                        for r in rows:
+                            rd = {}
+                            if r.get('replay_data'):
+                                try:
+                                    rd = json.loads(r['replay_data']) if isinstance(r['replay_data'], str) else r['replay_data']
+                                except Exception:
+                                    rd = {}
+                            parsed_rds.append(rd if isinstance(rd, dict) else {})
+                            oid = (rd.get('opponent') or {}).get('_id') if isinstance(rd, dict) else None
+                            if oid:
+                                opp_ids.append(oid)
+                            if r.get('opponent_name'):
+                                opp_names.append(r['opponent_name'])
+                        by_id, by_name = _fetch_accounts_lookup(cur, [acc_id] + opp_ids, opp_names)
+
+                acc_row = by_id.get(int(acc_id)) if str(acc_id or '').isdigit() else None
+                default_user_trophy = int(acc_row['trophy']) if acc_row and acc_row.get('trophy') is not None else 800
+                default_user_name = (acc_row.get('character_name') or acc_row.get('username')) if acc_row else "Duelist"
+                default_user_level = int(acc_row.get('level') or 50) if acc_row else 50
+                default_user_avatar = int(acc_row.get('avatar') or 101) if acc_row else 101
 
                 replays = []
-                for r in rows:
-                    rd = {}
-                    if r.get('replay_data'):
-                        try:
-                            rd = json.loads(r['replay_data']) if isinstance(r['replay_data'], str) else r['replay_data']
-                        except Exception:
-                            rd = {}
-                    p_tr = rd.get('player_trophy') or rd.get('player', {}).get('_trophy') or default_user_trophy
-                    o_tr = rd.get('opponent_trophy') or rd.get('opponent', {}).get('_trophy') or oppo_trophies.get(r['opponent_name']) or 800
+                for r, rd in zip(rows, parsed_rds):
+                    p_obj = rd.get('player') if isinstance(rd.get('player'), dict) else {}
+                    o_obj = rd.get('opponent') if isinstance(rd.get('opponent'), dict) else {}
+                    o_id = o_obj.get('_id')
+                    opp_acc = (by_id.get(int(o_id)) if o_id and str(o_id).isdigit() else None) or by_name.get(r['opponent_name'])
+                    p_tr = rd.get('player_trophy') or p_obj.get('_trophy') or default_user_trophy
+                    o_tr = rd.get('opponent_trophy') or o_obj.get('_trophy') or (opp_acc['trophy'] if opp_acc else None) or 800
                     replays.append({
                         "replay_id": r['replay_id'],
+                        "account_id": r['account_id'],
+                        "player_id": p_obj.get('_id') or r['account_id'],
+                        "player_name": p_obj.get('_name') or default_user_name,
+                        "player_level": int(p_obj.get('_level') or default_user_level),
+                        "player_avatar": int(p_obj.get('_avatar') or default_user_avatar),
+                        "opponent_id": (opp_acc['id'] if opp_acc else None) or o_id or 2,
                         "opponent_name": r['opponent_name'],
-                        "opponent_level": r['opponent_level'],
-                        "opponent_avatar": r['opponent_avatar'],
-                        "result": r['result'],
-                        "battle_type": r['battle_type'],
+                        "opponent_level": int(o_obj.get('_level') or r['opponent_level'] or (opp_acc['level'] if opp_acc else 50)),
+                        "opponent_avatar": int(o_obj.get('_avatar') or r['opponent_avatar'] or (opp_acc['avatar'] if opp_acc else 201)),
+                        "opponent_gold_cup": int((opp_acc.get('gold_cup') if opp_acc else 0) or 0),
+                        "opponent_silver_cup": int((opp_acc.get('silver_cup') if opp_acc else 0) or 0),
+                        "opponent_bronze_cup": int((opp_acc.get('bronze_cup') if opp_acc else 0) or 0),
+                        "result": int(rd.get('result') if rd.get('result') is not None else r['result']),
+                        "battle_type": int(rd.get('battle_type') or r['battle_type'] or 212),
                         "trophy_change": r['trophy_change'],
                         "player_trophy": int(p_tr),
                         "opponent_trophy": int(o_tr),
+                        "is_attacker": rd.get('is_attacker'),
+                        "round": int(rd.get('round') or 5),
                         "timestamp": r['ts']
                     })
                 resp = {"code": 200, "replays": replays}
 
             elif self.path == '/api/get_replay_detail':
                 rep_id = str(req.get('replay_id') or req.get('id') or '')
+                viewer_id = req.get('account_id')
+                is_watch = bool(req.get('is_watch'))
                 with get_db() as conn:
                     with conn.cursor() as cur:
+                        sel = "SELECT id, replay_id, account_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data, UNIX_TIMESTAMP(created_at) as ts FROM match_replays"
                         if rep_id.isdigit():
-                            cur.execute("SELECT account_id, opponent_name, replay_data, UNIX_TIMESTAMP(created_at) as ts FROM match_replays WHERE replay_id = %s OR id = %s", (rep_id, int(rep_id)))
+                            cur.execute(f"{sel} WHERE replay_id = %s OR id = %s", (rep_id, int(rep_id)))
                         else:
-                            cur.execute("SELECT account_id, opponent_name, replay_data, UNIX_TIMESTAMP(created_at) as ts FROM match_replays WHERE replay_id = %s", (rep_id,))
+                            cur.execute(f"{sel} WHERE replay_id = %s", (rep_id,))
                         row = cur.fetchone()
                         if row:
-                            cur.execute("SELECT trophy FROM accounts WHERE id = %s", (row['account_id'],))
-                            acc_r = cur.fetchone()
-                            user_trophy = int(acc_r['trophy']) if acc_r else 800
+                            rep_data = json.loads(row['replay_data']) if isinstance(row['replay_data'], str) else row['replay_data']
+                            if not isinstance(rep_data, dict):
+                                rep_data = {}
+                            p_obj = rep_data.setdefault('player', {}) if isinstance(rep_data.get('player'), dict) else {}
+                            o_obj = rep_data.setdefault('opponent', {}) if isinstance(rep_data.get('opponent'), dict) else {}
+                            if not isinstance(rep_data.get('player'), dict):
+                                rep_data['player'] = p_obj
+                            if not isinstance(rep_data.get('opponent'), dict):
+                                rep_data['opponent'] = o_obj
+                            by_id, by_name = _fetch_accounts_lookup(
+                                cur,
+                                [row['account_id'], p_obj.get('_id'), o_obj.get('_id')],
+                                [row['opponent_name']]
+                            )
+                            acc_r = by_id.get(int(row['account_id'])) if str(row.get('account_id') or '').isdigit() else None
+                            opp_id = o_obj.get('_id')
+                            opp_r = (by_id.get(int(opp_id)) if opp_id and str(opp_id).isdigit() else None) or by_name.get(row['opponent_name'])
+                            user_trophy = int(acc_r['trophy']) if acc_r and acc_r.get('trophy') is not None else 800
+                            opp_trophy = int(opp_r['trophy']) if opp_r and opp_r.get('trophy') is not None else 800
 
-                            cur.execute("SELECT trophy FROM accounts WHERE character_name = %s OR username = %s LIMIT 1", (row['opponent_name'], row['opponent_name']))
-                            opp_r = cur.fetchone()
-                            opp_trophy = int(opp_r['trophy']) if opp_r else 800
+                            if not rep_data.get('timestamp') and row.get('ts'):
+                                rep_data['timestamp'] = int(row['ts'] * 1000)
+                            if not rep_data.get('ts') and row.get('ts'):
+                                rep_data['ts'] = row['ts']
+                            rep_data.setdefault('replay_id', row['replay_id'])
+                            rep_data.setdefault('account_id', row['account_id'])
+                            rep_data.setdefault('battle_type', int(row['battle_type'] or 212))
+                            rep_data.setdefault('result', int(row['result'] or 1))
+                            rep_data.setdefault('trophy_change', int(row['trophy_change'] or 0))
+
+                            if acc_r:
+                                p_obj.setdefault('_id', acc_r['id'])
+                                p_obj.setdefault('_name', acc_r.get('character_name') or acc_r.get('username') or 'Duelist')
+                                p_obj.setdefault('_level', int(acc_r.get('level') or 50))
+                                p_obj.setdefault('_avatar', int(acc_r.get('avatar') or 101))
+                                if not p_obj.get('_crown'):
+                                    p_crown = _crown_from_account(acc_r)
+                                    if p_crown:
+                                        p_obj['_crown'] = p_crown
+                            o_obj.setdefault('_name', row['opponent_name'] or 'Opponent')
+                            o_obj.setdefault('_level', int(row['opponent_level'] or (opp_r.get('level') if opp_r else 50) or 50))
+                            o_obj.setdefault('_avatar', int(row['opponent_avatar'] or (opp_r.get('avatar') if opp_r else 201) or 201))
+                            if opp_r:
+                                o_obj.setdefault('_id', opp_r['id'])
+                                if not o_obj.get('_crown'):
+                                    o_crown = _crown_from_account(opp_r)
+                                    if o_crown:
+                                        o_obj['_crown'] = o_crown
+
+                            p_tr = rep_data.get('player_trophy') or p_obj.get('_trophy') or user_trophy
+                            o_tr = rep_data.get('opponent_trophy') or o_obj.get('_trophy') or opp_trophy
+                            rep_data['player_trophy'] = int(p_tr)
+                            rep_data['opponent_trophy'] = int(o_tr)
+                            p_obj['_trophy'] = int(p_tr)
+                            o_obj['_trophy'] = int(o_tr)
+
+                            watch_count = None
+                            if is_watch and viewer_id and str(viewer_id).isdigit():
+                                ensure_replay_reactions_db(cur)
+                                cur.execute(
+                                    "INSERT IGNORE INTO match_replay_reactions (replay_id, account_id, reaction_type) VALUES (%s, %s, 2)",
+                                    (row['replay_id'], int(viewer_id))
+                                )
+                                _CHAT_HISTORY_CACHE["time"] = 0
+                                reacts = _get_replay_reactions_map(cur, [row['replay_id']]).get(row['replay_id'], {"watches": []})
+                                watch_count = len(reacts.get("watches") or [])
+
+                            resp = {
+                                "code": 200,
+                                "replay_id": row['replay_id'],
+                                "account_id": row['account_id'],
+                                "battle_type": int(rep_data['battle_type']),
+                                "result": int(rep_data['result']),
+                                "trophy_change": int(rep_data['trophy_change']),
+                                "replay_data": rep_data
+                            }
+                            if watch_count is not None:
+                                resp["watch_count"] = watch_count
                         else:
-                            user_trophy = 800
-                            opp_trophy = 800
-
-                if row:
-                    rep_data = json.loads(row['replay_data']) if isinstance(row['replay_data'], str) else row['replay_data']
-                    if isinstance(rep_data, dict):
-                        if not rep_data.get('timestamp') and row.get('ts'):
-                            rep_data['timestamp'] = int(row['ts'] * 1000)
-                        if not rep_data.get('ts') and row.get('ts'):
-                            rep_data['ts'] = row['ts']
-
-                        p_tr = rep_data.get('player_trophy') or (rep_data.get('player') and rep_data['player'].get('_trophy')) or user_trophy
-                        o_tr = rep_data.get('opponent_trophy') or (rep_data.get('opponent') and rep_data['opponent'].get('_trophy')) or opp_trophy
-
-                        rep_data['player_trophy'] = int(p_tr)
-                        rep_data['opponent_trophy'] = int(o_tr)
-                        if 'player' in rep_data and isinstance(rep_data['player'], dict):
-                            rep_data['player']['_trophy'] = int(p_tr)
-                        if 'opponent' in rep_data and isinstance(rep_data['opponent'], dict):
-                            rep_data['opponent']['_trophy'] = int(o_tr)
-
-                    resp = {"code": 200, "replay_data": rep_data}
-                else:
-                    resp = {"code": 404, "msg": "Không tìm thấy dữ liệu trận đấu!"}
+                            resp = {"code": 404, "msg": "Không tìm thấy dữ liệu trận đấu!"}
 
             elif self.path == '/api/share_replay':
                 acc_id = int(req.get('account_id', 1))
@@ -4643,45 +5066,96 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             WHERE replay_id = %s
                         """, (rep_id,))
                         rep_row = cur.fetchone()
+                        if not rep_row:
+                            pend = req.get('pending_replay')
+                            if isinstance(pend, dict) and isinstance(pend.get('replay_data'), dict):
+                                p_rd = pend['replay_data']
+                                p_bt = int(pend.get('battle_type') or p_rd.get('battle_type') or 212)
+                                p_res = int(pend.get('result') or p_rd.get('result') or 1)
+                                p_tc = int(pend.get('trophy_change') or p_rd.get('trophy_change') or 0)
+                                p_oname = str(pend.get('opponent_name') or 'Duelist')[:64]
+                                p_olvl = int(pend.get('opponent_level') or 50)
+                                p_oav = int(pend.get('opponent_avatar') or 201)
+                                p_json = json.dumps(p_rd, ensure_ascii=False)
+                                cur.execute("""
+                                    INSERT INTO match_replays
+                                    (replay_id, account_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data)
+                                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                    ON DUPLICATE KEY UPDATE replay_data = VALUES(replay_data)
+                                """, (rep_id, acc_id, p_oname, p_olvl, p_oav, p_res, p_bt, p_tc, p_json))
+                                rep_row = {
+                                    "replay_id": rep_id,
+                                    "account_id": acc_id,
+                                    "opponent_name": p_oname,
+                                    "opponent_level": p_olvl,
+                                    "opponent_avatar": p_oav,
+                                    "result": p_res,
+                                    "battle_type": p_bt,
+                                    "trophy_change": p_tc,
+                                    "replay_data": p_json,
+                                    "ts": int(time.time())
+                                }
+                            else:
+                                rep_row = {
+                                    "replay_id": rep_id,
+                                    "account_id": acc_id,
+                                    "opponent_name": req.get('opponent_name', "Duelist"),
+                                    "opponent_level": int(req.get('opponent_level', 50)),
+                                    "opponent_avatar": int(req.get('opponent_avatar', 201)),
+                                    "result": int(req.get('result', 1)),
+                                    "battle_type": int(req.get('battle_type', 212)),
+                                    "trophy_change": int(req.get('trophy_change', 0)),
+                                    "replay_data": "{}",
+                                    "ts": int(time.time())
+                                }
+                        rd = {}
+                        try:
+                            rd = json.loads(rep_row['replay_data']) if isinstance(rep_row['replay_data'], str) else rep_row['replay_data']
+                        except Exception:
+                            rd = {}
+                        if not isinstance(rd, dict):
+                            rd = {}
+                        o_obj = rd.get('opponent') if isinstance(rd.get('opponent'), dict) else {}
+                        p_obj = rd.get('player') if isinstance(rd.get('player'), dict) else {}
+                        by_id, by_name = _fetch_accounts_lookup(
+                            cur,
+                            [acc_id, o_obj.get('_id')],
+                            [rep_row.get('opponent_name')]
+                        )
+                        acc_row = by_id.get(acc_id)
+                        opp_acc = (by_id.get(int(o_obj['_id'])) if o_obj.get('_id') and str(o_obj['_id']).isdigit() else None) or by_name.get(rep_row.get('opponent_name'))
 
-                        cur.execute("SELECT id, username, character_name, character_id, avatar, trophy, gold_cup, silver_cup, bronze_cup FROM accounts WHERE id = %s", (acc_id,))
-                        acc_row = cur.fetchone()
-
-                if not rep_row:
-                    rep_row = {
-                        "replay_id": rep_id,
-                        "account_id": acc_id,
-                        "opponent_name": req.get('opponent_name', "Duelist"),
-                        "opponent_level": int(req.get('opponent_level', 50)),
-                        "opponent_avatar": int(req.get('opponent_avatar', 201)),
-                        "result": int(req.get('result', 1)),
-                        "battle_type": int(req.get('battle_type', 1)),
-                        "trophy_change": int(req.get('trophy_change', 25)),
-                        "replay_data": "{}",
-                        "ts": int(time.time())
-                    }
-
-                sender_name = (acc_row.get('character_name') or acc_row.get('username')) if acc_row else "Duelist"
-                sender_level = 50
-                sender_avatar = acc_row['avatar'] if (acc_row and acc_row.get('avatar')) else 201
-
-                rd = {}
-                try:
-                    rd = json.loads(rep_row['replay_data']) if isinstance(rep_row['replay_data'], str) else rep_row['replay_data']
-                except Exception:
-                    pass
-                round_cnt = rd.get('round', 5) if isinstance(rd, dict) else 5
+                sender_name = ((acc_row.get('character_name') or acc_row.get('username')) if acc_row else None) or p_obj.get('_name') or "Duelist"
+                sender_level = int((acc_row.get('level') if acc_row else None) or p_obj.get('_level') or 50)
+                sender_avatar = int((acc_row.get('avatar') if acc_row else None) or p_obj.get('_avatar') or 201)
+                sender_trophy = int(rd.get('player_trophy') or p_obj.get('_trophy') or (acc_row.get('trophy') if acc_row else 800) or 800)
+                oppo_trophy = int(rd.get('opponent_trophy') or o_obj.get('_trophy') or (opp_acc.get('trophy') if opp_acc else 800) or 800)
+                round_cnt = int(rd.get('round', 5) or 5)
 
                 now_ms = int(time.time() * 1000)
                 battle_payload = {
                     "replay_id": rep_id,
+                    "account_id": acc_id,
                     "text": share_text,
+                    "player_name": sender_name,
+                    "player_level": sender_level,
+                    "player_avatar": sender_avatar,
+                    "player_trophy": sender_trophy,
+                    "player_gold_cup": int((acc_row.get('gold_cup') if acc_row else 0) or 0),
+                    "player_silver_cup": int((acc_row.get('silver_cup') if acc_row else 0) or 0),
+                    "player_bronze_cup": int((acc_row.get('bronze_cup') if acc_row else 0) or 0),
+                    "opponent_id": int((opp_acc['id'] if opp_acc else 0) or o_obj.get('_id') or 9999),
                     "opponent_name": rep_row['opponent_name'],
-                    "opponent_level": rep_row['opponent_level'],
-                    "opponent_avatar": rep_row['opponent_avatar'],
-                    "result": rep_row['result'],
-                    "battle_type": rep_row['battle_type'],
-                    "trophy_change": rep_row['trophy_change'],
+                    "opponent_level": int(rep_row['opponent_level'] or 50),
+                    "opponent_avatar": int(rep_row['opponent_avatar'] or 201),
+                    "opponent_trophy": oppo_trophy,
+                    "opponent_gold_cup": int((opp_acc.get('gold_cup') if opp_acc else 0) or 0),
+                    "opponent_silver_cup": int((opp_acc.get('silver_cup') if opp_acc else 0) or 0),
+                    "opponent_bronze_cup": int((opp_acc.get('bronze_cup') if opp_acc else 0) or 0),
+                    "result": int(rep_row['result']),
+                    "battle_type": int(rd.get('battle_type') or rep_row['battle_type'] or 212),
+                    "trophy_change": int(rep_row['trophy_change'] or 0),
+                    "is_attacker": rd.get('is_attacker', True),
                     "round": round_cnt,
                     "timestamp": int(rep_row['ts'] * 1000) if rep_row.get('ts') else now_ms
                 }
@@ -4692,16 +5166,21 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 try:
                     with get_db() as conn:
                         with conn.cursor() as cur:
+                            ensure_replay_reactions_db(cur)
+                            cur.execute(
+                                "INSERT IGNORE INTO match_replay_reactions (replay_id, account_id, reaction_type) VALUES (%s, %s, 2)",
+                                (rep_id, acc_id)
+                            )
                             cur.execute("""
                                 INSERT INTO chat_messages (
                                     client_msg_id, account_id, sender_name, level, avatar,
                                     msg_type, card_id, content, timestamp_ms, gold_cup, silver_cup, bronze_cup, trophy
                                 ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             """, (client_msg_id, acc_id, sender_name, sender_level, sender_avatar, 3, 0, content_str, now_ms,
-                                  acc_row.get('gold_cup', 0) if acc_row else 0,
-                                  acc_row.get('silver_cup', 0) if acc_row else 0,
-                                  acc_row.get('bronze_cup', 0) if acc_row else 0,
-                                  acc_row.get('trophy', 800) if acc_row else 800))
+                                  battle_payload['player_gold_cup'],
+                                  battle_payload['player_silver_cup'],
+                                  battle_payload['player_bronze_cup'],
+                                  sender_trophy))
                             conn.commit()
                             cur.execute("SELECT LAST_INSERT_ID() AS id")
                             row_id = cur.fetchone()
@@ -4709,6 +5188,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 except Exception as e:
                     print(f"[REPLAY SHARE DB ERR] {e}")
 
+                _CHAT_HISTORY_CACHE["time"] = 0
                 msg_obj = {
                     "id": msg_id,
                     "client_msg_id": client_msg_id,
@@ -4716,6 +5196,10 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     "name": sender_name,
                     "level": sender_level,
                     "avatar": sender_avatar,
+                    "gold_cup": battle_payload['player_gold_cup'],
+                    "silver_cup": battle_payload['player_silver_cup'],
+                    "bronze_cup": battle_payload['player_bronze_cup'],
+                    "trophy": sender_trophy,
                     "type": 3,
                     "card_id": 0,
                     "content": content_str,
@@ -4726,6 +5210,24 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 send_chat_broadcast_to_server(msg_obj)
                 print(f"[REPLAY SHARE] {sender_name} shared replay {rep_id} to combat chat (ID: {msg_id})")
                 resp = {"code": 200, "msg": "Chia sẻ chiến tích thành công!", "replay_id": rep_id, "battle_payload": battle_payload, "message": msg_obj}
+
+            elif self.path == '/api/share_like':
+                acc_id = int(req.get('account_id', 1))
+                rep_id = str(req.get('replay_id', '')).strip()
+                action = str(req.get('action', 'like')).strip().lower()
+                if not rep_id:
+                    resp = {"code": 400, "msg": "Thiếu replay_id"}
+                else:
+                    with get_db() as conn:
+                        with conn.cursor() as cur:
+                            ensure_replay_reactions_db(cur)
+                            if action == 'cancel':
+                                cur.execute("DELETE FROM match_replay_reactions WHERE replay_id = %s AND account_id = %s AND reaction_type = 1", (rep_id, acc_id))
+                            else:
+                                cur.execute("INSERT IGNORE INTO match_replay_reactions (replay_id, account_id, reaction_type) VALUES (%s, %s, 1)", (rep_id, acc_id))
+                            reacts = _get_replay_reactions_map(cur, [rep_id]).get(rep_id, {"likes": [], "watches": []})
+                    _CHAT_HISTORY_CACHE["time"] = 0
+                    resp = {"code": 200, "replay_id": rep_id, "likes": reacts["likes"], "like_count": len(reacts["likes"]), "watches": reacts["watches"], "watch_count": len(reacts["watches"])}
 
             elif self.path == '/api/expedition_get_opponents':
                 try:
@@ -5453,6 +5955,91 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 PVP_ROOMS = {}
 CUSTOM_PVP_ROOMS = {}
+ROOM_LOCK = threading.Lock()
+
+def _find_custom_room(room_id=None, match_id=None):
+    raw_code = str(room_id or '').strip()
+    if raw_code:
+        room = CUSTOM_PVP_ROOMS.get(raw_code)
+        if not room and raw_code.isdigit():
+            room = CUSTOM_PVP_ROOMS.get(int(raw_code))
+        if not room:
+            for k, v in list(CUSTOM_PVP_ROOMS.items()):
+                if str(k).strip() == raw_code:
+                    room = v
+                    break
+        if room:
+            return room
+    mid = str(match_id or '').strip()
+    if mid:
+        for _, r in list(CUSTOM_PVP_ROOMS.items()):
+            if str(r.get('match_id') or '') == mid or str(r.get('last_finished_match_id') or '') == mid:
+                return r
+    return None
+
+def _same_acc_id(a, b):
+    if a is None or b is None:
+        return False
+    return str(a).strip() == str(b).strip()
+
+def _sync_room_member_field(room, target_id, updater):
+    seen = set()
+    for slot_key in ('creator', 'playerO', 'playerA', 'playerB'):
+        u = room.get(slot_key)
+        if isinstance(u, dict) and _same_acc_id(u.get('id'), target_id):
+            obj_id = id(u)
+            if obj_id not in seen:
+                seen.add(obj_id)
+                updater(u)
+
+def _finish_room_battle_state(room, match_id=None, acc_id=None, result=None, is_watcher=False):
+    if not room:
+        return None
+    mid = str(match_id or '').strip()
+    cur_mid = str(room.get('match_id') or '').strip()
+    finished = room.setdefault('finished_matches', [])
+    if mid and mid in finished:
+        return room
+    if cur_mid and mid and mid != cur_mid:
+        # Match already superseded or stale; do not reset a newer live match
+        return room
+    if not cur_mid and room.get('status') != 'battle':
+        return room
+
+    target_mid = cur_mid or mid
+    if target_mid:
+        finished.append(target_mid)
+        if len(finished) > 20:
+            del finished[:-20]
+        room['last_finished_match_id'] = target_mid
+
+    if not is_watcher and result is not None:
+        try:
+            res_int = int(result)
+        except Exception:
+            res_int = 0
+        pA = room.get('playerA')
+        pB = room.get('playerB')
+        pA_id = pA.get('id') if isinstance(pA, dict) else None
+        pB_id = pB.get('id') if isinstance(pB, dict) else None
+        winner_id = None
+        if res_int == 1 and (_same_acc_id(acc_id, pA_id) or _same_acc_id(acc_id, pB_id)):
+            winner_id = acc_id
+        elif res_int == 2:
+            if _same_acc_id(acc_id, pA_id) and pB_id is not None:
+                winner_id = pB_id
+            elif _same_acc_id(acc_id, pB_id) and pA_id is not None:
+                winner_id = pA_id
+        if winner_id is not None:
+            _sync_room_member_field(room, winner_id, lambda u: u.__setitem__('win', int(u.get('win', 0) or 0) + 1))
+
+    room['status'] = 'waiting'
+    room['match_id'] = None
+    room['seed'] = None
+    room['first_player_id'] = None
+    room['first_slot'] = None
+    room['last_activity'] = time.time()
+    return room
 LEADERBOARD_CACHE = {"data": None, "time": 0}
 PVP_HTTP_WAITING = {}
 PVP_HTTP_MATCHED = {}
@@ -5466,6 +6053,122 @@ CHAT_MESSAGES = []
 
 _CHAT_DB_ENSURED = False
 _CHAT_HISTORY_CACHE = {"data": None, "time": 0}
+_REPLAY_DB_ENSURED = False
+
+def _is_valid_pvp_replay_type(btype):
+    try:
+        bt = int(btype)
+    except Exception:
+        return False
+    return (200 <= bt < 300) or bt in (1, 16, 17, 20, 22, 23, 24, 25)
+
+def _replay_filter_clause(btype):
+    try:
+        bt = int(btype) if btype is not None else 0
+    except Exception:
+        bt = 0
+    if bt in (1, 201, 202, 203):
+        return "battle_type IN (1, 201, 202, 203)"
+    if bt in (16, 211, 212):
+        return "battle_type IN (16, 211, 212)"
+    if bt in (17, 213, 214):
+        return "battle_type IN (17, 213, 214)"
+    if bt in (25, 215):
+        return "battle_type IN (25, 215)"
+    if bt in (20, 221, 241):
+        return "battle_type IN (20, 221, 241)"
+    if bt in (23, 244):
+        return "battle_type IN (23, 244)"
+    if bt in (24, 245):
+        return "battle_type IN (24, 245)"
+    if bt in (22, 243):
+        return "battle_type IN (22, 243)"
+    return "((battle_type BETWEEN 200 AND 299) OR battle_type IN (1, 16, 17, 20, 22, 23, 24, 25))"
+
+def _crown_from_account(acc_row):
+    if not isinstance(acc_row, dict):
+        return None
+    gc = int(acc_row.get('gold_cup') or 0)
+    sc = int(acc_row.get('silver_cup') or 0)
+    bc = int(acc_row.get('bronze_cup') or 0)
+    if gc > 0:
+        return {"info_id": 7204, "num": gc}
+    if sc > 0:
+        return {"info_id": 7205, "num": sc}
+    if bc > 0:
+        return {"info_id": 7206, "num": bc}
+    return None
+
+def _fetch_accounts_lookup(cur, acc_ids=(), names=()):
+    by_id, by_name = {}, {}
+    clean_ids = [int(x) for x in set(acc_ids) if x is not None and str(x).isdigit() and int(x) > 0]
+    clean_names = [str(x).strip() for x in set(names) if x and str(x).strip()]
+    cols = "id, username, character_name, level, avatar, trophy, gold_cup, silver_cup, bronze_cup"
+    if clean_ids:
+        fmt = ','.join(['%s'] * len(clean_ids))
+        cur.execute(f"SELECT {cols} FROM accounts WHERE id IN ({fmt})", clean_ids)
+        for row in cur.fetchall():
+            by_id[int(row['id'])] = row
+            if row.get('character_name'):
+                by_name[row['character_name']] = row
+            if row.get('username'):
+                by_name[row['username']] = row
+    if clean_names:
+        fmt = ','.join(['%s'] * len(clean_names))
+        cur.execute(f"SELECT {cols} FROM accounts WHERE character_name IN ({fmt}) OR username IN ({fmt})", clean_names + clean_names)
+        for row in cur.fetchall():
+            by_id[int(row['id'])] = row
+            if row.get('character_name'):
+                by_name[row['character_name']] = row
+            if row.get('username'):
+                by_name[row['username']] = row
+    return by_id, by_name
+
+def ensure_replay_reactions_db(cur=None):
+    global _REPLAY_DB_ENSURED
+    if _REPLAY_DB_ENSURED:
+        return
+    ddl = """
+        CREATE TABLE IF NOT EXISTS `match_replay_reactions` (
+            `replay_id` VARCHAR(64) NOT NULL,
+            `account_id` INT NOT NULL,
+            `reaction_type` TINYINT NOT NULL DEFAULT 1 COMMENT '1=like, 2=watch',
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`replay_id`, `account_id`, `reaction_type`),
+            KEY `rep_react_idx` (`replay_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    """
+    try:
+        if cur is not None:
+            cur.execute(ddl)
+            _REPLAY_DB_ENSURED = True
+        else:
+            with get_db() as conn:
+                with conn.cursor() as c:
+                    c.execute(ddl)
+            _REPLAY_DB_ENSURED = True
+    except Exception as e:
+        print(f"[REPLAY REACTIONS DDL ERR] {e}")
+
+def _get_replay_reactions_map(cur, replay_ids):
+    ensure_replay_reactions_db(cur)
+    res = {}
+    clean_ids = [str(r) for r in set(replay_ids) if r]
+    if not clean_ids:
+        return res
+    fmt = ','.join(['%s'] * len(clean_ids))
+    cur.execute(f"SELECT replay_id, account_id, reaction_type FROM match_replay_reactions WHERE replay_id IN ({fmt})", clean_ids)
+    for row in cur.fetchall():
+        rid = str(row['replay_id'])
+        entry = res.setdefault(rid, {"likes": [], "watches": []})
+        uid = str(row['account_id'])
+        if int(row['reaction_type']) == 1:
+            if uid not in entry["likes"]:
+                entry["likes"].append(uid)
+        elif int(row['reaction_type']) == 2:
+            if uid not in entry["watches"]:
+                entry["watches"].append(uid)
+    return res
 
 def ensure_chat_db():
     global _CHAT_DB_ENSURED
@@ -5623,10 +6326,20 @@ def db_get_today_chat_history():
                         m['items'] = [{'info_id': r['card_id'], '_infoId': r['card_id'], 'num': 1, '_num': 1}]
                     if r['type'] == 3 and r['content'] and (str(r['content']).startswith('{') or '"replay_id"' in str(r['content'])):
                         try:
-                            m['battle_data'] = json.loads(r['content'])
+                            bdata = json.loads(r['content'])
+                            m['battle_data'] = bdata
                         except Exception:
                             pass
                     messages.append(m)
+                share_rep_ids = [m['battle_data'].get('replay_id') for m in messages if m.get('type') == 3 and isinstance(m.get('battle_data'), dict) and m['battle_data'].get('replay_id')]
+                if share_rep_ids:
+                    reacts_map = _get_replay_reactions_map(cur, share_rep_ids)
+                    for m in messages:
+                        if m.get('type') == 3 and isinstance(m.get('battle_data'), dict):
+                            rid = str(m['battle_data'].get('replay_id') or '')
+                            if rid in reacts_map:
+                                m['battle_data']['likes'] = reacts_map[rid]['likes']
+                                m['battle_data']['watches'] = reacts_map[rid]['watches']
                 _CHAT_HISTORY_CACHE = {"data": messages, "time": now}
                 return messages
     except Exception as e:

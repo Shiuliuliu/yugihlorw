@@ -11,6 +11,26 @@ import urllib.request
 import threading
 import pymysql
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shop_catalog_helper import (
+    parse_lua_products,
+    refresh_shop_products_if_stale,
+    resolve_shop_card_item,
+    get_card_max_count,
+    parse_gift_cards,
+    QUALITY_FALLBACK_ORDER,
+    fetch_owned_card_counts,
+    has_eligible_in_pool,
+    pick_eligible_from_pools,
+    pick_fairy_gr_or_fallback,
+    pick_fairy_non_ur_fallback,
+    pick_fairy_ur_or_gr,
+    pick_gr_card,
+    parse_buy_package_request,
+    compute_package_gold_cost,
+    compute_fairy_hero_ur_target,
+)
+
 try:
     sys.stdout.reconfigure(encoding='utf-8', line_buffering=True)
     sys.stderr.reconfigure(encoding='utf-8', line_buffering=True)
@@ -192,49 +212,18 @@ ALL_SHOP_PRODUCTS = {
     'goods': {},
     'privilege': {}
 }
-
-def parse_lua_products(fp):
-    items = {}
-    if not os.path.exists(fp):
-        return items
-    try:
-        with open(fp, 'r', encoding='utf-8', errors='ignore') as f:
-            txt = f.read()
-        import re
-        for m in re.finditer(r'\[(\d+)\]\s*=\s*\{([^}]+)\}', txt):
-            pid = int(m.group(1))
-            d = {}
-            for p in re.finditer(r'\[\"_(\w+)\"\]\s*=\s*([^,]+)', m.group(2)):
-                val = p.group(2).strip().strip('"')
-                try:
-                    if '.' in val: val = float(val)
-                    else: val = int(val)
-                except: pass
-                d[p.group(1)] = val
-            items[pid] = d
-    except Exception as e:
-        print(f"[SHOP LOAD ERROR] {fp}: {e}")
-    return items
+_SHOP_DATA_MTIMES = {}
 
 def load_all_shop_data():
-    global ALL_SHOP_PRODUCTS
+    global ALL_SHOP_PRODUCTS, _SHOP_DATA_MTIMES
     web_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
     data_dir = os.path.join(web_dir, "data")
-    file_map = {
-        'depot': 'products_ex.lua',
-        'rare': 'rare_products.lua',
-        'diamond': 'diamond_products.lua',
-        'union': 'union_products_ex.lua',
-        'collect': 'collection_products.lua',
-        'ancient': 'ancient_products.lua',
-        'vote': 'vote_products.lua',
-        'goods': 'products.lua',
-        'privilege': 'privilege_products.lua'
-    }
-    for stype, fname in file_map.items():
-        fp = os.path.join(data_dir, fname)
-        ALL_SHOP_PRODUCTS[stype] = parse_lua_products(fp)
-    print(f"[SHOP SERVER] Loaded products: {', '.join(f'{k}:{len(v)}' for k, v in ALL_SHOP_PRODUCTS.items())}")
+    refresh_shop_products_if_stale(data_dir, ALL_SHOP_PRODUCTS, _SHOP_DATA_MTIMES, "[SHOP SERVER]")
+
+def ensure_shop_data_fresh():
+    web_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+    data_dir = os.path.join(web_dir, "data")
+    refresh_shop_products_if_stale(data_dir, ALL_SHOP_PRODUCTS, _SHOP_DATA_MTIMES, "[SHOP SERVER]")
 
 def init_global_cards(cur=None):
     global ALL_CARDS_MAP, ALL_CARDS_BY_QUALITY, ALL_SR_AND_BELOW_CARDS, ALL_CARD_MAX_COUNTS
@@ -271,6 +260,7 @@ def init_global_cards(cur=None):
         ALL_CARD_MAX_COUNTS[12171] = 1
         ALL_CARD_MAX_COUNTS[12172] = 1
         ALL_CARD_MAX_COUNTS[40686] = 2
+        ALL_CARD_MAX_COUNTS[40657] = 1
         print(f"[SHOP SERVER] Loaded {len(ALL_CARDS_MAP)} total cards into memory cache (GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
 
     try:
@@ -356,7 +346,7 @@ def resolve_pack_cards(pkg_num, req_pool=None):
         prefix = (pkg_num // 1000) * 1000
         base_val = prefix + 10
         cards = SERVER_EXPANSION_CARDS_MAP.get(pkg_num) or SERVER_EXPANSION_CARDS_MAP.get(base_val) or []
-    elif 221001 <= pkg_num <= 230050:
+    elif 221001 <= pkg_num <= 233050:
         prefix = (pkg_num // 1000) * 1000
         base_val = prefix + 10
         cards = SERVER_FAIRY_HERO_CARDS_MAP.get(pkg_num) or SERVER_FAIRY_HERO_CARDS_MAP.get(base_val) or []
@@ -367,8 +357,9 @@ def resolve_pack_cards(pkg_num, req_pool=None):
 
     return [int(x) for x in cards if int(x) in ALL_CARDS_MAP]
 
-def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, broadcast_fn=None, user_tru_tien_pity=0, user_gr_pity=None):
+def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, broadcast_fn=None, user_tru_tien_pity=0, user_gr_pity=None, owned_counts=None):
     curr_gr_pity = int(user_gr_pity if user_gr_pity is not None else (user_tru_tien_pity or 0))
+    running_counts = {int(k): int(v or 0) for k, v in (owned_counts or {}).items()}
     is_tru_tien = (221001 <= pkg_num <= 221050) or (pkg_num == 1)
     is_tien_nghich = (222001 <= pkg_num <= 222050) or (pkg_num == 2)
     is_kmr = (223001 <= pkg_num <= 223050) or (pkg_num == 3)
@@ -377,7 +368,12 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
     is_dragon_ball = (226001 <= pkg_num <= 226050) or (pkg_num == 6)
     is_liqi = (227001 <= pkg_num <= 227050) or (pkg_num == 7)
     is_labrynth = (228001 <= pkg_num <= 228050) or (pkg_num == 8)
-    is_fairy_hero = is_tru_tien or is_tien_nghich or is_kmr or is_minecraft or is_sky_striker or is_dragon_ball or is_liqi or is_labrynth or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
+    is_demon_slayer = (229001 <= pkg_num <= 229050)
+    is_one_piece = (230001 <= pkg_num <= 230050)
+    is_fairy_tail = (231001 <= pkg_num <= 231050)
+    is_tenpai = (232001 <= pkg_num <= 232050)
+    is_pvz = (233001 <= pkg_num <= 233050)
+    is_fairy_hero = is_tru_tien or is_tien_nghich or is_kmr or is_minecraft or is_sky_striker or is_dragon_ball or is_liqi or is_labrynth or is_demon_slayer or is_one_piece or is_fairy_tail or is_tenpai or is_pvz or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
     if is_fairy_hero:
         sr_pool = []
         if is_dragon_ball or (pkg_num in (6, 226001, 226010, 226050)):
@@ -395,6 +391,31 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
             gr_pool = [12381]
             ur_pool = [12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 21172, 21173, 30598, 30599, 30601, 30602, 30603, 30604, 30605]
             sr_pool = []
+        elif is_demon_slayer or (pkg_num in (229001, 229010, 229050)):
+            series_name = "Sát Quỷ Đoàn"
+            gr_pool = []
+            ur_pool = [12395, 12397, 12398, 12399, 12400, 12401, 12402, 12403, 12404, 12405, 12406, 21180, 21181, 21182, 30608, 40784, 40785, 40786, 40787, 40788]
+            sr_pool = [12396]
+        elif is_fairy_tail or (pkg_num in (231001, 231010, 231050)):
+            series_name = "Fairy Tail"
+            gr_pool = [40803, 21191]
+            ur_pool = [12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431, 40798, 40799, 40800, 40801, 40802, 40804, 21188, 21189, 21190, 21192, 21193, 30610, 30611, 30612]
+            sr_pool = []
+        elif is_tenpai or (pkg_num in (232001, 232010, 232050)):
+            series_name = "Tenpai Dragon"
+            gr_pool = [40808]
+            ur_pool = [12432, 12433, 12434, 12435, 40807, 40809, 21194, 21195, 21196, 30613]
+            sr_pool = []
+        elif is_pvz or (pkg_num in (233001, 233010, 233050)):
+            series_name = "Plant vs Zombie"
+            gr_pool = [12440, 12446]
+            ur_pool = [12390, 12391, 12392, 12439, 12441, 12442, 40783, 40812, 40813, 40814, 40815, 40816, 40817, 40818, 21177, 21178, 21201, 21202, 30607, 30616, 30617]
+            sr_pool = [12389, 21176, 21203, 30618]
+        elif is_one_piece or (pkg_num in (230001, 230010, 230050)):
+            series_name = "One Piece"
+            gr_pool = [12415, 40793, 40794, 40795, 40796, 40797]
+            ur_pool = [12411, 12412, 12413, 12414, 12416, 12417, 12418, 12419, 21183, 21184, 21185, 21186, 21187, 30609, 40789, 40790, 40791, 40792]
+            sr_pool = []
         elif is_sky_striker or (pkg_num in (5, 225001, 225010, 225050)):
             series_name = "Thiên Không Hoàng"
             gr_pool = [40766]
@@ -410,8 +431,8 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
             ur_pool = [12331, 12332, 12333, 12334, 12335, 21143, 21144, 40734, 40735, 40737, 40738, 40740, 40741]
         elif is_tien_nghich or (pkg_num in (2, 222001, 222010, 222050)):
             series_name = "Tiên Nghịch"
-            gr_pool = [40730]
-            ur_pool = [12322, 12323, 12324, 12325, 12326, 12327, 12328, 12329, 21141, 21134, 40732, 21142, 40733]
+            gr_pool = [40730, 40810, 21198, 30615]
+            ur_pool = [12322, 12323, 12324, 12325, 12326, 12327, 12328, 12329, 12436, 12438, 21141, 21134, 40732, 21142, 40733, 21197, 30614]
         else:
             series_name = "Tru Tiên"
             gr_pool = [12316, 12320, 21139]
@@ -424,14 +445,15 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
         packs = max(1, (total_cards + 2) // 3)
 
         if total_cards >= 150:
-            target_ur_count = random.choice([1, 2])
+            target_ur_count = compute_fairy_hero_ur_target(packs, total_cards)
             all_indices = list(range(total_cards))
             random.shuffle(all_indices)
             ur_indices = set(all_indices[:target_ur_count])
 
             for p_idx in range(packs):
-                curr_gr_pity += 1
-                force_gr_in_pack = (curr_gr_pity >= 1500)
+                if gr_pool:
+                    curr_gr_pity += 1
+                force_gr_in_pack = has_eligible_in_pool(gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS) and (curr_gr_pity >= 1500)
                 card_base_idx = p_idx * 3
                 gr_offset = random.randint(0, 2) if force_gr_in_pack else -1
 
@@ -441,35 +463,40 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                         break
 
                     roll = random.random()
-                    if (force_gr_in_pack and offset == gr_offset) or (roll < 0.000005):
-                        target_quality = 'GR'
-                        picked_cid = random.choice(gr_pool)
-                        curr_gr_pity = 0
-                        force_gr_in_pack = False
+                    if gr_pool and ((force_gr_in_pack and offset == gr_offset) or (roll < 0.000005)):
+                        target_quality, picked_cid = pick_fairy_gr_or_fallback(
+                            gr_pool, ur_pool, sr_pool, r_pool, n_pool,
+                            running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS
+                        )
+                        if target_quality == 'GR':
+                            curr_gr_pity = 0
+                            force_gr_in_pack = False
+                        elif target_quality == 'UR':
+                            has_ur = True
                     elif card_idx in ur_indices:
-                        target_quality = 'UR'
-                        picked_cid = random.choice(ur_pool)
-                        has_ur = True
+                        target_quality, picked_cid = pick_fairy_ur_or_gr(
+                            ur_pool, gr_pool, sr_pool, r_pool, n_pool,
+                            running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS
+                        )
+                        if target_quality == 'GR':
+                            curr_gr_pity = 0
+                            force_gr_in_pack = False
+                            has_ur = True
+                        elif target_quality == 'UR':
+                            has_ur = True
                     else:
-                        if sr_pool and random.random() < 0.20:
-                            target_quality = 'SR'
-                            picked_cid = random.choice(sr_pool)
-                        elif random.random() < 0.60:
-                            target_quality = 'R'
-                            picked_cid = random.choice(r_pool)
-                        else:
-                            target_quality = 'N'
-                            picked_cid = random.choice(n_pool)
+                        target_quality, picked_cid = pick_fairy_non_ur_fallback(sr_pool, r_pool, n_pool)
 
                     picked = ALL_CARDS_MAP.get(picked_cid) or ALL_CARDS_MAP[10001]
                     cid = picked['id']
                     cname = picked['name']
                     cquality = picked['quality']
+                    running_counts[cid] = running_counts.get(cid, 0) + 1
 
                     if cquality == 'GR':
                         curr_gr_pity = 0
                         char_name = user_acc.get('character_name', '') if user_acc else ''
-                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth"):
+                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie"):
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được {series_name} cấp GR [{cname}]!"
                         else:
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được Thần Khí {series_name} cấp GR [{cname}]!"
@@ -497,8 +524,9 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
         else:
             ur_count_this_batch = 0
             for p_idx in range(packs):
-                curr_gr_pity += 1
-                force_gr_in_pack = (curr_gr_pity >= 1500)
+                if gr_pool:
+                    curr_gr_pity += 1
+                force_gr_in_pack = has_eligible_in_pool(gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS) and (curr_gr_pity >= 1500)
                 card_base_idx = p_idx * 3
                 gr_offset = random.randint(0, 2) if force_gr_in_pack else -1
 
@@ -508,43 +536,52 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                         break
 
                     user_pity += (1.0 / 3.0)
-                    force_ur = (user_pity >= 50.0) and (not has_ur)
+                    force_ur = (round(user_pity, 6) >= 50.0) and (not has_ur)
                     roll = random.random()
 
-                    if (force_gr_in_pack and offset == gr_offset) or (roll < 0.000005):
-                        target_quality = 'GR'
-                        picked_cid = random.choice(gr_pool)
-                        curr_gr_pity = 0
-                        force_gr_in_pack = False
+                    if gr_pool and ((force_gr_in_pack and offset == gr_offset) or (roll < 0.000005)):
+                        target_quality, picked_cid = pick_fairy_gr_or_fallback(
+                            gr_pool, ur_pool, sr_pool, r_pool, n_pool,
+                            running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS
+                        )
+                        if target_quality == 'GR':
+                            curr_gr_pity = 0
+                            force_gr_in_pack = False
+                        elif target_quality == 'UR':
+                            has_ur = True
+                            ur_count_this_batch += 1
+                            user_pity = 0.0
                     elif force_ur or (roll < 0.010 and ur_count_this_batch < 2):
-                        target_quality = 'UR'
-                        picked_cid = random.choice(ur_pool)
-                        has_ur = True
-                        ur_count_this_batch += 1
-                        user_pity = 0.0
+                        target_quality, picked_cid = pick_fairy_ur_or_gr(
+                            ur_pool, gr_pool, sr_pool, r_pool, n_pool,
+                            running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS
+                        )
+                        if target_quality == 'GR':
+                            curr_gr_pity = 0
+                            force_gr_in_pack = False
+                            has_ur = True
+                            ur_count_this_batch += 1
+                            user_pity = 0.0
+                        elif target_quality == 'UR':
+                            has_ur = True
+                            ur_count_this_batch += 1
+                            user_pity = 0.0
                     else:
-                        if sr_pool and random.random() < 0.20:
-                            target_quality = 'SR'
-                            picked_cid = random.choice(sr_pool)
-                        elif random.random() < 0.60:
-                            target_quality = 'R'
-                            picked_cid = random.choice(r_pool)
-                        else:
-                            target_quality = 'N'
-                            picked_cid = random.choice(n_pool)
+                        target_quality, picked_cid = pick_fairy_non_ur_fallback(sr_pool, r_pool, n_pool)
 
-                    if user_pity >= 50.0:
+                    if round(user_pity, 6) >= 50.0:
                         user_pity = 0.0
 
                     picked = ALL_CARDS_MAP.get(picked_cid) or ALL_CARDS_MAP[10001]
                     cid = picked['id']
                     cname = picked['name']
                     cquality = picked['quality']
+                    running_counts[cid] = running_counts.get(cid, 0) + 1
 
                     if cquality == 'GR':
                         curr_gr_pity = 0
                         char_name = user_acc.get('character_name', '') if user_acc else ''
-                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth"):
+                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie"):
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được {series_name} cấp GR [{cname}]!"
                         else:
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được Thần Khí {series_name} cấp GR [{cname}]!"
@@ -639,7 +676,8 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
 
     for p_idx in range(packs):
         curr_gr_pity += 1
-        force_gr_in_pack = (curr_gr_pity >= 1500) and has_gr
+        has_eligible_gr = has_eligible_in_pool(pack_gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
+        force_gr_in_pack = (curr_gr_pity >= 1500) and has_eligible_gr
         gr_offset = random.randint(0, 2) if force_gr_in_pack else -1
         card_base_idx = p_idx * 3
 
@@ -649,7 +687,7 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                 break
 
             user_pity += (1.0 / 3.0)
-            force_ur = (user_pity >= 50.0) and (not has_ur)
+            force_ur = (round(user_pity, 6) >= 50.0) and ((not has_ur) or packs > 50)
             
             roll = random.random()
             # Drop rates:
@@ -659,7 +697,8 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
             # SR: 5% (0.050000)
             # R: 40% (0.400000)
             # N: 50% + remainder (~0.524995)
-            if (force_gr_in_pack and offset == gr_offset) or (has_gr and roll < 0.000005):
+            can_drop_gr = has_gr and has_eligible_in_pool(pack_gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
+            if (force_gr_in_pack and offset == gr_offset) or (can_drop_gr and roll < 0.000005):
                 target_quality = 'GR'
                 curr_gr_pity = 0
                 force_gr_in_pack = False
@@ -677,34 +716,34 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                 target_quality = 'N'
 
             picked_cid = None
-            if target_quality == 'GR':
-                picked_cid = random.choice(pack_gr_pool) if pack_gr_pool else None
-            elif target_quality == 'UR_ANCIENT':
-                pool = q_pools.get('UR_ANCIENT') or q_pools.get('UR')
-                picked_cid = random.choice(pool) if pool else None
-            elif target_quality == 'UR':
-                pool = q_pools.get('UR') or q_pools.get('UR_ANCIENT')
-                picked_cid = random.choice(pool) if pool else None
-            elif target_quality == 'SR':
-                pool = q_pools.get('SR') or q_pools.get('R') or q_pools.get('N') or q_pools.get('UR')
-                picked_cid = random.choice(pool) if pool else None
-            elif target_quality == 'R':
-                pool = q_pools.get('R') or q_pools.get('N') or q_pools.get('SR') or q_pools.get('UR')
-                picked_cid = random.choice(pool) if pool else None
-            else: # N
-                pool = q_pools.get('N') or q_pools.get('R') or q_pools.get('SR') or q_pools.get('UR')
-                picked_cid = random.choice(pool) if pool else None
+            if target_quality in ('UR', 'UR_ANCIENT'):
+                ur_order = ('UR_ANCIENT', 'UR') if target_quality == 'UR_ANCIENT' else ('UR', 'UR_ANCIENT')
+                picked_cid = pick_eligible_from_pools([q_pools.get(qk) for qk in ur_order], running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
+                if picked_cid is None and pack_gr_pool:
+                    picked_cid = pick_gr_card(pack_gr_pool, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
+                    if picked_cid is not None:
+                        target_quality = 'GR'
+                        has_ur = True
+                        curr_gr_pity = 0
+                        force_gr_in_pack = False
+
+            if picked_cid is None:
+                order = QUALITY_FALLBACK_ORDER.get(target_quality, ('N', 'R', 'SR', 'UR', 'UR_ANCIENT'))
+                candidate_pools = [q_pools.get(qk) for qk in order] + [all_pack_cids]
+                picked_cid = pick_eligible_from_pools(candidate_pools, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
 
             if not picked_cid and all_pack_cids:
-                picked_cid = random.choice(all_pack_cids)
+                non_gr_fallback = [c for c in all_pack_cids if ALL_CARDS_MAP.get(c, {}).get('quality') != 'GR']
+                picked_cid = random.choice(non_gr_fallback or all_pack_cids)
 
             picked = ALL_CARDS_MAP.get(picked_cid) if picked_cid else random.choice(list(ALL_CARDS_MAP.values()))
             cid = picked['id']
             cname = picked['name']
             cquality = picked['quality']
+            running_counts[cid] = running_counts.get(cid, 0) + 1
 
             # Check for ancient UR or GR announcement
-            is_ancient_ur = (target_quality == 'UR_ANCIENT' or cid in ANCIENT_CARD_IDS)
+            is_ancient_ur = (cid in ANCIENT_CARD_IDS) or (target_quality == 'UR_ANCIENT' and cquality == 'UR')
             if cquality == 'GR' or is_ancient_ur or cquality == 'UR':
                 user_pity = 0.0
                 if cquality == 'UR':
@@ -737,6 +776,9 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                         broadcast_fn(broadcast_msg)
                     except Exception as b_ex:
                         print(f"[SHOP BROADCAST ERROR] {b_ex}")
+
+            if round(user_pity, 6) >= 50.0:
+                user_pity = 0.0
 
             cards_won.append({"info_id": cid, "num": 1, "name": cname, "quality": cquality})
 
@@ -962,28 +1004,15 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
         elif self.path == '/api/buy_package':
             acc_id = req.get('account_id')
             cost_type = req.get('cost_type', 'gold')
-            raw_count = int(req.get('count', 1))
+            raw_count = req.get('count', 1)
             package_id = req.get('package_id', 1)
             pkg_num = int(package_id) if str(package_id).isdigit() else 0
 
-            if raw_count >= 10000:
-                packs = raw_count % 100
-                total_cards = packs * 3
-            elif raw_count in (1, 10, 50):
-                packs = raw_count
-                total_cards = raw_count * 3
-            else:
-                total_cards = raw_count
-                packs = max(1, total_cards // 3)
-            if total_cards <= 0:
-                total_cards = 3
+            packs, total_cards = parse_buy_package_request(raw_count, req.get('pack_count'))
 
-            is_rare_or_extra = (101001 <= pkg_num <= 230050) or (pkg_num in SERVER_LIYA_CARDS_MAP) or (pkg_num in SERVER_EXTRA_CARDS_MAP) or (pkg_num in SERVER_EXPANSION_CARDS_MAP) or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
+            is_rare_or_extra = (101001 <= pkg_num <= 233050) or (pkg_num in SERVER_LIYA_CARDS_MAP) or (pkg_num in SERVER_EXTRA_CARDS_MAP) or (pkg_num in SERVER_EXPANSION_CARDS_MAP) or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
             cost_val = int(req.get('cost_val', 0))
-            if is_rare_or_extra:
-                expected_gold_cost = (28500 if packs >= 50 else (6000 if packs >= 10 else 600 * packs))
-            else:
-                expected_gold_cost = (22500 if packs >= 50 else (4500 if packs >= 10 else 500 * packs))
+            expected_gold_cost = compute_package_gold_cost(packs, is_rare_or_extra)
 
             if cost_type == 'gold' or cost_val <= 0:
                 cost_val = expected_gold_cost
@@ -1009,6 +1038,7 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
 
                             user_pity = user_acc.get('pity_count', 0) or 0
                             user_gr_pity = user_acc.get('gr_pity', 0) or user_acc.get('tru_tien_pity', 0) or 0
+                            owned_counts = fetch_owned_card_counts(cur, acc_id)
                             cards_won, user_pity, user_gr_pity, has_ur = execute_pack_lottery(
                                 pkg_num=pkg_num,
                                 total_cards=total_cards,
@@ -1017,7 +1047,8 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
                                 user_acc=user_acc,
                                 broadcast_fn=notify_main_server_broadcast,
                                 user_tru_tien_pity=user_gr_pity,
-                                user_gr_pity=user_gr_pity
+                                user_gr_pity=user_gr_pity,
+                                owned_counts=owned_counts,
                             )
 
                             # Batch save cards won
@@ -1090,109 +1121,19 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
             card_id = int(req.get('card_id', 0))
             prod_id = int(req.get('product_id') or req.get('depot_id') or 0)
             count = max(1, min(3, int(req.get('count', 1))))
-            shop_type = str(req.get('shop_type', 'depot')).lower()
+            raw_shop_type = str(req.get('shop_type', 'depot')).lower()
 
-            # Authoritative price resolution from server catalogs
-            server_cost = 0
-            server_cost_type = 1  # 1: gold, 3: gem
-            is_legit_item = False
-
-            # 1. First priority: look up in the requested shop_type catalog
-            if prod_id > 0 and shop_type in ALL_SHOP_PRODUCTS and prod_id in ALL_SHOP_PRODUCTS[shop_type]:
-                pinfo = ALL_SHOP_PRODUCTS[shop_type][prod_id]
-                cid = int(pinfo.get('cardId', 0) or pinfo.get('infoId', 0))
-                c_cost = int(pinfo.get('cost', 0) or pinfo.get('price', 0))
-                c_type = int(pinfo.get('resType', 1))
-                if cid > 0 and c_cost > 0:
-                    card_id = cid
-                    server_cost = c_cost
-                    server_cost_type = c_type
-                    is_legit_item = True
-
-            # 2. If not found in requested shop catalog, check specific shop fixed lists and overrides
-            if not is_legit_item:
-                special_fixed_privilege = {
-                    15: (12330, 7000, 3),
-                    16: (12336, 50000, 3),
-                    17: (40745, 20000, 3),
-                    24: (12367, 5000, 3),
-                    546: (12330, 7000, 3),
-                    547: (12336, 50000, 3),
-                    548: (40745, 20000, 3),
-                    559: (12367, 5000, 3),
-                    583: (12330, 7000, 3),
-                }
-                special_fixed_depot = {
-                    59: (40209, 200000, 1),
-                    60: (20005, 5000, 1),
-                    61: (20051, 100000, 1),
-                    62: (20030, 100000, 1),
-                    63: (40713, 500000, 1),
-                }
-                if shop_type == 'privilege' and prod_id in special_fixed_privilege:
-                    card_id, server_cost, server_cost_type = special_fixed_privilege[prod_id]
-                    is_legit_item = True
-                elif shop_type == 'depot' and prod_id in special_fixed_depot:
-                    card_id, server_cost, server_cost_type = special_fixed_depot[prod_id]
-                    is_legit_item = True
-                elif card_id == 40209:
-                    server_cost, server_cost_type, is_legit_item = 200000, 1, True
-                elif card_id == 20005:
-                    server_cost, server_cost_type, is_legit_item = 5000, 1, True
-                elif card_id == 20051:
-                    server_cost, server_cost_type, is_legit_item = 100000, 1, True
-                elif card_id == 20030:
-                    server_cost, server_cost_type, is_legit_item = 100000, 1, True
-                elif card_id == 40713:
-                    server_cost, server_cost_type, is_legit_item = 500000, 1, True
-                elif card_id == 12248:
-                    server_cost, server_cost_type, is_legit_item = 500000, 1, True
-                elif card_id == 12330:
-                    server_cost, server_cost_type, is_legit_item = 7000, 3, True
-                elif card_id == 12336:
-                    server_cost, server_cost_type, is_legit_item = 50000, 3, True
-                elif card_id == 40745:
-                    server_cost, server_cost_type, is_legit_item = 20000, 3, True
-                elif card_id == 30592:
-                    server_cost, server_cost_type, is_legit_item = 50000, 3, True
-                elif card_id == 40731:
-                    server_cost, server_cost_type, is_legit_item = 5000, 3, True
-                elif card_id == 40732:
-                    server_cost, server_cost_type, is_legit_item = 5000, 3, True
-                elif card_id == 12367:
-                    server_cost, server_cost_type, is_legit_item = 5000, 3, True
-                elif prod_id > 0:
-                    for st, sp in ALL_SHOP_PRODUCTS.items():
-                        if prod_id in sp:
-                            pinfo = sp[prod_id]
-                            cid = int(pinfo.get('cardId', 0) or pinfo.get('infoId', 0))
-                            c_cost = int(pinfo.get('cost', 0) or pinfo.get('price', 0))
-                            c_type = int(pinfo.get('resType', 1))
-                            if cid > 0 and c_cost > 0:
-                                card_id = cid
-                                server_cost = c_cost
-                                server_cost_type = c_type
-                                is_legit_item = True
-                                break
-
-            if not is_legit_item and card_id in FIXED_DEPOT_PRICES:
-                f_cost = FIXED_DEPOT_PRICES[card_id]
-                if f_cost > 0:
-                    server_cost = f_cost
-                    server_cost_type = 1
-                    is_legit_item = True
-
-            card_info = ALL_CARDS_MAP.get(card_id)
-            is_gr = (card_info and card_info.get('quality') == 'GR' and card_id != 12336)
+            # Authoritative price resolution strictly scoped to requested shop_type
+            ensure_shop_data_fresh()
+            shop_type, card_id, server_cost, server_cost_type, is_legit_item = resolve_shop_card_item(
+                raw_shop_type, prod_id, card_id, ALL_SHOP_PRODUCTS, FIXED_DEPOT_PRICES
+            )
 
             if not acc_id or card_id <= 0:
                 resp = {"code": 400, "msg": "Thông tin thẻ bài hoặc tài khoản không hợp lệ!"}
             elif not is_legit_item or server_cost <= 0:
                 resp = {"code": 400, "msg": "Thẻ bài này không được bán trong Shop!"}
                 print(f"[SECURITY BLOCKED] Account {acc_id} tried to buy unlisted card {card_id} (cost={server_cost})")
-            elif is_gr:
-                resp = {"code": 403, "msg": "Thẻ bài cấp GR không thể mua trực tiếp từ Shop!"}
-                print(f"[SECURITY BLOCKED] Account {acc_id} tried to buy GR card {card_id}!")
             elif card_id in (12333, 20230, 12334, 21144) and int(acc_id) not in (6, 640, 1454, 10002550):
                 resp = {"code": 403, "msg": "Thẻ bài độc quyền này chỉ dành riêng cho Shiuliuliu!"}
                 print(f"[SECURITY BLOCKED] Account {acc_id} tried to buy exclusive card {card_id}!")
@@ -1212,7 +1153,7 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
                             cur.execute("SELECT count FROM user_cards WHERE account_id = %s AND card_id = %s", (acc_id, card_id))
                             card_row = cur.fetchone() or {}
                             cur_owned = card_row.get('count', 0)
-                            max_allowed = ALL_CARD_MAX_COUNTS.get(card_id, 3)
+                            max_allowed = get_card_max_count(cur, card_id, ALL_CARD_MAX_COUNTS)
 
                             cur_yubi = 0
                             if is_yubi:
@@ -1329,31 +1270,8 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
                                         reward_gold = int(gcode['gold'] or 0)
                                         reward_cards = gcode.get('cards')
 
-                                        # Parse and grant cards if present
-                                        card_items = []
-                                        if reward_cards:
-                                            try:
-                                                parsed = json.loads(reward_cards)
-                                                if isinstance(parsed, list):
-                                                    for item in parsed:
-                                                        if isinstance(item, dict):
-                                                            cid = int(item.get('card_id') or item.get('id') or item.get('info_id') or 0)
-                                                            cnt = int(item.get('count') or item.get('num') or 1)
-                                                            if cid > 0:
-                                                                card_items.append((cid, cnt))
-                                                        elif isinstance(item, (int, str)):
-                                                            cid = int(item)
-                                                            if cid > 0:
-                                                                card_items.append((cid, 1))
-                                            except Exception:
-                                                for part in str(reward_cards).split(','):
-                                                    part = part.strip()
-                                                    if not part: continue
-                                                    if ':' in part:
-                                                        p_cid, p_cnt = part.split(':', 1)
-                                                        card_items.append((int(p_cid.strip()), int(p_cnt.strip())))
-                                                    else:
-                                                        card_items.append((int(part), 1))
+                                        # Parse and aggregate card quantities so RewardPanel shows grouped xN cleanly
+                                        card_items = parse_gift_cards(reward_cards)
 
                                         for cid, cnt in card_items:
                                             cur.execute("""

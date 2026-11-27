@@ -2638,11 +2638,12 @@ cc.game = /** @lends cc.game# */{
         localCanvas.setAttribute("tabindex", 99);
 
         if (cc._renderType === cc.game.RENDER_TYPE_WEBGL) {
+            var isMobileClient = !!(cc.sys && cc.sys.isMobile) || /iPad|iPhone|iPod|Android|Mobile/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             this._renderContext = cc._renderContext = cc.webglContext
              = cc.create3DContext(localCanvas, {
                 'stencil': true,
                 'preserveDrawingBuffer': false,
-                'antialias': true,
+                'antialias': !isMobileClient,
                 'alpha': false,
                 'depth': true,
                 'powerPreference': 'high-performance',

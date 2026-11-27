@@ -25,6 +25,9 @@ function var_0_0.onEnter(arg_3_0)
 	table.insert(arg_3_0._listeners, lc.addEventListener(Data.Event.log_dirty, function(arg_4_0)
 		arg_3_0:onLogEvent(arg_4_0)
 	end))
+	table.insert(arg_3_0._listeners, lc.addEventListener(Data.Event.log_shared, function(arg_4_1)
+		arg_3_0:onLogEvent(arg_4_1)
+	end))
 end
 
 function var_0_0.onExit(arg_5_0)
@@ -44,6 +47,14 @@ function var_0_0.onLogEvent(arg_6_0, arg_6_1)
 		end
 
 		arg_6_0:updateList()
+	elseif arg_6_1._event == var_6_0.Event.log_item_dirty or arg_6_1._event == var_6_0.Event.log_already_shared then
+		local logId = arg_6_1._logId
+		local items = arg_6_0._replayList and arg_6_0._replayList:getItems() or {}
+		for _, item in ipairs(items) do
+			if item._log and (not logId or tostring(item._log._id) == tostring(logId)) and item.update then
+				item:update()
+			end
+		end
 	end
 end
 
@@ -133,17 +144,47 @@ function var_0_0.setOrCreateItem(arg_10_0, arg_10_1, arg_10_2)
 
 		arg_10_1._timeLabel = var_10_9
 
+		local cx = lc.cw(arg_10_1)
+		local btnY = 48
+
+		local btnVideo = ClientView.createScale9ShaderButton("img_btn_2_s", function(arg_11_v)
+			require("ExportVideoForm").create(nil, arg_10_1._log):show()
+		end, ClientView.CRECT_BUTTON_S, 140)
+		btnVideo:addLabel("Tải Video")
+		btnVideo:setDisabledShader(ClientView.SHADER_DISABLE)
+		lc.addChildToPos(arg_10_1, btnVideo, cc.p(cx - 170, btnY))
+		arg_10_1._btnDownloadVideo = btnVideo
+
 		local var_10_10 = ClientView.createScale9ShaderButton("img_btn_1_s", function(arg_11_0)
-			arg_10_0:onBattleReplay(arg_10_2)
+			arg_10_0:onBattleReplay(arg_10_1._log)
 		end, ClientView.CRECT_BUTTON_S, 140)
 
-		lc.addChildToPos(arg_10_1, var_10_10, cc.p(lc.cw(arg_10_1), lc.ch(var_10_10) + 30))
+		lc.addChildToPos(arg_10_1, var_10_10, cc.p(cx, btnY))
 		var_10_10:addLabel(lc.str(STR.REPLAY))
+		var_10_10:setDisabledShader(ClientView.SHADER_DISABLE)
 
 		arg_10_1._btnReplay = var_10_10
 
+		local btnShare = ClientView.createScale9ShaderButton("img_btn_2_s", function(arg_11_s)
+			if arg_10_1._log and arg_10_1._log._id then
+				require("ShareForm").create(arg_10_1._log._id):show()
+			end
+		end, ClientView.CRECT_BUTTON_S, 140)
+		btnShare:addLabel(Str(STR.SHARE))
+		btnShare:setDisabledShader(ClientView.SHADER_DISABLE)
+		lc.addChildToPos(arg_10_1, btnShare, cc.p(cx + 170, btnY))
+		arg_10_1._btnShare = btnShare
+
 		function arg_10_1.update(arg_12_0)
-			arg_12_0._btnReplay:setVisible(arg_12_0._log._replayId ~= nil)
+			local isAvail = (arg_12_0._log._replayId ~= nil and arg_12_0._log._isAvailable ~= false)
+			local isShared = (P and P._playerMessage and P._playerMessage.isLogShared and P._playerMessage:isLogShared(arg_12_0._log._id)) or false
+			arg_12_0._btnReplay:setEnabled(isAvail)
+			if arg_12_0._btnDownloadVideo then
+				arg_12_0._btnDownloadVideo:setEnabled(isAvail)
+			end
+			if arg_12_0._btnShare then
+				arg_12_0._btnShare:setEnabled(isAvail and not isShared)
+			end
 			arg_12_0._userAvatar:setUser(arg_12_0._log._player)
 			arg_12_0._oppoAvatar:setUser(arg_12_0._log._opponent)
 			arg_12_0._timeLabel:setString(ClientData.getTimeAgo(arg_12_0._log._timestamp))
@@ -169,7 +210,9 @@ function var_0_0.setOrCreateItem(arg_10_0, arg_10_1, arg_10_2)
 end
 
 function var_0_0.onBattleReplay(arg_13_0, arg_13_1)
+	if not arg_13_1 then return end
 	ClientData._replayingLog = arg_13_1
+	ClientData._replaySharable = true
 
 	local var_13_0 = arg_13_1:isLocal()
 

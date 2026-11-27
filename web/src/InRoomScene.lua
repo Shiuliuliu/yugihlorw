@@ -295,7 +295,7 @@ function var_0_0.createTroopFrame(arg_7_0, arg_7_1, arg_7_2)
 			return
 		end
 
-		if not var_9_0._type == Data.RoomType.dark then
+		if not (var_9_0._type == Data.RoomType.dark) then
 			var_7_0:setVisible(false)
 
 			return
@@ -719,7 +719,8 @@ function var_0_0.onEnter(arg_35_0)
 		lc.Scheduler:unscheduleScriptEntry(arg_35_0._roomPollSchedule)
 		arg_35_0._roomPollSchedule = nil
 	end
-	arg_35_0._roomPollSchedule = lc.Scheduler:scheduleScriptFunc(function()
+
+	local function pollRoomStatusOnce()
 		if not P or not P._roomId then
 			if arg_35_0._roomPollSchedule then
 				lc.Scheduler:unscheduleScriptEntry(arg_35_0._roomPollSchedule)
@@ -732,18 +733,24 @@ function var_0_0.onEnter(arg_35_0)
 			api:post("get_room_status", { room_id = tostring(P._roomId) }, function(rawRes)
 				local res = (type(rawRes) == "string") and json.decode(rawRes) or rawRes
 				if res and res.code == 200 and res.room then
-					if res.room.status == "battle" then
-						if arg_35_0._roomPollSchedule then
-							lc.Scheduler:unscheduleScriptEntry(arg_35_0._roomPollSchedule)
-							arg_35_0._roomPollSchedule = nil
-						end
-						if ClientData.onRoomBattleStart then
-							ClientData.onRoomBattleStart(res.room)
+					if ClientData.syncRoomData then
+						ClientData.syncRoomData(res.room)
+					end
+					if res.room.status == "battle" and res.room.match_id then
+						local mIdStr = tostring(res.room.match_id)
+						local isAlreadyFinished = (ClientData._finishedRoomMatchIds and ClientData._finishedRoomMatchIds[mIdStr])
+						local isAlreadyStarted = (ClientData._activeStartedRoomMatchId and tostring(ClientData._activeStartedRoomMatchId) == mIdStr)
+						if not isAlreadyFinished and not isAlreadyStarted then
+							if arg_35_0._roomPollSchedule then
+								lc.Scheduler:unscheduleScriptEntry(arg_35_0._roomPollSchedule)
+								arg_35_0._roomPollSchedule = nil
+							end
+							if ClientData.onRoomBattleStart then
+								ClientData.onRoomBattleStart(res.room)
+							end
 						end
 					elseif res.room.status == "waiting" then
-						if ClientData.syncRoomData then
-							ClientData.syncRoomData(res.room)
-						end
+						ClientData._activeStartedRoomMatchId = nil
 					end
 				elseif res and res.code == 404 then
 					if arg_35_0._roomPollSchedule then
@@ -754,14 +761,21 @@ function var_0_0.onEnter(arg_35_0)
 					if not arg_35_0._isExiting then
 						arg_35_0._isExiting = true
 						if P and P._playerRoom then
-							pcall(function() P._playerRoom:exitMyRoom() end)
+							pcall(function() P._playerRoom:clear() end)
+						end
+						if P then
+							P._roomId = nil
+							P._roomJob = nil
 						end
 						arg_35_0:hide()
 					end
 				end
 			end)
 		end
-	end, 1.2, false)
+	end
+
+	pollRoomStatusOnce()
+	arg_35_0._roomPollSchedule = lc.Scheduler:scheduleScriptFunc(pollRoomStatusOnce, 1.2, false)
 end
 
 function var_0_0.onExit(arg_38_0)

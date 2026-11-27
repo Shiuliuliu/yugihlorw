@@ -30,11 +30,11 @@ function var_0_0.castSkillAction(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4)
 	if var_1_3._type == Data.CardType.boss then
 		arg_1_0:efcBossCardSkill(arg_1_1, var_1_0)
 	elseif (var_1_2 >= Data.SkillType.monsterHalo and var_1_2 <= Data.SkillType.monster2Halo or var_1_2 == Data.SkillType.monster3Halo or var_1_2 == Data.SkillType.monster4Halo) and arg_1_4 ~= Data.SkillMode.halo then
-		local var_1_7 = arg_1_0:getCardSprite(arg_1_3._owner) or arg_1_0._opponentUi:getCardSprite(arg_1_3._owner)
+		local var_1_7 = arg_1_0:getCardSprite(arg_1_3._owner or var_1_3) or arg_1_0._opponentUi:getCardSprite(arg_1_3._owner or var_1_3)
 
 		if var_1_7 == nil then
 			var_1_7 = {
-				_card = arg_1_3._owner,
+				_card = arg_1_3._owner or var_1_3,
 				_playerUi = arg_1_0
 			}
 		end
@@ -352,7 +352,7 @@ function var_0_0.castSkillAction(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4)
 		arg_1_1:updatePositiveStatus()
 	elseif var_1_0 == 11011 or var_1_0 == 12011 then
 		arg_1_0:playAction(arg_1_1, var_0_0.Action.avoid_attack, 0)
-	elseif var_1_0 == 13190 or var_1_0 == 13191 or var_1_0 == 20121 or var_1_0 == 20123 or var_1_0 == 20127 or var_1_0 == 20131 or var_1_0 == 20135 or var_1_0 == 20137 or var_1_0 == 20140 or var_1_0 == 20143 or var_1_0 == 20146 or var_1_0 == 20149 or var_1_0 == 20155 or var_1_0 == 20163 or var_1_0 == 20166 or var_1_0 == 20176 or var_1_0 == 20185 then
+	elseif var_1_0 == 13190 or var_1_0 == 13191 or var_1_0 == 20121 or var_1_0 == 20123 or var_1_0 == 20127 or var_1_0 == 20131 or var_1_0 == 20135 or var_1_0 == 20137 or var_1_0 == 20140 or var_1_0 == 20143 or var_1_0 == 20146 or var_1_0 == 20149 or var_1_0 == 20155 or var_1_0 == 20163 or var_1_0 == 20166 or var_1_0 == 20176 or var_1_0 == 20185 or var_1_0 == 20316 or var_1_0 == 20318 then
 		arg_1_0:replaceHandCards(0, arg_1_1._card)
 		arg_1_0._opponentUi:replaceHandCards(0, arg_1_1._card)
 	end
@@ -518,9 +518,9 @@ local _lastEfcCardId = 0
 function var_0_0.efcSkillShow(arg_25_0, arg_25_1, arg_25_2, arg_25_3)
 	if not arg_25_1 or not arg_25_1._card then return end
 	local var_25_0 = arg_25_1._card
-	local now = os.clock and os.clock() or os.time()
-	-- Throttle rapid duplicate skill shows (prevent WebGL lag when multiple effects chain)
-	if (now - _lastEfcSkillShowTime < 0.12) or (var_25_0._id == _lastEfcCardId and now - _lastEfcSkillShowTime < 0.35) then
+	local now = (lc and lc.Director and lc.Director.getCurrentTime and lc.Director:getCurrentTime()) or (os.clock and os.clock()) or os.time()
+	-- Only deduplicate identical-card same-tick double invocations; never block spell/chain card popups
+	if var_25_0._id ~= nil and var_25_0._id == _lastEfcCardId and (now - _lastEfcSkillShowTime < 0.04) then
 		return
 	end
 	_lastEfcSkillShowTime = now
@@ -534,8 +534,8 @@ function var_0_0.efcSkillShow(arg_25_0, arg_25_1, arg_25_2, arg_25_3)
 	if var_25_2.setTouchEnabled then var_25_2:setTouchEnabled(false) end
 	lc.addChildToPos(arg_25_0._battleUi, var_25_2, var_25_1, BattleUi.ZOrder.skill_label)
 	var_25_2:setScale(0)
-	var_25_2:runAction(lc.sequence(lc.ease(lc.scaleTo(0.18, 1 / CardSprite.Scale.normal), "BackO"), lc.moveBy(0.35, cc.p(3, 5)), lc.moveBy(0.35, cc.p(-3, -5)), lc.scaleTo(0.15, 0), lc.remove()))
-	var_25_2._pShadowArea:runAction(lc.spawn(lc.moveTo(0.18, cc.p(-100, -50)), lc.scaleTo(0.18, 0.6)))
+	var_25_2:runAction(lc.sequence(lc.ease(lc.scaleTo(0.2, 1 / CardSprite.Scale.normal), "BackO"), lc.moveBy(0.5, cc.p(3, 5)), lc.moveBy(0.5, cc.p(-3, -5)), lc.scaleTo(0.2, 0), lc.remove()))
+	var_25_2._pShadowArea:runAction(lc.spawn(lc.moveTo(0.2, cc.p(-100, -50)), lc.scaleTo(0.2, 0.6)))
 
 	local var_25_3 = lc.createNode()
 
@@ -898,15 +898,19 @@ function var_0_0.efcBossPositiveStatus(arg_52_0, arg_52_1, arg_52_2)
 end
 
 function var_0_0.efcFortressPositiveStatus(arg_53_0, arg_53_1, arg_53_2)
-	if arg_53_2:hasShieldInType(BattleData.PositiveType.shieldHp) then
-		CardSprite.efcShieldBegin(arg_53_1, "shieldHp")
+	if arg_53_2:hasShieldInType(BattleData.PositiveType.shieldHp) or arg_53_2:hasShieldInType(BattleData.PositiveType.shieldExHp) then
+		if not arg_53_1._statusEfc or not arg_53_1._statusEfc.shieldHp then
+			CardSprite.efcShieldBegin(arg_53_1, "shieldHp")
+		end
 
-		local var_53_0 = arg_53_1._statusEfc.shieldHp
+		local var_53_0 = arg_53_1._statusEfc and arg_53_1._statusEfc.shieldHp
 
-		var_53_0:setCameraMask(1)
-		var_53_0:setPosition(arg_53_1._avatarPos)
-		var_53_0:setLocalZOrder(3)
-	else
+		if var_53_0 then
+			var_53_0:setCameraMask(1)
+			var_53_0:setPosition(arg_53_1._avatarPos)
+			var_53_0:setLocalZOrder(3)
+		end
+	elseif arg_53_1._statusEfc and arg_53_1._statusEfc.shieldHp then
 		CardSprite.efcShieldEnd(arg_53_1, "shieldHp")
 	end
 end

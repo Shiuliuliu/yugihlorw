@@ -41,12 +41,13 @@ var_0_0.TROOP_POS_COUNT = 20
 var_0_0.COPY_LEVEL_COUNT = 12
 var_0_0.ATTACKING_SKILL_ID = 1000
 var_0_0.MAX_TROOP_CARD_COUNT = 60
-var_0_0.MIN_TROOP_CARD_COUNT = 30
-var_0_0.MAX_TROOP_CARD_COUNT_2 = 40
-var_0_0.MIN_TROOP_CARD_COUNT_2 = 40
+var_0_0.MIN_TROOP_CARD_COUNT = 50
+var_0_0.MAX_TROOP_CARD_COUNT_2 = 50
+var_0_0.MIN_TROOP_CARD_COUNT_2 = 50
 var_0_0.MIN_RARE_TROOP_CARD_COUNT = 0
 var_0_0.MAX_RARE_TROOP_CARD_COUNT = 20
 var_0_0.MAX_UNION_TROOP_CARD_COUNT = 60
+var_0_0.MAX_SAVED_TROOP_COUNT = 20
 var_0_0.DAY_SECONDS = 86400
 var_0_0.NEW_REGION_DAYS = 28
 var_0_0.IS_LOG_RES_CHANGE = true
@@ -198,7 +199,8 @@ var_0_0.CardKeyword = {
 	liqi = 303,
 	minecraft = 304,
 	dragonball = 306,
-	shin = 307, labrynth = 308, pvz = 309
+	shin = 307, labrynth = 308, pvz = 309, demonSlayer = 310, onepiece = 311, fairytail = 312,
+	sangen = 313, tenpaiDragon = 314, boCaoVuon = 315
 }
 var_0_0.CardActivateType = {
 	material = 2,
@@ -1854,7 +1856,7 @@ function var_0_0.getSkillType(arg_13_0)
 		return var_0_0.SkillType.monsterSpell
 	end
 
-	if arg_13_0 == 14644 or arg_13_0 == 14743 or arg_13_0 == 14749 or arg_13_0 == 14752 or arg_13_0 == 14753 or arg_13_0 == 14757 or arg_13_0 == 14760 or arg_13_0 == 14761 or arg_13_0 == 14762 or arg_13_0 == 14800 or arg_13_0 == 14803 or arg_13_0 == 14823 then
+	if arg_13_0 == 20102 or arg_13_0 == 20104 or arg_13_0 == 14644 or arg_13_0 == 14743 or arg_13_0 == 14749 or arg_13_0 == 14752 or arg_13_0 == 14753 or arg_13_0 == 14757 or arg_13_0 == 14760 or arg_13_0 == 14761 or arg_13_0 == 14762 or arg_13_0 == 14800 or arg_13_0 == 14803 or arg_13_0 == 14823 then
 		return var_0_0.SkillType.magicSpell
 	end
 
@@ -1923,15 +1925,23 @@ function var_0_0.getSkillType(arg_13_0)
 		return var_0_0.SkillType.monsterSpell
 	end
 
-	if arg_13_0 == 20241 or arg_13_0 == 20242 or arg_13_0 == 20248 then
+	if arg_13_0 == 20241 or arg_13_0 == 20242 or arg_13_0 == 20248 or arg_13_0 == 20254 or arg_13_0 == 20255 or arg_13_0 == 20589 or arg_13_0 == 20596 or arg_13_0 == 20598 or arg_13_0 == 20599 or arg_13_0 == 20603 or arg_13_0 == 20604 then
 		return var_0_0.SkillType.magicSpell
 	end
 
-	if arg_13_0 == 20243 then
+	if arg_13_0 == 20597 then
+		return var_0_0.SkillType.magicHalo
+	end
+
+	if arg_13_0 == 20243 or arg_13_0 == 20600 or arg_13_0 == 20601 or arg_13_0 == 20602 then
 		return var_0_0.SkillType.trapSpell
 	end
 
-	if arg_13_0 >= 20244 and arg_13_0 <= 20247 then
+	if arg_13_0 == 20605 then
+		return var_0_0.SkillType.monsterHalo
+	end
+
+	if arg_13_0 == 20244 or arg_13_0 == 20245 or arg_13_0 == 20247 then
 		return var_0_0.SkillType.monsterSpell
 	end
 
@@ -1945,6 +1955,73 @@ function var_0_0.getSkillType(arg_13_0)
 
 	if arg_13_0 == 20251 or arg_13_0 == 20253 then
 		return var_0_0.SkillType.monsterHalo
+	end
+
+	if arg_13_0 >= 20256 and arg_13_0 <= 20259 then
+		return var_0_0.SkillType.monsterSpell
+	end
+
+	if arg_13_0 == 20260 then
+		return var_0_0.SkillType.magicSpell
+	end
+
+	if arg_13_0 == 20261 then
+		return var_0_0.SkillType.magicHalo
+	end
+
+	if arg_13_0 == 20262 or arg_13_0 == 20263 or arg_13_0 == 20264 or arg_13_0 == 20266 then
+		return var_0_0.SkillType.monsterSpell
+	end
+
+	if arg_13_0 == 20265 or arg_13_0 == 20267 then
+		return var_0_0.SkillType.monsterHalo
+	end
+
+	if arg_13_0 == 20268 or arg_13_0 == 20334 or arg_13_0 == 20335 then
+		return var_0_0.SkillType.trapSpell
+	end
+
+	if arg_13_0 == 20269 or arg_13_0 == 20270 or arg_13_0 == 20293 or arg_13_0 == 20294 or arg_13_0 == 20329 or arg_13_0 == 20346 or arg_13_0 == 20347 or (arg_13_0 >= 20352 and arg_13_0 <= 20357) or arg_13_0 == 20412 or arg_13_0 == 20414 or (arg_13_0 >= 20421 and arg_13_0 <= 20424) or arg_13_0 == 20433 or arg_13_0 == 20445 or arg_13_0 == 20447 or arg_13_0 == 20448 or (arg_13_0 >= 20461 and arg_13_0 <= 20466) or (arg_13_0 >= 20468 and arg_13_0 <= 20471) or (arg_13_0 >= 20512 and arg_13_0 <= 20515) or arg_13_0 == 20562 or arg_13_0 == 20563 or arg_13_0 == 20565 then
+		return var_0_0.SkillType.magicSpell
+	end
+
+	if arg_13_0 == 20413 or arg_13_0 == 20446 or arg_13_0 == 20449 or arg_13_0 == 20467 or arg_13_0 == 20561 or arg_13_0 == 20564 then
+		return var_0_0.SkillType.magicHalo
+	end
+
+	if arg_13_0 == 20415 or arg_13_0 == 20416 or (arg_13_0 >= 20425 and arg_13_0 <= 20427) or arg_13_0 == 20443 or arg_13_0 == 20444 or (arg_13_0 >= 20472 and arg_13_0 <= 20475) or arg_13_0 == 20516 or arg_13_0 == 20517 or arg_13_0 == 20518 or arg_13_0 == 20520 or arg_13_0 == 20521 or arg_13_0 == 20522 then
+		return var_0_0.SkillType.trapSpell
+	end
+
+	if arg_13_0 == 20428 or arg_13_0 == 20519 or arg_13_0 == 20523 then
+		return var_0_0.SkillType.trapHalo
+	end
+
+	if arg_13_0 == 20381 or arg_13_0 == 20386 then
+		return var_0_0.SkillType.defend
+	end
+
+	if arg_13_0 == 20583 or arg_13_0 == 20584 then
+		return var_0_0.SkillType.attack
+	end
+
+	if arg_13_0 == 20524 or arg_13_0 == 20527 or arg_13_0 == 20529 or arg_13_0 == 20530 or arg_13_0 == 20531 or arg_13_0 == 20532 or arg_13_0 == 20533 or arg_13_0 == 20535 or (arg_13_0 >= 20538 and arg_13_0 <= 20541) or arg_13_0 == 20543 or arg_13_0 == 20544 or arg_13_0 == 20545 or arg_13_0 == 20549 or arg_13_0 == 20550 or arg_13_0 == 20551 or arg_13_0 == 20552 or arg_13_0 == 20553 or arg_13_0 == 20556 or arg_13_0 == 20559 or arg_13_0 == 20560 or arg_13_0 == 20566 or arg_13_0 == 20569 or arg_13_0 == 20570 or arg_13_0 == 20571 or arg_13_0 == 20576 or arg_13_0 == 20577 or arg_13_0 == 20578 or arg_13_0 == 20579 or arg_13_0 == 20587 or arg_13_0 == 20590 or arg_13_0 == 20606 or arg_13_0 == 20609 or arg_13_0 == 20610 or arg_13_0 == 20611 or arg_13_0 == 20612 or arg_13_0 == 20614 or arg_13_0 == 20615 or arg_13_0 == 20619 or arg_13_0 == 20620 or arg_13_0 == 20622 or arg_13_0 == 20623 or (arg_13_0 >= 20625 and arg_13_0 <= 20629) then
+		return var_0_0.SkillType.monsterSpell
+	end
+
+	if arg_13_0 == 20525 or arg_13_0 == 20526 or arg_13_0 == 20528 or arg_13_0 == 20534 or arg_13_0 == 20536 or arg_13_0 == 20537 or arg_13_0 == 20542 or arg_13_0 == 20546 or arg_13_0 == 20547 or arg_13_0 == 20548 or arg_13_0 == 20554 or arg_13_0 == 20555 or arg_13_0 == 20557 or arg_13_0 == 20558 or arg_13_0 == 20567 or arg_13_0 == 20568 or arg_13_0 == 20572 or arg_13_0 == 20573 or arg_13_0 == 20574 or arg_13_0 == 20580 or arg_13_0 == 20581 or arg_13_0 == 20582 or arg_13_0 == 20585 or arg_13_0 == 20586 or arg_13_0 == 20591 or arg_13_0 == 20592 or arg_13_0 == 20593 or arg_13_0 == 20594 or arg_13_0 == 20595 or arg_13_0 == 20607 or arg_13_0 == 20608 or arg_13_0 == 20613 or arg_13_0 == 20616 or arg_13_0 == 20617 or arg_13_0 == 20618 or arg_13_0 == 20621 or arg_13_0 == 20624 then
+		return var_0_0.SkillType.monsterHalo
+	end
+
+	if arg_13_0 == 20575 or arg_13_0 == 20588 then
+		return var_0_0.SkillType.trapSpell
+	end
+
+	if arg_13_0 >= 20271 and arg_13_0 <= 20511 then
+		if arg_13_0 == 20276 or arg_13_0 == 20277 or arg_13_0 == 20280 or arg_13_0 == 20292 or arg_13_0 == 20295 or arg_13_0 == 20308 or arg_13_0 == 20309 or arg_13_0 == 20314 or arg_13_0 == 20315 or arg_13_0 == 20326 or arg_13_0 == 20374 or arg_13_0 == 20389 or arg_13_0 == 20390 or arg_13_0 == 20410 or arg_13_0 == 20411 or (arg_13_0 >= 20417 and arg_13_0 <= 20420) or arg_13_0 == 20431 or arg_13_0 == 20437 or arg_13_0 == 20451 or arg_13_0 == 20452 or arg_13_0 == 20457 or arg_13_0 == 20478 or arg_13_0 == 20479 or arg_13_0 == 20481 or arg_13_0 == 20483 or arg_13_0 == 20488 or arg_13_0 == 20492 or arg_13_0 == 20496 or arg_13_0 == 20503 then
+			return var_0_0.SkillType.monsterHalo
+		end
+		return var_0_0.SkillType.monsterSpell
 	end
 
 	if arg_13_0 >= 20000 then

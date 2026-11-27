@@ -447,13 +447,22 @@ function var_0_0.updateItemUser(arg_22_0, arg_22_1)
 
 	if var_22_1 then
 		local msg = arg_22_1._msg
-		local gc = tonumber((msg and msg._goldCup) or var_22_1._goldCup or var_22_1.gold_cup or 0) or 0
-		local sc = tonumber((msg and msg._silverCup) or var_22_1._silverCup or var_22_1.silver_cup or 0) or 0
-		local bc = tonumber((msg and msg._bronzeCup) or var_22_1._bronzeCup or var_22_1.bronze_cup or 0) or 0
-		if gc > 0 then var_22_1._crown = { _infoId = 7204, _num = gc }
-		elseif sc > 0 then var_22_1._crown = { _infoId = 7205, _num = sc }
-		elseif bc > 0 then var_22_1._crown = { _infoId = 7206, _num = bc }
-		else var_22_1._crown = nil
+		local curCid = var_22_1._crown and (tonumber(var_22_1._crown._infoId or var_22_1._crown.info_id) or 0) or 0
+		if curCid <= 0 then
+			local cid = tonumber((msg and (msg._crownId or msg.crown_id)) or var_22_1._crownId or var_22_1.crown_id or 0) or 0
+			local cnum = tonumber((msg and (msg._crownNum or msg.crown_num)) or var_22_1._crownNum or var_22_1.crown_num or 1) or 1
+			if cid > 0 then
+				var_22_1._crown = { _infoId = cid, _num = cnum }
+			else
+				local gc = tonumber((msg and msg._goldCup) or var_22_1._goldCup or var_22_1.gold_cup or 0) or 0
+				local sc = tonumber((msg and msg._silverCup) or var_22_1._silverCup or var_22_1.silver_cup or 0) or 0
+				local bc = tonumber((msg and msg._bronzeCup) or var_22_1._bronzeCup or var_22_1.bronze_cup or 0) or 0
+				if gc > 0 then var_22_1._crown = { _infoId = 7204, _num = gc }
+				elseif sc > 0 then var_22_1._crown = { _infoId = 7205, _num = sc }
+				elseif bc > 0 then var_22_1._crown = { _infoId = 7206, _num = bc }
+				else var_22_1._crown = nil
+				end
+			end
 		end
 	end
 
@@ -846,6 +855,13 @@ function var_0_0.send2Union(arg_37_0)
 end
 
 function var_0_0.replayBattle(arg_38_0, arg_38_1)
+	local curScene = lc and lc._runningScene
+	local bUi = curScene and curScene._battleUi
+	if bUi and bUi._baseBattleType ~= Data.BattleType.base_replay and not bUi._isBattleFinished and (bUi._isOnlinePvp or bUi._battleType == Data.BattleType.PVP_room) then
+		ToastManager.push("Không thể xem lại khi đang trong trận đấu PvP!")
+		return
+	end
+
 	ClientView.getActiveIndicator():show(Str(STR.WAITING))
 
 	local var_38_0 = arg_38_1._log

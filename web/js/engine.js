@@ -429,7 +429,7 @@
 		cc.Texture2D.prototype.handleLoadedTexture = function (premultiplied) {
 			var element = this._htmlElementObj;
 			var result = baseHandleLoaded.call(this, premultiplied);
-			if (element && element.__jdzcOwned && element === this._htmlElementObj &&
+			if (element && element.__jdzcOwned && !element.__jdzcKeepCanvas && element === this._htmlElementObj &&
 			    cc.game._rendererInitialized && element.width && element.height &&
 			    this._pixelsWide === element.width) {
 				element.width = 0;
@@ -517,8 +517,17 @@
 
 		var cached = cc.textureCache.getTextureForKey(url);
 		if (cached) {
-			if (cb) cb.call(target, cached);
-			return cached;
+			if (typeof cached.isLoaded === 'function' && cached.isLoaded()) {
+				if (cb) cb.call(target, cached);
+				return cached;
+			}
+			// Container sub-paths (e.g. "res/thumb_magic/30035.lcres/30035.jpg?v=...")
+			// must actually fetch from the server instead of resolving to an unloaded
+			// bare-name placeholder registered by R.load().
+			if (url.indexOf('.lcres/') < 0) {
+				if (cb) cached.addEventListener('load', function () { cb.call(target, cached); });
+				return cached;
+			}
 		}
 
 		var isPath = url.indexOf('res/') === 0 || url.indexOf(res.base) === 0;
@@ -665,6 +674,12 @@
 		'res_ico_1': 'res/new/linh_thach_76.png',
 		'img_icon_res3_s': 'res/new/linh_thach_vip_36.png',
 		'res_ico_3': 'res/new/linh_thach_vip_76.png',
+		'img_icon_props_s7339': 'res/new/linh_thach_vip_36.png',
+		'props_ico_7339': 'res/new/linh_thach_vip_76.png',
+		'img_icon_props_s7114': 'res/new/linh_thach_vip_36.png',
+		'props_ico_7114': 'res/new/linh_thach_vip_76.png',
+		'card_back_0': 'res/new/card_back_0.png',
+		'card_back_square_0': 'res/new/card_back_square_0.png',
 		'card_ico_10001': 'res/new/thumb/card_ico_10001.png',
 		'card_ico_10001_3': 'res/new/thumb/card_ico_10001_3.png',
 		'card_ico_10004': 'res/new/thumb/card_ico_10004.png',
@@ -1107,8 +1122,12 @@
 		cc.spriteFrameCache.removeSpriteFrames = function () {
 			baseRemoveSpriteFrames.apply(cc.spriteFrameCache, arguments);
 			var custom = (global.jdzcRes && global.jdzcRes.CUSTOM_ICON_REPLACEMENTS) || global.CUSTOM_ICON_REPLACEMENTS;
+			var skipCardIcons = (typeof global.__jdzcIsIOS === 'function' && global.__jdzcIsIOS()) ||
+				(typeof navigator !== 'undefined' && (/iPad|iPhone|iPod|Android|Mobile/i.test(navigator.userAgent || '') ||
+				(/Mac/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) && navigator.maxTouchPoints > 1)));
 			if (custom) {
 				Object.keys(custom).forEach(function (k) {
+					if (skipCardIcons && /^card_ico_/i.test(k)) return;
 					getCustomSpriteFrame(k);
 				});
 			}
@@ -3460,6 +3479,48 @@
 		 * that never completes without it. */
 		scrollView.setIsScrollEnabled = function (enabled) { this._touchEnabled = enabled; };
 		scrollView.isScrollEnabled = function () { return this._touchEnabled; };
+
+		/* Pooled widgets (such as IconWidget) removed while scrolled outside
+		 * a ScrollView carry _inViewRect = false into future parents. Because
+		 * UIScrollViewWebGLRenderCmd skips any child whose direct _parent has
+		 * _inViewRect === false, reusing that widget inside a container row
+		 * (e.g. BattleInitiativeSkillsDialog) hides direct protected children
+		 * (_frame and _name) while grandchildren (_img, badge) still render. */
+		var baseScrollAddChild = scrollView.addChild;
+		scrollView.addChild = function (widget, zOrder, tag) {
+			var ret = baseScrollAddChild.apply(this, arguments);
+			if (widget && this._isInContainer && this._isInContainer(widget) !== false) {
+				widget._inViewRect = true;
+			}
+			return ret;
+		};
+		var baseScrollRemoveChild = scrollView.removeChild;
+		if (baseScrollRemoveChild) {
+			scrollView.removeChild = function (child, cleanup) {
+				if (child) child._inViewRect = true;
+				return baseScrollRemoveChild.apply(this, arguments);
+			};
+		}
+	}
+
+	if (ccui.Widget) {
+		var widgetProto = ccui.Widget.prototype;
+		var baseWidgetCleanup = widgetProto.cleanup || cc.ProtectedNode.prototype.cleanup;
+		widgetProto.cleanup = function () {
+			if (baseWidgetCleanup) baseWidgetCleanup.call(this);
+			this._inViewRect = true;
+		};
+		var baseWidgetOnEnter = widgetProto.onEnter;
+		widgetProto.onEnter = function () {
+			var parent = this._parent;
+			var inScrollContainer = parent && parent._parent &&
+				(parent._parent instanceof ccui.ScrollView) &&
+				parent === parent._parent._innerContainer;
+			if (!inScrollContainer) {
+				this._inViewRect = true;
+			}
+			if (baseWidgetOnEnter) baseWidgetOnEnter.call(this);
+		};
 	}
 
 	if (ccui.ListView) {
@@ -3725,8 +3786,29 @@
 
 	var audioEngine = {
 		preloadMusic: function (name) { cc.loader.load(audioUrl(name)); },
-		preloadEffect: function (name) { cc.loader.load(audioUrl(name)); },
+		preloadEffect: function (name) {
+			var u = audioUrl(name);
+			if (cc.audioEngine && typeof cc.audioEngine.preloadEffect === 'function') {
+				cc.audioEngine.preloadEffect(u);
+			} else {
+				cc.loader.load(u);
+			}
+		},
 	};
+
+	if (global.document && !global._jdzcAudioUnlockBound) {
+		global._jdzcAudioUnlockBound = true;
+		var unlockWebAudio = function () {
+			try {
+				if (cc && cc.Audio && cc.Audio._context && cc.Audio._context.state === 'suspended' && cc.Audio._context.resume) {
+					cc.Audio._context.resume().catch(function () {});
+				}
+			} catch (e) {}
+		};
+		['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(function (ev) {
+			global.document.addEventListener(ev, unlockWebAudio, { passive: true, capture: true });
+		});
+	}
 
 	['playMusic', 'playEffect', 'unloadEffect'].forEach(function (m) {
 		audioEngine[m] = function (name, loop) {
@@ -4110,16 +4192,21 @@
 	 * null-on-miss behavior while making late atlas assignment safe. */
 	var baseSpriteSetSpriteFrame = cc.Sprite.prototype.setSpriteFrame;
 	cc.Sprite.prototype.setSpriteFrame = function (frame) {
+		var seq = (this.__wantedFrameSeq = (this.__wantedFrameSeq || 0) + 1);
 		var frameObj = (typeof frame === 'string') ? cc.spriteFrameCache.getSpriteFrame(frame) : frame;
 		if (frameObj && !isBlankFrame(frameObj)) {
+			this.__wantedFrameName = (typeof frame === 'string') ? frame : null;
 			return baseSpriteSetSpriteFrame.call(this, frameObj);
 		}
 		if (typeof frame !== 'string') {
+			this.__wantedFrameName = null;
 			return baseSpriteSetSpriteFrame.apply(this, arguments);
 		}
 		var sprite = this;
+		sprite.__wantedFrameName = frame;
 		res.awaitFrame(frame, function (resolvedFrame) {
 			if (!resolvedFrame) return;
+			if (sprite.__wantedFrameName !== frame || sprite.__wantedFrameSeq !== seq) return;
 			baseSpriteSetSpriteFrame.call(sprite, resolvedFrame);
 			if (sprite._renderCmd && sprite._renderCmd.setDirtyFlag) {
 				sprite._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
@@ -4159,18 +4246,23 @@
 				if (texture) {
 					/* the cache is holding the key but the pixels are still
 					 * in flight; the resource layer fills the sprite in */
+					sprite.__wantedTexture = texture;
 					res.awaitTexture(key, sprite);
 				} else if (/^res\//.test(key)) {
 					/* nobody else asked for the load -- start it here, the
 					 * res/jpg colour+mask pairs resolve through the same
 					 * placeholder the rest of the cache uses. Container keys
 					 * ("10001.jpm") keep the sprite's own self-loading. */
-					cc.textureCache.addImageWithMask(key);
+					var maskTex = cc.textureCache.addImageWithMask(key);
+					if (maskTex) sprite.__wantedTexture = maskTex;
 					res.awaitTexture(key, sprite);
 				} else {
-					if (!cc.textureCache.getTextureForKey(key)) {
-						cc.textureCache._textures[key] = res.emptyTexture(key);
+					var entryTex = cc.textureCache.getTextureForKey(key);
+					if (!entryTex) {
+						entryTex = res.emptyTexture(key);
+						cc.textureCache._textures[key] = entryTex;
 					}
+					sprite.__wantedTexture = entryTex;
 					res.awaitTexture(key, sprite);
 				}
 				return sprite;
@@ -4201,7 +4293,7 @@
 	 * and draws nothing at all. We need to force a full re-render. */
 	var baseSpriteSetTexture = cc.Sprite && cc.Sprite.prototype ? cc.Sprite.prototype.setTexture : null;
 
-	function attachTexture(sprite, texture) {
+	function attachTexture(sprite, texture, forceRect) {
 		if (!sprite || !texture) return;
 		if (sprite.__wantedTexture && sprite.__wantedTexture !== texture) return;
 
@@ -4211,7 +4303,7 @@
 		 * texture. Dispatch here, once, rather than at each of the four call
 		 * sites that can hand us a widget. */
 		if (sprite._imageRenderer) {
-			attachTexture(sprite._imageRenderer, texture);
+			attachTexture(sprite._imageRenderer, texture, forceRect);
 			sprite._imageTextureSize = cc.size(texture.getPixelsWide(),
 							   texture.getPixelsHigh());
 			if (sprite._updateContentSizeWithTextureSize)
@@ -4239,7 +4331,13 @@
 		}
 		var tw = texture.getPixelsWide(), th = texture.getPixelsHigh();
 		if (tw > 0 && th > 0) {
-			sprite.setTextureRect(cc.rect(0, 0, tw, th));
+			var curRect = sprite._rect;
+			var hasSubRect = !forceRect && curRect && curRect.width > 0 && curRect.height > 0 &&
+				(curRect.x > 0 || curRect.y > 0) &&
+				(curRect.x + curRect.width <= tw && curRect.y + curRect.height <= th);
+			if (!hasSubRect) {
+				sprite.setTextureRect(cc.rect(0, 0, tw, th));
+			}
 		}
 		/* Force the renderer to rebuild the quad by marking the node dirty.
 		 * Multiple approaches needed because different cocos2d-html5 builds
@@ -4277,7 +4375,50 @@
 		}
 	}
 
-
+	if (cc.Sprite && cc.Sprite.prototype && baseSpriteSetTexture) {
+		cc.Sprite.prototype.setTexture = function (texture) {
+			if (this.__wantedTexture && this.__wantedTexture.removeEventListener) {
+				this.__wantedTexture.removeEventListener('load', this);
+			}
+			var seq = (this.__wantedTextureSeq = (this.__wantedTextureSeq || 0) + 1);
+			if (!texture) {
+				this.__wantedTexture = null;
+				return baseSpriteSetTexture.call(this, null);
+			}
+			var isFileName = cc.isString(texture);
+			if (isFileName) {
+				texture = cc.textureCache.addImage(texture);
+				if (!texture) {
+					this.__wantedTexture = null;
+					return baseSpriteSetTexture.call(this, null);
+				}
+			}
+			this.__wantedTexture = texture;
+			if (texture._textureLoaded) {
+				attachTexture(this, texture, isFileName);
+				if (this.setColor && this._realColor) this.setColor(this._realColor);
+				this._textureLoaded = true;
+				return;
+			}
+			if (this._renderCmd && this._renderCmd._setTexture) {
+				this._renderCmd._setTexture(null);
+			}
+			this._textureLoaded = false;
+			var self = this;
+			if (texture.addEventListener) {
+				texture.addEventListener('load', function () {
+					if (self.__wantedTexture !== texture || self.__wantedTextureSeq !== seq) return;
+					attachTexture(self, texture, isFileName);
+					if (self.setColor && self._realColor) self.setColor(self._realColor);
+					self._textureLoaded = true;
+				}, this);
+			}
+		};
+		if (cc.ShaderSprite && cc.ShaderSprite.prototype &&
+		    cc.ShaderSprite.prototype.setTexture === baseSpriteSetTexture) {
+			cc.ShaderSprite.prototype.setTexture = cc.Sprite.prototype.setTexture;
+		}
+	}
 
 	global.jdzcAttachTexture = attachTexture;
 

@@ -114,7 +114,8 @@ function var_0_0.start(arg_8_0)
 
 	local var_8_7 = ClientView.createTTF(Str(STR.PURCHASED))
 	local var_8_8 = lc.createSprite(ClientData.getPropIconName(Data.PropsId.skin_crystal))
-	local var_8_9 = ClientView.createTTF(Str(STR.MULTIPY) .. math.max(arg_8_0._recruitInfo._value % 100, 1))
+	local packCount = (arg_8_0._recruitInfo and arg_8_0._recruitInfo._packCount) or math.max(arg_8_0._recruitInfo._value % 100, 1)
+	local var_8_9 = ClientView.createTTF(Str(STR.MULTIPY) .. packCount)
 	local var_8_10 = ClientView.createTTF(Str(STR.LOTTERY_SUFFIX))
 
 	lc.addNodesToCenter(var_8_6, {

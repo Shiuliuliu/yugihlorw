@@ -358,6 +358,17 @@ function lc.readFile(arg_22_0, arg_22_1, arg_22_2)
 		local var_22_1 = io.open(lc.File:fullPathForFilename(arg_22_0), "rb")
 
 		if var_22_1 == nil then
+			if lc.File and lc.File.getDataFromFile then
+				local data = lc.File:getDataFromFile(arg_22_0, arg_22_1, arg_22_2)
+				if data ~= nil and data ~= "" then
+					if arg_22_1 ~= nil or arg_22_2 ~= nil then
+						local s = (arg_22_1 or 0) + 1
+						local e = arg_22_2 and (s + arg_22_2 - 1) or -1
+						return string.sub(data, s, e)
+					end
+					return data
+				end
+			end
 			return ""
 		end
 

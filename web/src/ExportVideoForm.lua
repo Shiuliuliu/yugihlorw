@@ -159,6 +159,7 @@ function var_0_0.onConfirm(arg_7_0)
 			ToastManager.push("Không tìm thấy dữ liệu replay!")
 			return
 		end
+		ClientData._replayingLog = log
 		ClientData._recordVideoConfig = {
 			fps = fps,
 			isOpponent = isOpponent,

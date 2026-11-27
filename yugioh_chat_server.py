@@ -418,7 +418,12 @@ class ChatHTTPHandler(BaseHTTPRequestHandler):
                     "bronze_cup": bronze_cup,
                     "trophy": trophy
                 }
-                if gold_cup > 0:
+                req_crown_id = int(req.get('crown_id', 0) or 0)
+                req_crown_num = int(req.get('crown_num', 0) or 0)
+                if req_crown_id > 0:
+                    msg_obj['crown_id'] = req_crown_id
+                    msg_obj['crown_num'] = max(1, req_crown_num)
+                elif gold_cup > 0:
                     msg_obj['crown_id'] = 7204
                     msg_obj['crown_num'] = gold_cup
                 elif silver_cup > 0:

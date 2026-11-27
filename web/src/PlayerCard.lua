@@ -848,7 +848,7 @@ function var_0_0.checkTroop(arg_40_0, arg_40_1)
 	local var_40_0 = 30
 	local var_40_1 = var_40_0 <= P:getTotalCharacterLevel() and Data.MIN_TROOP_CARD_COUNT_2 or Data.MIN_TROOP_CARD_COUNT
 
-	if var_40_1 == Data.MIN_TROOP_CARD_COUNT_2 then
+	if var_40_1 == Data.MIN_TROOP_CARD_COUNT_2 and Data.MIN_TROOP_CARD_COUNT ~= Data.MIN_TROOP_CARD_COUNT_2 then
 		if var_40_1 > P._playerCard:getTroopCardCountByType(nil, arg_40_1, true) then
 			return false, string.format(Str(STR.AT_LEAST_ONE_IN_TROOP_2), var_40_0, var_40_1)
 		end

@@ -3074,13 +3074,6 @@ function var_0_0.onTouchEnded(arg_57_0, arg_57_1)
 					arg_57_0:sendEvent(var_0_0.EventType.show_rare_list)
 				end
 			elseif arg_57_0._touchEvent._touchCardType == var_0_0.TouchCardType.ground_card and (arg_57_0._card._status == BattleData.CardStatus.show or arg_57_0._card._status == BattleData.CardStatus.field or arg_57_0._card:hasBuff(false, BattleData.NegativeType.trapVisible) or arg_57_0._card:hasBuff(false, BattleData.NegativeType.trapVisibleHalo) or arg_57_0:shouldShowCardInfo()) then
-				if arg_57_0._isController and arg_57_0._ownerUi and arg_57_0._ownerUi._isController and not arg_57_0._battleUi._isAddingBoardCard then
-					local canCast, initSkills = arg_57_0._card:canCastInitiativeSkill()
-					if canCast and #initSkills > 0 and ClientData.checkBtnClick() then
-						arg_57_0._ownerUi:castInitiativeSkill(arg_57_0._card, initSkills[1])
-						return
-					end
-				end
 				arg_57_0:sendEvent(var_0_0.EventType.show_card_info)
 			end
 		elseif arg_57_0._touchEvent._isLongPressed then
@@ -3321,13 +3314,13 @@ function var_0_0.showCardInfo(arg_64_0, arg_64_1)
 
 	local var_64_0 = 604
 	local var_64_1 = 600
-	local var_64_2 = cc.size(var_64_0 - ClientView.FRAME_INNER_LEFT - ClientView.FRAME_INNER_RIGHT, var_64_1)
+	local var_64_2 = cc.size(var_64_0 - 100, var_64_1)
 	local var_64_3 = require("CardInfoWidget").create(arg_64_0._card._infoId, arg_64_0._card._level, var_64_2, true, arg_64_0._card)
 
 	var_64_3:setAnchorPoint(0.5, 0.5)
 
 	if lc.h(var_64_3) ~= 0 then
-		local var_64_4 = ClientView.createFrameBox(cc.size(var_64_0, lc.h(var_64_3) + ClientView.FRAME_INNER_TOP + ClientView.FRAME_INNER_BOTTOM))
+		local var_64_4 = ClientView.createFrameBox(cc.size(var_64_0, lc.h(var_64_3) + 100))
 
 		var_64_4:setAnchorPoint(0, 1)
 		lc.addChildToPos(arg_64_0._pInfoArea, var_64_4, cc.p(140, 220))
@@ -3706,7 +3699,6 @@ function var_0_0.updateAtkHp(arg_70_0)
 	if card then
 		if (card._infoId == 12326 or card:hasSkillFast(14707)) then
 			if card._atk and card._atk > 2000 then var_70_12 = cc.c3b(133, 235, 3) end
-			if card._hp and card._hp > 2800 then var_70_13 = cc.c3b(133, 235, 3) end
 		end
 		if (card._infoId == 12324 or card:hasSkillFast(14700)) then
 			if card._atk and card._atk > 0 then var_70_12 = cc.c3b(133, 235, 3) end
@@ -4526,7 +4518,7 @@ function var_0_0.createPropArea(arg_110_0)
 	lc.addChildToPos(var_110_1, var_110_5, cc.p(lc.x(var_110_2), 36))
 	var_110_5:setScale(0.8)
 
-	local var_110_6 = ClientView.createTTF(arg_110_0._card._info._keyword == 54744 and "Thiên Không Hoàng" or arg_110_0._card._info._keyword == 306 and "7 viên ngọc rồng" or arg_110_0._card._info._keyword == 307 and "shin" or arg_110_0._card._info._keyword == 308 and "Labrynth" or Str(STR.CARD_KEYWORD_BEGIN + arg_110_0._card._info._keyword), ClientView.FontSize.S1, ClientView.COLOR_TEXT_DARK)
+	local var_110_6 = ClientView.createTTF(arg_110_0._card._info._keyword == 54744 and "Thiên Không Hoàng" or arg_110_0._card._info._keyword == 306 and "7 viên ngọc rồng" or arg_110_0._card._info._keyword == 307 and "shin" or arg_110_0._card._info._keyword == 308 and "Labrynth" or arg_110_0._card._info._keyword == 309 and "pvz" or arg_110_0._card._info._keyword == 310 and "Demon slayer" or arg_110_0._card._info._keyword == 311 and "one piece" or arg_110_0._card._info._keyword == 312 and "Fairy Tail" or arg_110_0._card._info._keyword == 313 and "Sangen" or arg_110_0._card._info._keyword == 314 and "Tenpai Dragon" or arg_110_0._card._info._keyword == 315 and "bồ cào vườn" or Str(STR.CARD_KEYWORD_BEGIN + arg_110_0._card._info._keyword), ClientView.FontSize.S1, ClientView.COLOR_TEXT_DARK)
 
 	lc.addChildToPos(var_110_1, var_110_6, cc.p(lc.x(var_110_3), 36))
 	var_110_6:setScale(0.8)

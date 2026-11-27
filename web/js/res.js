@@ -31,8 +31,9 @@
 		frameContainer: {},     /* frame name -> the container that registers it */
 	};
 
-	var isIOS = (typeof window !== 'undefined' && window.navigator) ?
-		(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) : false;
+	var isIOS = (typeof global.__jdzcIsIOS === 'function') ? global.__jdzcIsIOS() :
+		((typeof window !== 'undefined' && window.navigator) ?
+		(/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) && navigator.maxTouchPoints > 1)) : false);
 
 	/* Is this container's art actually still in the sprite-frame cache?
 	 *
@@ -104,6 +105,14 @@
 	 * ------------------------------------------------------------------ */
 
 	function splitJpm(buf) {
+		var u8 = new Uint8Array(buf);
+		// Some custom assets (e.g. 12407_3.jpm) store a plain JPEG/PNG under a .jpm filename
+		if (u8.length >= 3 && u8[0] === 0xFF && u8[1] === 0xD8 && u8[2] === 0xFF) {
+			return [new Blob([u8], { type: 'image/jpeg' }), null];
+		}
+		if (u8.length >= 4 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47) {
+			return [new Blob([u8], { type: 'image/png' }), null];
+		}
 		var v = new DataView(buf);
 		if (v.getUint8(0) !== 0x4a || v.getUint8(1) !== 0x50 ||
 		    v.getUint8(2) !== 0x4d)
@@ -115,29 +124,38 @@
 		];
 	}
 
+	function revokeImgBlob(img) {
+		if (img && img._blobUrl) {
+			try { URL.revokeObjectURL(img._blobUrl); } catch (e) {}
+			img._blobUrl = null;
+		}
+	}
+
 	function loadBlob(blob, timeoutMs) {
 		return new Promise(function (resolve, reject) {
 			var url = URL.createObjectURL(blob);
 			var img = new Image();
+			img._blobUrl = url;
 			var settled = false;
 			var timer = setTimeout(function () {
 				if (settled) return;
 				settled = true;
-				try { URL.revokeObjectURL(url); } catch (e) {}
+				revokeImgBlob(img);
 				reject(new Error('loadBlob timeout'));
 			}, timeoutMs || 25000);
 			img.onload = function () {
 				if (settled) return;
 				settled = true;
 				clearTimeout(timer);
-				try { URL.revokeObjectURL(url); } catch (e) {}
+				// Defer URL.revokeObjectURL until forget() after composite() draws the image
+				// so iOS WebKit does not race lazy decoding against blob revocation.
 				resolve(img);
 			};
 			img.onerror = function (e) {
 				if (settled) return;
 				settled = true;
 				clearTimeout(timer);
-				try { URL.revokeObjectURL(url); } catch (e) {}
+				revokeImgBlob(img);
 				reject(e || new Error('loadBlob error'));
 			};
 			img.src = url;
@@ -162,7 +180,11 @@
 
 	function forget(imgs) {
 		for (var i = 0; i < imgs.length; i++) {
-			if (imgs[i]) { imgs[i].onload = imgs[i].onerror = null; try { imgs[i].src = ''; } catch (e) {} }
+			if (imgs[i]) {
+				imgs[i].onload = imgs[i].onerror = null;
+				try { imgs[i].src = ''; } catch (e) {}
+				revokeImgBlob(imgs[i]);
+			}
 		}
 	}
 
@@ -244,6 +266,174 @@
 	}
 
 	var CUSTOM_ICON_REPLACEMENTS = {
+		'card_ico_12446_3': { path: 'res/new/thumb/card_ico_12446_3.png', w: 82, h: 82 },
+		'card_ico_12446': { path: 'res/new/thumb/card_ico_12446.png', w: 82, h: 82 },
+		'card_ico_12445_3': { path: 'res/new/thumb/card_ico_12445_3.png', w: 82, h: 82 },
+		'card_ico_12445': { path: 'res/new/thumb/card_ico_12445.png', w: 82, h: 82 },
+		'card_ico_12444_3': { path: 'res/new/thumb/card_ico_12444_3.png', w: 82, h: 82 },
+		'card_ico_12444': { path: 'res/new/thumb/card_ico_12444.png', w: 82, h: 82 },
+		'card_ico_12443_3': { path: 'res/new/thumb/card_ico_12443_3.png', w: 82, h: 82 },
+		'card_ico_12443': { path: 'res/new/thumb/card_ico_12443.png', w: 82, h: 82 },
+		'card_ico_10086': { path: 'res/new/thumb/card_ico_10086.png', w: 82, h: 82 },
+		'card_ico_10086_3': { path: 'res/new/thumb/card_ico_10086_3.png', w: 82, h: 82 },
+		'card_ico_12442': { path: 'res/new/thumb/card_ico_12442.png', w: 82, h: 82 },
+		'card_ico_12442_3': { path: 'res/new/thumb/card_ico_12442_3.png', w: 82, h: 82 },
+		'card_ico_40817': { path: 'res/new/thumb/card_ico_40817.png', w: 82, h: 82 },
+		'card_ico_40817_3': { path: 'res/new/thumb/card_ico_40817_3.png', w: 82, h: 82 },
+		'card_ico_40818': { path: 'res/new/thumb/card_ico_40818.png', w: 82, h: 82 },
+		'card_ico_40818_3': { path: 'res/new/thumb/card_ico_40818_3.png', w: 82, h: 82 },
+		'card_ico_30618': { path: 'res/new/thumb/card_ico_30618.png', w: 82, h: 82 },
+		'card_ico_30618_3': { path: 'res/new/thumb/card_ico_30618_3.png', w: 82, h: 82 },
+		'card_ico_21203': { path: 'res/new/thumb/card_ico_21203.png', w: 82, h: 82 },
+		'card_ico_21203_3': { path: 'res/new/thumb/card_ico_21203_3.png', w: 82, h: 82 },
+		'card_ico_40816': { path: 'res/new/thumb/card_ico_40816.png', w: 82, h: 82 },
+		'card_ico_40816_3': { path: 'res/new/thumb/card_ico_40816_3.png', w: 82, h: 82 },
+		'card_ico_12420': { path: 'res/new/thumb/card_ico_12420.png', w: 82, h: 82 },
+		'card_ico_12420_3': { path: 'res/new/thumb/card_ico_12420_3.png', w: 82, h: 82 },
+		'card_ico_40798': { path: 'res/new/thumb/card_ico_40798.png', w: 82, h: 82 },
+		'card_ico_40798_3': { path: 'res/new/thumb/card_ico_40798_3.png', w: 82, h: 82 },
+		'card_ico_12421': { path: 'res/new/thumb/card_ico_12421.png', w: 82, h: 82 },
+		'card_ico_12421_3': { path: 'res/new/thumb/card_ico_12421_3.png', w: 82, h: 82 },
+		'card_ico_12422': { path: 'res/new/thumb/card_ico_12422.png', w: 82, h: 82 },
+		'card_ico_12422_3': { path: 'res/new/thumb/card_ico_12422_3.png', w: 82, h: 82 },
+		'card_ico_40799': { path: 'res/new/thumb/card_ico_40799.png', w: 82, h: 82 },
+		'card_ico_40799_3': { path: 'res/new/thumb/card_ico_40799_3.png', w: 82, h: 82 },
+		'card_ico_40800': { path: 'res/new/thumb/card_ico_40800.png', w: 82, h: 82 },
+		'card_ico_40800_3': { path: 'res/new/thumb/card_ico_40800_3.png', w: 82, h: 82 },
+		'card_ico_40801': { path: 'res/new/thumb/card_ico_40801.png', w: 82, h: 82 },
+		'card_ico_40801_3': { path: 'res/new/thumb/card_ico_40801_3.png', w: 82, h: 82 },
+		'card_ico_12423': { path: 'res/new/thumb/card_ico_12423.png', w: 82, h: 82 },
+		'card_ico_12423_3': { path: 'res/new/thumb/card_ico_12423_3.png', w: 82, h: 82 },
+		'card_ico_12424': { path: 'res/new/thumb/card_ico_12424.png', w: 82, h: 82 },
+		'card_ico_12424_3': { path: 'res/new/thumb/card_ico_12424_3.png', w: 82, h: 82 },
+		'card_ico_40802': { path: 'res/new/thumb/card_ico_40802.png', w: 82, h: 82 },
+		'card_ico_40802_3': { path: 'res/new/thumb/card_ico_40802_3.png', w: 82, h: 82 },
+		'card_ico_40803': { path: 'res/new/thumb/card_ico_40803.png', w: 82, h: 82 },
+		'card_ico_40803_3': { path: 'res/new/thumb/card_ico_40803_3.png', w: 82, h: 82 },
+		'card_ico_40804': { path: 'res/new/thumb/card_ico_40804.png', w: 82, h: 82 },
+		'card_ico_40804_3': { path: 'res/new/thumb/card_ico_40804_3.png', w: 82, h: 82 },
+		'card_ico_12425': { path: 'res/new/thumb/card_ico_12425.png', w: 82, h: 82 },
+		'card_ico_12425_3': { path: 'res/new/thumb/card_ico_12425_3.png', w: 82, h: 82 },
+		'card_ico_21188': { path: 'res/new/thumb/card_ico_21188.png', w: 82, h: 82 },
+		'card_ico_21188_3': { path: 'res/new/thumb/card_ico_21188_3.png', w: 82, h: 82 },
+		'card_ico_30610': { path: 'res/new/thumb/card_ico_30610.png', w: 82, h: 82 },
+		'card_ico_30610_3': { path: 'res/new/thumb/card_ico_30610_3.png', w: 82, h: 82 },
+		'card_ico_12426': { path: 'res/new/thumb/card_ico_12426.png', w: 82, h: 82 },
+		'card_ico_12426_3': { path: 'res/new/thumb/card_ico_12426_3.png', w: 82, h: 82 },
+		'card_ico_12427': { path: 'res/new/thumb/card_ico_12427.png', w: 82, h: 82 },
+		'card_ico_12427_3': { path: 'res/new/thumb/card_ico_12427_3.png', w: 82, h: 82 },
+		'card_ico_21189': { path: 'res/new/thumb/card_ico_21189.png', w: 82, h: 82 },
+		'card_ico_21189_3': { path: 'res/new/thumb/card_ico_21189_3.png', w: 82, h: 82 },
+		'card_ico_21190': { path: 'res/new/thumb/card_ico_21190.png', w: 82, h: 82 },
+		'card_ico_21190_3': { path: 'res/new/thumb/card_ico_21190_3.png', w: 82, h: 82 },
+		'card_ico_30611': { path: 'res/new/thumb/card_ico_30611.png', w: 82, h: 82 },
+		'card_ico_30611_3': { path: 'res/new/thumb/card_ico_30611_3.png', w: 82, h: 82 },
+		'card_ico_12428': { path: 'res/new/thumb/card_ico_12428.png', w: 82, h: 82 },
+		'card_ico_12428_3': { path: 'res/new/thumb/card_ico_12428_3.png', w: 82, h: 82 },
+		'card_ico_21191': { path: 'res/new/thumb/card_ico_21191.png', w: 82, h: 82 },
+		'card_ico_21191_3': { path: 'res/new/thumb/card_ico_21191_3.png', w: 82, h: 82 },
+		'card_ico_12429': { path: 'res/new/thumb/card_ico_12429.png', w: 82, h: 82 },
+		'card_ico_12429_3': { path: 'res/new/thumb/card_ico_12429_3.png', w: 82, h: 82 },
+		'card_ico_12419': { path: 'res/new/thumb/card_ico_12419.png', w: 82, h: 82 },
+		'card_ico_12419_3': { path: 'res/new/thumb/card_ico_12419_3.png', w: 82, h: 82 },
+		'card_ico_40797': { path: 'res/new/thumb/card_ico_40797.png', w: 82, h: 82 },
+		'card_ico_40797_3': { path: 'res/new/thumb/card_ico_40797_3.png', w: 82, h: 82 },
+		'card_ico_12418': { path: 'res/new/thumb/card_ico_12418.png', w: 82, h: 82 },
+		'card_ico_12418_3': { path: 'res/new/thumb/card_ico_12418_3.png', w: 82, h: 82 },
+		'card_ico_12417': { path: 'res/new/thumb/card_ico_12417.png', w: 82, h: 82 },
+		'card_ico_12417_3': { path: 'res/new/thumb/card_ico_12417_3.png', w: 82, h: 82 },
+		'card_ico_21185': { path: 'res/new/thumb/card_ico_21185.png', w: 82, h: 82 },
+		'card_ico_21185_3': { path: 'res/new/thumb/card_ico_21185_3.png', w: 82, h: 82 },
+		'card_ico_21186': { path: 'res/new/thumb/card_ico_21186.png', w: 82, h: 82 },
+		'card_ico_21186_3': { path: 'res/new/thumb/card_ico_21186_3.png', w: 82, h: 82 },
+		'card_ico_21187': { path: 'res/new/thumb/card_ico_21187.png', w: 82, h: 82 },
+		'card_ico_21187_3': { path: 'res/new/thumb/card_ico_21187_3.png', w: 82, h: 82 },
+		'card_ico_12416': { path: 'res/new/thumb/card_ico_12416.png', w: 82, h: 82 },
+		'card_ico_12416_3': { path: 'res/new/thumb/card_ico_12416_3.png', w: 82, h: 82 },
+		'card_ico_12415': { path: 'res/new/thumb/card_ico_12415.png', w: 82, h: 82 },
+		'card_ico_12415_3': { path: 'res/new/thumb/card_ico_12415_3.png', w: 82, h: 82 },
+		'card_ico_40794': { path: 'res/new/thumb/card_ico_40794.png', w: 82, h: 82 },
+		'card_ico_40794_3': { path: 'res/new/thumb/card_ico_40794_3.png', w: 82, h: 82 },
+		'card_ico_40795': { path: 'res/new/thumb/card_ico_40795.png', w: 82, h: 82 },
+		'card_ico_40795_3': { path: 'res/new/thumb/card_ico_40795_3.png', w: 82, h: 82 },
+		'card_ico_21184': { path: 'res/new/thumb/card_ico_21184.png', w: 82, h: 82 },
+		'card_ico_21184_3': { path: 'res/new/thumb/card_ico_21184_3.png', w: 82, h: 82 },
+		'card_ico_40796': { path: 'res/new/thumb/card_ico_40796.png', w: 82, h: 82 },
+		'card_ico_40796_3': { path: 'res/new/thumb/card_ico_40796_3.png', w: 82, h: 82 },
+		'card_ico_12413': { path: 'res/new/thumb/card_ico_12413.png', w: 82, h: 82 },
+		'card_ico_12413_3': { path: 'res/new/thumb/card_ico_12413_3.png', w: 82, h: 82 },
+		'card_ico_12414': { path: 'res/new/thumb/card_ico_12414.png', w: 82, h: 82 },
+		'card_ico_12414_3': { path: 'res/new/thumb/card_ico_12414_3.png', w: 82, h: 82 },
+		'card_ico_30609': { path: 'res/new/thumb/card_ico_30609.png', w: 82, h: 82 },
+		'card_ico_30609_3': { path: 'res/new/thumb/card_ico_30609_3.png', w: 82, h: 82 },
+		'card_ico_40789': { path: 'res/new/thumb/card_ico_40789.png', w: 82, h: 82 },
+		'card_ico_40789_3': { path: 'res/new/thumb/card_ico_40789_3.png', w: 82, h: 82 },
+		'card_ico_12411': { path: 'res/new/thumb/card_ico_12411.png', w: 82, h: 82 },
+		'card_ico_12411_3': { path: 'res/new/thumb/card_ico_12411_3.png', w: 82, h: 82 },
+		'card_ico_40790': { path: 'res/new/thumb/card_ico_40790.png', w: 82, h: 82 },
+		'card_ico_40790_3': { path: 'res/new/thumb/card_ico_40790_3.png', w: 82, h: 82 },
+		'card_ico_40791': { path: 'res/new/thumb/card_ico_40791.png', w: 82, h: 82 },
+		'card_ico_40791_3': { path: 'res/new/thumb/card_ico_40791_3.png', w: 82, h: 82 },
+		'card_ico_40792': { path: 'res/new/thumb/card_ico_40792.png', w: 82, h: 82 },
+		'card_ico_40792_3': { path: 'res/new/thumb/card_ico_40792_3.png', w: 82, h: 82 },
+		'card_ico_40793': { path: 'res/new/thumb/card_ico_40793.png', w: 82, h: 82 },
+		'card_ico_40793_3': { path: 'res/new/thumb/card_ico_40793_3.png', w: 82, h: 82 },
+		'card_ico_12412': { path: 'res/new/thumb/card_ico_12412.png', w: 82, h: 82 },
+		'card_ico_12412_3': { path: 'res/new/thumb/card_ico_12412_3.png', w: 82, h: 82 },
+		'card_ico_21183': { path: 'res/new/thumb/card_ico_21183.png', w: 82, h: 82 },
+		'card_ico_21183_3': { path: 'res/new/thumb/card_ico_21183_3.png', w: 82, h: 82 },
+		'card_ico_12409': { path: 'res/new/thumb/card_ico_12409.png', w: 82, h: 82 },
+		'card_ico_12409_3': { path: 'res/new/thumb/card_ico_12409_3.png', w: 82, h: 82 },
+		'card_ico_12410': { path: 'res/new/thumb/card_ico_12410.png', w: 82, h: 82 },
+		'card_ico_12410_3': { path: 'res/new/thumb/card_ico_12410_3.png', w: 82, h: 82 },
+		'card_ico_40787': { path: 'res/new/thumb/card_ico_40787.png', w: 82, h: 82 },
+		'card_ico_40787_3': { path: 'res/new/thumb/card_ico_40787_3.png', w: 82, h: 82 },
+		'card_ico_40788': { path: 'res/new/thumb/card_ico_40788.png', w: 82, h: 82 },
+		'card_ico_40788_3': { path: 'res/new/thumb/card_ico_40788_3.png', w: 82, h: 82 },
+		'card_ico_40785': { path: 'res/new/thumb/card_ico_40785.png', w: 82, h: 82 },
+		'card_ico_40785_3': { path: 'res/new/thumb/card_ico_40785_3.png', w: 82, h: 82 },
+		'card_ico_40786': { path: 'res/new/thumb/card_ico_40786.png', w: 82, h: 82 },
+		'card_ico_40786_3': { path: 'res/new/thumb/card_ico_40786_3.png', w: 82, h: 82 },
+		'card_ico_12408': { path: 'res/new/thumb/card_ico_12408.png', w: 82, h: 82 },
+		'card_ico_12408_3': { path: 'res/new/thumb/card_ico_12408_3.png', w: 82, h: 82 },
+		'card_ico_12407': { path: 'res/new/thumb/card_ico_12407.png', w: 82, h: 82 },
+		'card_ico_12407_3': { path: 'res/new/thumb/card_ico_12407_3.png', w: 82, h: 82 },
+		'card_ico_40784': { path: 'res/new/thumb/card_ico_40784.png', w: 82, h: 82 },
+		'card_ico_40784_3': { path: 'res/new/thumb/card_ico_40784_3.png', w: 82, h: 82 },
+		'card_ico_12405': { path: 'res/new/thumb/card_ico_12405.png', w: 82, h: 82 },
+		'card_ico_12405_3': { path: 'res/new/thumb/card_ico_12405_3.png', w: 82, h: 82 },
+		'card_ico_12406': { path: 'res/new/thumb/card_ico_12406.png', w: 82, h: 82 },
+		'card_ico_12406_3': { path: 'res/new/thumb/card_ico_12406_3.png', w: 82, h: 82 },
+		'card_ico_12404': { path: 'res/new/thumb/card_ico_12404.png', w: 82, h: 82 },
+		'card_ico_12404_3': { path: 'res/new/thumb/card_ico_12404_3.png', w: 82, h: 82 },
+		'card_ico_12399': { path: 'res/new/thumb/card_ico_12399.png', w: 82, h: 82 },
+		'card_ico_12399_3': { path: 'res/new/thumb/card_ico_12399_3.png', w: 82, h: 82 },
+		'card_ico_12400': { path: 'res/new/thumb/card_ico_12400.png', w: 82, h: 82 },
+		'card_ico_12400_3': { path: 'res/new/thumb/card_ico_12400_3.png', w: 82, h: 82 },
+		'card_ico_12401': { path: 'res/new/thumb/card_ico_12401.png', w: 82, h: 82 },
+		'card_ico_12401_3': { path: 'res/new/thumb/card_ico_12401_3.png', w: 82, h: 82 },
+		'card_ico_12402': { path: 'res/new/thumb/card_ico_12402.png', w: 82, h: 82 },
+		'card_ico_12402_3': { path: 'res/new/thumb/card_ico_12402_3.png', w: 82, h: 82 },
+		'card_ico_12403': { path: 'res/new/thumb/card_ico_12403.png', w: 82, h: 82 },
+		'card_ico_12403_3': { path: 'res/new/thumb/card_ico_12403_3.png', w: 82, h: 82 },
+		'card_ico_12397': { path: 'res/new/thumb/card_ico_12397.png', w: 82, h: 82 },
+		'card_ico_12397_3': { path: 'res/new/thumb/card_ico_12397_3.png', w: 82, h: 82 },
+		'card_ico_12398': { path: 'res/new/thumb/card_ico_12398.png', w: 82, h: 82 },
+		'card_ico_12398_3': { path: 'res/new/thumb/card_ico_12398_3.png', w: 82, h: 82 },
+		'card_ico_30608': { path: 'res/new/thumb/card_ico_30608.png', w: 82, h: 82 },
+		'card_ico_30608_3': { path: 'res/new/thumb/card_ico_30608_3.png', w: 82, h: 82 },
+		'card_ico_21181': { path: 'res/new/thumb/card_ico_21181.png', w: 82, h: 82 },
+		'card_ico_21181_3': { path: 'res/new/thumb/card_ico_21181_3.png', w: 82, h: 82 },
+		'card_ico_21182': { path: 'res/new/thumb/card_ico_21182.png', w: 82, h: 82 },
+		'card_ico_21182_3': { path: 'res/new/thumb/card_ico_21182_3.png', w: 82, h: 82 },
+		'card_ico_12395': { path: 'res/new/thumb/card_ico_12395.png', w: 82, h: 82 },
+		'card_ico_12395_3': { path: 'res/new/thumb/card_ico_12395_3.png', w: 82, h: 82 },
+		'card_ico_12396': { path: 'res/new/thumb/card_ico_12396.png', w: 82, h: 82 },
+		'card_ico_12396_3': { path: 'res/new/thumb/card_ico_12396_3.png', w: 82, h: 82 },
+		'card_ico_21180': { path: 'res/new/thumb/card_ico_21180.png', w: 82, h: 82 },
+		'card_ico_21180_3': { path: 'res/new/thumb/card_ico_21180_3.png', w: 82, h: 82 },
+		'card_ico_21179': { path: 'res/new/thumb/card_ico_21179.png', w: 82, h: 82 },
+		'card_ico_21179_3': { path: 'res/new/thumb/card_ico_21179_3.png', w: 82, h: 82 },
 		'card_ico_12393': { path: 'res/new/thumb/card_ico_12393.png', w: 82, h: 82 },
 		'card_ico_12393_3': { path: 'res/new/thumb/card_ico_12393_3.png', w: 82, h: 82 },
 		'card_ico_12394': { path: 'res/new/thumb/card_ico_12394.png', w: 82, h: 82 },
@@ -356,6 +546,34 @@
 		'card_ico_21150_3': { path: 'res/new/thumb/card_ico_21150_3.png', w: 82, h: 82 },
 		'card_ico_40751': { path: 'res/new/thumb/card_ico_40751.png', w: 82, h: 82 },
 		'card_ico_40751_3': { path: 'res/new/thumb/card_ico_40751_3.png', w: 82, h: 82 },
+		'card_ico_21199': { path: 'res/new/thumb/card_ico_21199.png', w: 82, h: 82 },
+		'card_ico_21199_3': { path: 'res/new/thumb/card_ico_21199_3.png', w: 82, h: 82 },
+		'card_ico_21200': { path: 'res/new/thumb/card_ico_21200.png', w: 82, h: 82 },
+		'card_ico_21200_3': { path: 'res/new/thumb/card_ico_21200_3.png', w: 82, h: 82 },
+		'card_ico_40811': { path: 'res/new/thumb/card_ico_40811.png', w: 82, h: 82 },
+		'card_ico_40811_3': { path: 'res/new/thumb/card_ico_40811_3.png', w: 82, h: 82 },
+		'card_ico_40812': { path: 'res/new/thumb/card_ico_40812.png', w: 82, h: 82 },
+		'card_ico_40812_3': { path: 'res/new/thumb/card_ico_40812_3.png', w: 82, h: 82 },
+		'card_ico_12439': { path: 'res/new/thumb/card_ico_12439.png', w: 82, h: 82 },
+		'card_ico_12439_3': { path: 'res/new/thumb/card_ico_12439_3.png', w: 82, h: 82 },
+		'card_ico_12440': { path: 'res/new/thumb/card_ico_12440.png', w: 82, h: 82 },
+		'card_ico_12440_3': { path: 'res/new/thumb/card_ico_12440_3.png', w: 82, h: 82 },
+		'card_ico_12441': { path: 'res/new/thumb/card_ico_12441.png', w: 82, h: 82 },
+		'card_ico_12441_3': { path: 'res/new/thumb/card_ico_12441_3.png', w: 82, h: 82 },
+		'card_ico_21201': { path: 'res/new/thumb/card_ico_21201.png', w: 82, h: 82 },
+		'card_ico_21201_3': { path: 'res/new/thumb/card_ico_21201_3.png', w: 82, h: 82 },
+		'card_ico_30616': { path: 'res/new/thumb/card_ico_30616.png', w: 82, h: 82 },
+		'card_ico_30616_3': { path: 'res/new/thumb/card_ico_30616_3.png', w: 82, h: 82 },
+		'card_ico_40813': { path: 'res/new/thumb/card_ico_40813.png', w: 82, h: 82 },
+		'card_ico_40813_3': { path: 'res/new/thumb/card_ico_40813_3.png', w: 82, h: 82 },
+		'card_ico_40814': { path: 'res/new/thumb/card_ico_40814.png', w: 82, h: 82 },
+		'card_ico_40814_3': { path: 'res/new/thumb/card_ico_40814_3.png', w: 82, h: 82 },
+		'card_ico_40815': { path: 'res/new/thumb/card_ico_40815.png', w: 82, h: 82 },
+		'card_ico_40815_3': { path: 'res/new/thumb/card_ico_40815_3.png', w: 82, h: 82 },
+		'card_ico_21202': { path: 'res/new/thumb/card_ico_21202.png', w: 82, h: 82 },
+		'card_ico_21202_3': { path: 'res/new/thumb/card_ico_21202_3.png', w: 82, h: 82 },
+		'card_ico_30617': { path: 'res/new/thumb/card_ico_30617.png', w: 82, h: 82 },
+		'card_ico_30617_3': { path: 'res/new/thumb/card_ico_30617_3.png', w: 82, h: 82 },
 		'card_ico_40752': { path: 'res/new/thumb/card_ico_40752.png', w: 82, h: 82 },
 		'card_ico_40752_3': { path: 'res/new/thumb/card_ico_40752_3.png', w: 82, h: 82 },
 		'card_ico_40753': { path: 'res/new/thumb/card_ico_40753.png', w: 82, h: 82 },
@@ -584,6 +802,12 @@
 		'res_ico_1': { path: 'res/new/linh_thach_76.png', w: 76, h: 76 },
 		'img_icon_res3_s': { path: 'res/new/linh_thach_vip_36.png', w: 32, h: 36 },
 		'res_ico_3': { path: 'res/new/linh_thach_vip_76.png', w: 76, h: 76 },
+		'img_icon_props_s7339': { path: 'res/new/linh_thach_vip_36.png', w: 32, h: 36 },
+		'props_ico_7339': { path: 'res/new/linh_thach_vip_76.png', w: 76, h: 76 },
+		'img_icon_props_s7114': { path: 'res/new/linh_thach_vip_36.png', w: 32, h: 36 },
+		'props_ico_7114': { path: 'res/new/linh_thach_vip_76.png', w: 76, h: 76 },
+		'card_back_0': { path: 'res/new/card_back_0.png', w: 267, h: 390 },
+		'card_back_square_0': { path: 'res/new/card_back_square_0.png', w: 68, h: 68 },
 		'card_ico_10001': { path: 'res/new/thumb/card_ico_10001.png', w: 82, h: 82 },
 		'card_ico_10001_3': { path: 'res/new/thumb/card_ico_10001_3.png', w: 82, h: 82 },
 		'card_ico_10004': { path: 'res/new/thumb/card_ico_10004.png', w: 82, h: 82 },
@@ -812,60 +1036,72 @@
 		var tex = cc.textureCache.getTextureForKey(key);
 		var element = (source instanceof cc.Texture2D)
 			? source.getHtmlElementObj() : source;
+		var isOwnedCanvas = !!(element && element.__jdzcOwned);
+		if (isOwnedCanvas) element.__jdzcKeepCanvas = true;
 
-		if (!tex || tex.isLoaded() || !element) {
-			cc.textureCache.cacheImage(key, source);
-			tex = cc.textureCache.getTextureForKey(key);
-		} else {
-			tex.initWithElement(element);
-			tex._textureLoaded = true;
-			/* webgl uploads and dispatches; canvas sees itself as loaded and
-			 * returns early, so nudge the listeners either way -- dispatchEvent
-			 * clears them, so the second call is a no-op */
-			tex.handleLoadedTexture();
-			tex.dispatchEvent('load');
-		}
-
-		R.resolvePending(key);
-
-		var aliases = [];
-		if (/\.jpm$/.test(key)) aliases.push(key.replace(/\.jpm$/, '.jpg'));
-		else if (/\.jpg$/.test(key)) aliases.push(key.replace(/\.jpg$/, '.jpm'));
-		var baseKey = key.replace(/_3\.(jpm|jpg)$/, '.$1');
-		if (baseKey !== key) {
-			aliases.push(baseKey);
-			if (/\.jpm$/.test(baseKey)) aliases.push(baseKey.replace(/\.jpm$/, '.jpg'));
-			else if (/\.jpg$/.test(baseKey)) aliases.push(baseKey.replace(/\.jpg$/, '.jpm'));
-		}
-		var skinKey = key.replace(/\.(jpm|jpg)$/, '_3.$1');
-		if (skinKey !== key) {
-			aliases.push(skinKey);
-			if (/\.jpm$/.test(skinKey)) aliases.push(skinKey.replace(/\.jpm$/, '.jpg'));
-			else if (/\.jpg$/.test(skinKey)) aliases.push(skinKey.replace(/\.jpg$/, '.jpm'));
-		}
-		for (var ai = 0; ai < aliases.length; ai++) {
-			var ak = aliases[ai];
-			var existing = cc.textureCache.getTextureForKey(ak);
-			if (tex) {
-				if (existing && existing !== tex && !existing.isLoaded() && element) {
-					try {
-						existing.initWithElement(element);
-						existing._textureLoaded = true;
-						existing.handleLoadedTexture();
-						existing.dispatchEvent('load');
-					} catch (e) {}
-				}
-				cc.textureCache._textures[ak] = tex;
-				R.resolvePending(ak);
-				R.announce(ak);
+		try {
+			if (!tex || tex.isLoaded() || !element) {
+				cc.textureCache.cacheImage(key, source);
+				tex = cc.textureCache.getTextureForKey(key);
+			} else {
+				tex.initWithElement(element);
+				tex._textureLoaded = true;
+				/* webgl uploads and dispatches; canvas sees itself as loaded and
+				 * returns early, so nudge the listeners either way -- dispatchEvent
+				 * clears them, so the second call is a no-op */
+				tex.handleLoadedTexture();
+				tex.dispatchEvent('load');
 			}
-		}
 
-		/* In WebGL mode, once uploaded to GPU texture, release the 2D canvas backing store to free RAM on iOS */
-		if (cc._renderType === cc.game.RENDER_TYPE_WEBGL && element instanceof HTMLCanvasElement) {
-			element.width = 1;
-			element.height = 1;
-			if (tex) tex._htmlElementObj = null;
+			R.resolvePending(key);
+
+			var aliases = [];
+			if (/\.jpm$/.test(key)) aliases.push(key.replace(/\.jpm$/, '.jpg'));
+			else if (/\.jpg$/.test(key)) aliases.push(key.replace(/\.jpg$/, '.jpm'));
+			var baseKey = key.replace(/_3\.(jpm|jpg)$/, '.$1');
+			if (baseKey !== key) {
+				aliases.push(baseKey);
+				if (/\.jpm$/.test(baseKey)) aliases.push(baseKey.replace(/\.jpm$/, '.jpg'));
+				else if (/\.jpg$/.test(baseKey)) aliases.push(baseKey.replace(/\.jpg$/, '.jpm'));
+			}
+			var skinKey = key.replace(/\.(jpm|jpg)$/, '_3.$1');
+			if (skinKey !== key) {
+				aliases.push(skinKey);
+				if (/\.jpm$/.test(skinKey)) aliases.push(skinKey.replace(/\.jpm$/, '.jpg'));
+				else if (/\.jpg$/.test(skinKey)) aliases.push(skinKey.replace(/\.jpg$/, '.jpm'));
+			}
+			for (var ai = 0; ai < aliases.length; ai++) {
+				var ak = aliases[ai];
+				var existing = cc.textureCache.getTextureForKey(ak);
+				if (tex) {
+					if (existing && existing !== tex && !existing.isLoaded() && element) {
+						try {
+							existing.initWithElement(element);
+							existing._textureLoaded = true;
+							existing.handleLoadedTexture();
+							existing.dispatchEvent('load');
+							if (cc._renderType === cc.game.RENDER_TYPE_WEBGL && element instanceof HTMLCanvasElement) {
+								existing._htmlElementObj = null;
+							}
+						} catch (e) {}
+					}
+					cc.textureCache._textures[ak] = tex;
+					R.resolvePending(ak);
+					R.announce(ak);
+				}
+			}
+		} finally {
+			if (isOwnedCanvas) element.__jdzcKeepCanvas = false;
+			/* In WebGL mode, once uploaded to GPU texture, release the 2D canvas backing store to free RAM on iOS */
+			if (cc._renderType === cc.game.RENDER_TYPE_WEBGL && cc.game._rendererInitialized) {
+				if (element instanceof HTMLCanvasElement) {
+					element.width = 0;
+					element.height = 0;
+					if (tex) tex._htmlElementObj = null;
+				} else if (element && element._blobUrl) {
+					revokeImgBlob(element);
+				}
+			}
 		}
 
 		return tex;
@@ -995,10 +1231,32 @@
 	}
 	R.versionedUrl = versionedUrl;
 
-	function fetchBuffer(url) {
-		return fetch(versionedUrl(url)).then(function (r) {
-			if (!r.ok) throw new Error(r.status + ' ' + url);
-			return r.arrayBuffer();
+	function fetchBuffer(url, timeoutMs) {
+		var limit = timeoutMs || 25000;
+		var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+		var timerId = null;
+		var fetchOpts = controller ? { signal: controller.signal } : undefined;
+		var timeoutPromise = new Promise(function (_, reject) {
+			timerId = setTimeout(function () {
+				timerId = null;
+				if (controller) {
+					try { controller.abort(); } catch (e) {}
+				}
+				reject(new Error('fetch timeout ' + url));
+			}, limit);
+		});
+		return Promise.race([
+			fetch(versionedUrl(url), fetchOpts).then(function (r) {
+				if (!r.ok) throw new Error(r.status + ' ' + url);
+				return r.arrayBuffer();
+			}),
+			timeoutPromise
+		]).then(function (buf) {
+			if (timerId !== null) { clearTimeout(timerId); timerId = null; }
+			return buf;
+		}, function (err) {
+			if (timerId !== null) { clearTimeout(timerId); timerId = null; }
+			throw err;
 		});
 	}
 
@@ -1060,19 +1318,28 @@
 		});
 		var rest = entries.filter(function (e) { return !/\.jpm$/.test(e) && !maskedNames[e]; });
 
+		var hasError = false;
 		var p = Promise.all(jpms.map(function (name) {
 			return withAtlasSlot(function () {
 				return fetchBuffer(dir + name).then(function (buf) {
 					var parts = splitJpm(buf);
-					return Promise.all([loadBlob(parts[0]), loadBlob(parts[1])]);
-				}).then(function (imgs) {
-					var canvas = composite(imgs[0], imgs[1]);
-					forget(imgs);
-					atlases[name.replace(/\.jpm$/, '')] = cacheUnder(name, canvas);
-					R.resolvePending(name);
-					R.announce(name);
+					if (!parts[1]) {
+						return loadBlob(parts[0]).then(function (img) {
+							atlases[name.replace(/\.jpm$/, '')] = cacheUnder(name, img);
+							R.resolvePending(name);
+							R.announce(name);
+						});
+					}
+					return Promise.all([loadBlob(parts[0]), loadBlob(parts[1])]).then(function (imgs) {
+						var canvas = composite(imgs[0], imgs[1]);
+						forget(imgs);
+						atlases[name.replace(/\.jpm$/, '')] = cacheUnder(name, canvas);
+						R.resolvePending(name);
+						R.announce(name);
+					});
 				});
 			}).catch(function (e) {
+				hasError = true;
 				cc.log('[res] ' + name + ': ' + e);
 			});
 		}));
@@ -1085,7 +1352,7 @@
 							R.resolvePending(pair.mask);
 							R.announce(pair.mask);
 						})
-						.catch(function (e) { cc.log('[res] masked pair ' + pair.base + ': ' + e); });
+						.catch(function (e) { hasError = true; cc.log('[res] masked pair ' + pair.base + ': ' + e); });
 				}));
 			});
 		}
@@ -1103,7 +1370,7 @@
 						addFrames(parseSfb(buf), tex, name);
 						R.frameOwner[name] = base + '.jpm';
 						R.announce(name);
-					}).catch(function (e) { cc.log('[res] ' + name + ': ' + e); });
+					}).catch(function (e) { hasError = true; cc.log('[res] ' + name + ': ' + e); });
 				}
 				if (/\.lan$/.test(name)) {
 					return fetch(versionedUrl(dir + name)).then(function (r) { return r.text(); })
@@ -1118,21 +1385,25 @@
 							text = text.split('\r').join('');
 							if (R.onLanguage) R.onLanguage(text);
 							R.announce(name);
-						}).catch(function (e) { cc.log('[res] ' + name + ': ' + e); });
+						}).catch(function (e) { hasError = true; cc.log('[res] ' + name + ': ' + e); });
 				}
 				if (/\.(jpg|png)$/.test(name)) {
-					return new Promise(function (resolve) {
-						var timer = setTimeout(function () { resolve(); }, 25000);
-						var t = cc.textureCache.addImage(versionedUrl(dir + name), function (tex) {
-							clearTimeout(timer);
-							/* the game addresses a container's images by
-							 * entry name, not by URL */
-							if (tex && !(tex instanceof Error)) cacheUnder(name, tex);
-							R.resolvePending(name);
-							R.announce(name);
-							resolve();
-						});
-						if (!t) { clearTimeout(timer); resolve(); }
+					var existingTex = cc.textureCache.getTextureForKey(name);
+					if (existingTex && existingTex.isLoaded && existingTex.isLoaded()) {
+						R.resolvePending(name);
+						R.announce(name);
+						return Promise.resolve();
+					}
+					return loadImage(versionedUrl(dir + name)).then(function (img) {
+						/* the game addresses a container's images by
+						 * entry name, not by URL; fetch directly so an unloaded
+						 * emptyTexture(name) placeholder never short-circuits addImage */
+						cacheUnder(name, img);
+						R.resolvePending(name);
+						R.announce(name);
+					}).catch(function (e) {
+						hasError = true;
+						cc.log('[res] ' + name + ': ' + e);
 					});
 				}
 				if (/\.bin$/.test(name)) {
@@ -1161,7 +1432,9 @@
 				global.jdzcRegisterEffectFrames) {
 				global.jdzcRegisterEffectFrames(path);
 			}
-			R.loaded[path] = true;
+			if (!hasError) {
+				R.loaded[path] = true;
+			}
 			delete R.inflight[path];
 			return entries;
 		});
@@ -1224,12 +1497,19 @@
 		if (!/thumb_/i.test(path)) {
 			return;
 		}
+		// Never evict a container while it is still downloading/compositing
+		if (R.inflight[path] || R.inflight[name]) {
+			return;
+		}
 		if (isIOS || (typeof cc !== 'undefined' && cc.sys && cc.sys.isMobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
 			delete R.loaded[path];
 			delete R.loaded[name];
 			var entries = R.entriesOf(path) || R.entriesOf(name);
 			if (entries && Array.isArray(entries)) {
 				entries.forEach(function (entry) {
+					if (R.pending && R.pending[entry] && R.pending[entry].length) {
+						return;
+					}
 					delete R.containerOf[entry];
 					if (window.cc && cc.textureCache && typeof cc.textureCache.removeTextureForKey === 'function') {
 						cc.textureCache.removeTextureForKey(entry);
@@ -1241,7 +1521,15 @@
 
 	/* Preload resident background images & pack covers before entering game */
 	R.preloadResidentImages = function () {
-		var residentJpgs = [
+		var residentJpgs = isIOS ? [
+			'res/jpg/world_bg.jpg',
+			'res/jpg/legend_bg.jpg',
+			'res/jpg/city_bg_01.jpg',
+			'res/jpg/ui_scene_bg.jpg',
+			'res/jpg/battle_frame_bg.jpg',
+			'res/jpg/load_btn_server.jpg',
+			'res/jpg/load_btn_agreement.jpg'
+		] : [
 			'res/jpg/world_bg.jpg',
 			'res/jpg/legend_bg.jpg',
 			'res/jpg/city_bg_01.jpg',
@@ -1261,7 +1549,7 @@
 			'res/bat_scene/bat_scene_17_bg.jpg',
 			'res/bat_scene/bat_scene_21_bg.jpg'
 		];
-		var residentMasked = [
+		var residentMasked = isIOS ? [] : [
 			{ key: 'res/jpg/lottery_221001.jpg', colour: 'res/jpg/lottery_221001.jpg', mask: 'res/jpg/lottery_221001_mask.png' },
 			{ key: 'res/jpg/lottery_222001.jpg', colour: 'res/jpg/lottery_222001.jpg', mask: 'res/jpg/lottery_222001_mask.png' },
 			{ key: 'res/jpg/lottery_223001.jpg', colour: 'res/jpg/lottery_223001.jpg', mask: 'res/jpg/lottery_223001_mask.png' },
@@ -1269,7 +1557,12 @@
 			{ key: 'res/jpg/lottery_225001.jpg', colour: 'res/jpg/lottery_225001.jpg', mask: 'res/jpg/lottery_225001_mask.png' },
 			{ key: 'res/jpg/lottery_226001.jpg', colour: 'res/jpg/lottery_226001.jpg', mask: 'res/jpg/lottery_226001_mask.png' },
 			{ key: 'res/jpg/lottery_227001.jpg', colour: 'res/jpg/lottery_227001.jpg', mask: 'res/jpg/lottery_227001_mask.png' },
-			{ key: 'res/jpg/lottery_228001.jpg', colour: 'res/jpg/lottery_228001.jpg', mask: 'res/jpg/lottery_228001_mask.png' }
+			{ key: 'res/jpg/lottery_228001.jpg', colour: 'res/jpg/lottery_228001.jpg', mask: 'res/jpg/lottery_228001_mask.png' },
+			{ key: 'res/jpg/lottery_229001.jpg', colour: 'res/jpg/lottery_229001.jpg', mask: 'res/jpg/lottery_229001_mask.png' },
+			{ key: 'res/jpg/lottery_230001.jpg', colour: 'res/jpg/lottery_230001.jpg', mask: 'res/jpg/lottery_230001_mask.png' },
+			{ key: 'res/jpg/lottery_231001.jpg', colour: 'res/jpg/lottery_231001.jpg', mask: 'res/jpg/lottery_231001_mask.png' },
+			{ key: 'res/jpg/lottery_232001.jpg', colour: 'res/jpg/lottery_232001.jpg', mask: 'res/jpg/lottery_232001_mask.png' },
+			{ key: 'res/jpg/lottery_233001.jpg', colour: 'res/jpg/lottery_233001.jpg', mask: 'res/jpg/lottery_233001_mask.png' }
 		];
 		var p1 = residentJpgs.map(function (path) {
 			return R.loadTexture(path).catch(function () {});
@@ -1325,7 +1618,7 @@
 		var priorityCards = [
 			'30383', '30598', '30599', '30600', '30601', '30602', '30603', '30604', '30605', '30606', '30607',
 			'40801', '40802', '40803', '40804', '40805', '40806', '40807', '40808', '40809', '40810',
-			'40774', '40776'
+			'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443'
 		];
 		priorityCards.forEach(function (id) {
 			['thumb_trap', 'thumb_magic', 'thumb_rare', 'thumb_monster'].forEach(function (type) {
@@ -1654,10 +1947,18 @@
 			'res/new/khung.png',
 			'res/jpg/city_bg_01.jpg',
 			'res/updater/loading.jpg',
+			'res/new/shop.png',
+			'res/new/pvp.png',
+			'res/new/deck.png',
+			'res/new/fashion.png',
+			'res/new/boxmagic.png',
+			'res/new/guild.png',
 			'res/new/linh_thach_34.png',
 			'res/new/linh_thach_76.png',
 			'res/new/linh_thach_vip_36.png',
 			'res/new/linh_thach_vip_76.png',
+			'res/new/card_back_0.png',
+			'res/new/card_back_square_0.png',
 			'res/new/buttons/confirm_120x60.png',
 			'res/new/buttons/confirm_140x78.png',
 			'res/new/buttons/confirm_160x78.png',
@@ -1681,11 +1982,12 @@
 			'res/new/buttons/red_240x78.png'
 		];
 		Object.keys(CUSTOM_ICON_REPLACEMENTS).forEach(function (k) {
+			if (isIOS && /^card_ico_/i.test(k)) return;
 			var entry = CUSTOM_ICON_REPLACEMENTS[k];
 			var p = (typeof entry === 'string') ? entry : (entry && entry.path);
 			if (p && typeof p === 'string' && assets.indexOf(p) < 0) assets.push(p);
 		});
-		var promises = assets.map(function (path) {
+		function loadOneCustomAsset(path) {
 			return new Promise(function (resolve) {
 				if (!path || typeof path !== 'string') return resolve(null);
 				var timer = setTimeout(function () { resolve(null); }, 15000);
@@ -1702,9 +2004,25 @@
 					resolve(tex);
 				});
 			});
-		});
-		return Promise.all(promises).then(function () {
+		}
+		var loadAllCustomAssets;
+		if (isIOS) {
+			var assetIdx = 0;
+			function loadNextCustomAsset() {
+				if (assetIdx >= assets.length) return Promise.resolve();
+				return loadOneCustomAsset(assets[assetIdx++]).then(loadNextCustomAsset);
+			}
+			var workers = [];
+			for (var w = 0; w < Math.min(4, assets.length); w++) {
+				workers.push(loadNextCustomAsset());
+			}
+			loadAllCustomAssets = Promise.all(workers);
+		} else {
+			loadAllCustomAssets = Promise.all(assets.map(loadOneCustomAsset));
+		}
+		return loadAllCustomAssets.then(function () {
 			Object.keys(CUSTOM_ICON_REPLACEMENTS).forEach(function (name) {
+				if (isIOS && /^card_ico_/i.test(name)) return;
 				var info = CUSTOM_ICON_REPLACEMENTS[name];
 				if (!info) return;
 				var p = (typeof info === 'string') ? info : info.path;

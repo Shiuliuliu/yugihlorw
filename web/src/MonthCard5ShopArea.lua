@@ -57,6 +57,11 @@ function var_0_0.init(arg_3_0)
 			arg_3_0._cardList:refresh()
 		end
 	end))
+	table.insert(var_3_6, lc.addEventListener(Data.Event.ingot_dirty, function(arg_4_1)
+		if arg_3_0:isVisible() then
+			arg_3_0._cardList:refresh()
+		end
+	end))
 	table.insert(var_3_6, lc.addEventListener(Data.Event.card_dirty, function(arg_5_0)
 		if arg_3_0:isVisible() then
 			arg_3_0._cardList:refresh()
@@ -86,17 +91,55 @@ function var_0_0.addCardList(arg_9_0)
 	var_9_0:setAnchorPoint(0.5, 0.5)
 	lc.addChildToPos(arg_9_0, var_9_0, cc.p(lc.cw(arg_9_0), lc.ch(arg_9_0)), 2)
 
+	local function isAlive(node)
+		return node ~= nil and (not tolua or not tolua.isnull or not tolua.isnull(node))
+	end
+
 	local function var_9_1(arg_10_0)
 		local var_10_0 = arg_10_0._card
+		if not var_10_0 or arg_9_0._isBuying then
+			return
+		end
 
-		ClientData.sendBuyMonthCard5Product(var_10_0._id)
-		P._playerCard:addCard(var_10_0._infoId, 1)
-		P:addResource(var_10_0._priceType, 1, -var_10_0._price)
-		require("RewardCardPanel").create(Str(STR.BUYSUCCESS), {
-			var_10_0
-		}):show()
-		lc.Audio.playAudio(AUDIO.E_CARD_GET)
-		var_9_0:refresh()
+		arg_9_0._isBuying = true
+		if ClientView and ClientView.getActiveIndicator then
+			ClientView.getActiveIndicator():show()
+		end
+
+		ClientData.sendBuyMonthCard5Product(var_10_0._id, function(ok, res)
+			if isAlive(arg_9_0) then
+				arg_9_0._isBuying = false
+			end
+			if ClientView and ClientView.getActiveIndicator then
+				ClientView.getActiveIndicator():hide()
+			end
+			if not ok then
+				if isAlive(var_9_0) then
+					var_9_0:refresh()
+				end
+				return
+			end
+			if P and P._playerCard and (not res or not res.count) then
+				P._playerCard:addCard(var_10_0._infoId, 1)
+			end
+			if P and (not res or (res.gem == nil and res.gold == nil)) then
+				if var_10_0._priceType == 3 or var_10_0._priceType == 7339 or var_10_0._priceType == 7114 then
+					P:changeResource(Data.ResType.ingot, -var_10_0._price)
+				else
+					P:addResource(var_10_0._priceType, 1, -var_10_0._price)
+				end
+			end
+			if P and P._playerCard and P._playerCard.sendCardListDirty and Data and Data.getType then
+				P._playerCard:sendCardListDirty(Data.getType(var_10_0._infoId))
+			end
+			require("RewardCardPanel").create(Str(STR.BUYSUCCESS), {
+				var_10_0
+			}):show()
+			lc.Audio.playAudio(AUDIO.E_CARD_GET)
+			if isAlive(var_9_0) then
+				var_9_0:refresh()
+			end
+		end)
 	end
 
 	local function var_9_2(arg_11_0)

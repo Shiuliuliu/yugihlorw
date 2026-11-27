@@ -435,15 +435,15 @@ function var_0_0.onTouchEnded(arg_3_0, arg_3_1)
 									var_3_3:showChoiceGrave(var_3_0, var_3_4, var_3_15, var_3_16)
 								elseif var_3_1:isInfoId(21165) or var_3_1:isInfoId(21166) or var_3_1:hasSkillFast(20086) or var_3_1:hasSkillFast(20087) then
 									var_3_3:showChoiceWish(var_3_0, var_3_4)
+								-- Sun (21176 / 20241): Khong gioi han so lan su dung trong 1 luot, chon 1 quai "pvz" trong Bo bai phe ta them len tay
 								elseif var_3_1:isInfoId(21176) or var_3_1:hasSkillFast(20241) then
-									local cands = {}
-									for _, c in ipairs(var_3_2:getBattleCards("H")) do
-										if c ~= var_3_1 and (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare) and (c:isKeyword(309) or (c._info and c._info._keyword == 309)) and var_3_2:canSpecialSummon(c) then
-											table.insert(cands, c)
+									if B and B.canSun20241Use and B.canSun20241Use(var_3_2, var_3_1) then
+										local cands = B.getSun20241Cands(var_3_2)
+										if #cands > 0 then
+											var_3_3:showChoiceGrave(var_3_0, nil, cands, 1, 1 * BattleData.ChoiceId.stage_3, "pvz_20241_deck")
+										else
+											var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
 										end
-									end
-									if #cands > 0 and var_3_2:getEmptyBoardPos() ~= nil and not var_3_2._isSummonDisabled and not var_3_2._isSpecialSummonDisabled then
-										var_3_3:showChoiceGrave(var_3_0, nil, cands, 1, 1 * BattleData.ChoiceId.stage_3, "pvz_sun")
 									else
 										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
 									end
@@ -459,7 +459,83 @@ function var_0_0.onTouchEnded(arg_3_0, arg_3_1)
 									else
 										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
 									end
-								elseif var_3_1:hasSkillFast(7655) or var_3_1:hasSkillFast(14752) or var_3_1:hasSkillFast(14757) or var_3_1:isInfoId(21145) or var_3_1:isInfoId(21146) or var_3_1:isInfoId(21147) or var_3_1:hasSkillFast(14772) or var_3_1:isInfoId(21168) or var_3_1:hasSkillFast(20094) or var_3_1:isInfoId(21171) or var_3_1:hasSkillFast(20108) or var_3_1:isInfoId(21175) or var_3_1:hasSkillFast(20229) or var_3_1:isInfoId(21178) or var_3_1:hasSkillFast(20248) then
+								elseif var_3_1:isInfoId(21201) or var_3_1:hasSkillFast(20589) then
+									if B and B.canMamCay20589Use and B.canMamCay20589Use(var_3_2, var_3_1) then
+										var_3_3:showChoiceGrave(var_3_0, nil, B.getMamCay20589Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "pvz_20589_gy")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21203) or var_3_1:hasSkillFast(20603) then
+									if B and B.canXeng20603Use and B.canXeng20603Use(var_3_2, var_3_1) then
+										var_3_3:showChoiceGrave(var_3_0, nil, B.getXeng20603BoardCands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "pvz_20603_board")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21181) or var_3_1:hasSkillFast(20269) then
+									local cands = {}
+									for _, c in ipairs(var_3_2:getBattleCards("H")) do
+										if c ~= var_3_1 and c:canChangeToGrave() then
+											table.insert(cands, c)
+										end
+									end
+									local hasDslMon = false
+									for _, c in ipairs(var_3_2:filterCanChangeToHandCards(var_3_2:getBattleCards("P"))) do
+										if B.isDemonSlayerMonster(c) then
+											hasDslMon = true
+											break
+										end
+									end
+									if #cands > 0 and hasDslMon then
+										var_3_3:showChoiceGrave(var_3_0, nil, cands, 1, 1 * BattleData.ChoiceId.stage_3, "dsl_qua_discard")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21183) or var_3_1:hasSkillFast(20329) then
+									local cands = B.getOnePiece20329BanishCands(var_3_2, var_3_1)
+									if (var_3_2._castedSkillCounts[20329] or 0) < 3 and #cands > 0 and #var_3_2:filterCanChangeToHandCards(var_3_2._pileCards) > 0 then
+										var_3_3:showChoiceGrave(var_3_0, nil, cands, 1, 1 * BattleData.ChoiceId.stage_3, "op_20329_banish")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21190) or var_3_1:hasSkillFast(20423) then
+									local cands = B.getZodiacGate20423SSCands(var_3_2)
+									if #cands > 0 then
+										var_3_3:showChoiceGrave(var_3_0, nil, cands, 1, 1 * BattleData.ChoiceId.stage_3, "ft_20423_ss")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21192) or var_3_1:hasSkillFast(20445) then
+									local cands = B.getJupiter20445SacCands(var_3_2)
+									if #cands > 0 and #B.getJupiter20445DestroyCands(var_3_2) > 0 then
+										var_3_3:showChoiceGrave(var_3_0, nil, cands, 1, 1 * BattleData.ChoiceId.stage_3, "ft_20445_sac")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21194) or var_3_1:hasSkillFast(20461) then
+									if B.canSangenFuro20461Use and B.canSangenFuro20461Use(var_3_2, var_3_1) then
+										var_3_3:showChoiceGrave(var_3_0, nil, B.getSangenFuro20461Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "sangen_20461_deck")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21195) or var_3_1:hasSkillFast(20464) then
+									if B.canSangenKaimen20464Use and B.canSangenKaimen20464Use(var_3_2, var_3_1) then
+										var_3_3:showChoiceGrave(var_3_0, nil, B.getSangenKaimen20464Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "sangen_20464_deck")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21197) or var_3_1:hasSkillFast(20512) then
+									if B.canSucDia20512Use and B.canSucDia20512Use(var_3_2, var_3_1) then
+										var_3_3:showChoiceGrave(var_3_0, nil, B.getSucDia20512Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "tn_20512_hand")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:isInfoId(21198) or var_3_1:hasSkillFast(20514) then
+									if B.canSucThon20514Use and B.canSucThon20514Use(var_3_2, var_3_1) then
+										var_3_3:showChoiceGrave(var_3_0, nil, B.getSucThon20514Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "tn_20514_deck")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:hasSkillFast(7655) or var_3_1:hasSkillFast(14752) or var_3_1:hasSkillFast(14757) or var_3_1:isInfoId(21145) or var_3_1:isInfoId(21146) or var_3_1:isInfoId(21147) or var_3_1:hasSkillFast(14772) or var_3_1:isInfoId(21168) or var_3_1:hasSkillFast(20094) or var_3_1:isInfoId(21171) or var_3_1:hasSkillFast(20108) or var_3_1:isInfoId(21175) or var_3_1:hasSkillFast(20229) or var_3_1:isInfoId(21178) or var_3_1:hasSkillFast(20248) or var_3_1:isInfoId(21179) or var_3_1:hasSkillFast(20254) or var_3_1:isInfoId(21182) or var_3_1:hasSkillFast(20293) or var_3_1:isInfoId(21184) or var_3_1:hasSkillFast(20346) or var_3_1:isInfoId(21186) or var_3_1:hasSkillFast(20354) or var_3_1:isInfoId(21191) or var_3_1:hasSkillFast(20433) or var_3_1:isInfoId(21196) or var_3_1:hasSkillFast(20467) then
 									var_3_3:sendEvent(PlayerUi.EventType.send_use_card, {
 										_choice = 0,
 										_card = var_3_0._card
@@ -498,9 +574,27 @@ function var_0_0.onTouchEnded(arg_3_0, arg_3_1)
 
 							if var_3_17 and var_3_18 and #var_3_18 > 0 then
 								var_3_3:showChoiceGrave(var_3_0, var_3_4, var_3_18, var_3_19)
+							elseif var_3_1:isInfoId(30608) or var_3_1:hasSkillFast(20268) then
+								local cands = {}
+								for _, c in ipairs(var_3_2:getBoardCards()) do
+									if B.isDemonSlayerMonster(c) then
+										table.insert(cands, c)
+									end
+								end
+								if #cands > 0 then
+									var_3_3:showChoiceGrave(var_3_0, nil, cands, 1, 1 * BattleData.ChoiceId.stage_3, "dsl_hoitho")
+								else
+									var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+								end
+							elseif var_3_1:isInfoId(30616) or var_3_1:hasSkillFast(20588) then
+								if B and B.canBoomAnhDao20588Use and B.canBoomAnhDao20588Use(var_3_2, var_3_1) then
+									var_3_3:showChoiceGrave(var_3_0, nil, B.getBoomAnhDao20588Cands(var_3_2, var_3_1), 2, 1 * BattleData.ChoiceId.stage_3, "pvz_20588_oppo")
+								else
+									var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+								end
 							elseif var_3_1:isInfoId(21165) or var_3_1:isInfoId(21166) or var_3_1:hasSkillFast(20086) or var_3_1:hasSkillFast(20087) then
 								var_3_3:showChoiceWish(var_3_0, var_3_4)
-							elseif var_3_1:hasSkillFast(14758) or var_3_1:isInfoId(30595) then
+							elseif var_3_1:hasSkillFast(14758) or var_3_1:isInfoId(30595) or var_3_1:isInfoId(30613) or var_3_1:hasSkillFast(20472) or var_3_1:isInfoId(30615) or var_3_1:hasSkillFast(20518) then
 								var_3_3:sendEvent(PlayerUi.EventType.send_use_card, {
 									_choice = 0,
 									_card = var_3_0._card

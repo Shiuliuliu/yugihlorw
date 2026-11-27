@@ -154,11 +154,14 @@ function var_0_0.init(arg_6_0)
 end
 
 function var_0_0.resetIcon(arg_9_0)
+	arg_9_0:stopAllActions()
 	arg_9_0:setAnchorPoint(0.5, 0.5)
 	arg_9_0:setPosition(0, 0)
 	arg_9_0:setRotation(0)
 	arg_9_0:setScale(1)
+	arg_9_0:setColor(lc.Color3B.white)
 	arg_9_0:setOpacity(255)
+	arg_9_0:setCascadeOpacityEnabled(true)
 	arg_9_0:setVisible(true)
 	arg_9_0:setCameraMask(ClientData.CAMERA_2D_FLAG)
 
@@ -172,26 +175,46 @@ function var_0_0.resetIcon(arg_9_0)
 	end
 
 	if arg_9_0._img then
+		arg_9_0._img:stopAllActions()
 		arg_9_0._img:setSpriteFrame("img_blank")
 		arg_9_0._img:setVisible(true)
+		arg_9_0._img:setColor(lc.Color3B.white)
+		arg_9_0._img:setOpacity(255)
+		arg_9_0._img:setRotation(0)
 		arg_9_0._img:setScale(1)
+		arg_9_0._img:setFlippedX(false)
+		arg_9_0._img:setFlippedY(false)
 		arg_9_0._img:setEffect(nil)
 		arg_9_0._img._shader = nil
 	end
 
 	if arg_9_0._frame then
+		arg_9_0._frame:stopAllActions()
 		arg_9_0._frame:setEffect(nil)
 		arg_9_0._frame._shader = nil
 		arg_9_0._frame:setVisible(true)
+		arg_9_0._frame:setColor(lc.Color3B.white)
 		arg_9_0._frame:setOpacity(255)
+		arg_9_0._frame:setCascadeOpacityEnabled(true)
+		arg_9_0._frame:setRotation(0)
 		arg_9_0._frame:setScale(1)
+		arg_9_0._frame:setFlippedX(false)
+		arg_9_0._frame:setFlippedY(false)
 	end
 
 	if arg_9_0._name then
+		arg_9_0._name:stopAllActions()
 		arg_9_0._name:setVisible(true)
+		arg_9_0._name:setColor(ClientView.COLOR_TEXT_DARK)
 		arg_9_0._name:setOpacity(255)
+		arg_9_0._name:setRotation(0)
 		arg_9_0._name:setScale(0.6)
+		arg_9_0._name:setFlippedX(false)
+		arg_9_0._name:setFlippedY(false)
 		arg_9_0._name:setAnchorPoint(0.5, 0.5)
+		if arg_9_0._name.setDimensions then
+			arg_9_0._name:setDimensions(cc.size(0, 0))
+		end
 	end
 
 	if arg_9_0._fragmentIcon then
@@ -517,6 +540,7 @@ end
 function var_0_0.onExit(arg_21_0)
 	if arg_21_0._listener then
 		lc.Dispatcher:removeEventListener(arg_21_0._listener)
+		arg_21_0._listener = nil
 	end
 end
 

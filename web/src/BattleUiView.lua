@@ -102,10 +102,10 @@ function var_0_0.showResult(arg_4_0)
 	end
 
 	if arg_4_0._baseBattleType == Data.BattleType.base_replay then
-		local repLog = arg_4_0._input and arg_4_0._input._replayingLog
+		local repLog = (arg_4_0._input and arg_4_0._input._replayingLog) or ClientData._replayingLog
 		local pRes = (arg_4_0._player and arg_4_0._player._resultType) or (repLog and repLog._resultType) or Data.BattleResult.draw
-		local pUser = (repLog and repLog._player) or arg_4_0._player
-		local oUser = (repLog and repLog._opponent) or arg_4_0._opponent
+		local pUser = (repLog and (repLog._player or repLog._attacker)) or arg_4_0._player
+		local oUser = (repLog and (repLog._opponent or repLog._defender)) or arg_4_0._opponent
 		if arg_4_0._player and pUser and not pUser._trophy then
 			pUser._trophy = arg_4_0._player._trophy
 		end
@@ -114,6 +114,7 @@ function var_0_0.showResult(arg_4_0)
 		end
 		var_4_0 = {
 			_resultType = pRes,
+			_isAttacker = repLog and repLog._isAttack,
 			_player = pUser,
 			_opponent = oUser,
 			_battleType = arg_4_0._replayType or arg_4_0._battleType,
@@ -121,7 +122,7 @@ function var_0_0.showResult(arg_4_0)
 			_oppoTrophy = (repLog and repLog._oppoTrophy) or (repLog and repLog._trophy) or 0,
 			_log = repLog
 		}
-	elseif arg_4_0._battleType == (Data.BattleType.PVP_room and arg_4_0._isObserver) or arg_4_0._battleType == Data.BattleType.recommend_train then
+	elseif (arg_4_0._battleType == Data.BattleType.PVP_room and arg_4_0._isObserver) or arg_4_0._battleType == Data.BattleType.recommend_train then
 		var_4_0 = {
 			_resultType = arg_4_0._player._resultType,
 			_player = arg_4_0._player,
@@ -786,11 +787,11 @@ function var_0_0.showOppoOffline(arg_43_0)
 	ToastManager.push(Str(STR.OPPONENT_OFFLINE))
 end
 
-function var_0_0.showOppoOnline(arg_44_0)
+function var_0_0.showPlayerOnline(arg_44_0)
 	ToastManager.push(Str(STR.PLAYER_ONLINE))
 end
 
-function var_0_0.showOppoOffline(arg_45_0)
+function var_0_0.showPlayerOffline(arg_45_0)
 	ToastManager.push(Str(STR.PLAYER_OFFLINE))
 end
 

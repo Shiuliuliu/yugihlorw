@@ -1734,6 +1734,24 @@ function var_0_0.getNameByInfoId(arg_77_0)
 		if arg_77_0 % 1000 == 308 or arg_77_0 == 308 then
 			return "Labrynth"
 		end
+		if arg_77_0 % 1000 == 309 or arg_77_0 == 309 then
+			return "pvz"
+		end
+		if arg_77_0 % 1000 == 310 or arg_77_0 == 310 then
+			return "Demon slayer"
+		end
+		if arg_77_0 % 1000 == 311 or arg_77_0 == 311 then
+			return "one piece"
+		end
+		if arg_77_0 % 1000 == 312 or arg_77_0 == 312 then
+			return "Fairy Tail"
+		end
+		if arg_77_0 % 1000 == 313 or arg_77_0 == 313 then
+			return "Sangen"
+		end
+		if arg_77_0 % 1000 == 314 or arg_77_0 == 314 then
+			return "Tenpai Dragon"
+		end
 		return Str(STR.CARD_KEYWORD_BEGIN + arg_77_0 % 1000)
 	elseif cardType == Data.CardType.flag then
 		return Str(STR.MONSTER_FLAG_BEGIN + arg_77_0 % 1000)
@@ -6980,25 +6998,43 @@ function var_0_0.sendUserGiftExchange(arg_408_0, arg_408_1)
 	if api and api.post then
 		api:post("redeem_gift_code", { account_id = accId, code = cleanCode }, function(rawRes)
 			pcall(function() ClientView.getActiveIndicator():hide() end)
+			if arg_408_1 and arg_408_1._indTimer then
+				pcall(function() lc.Director:getScheduler():unscheduleScriptEntry(arg_408_1._indTimer) end)
+				arg_408_1._indTimer = nil
+			end
+
 			local res = rawRes
 			if type(res) == "string" then
-				local ok, parsed = pcall(function() return require("json").decode(res) end)
+				local ok, parsed = pcall(function()
+					if json and json.decode then return json.decode(res) end
+					return require("json").decode(res)
+				end)
 				if ok and parsed then res = parsed end
 			end
+
 			if res and res.code == 200 then
 				local rewardsList = {}
+				local dirtyCardTypes = {}
 				if res.rewards and #res.rewards > 0 then
 					for _, rw in ipairs(res.rewards) do
-						local infoId = rw.info_id or Data.ResType.ingot
-						local num = rw.num or 0
+						local infoId = tonumber(rw.info_id) or Data.ResType.ingot
+						local num = tonumber(rw.num) or 0
+						local isFrag = rw.is_fragment or false
+						local lv = tonumber(rw.level) or 1
 						table.insert(rewardsList, {
 							info_id = infoId,
 							num = num,
-							is_fragment = rw.is_fragment or false,
-							level = rw.level or 1
+							is_fragment = isFrag,
+							level = lv
 						})
-						if infoId and infoId >= 10000 and P and P._playerCard then
-							pcall(function() P._playerCard:addCard(infoId, num) end)
+						if P and num > 0 then
+							local ctype = Data.getType(infoId)
+							if infoId >= 10000 and P._playerCard then
+								pcall(function() P._playerCard:addCard(infoId, num) end)
+								if ctype then dirtyCardTypes[ctype] = true end
+							elseif ctype == Data.CardType.props or ctype == Data.CardType.item_skill then
+								pcall(function() P:addResource(infoId, lv, num, isFrag, true) end)
+							end
 						end
 					end
 				else
@@ -7010,6 +7046,37 @@ function var_0_0.sendUserGiftExchange(arg_408_0, arg_408_1)
 					})
 				end
 
+				-- Sync updated balances in memory before closing ExchangeCodeForm / showing RewardPanel
+				if P then
+					if res.new_gem ~= nil then
+						P._ingot = tonumber(res.new_gem) or P._ingot
+						if P._gem ~= nil then P._gem = P._ingot end
+					end
+					if res.new_gold ~= nil then
+						P._gold = tonumber(res.new_gold) or P._gold
+					end
+					if P._playerCard and P._playerCard.sendCardListDirty then
+						for ctype in pairs(dirtyCardTypes) do
+							pcall(function() P._playerCard:sendCardListDirty(ctype) end)
+						end
+					end
+				end
+
+				pcall(function()
+					if lc and lc.sendEvent and Data and Data.Event then
+						if Data.Event.gold_dirty then lc.sendEvent(Data.Event.gold_dirty) end
+						if Data.Event.ingot_dirty then lc.sendEvent(Data.Event.ingot_dirty) end
+						if Data.Event.card_dirty then lc.sendEvent(Data.Event.card_dirty) end
+						if Data.Event.prop_dirty then lc.sendEvent(Data.Event.prop_dirty) end
+						if Data.Event.resource then lc.sendEvent(Data.Event.resource) end
+					end
+					if ClientView and ClientView.getResourceUI then
+						local rui = ClientView.getResourceUI()
+						if rui and rui.updateValues then rui:updateValues() end
+					end
+				end)
+
+				-- Close ExchangeCodeForm cleanly (immediate) before opening standard client RewardPanel
 				if arg_408_1 and arg_408_1.hide then
 					pcall(function() arg_408_1:hide(true) end)
 				end
@@ -7022,34 +7089,14 @@ function var_0_0.sendUserGiftExchange(arg_408_0, arg_408_1)
 					end
 				end
 
-				if res.new_gem and P then
-					P._ingot = res.new_gem
-				end
-				if res.new_gold and P then
-					P._gold = res.new_gold
-				end
-				lc.sendEvent(Data.Event.resource_dirty)
-				lc.sendEvent(Data.Event.card_dirty)
-				if ClientView.getMenuUI() then
-					ClientView.getMenuUI():updateResource()
-				end
-
 				local okShow, errShow = pcall(function()
 					local rp = require("RewardPanel")
-					local p = rp.create(rewardsList, rp.MODE_EXCHANGE)
-					p._ignoreBlur = true
-					p:show(ClientData.ZOrder.dialog or 70)
-					p:setVisible(true)
-				end)
-				pcall(function()
-					local rewardMsg = res.msg or "Nhập mã quà tặng thành công!"
-					require("Dialog").showDialog(rewardMsg, nil, true)
+					rp.create(rewardsList, rp.MODE_EXCHANGE):show()
 				end)
 				if not okShow then
 					print("[GIFT CODE] Error displaying RewardPanel:", tostring(errShow))
+					ToastManager.push(res.msg or "Nhập mã quà tặng thành công!")
 				end
-
-				ToastManager.push(res.msg or "Nhập mã quà tặng thành công!")
 			else
 				local errMsg = (res and res.msg) or "Mã quà tặng không hợp lệ!"
 				ToastManager.push(errMsg)

@@ -42,7 +42,7 @@ function var_0_0.init(arg_2_0, arg_2_1)
 		table.insert(var_2_0, arg_2_1._btnRetreat)
 	end
 
-	if arg_2_1._needReturn then
+	if arg_2_1._needReturn and arg_2_1._baseBattleType ~= Data.BattleType.base_replay then
 		table.insert(var_2_0, arg_2_1._btnReturn)
 	end
 
@@ -125,7 +125,7 @@ function var_0_0.hide(arg_8_0)
 		table.insert(var_8_1, var_8_0._btnRetreat)
 	end
 
-	if var_8_0._needReturn then
+	if var_8_0._needReturn and var_8_0._baseBattleType ~= Data.BattleType.base_replay then
 		table.insert(var_8_1, var_8_0._btnReturn)
 	end
 

@@ -1768,9 +1768,9 @@ Khiên Phép Thuật: Bị phép ảnh hưởng sẽ bỏ qua hiệu quả %s
 Khiên Bẫy: Bị bẫy ảnh hưởng sẽ bỏ qua hiệu quả %s
 Khiên Sinh Mệnh: Khi chịu sát thương trực tiếp vào LP, bỏ qua sát thương %s
 Tường Chắn Chiến Đấu: Không thể bị phá hủy trong chiến đấu%s
-Tường Chắn Quái: Bị quái ảnh hưởng sẽ bỏ qua hiệu quả %s
-Tường Chắn Phép: Bị phép ảnh hưởng sẽ bỏ qua hiệu quả %s
-Tường Chắn Bẫy: Bị bẫy ảnh hưởng sẽ bỏ qua hiệu quả %s
+Khiên Chắn Quái: Bị bài quái ảnh hưởng sẽ bỏ qua hiệu quả %s
+Khiên Chắn Phép: Bị bài phép ảnh hưởng sẽ bỏ qua hiệu quả %s
+Khiên Chắn Bẫy: Bị bài bẫy ảnh hưởng sẽ bỏ qua hiệu quả %s
 Tường Chắn Sinh Mệnh: Khi chịu sát thương trực tiếp vào LP, bỏ qua sát thương %s
 Sẽ không bị phá hủy
 Không bị phá hủy bởi các hiệu ứng
@@ -33514,16 +33514,16 @@ Khung Avatar độc quyền kỷ niệm 7 năm
 Trả lại thiệp kỷ niệm
 Mặt sau thẻ độc quyền kỷ niệm 7 năm
 |Hoạt động|Nhận
-Xin chào đấu sĩ
-Mệt mỏi vì Vadokana
-Hãy bắt đầu màn trình diễn của bạn
-Tôi đã khóa máu mình lại, hãy xem phép thuật của tôi rút ra
-Tôi có thể in thiệp, bạn có tin không?
-Đặt cược mọi thứ vào cuộc quyết đấu
-Nani! Tay anh bị kẹt rồi, cứ giả vờ đi
-Run rẩy, hãy nhìn vào chuỗi vô tận của tôi
-Tôi sẽ quay lại lần nữa!
-Mong chờ trận đấu tiếp theo của tôi với bạn!
+Tha em
+nhanh cái tay lên
+không ổn rồi đại vương ơi
+Siêu to khổng lồ
+lêu lêu
+trận sau gặp lại
+chào người anh em
+cẩn thận handtrap
+làm quả lọ
+em ăn cơm chưa?
 Rồng Trắng Mắt Xanh 3 Đầu
 <Rồng Trắng Mắt Xanh>+<Rồng Trắng Mắt Xanh>+<Rồng Trắng Mắt Xanh>
 0
@@ -36966,7 +36966,7 @@ Khi bị tấn công; nếu bài này không có Chỉ Thị XYZ; sẽ tự phá
 Ngọn Lửa Sen Đỏ
 Nếu quái vật chiến đấu với lá này bị tiêu diệt trong chiến đấu và đi vào nghĩa địa; loại bỏ 1 bộ đếm thừa của chính nó và người chơi đối phương sẽ nhận [1] thiệt hại.
 Hộ Thể Mắt Đỏ
-Khi lá bài này trên sân, tất cả quái có từ khóa “Mắt Đỏ” sẽ nhận “Tường Chắn Quái/Phép/Bẫy”.
+Khi lá bài này trên sân, tất cả quái có từ khóa “Mắt Đỏ” sẽ nhận “Khiên Chắn Quái/Phép/Bẫy”.
 Lưỡi Hái Ma Quái
 Chỉ một lần trong một vòng; khi bạn bị ảnh hưởng bởi hiệu ứng quái vật của đối thủ; hãy loại bỏ 1 bộ đếm thừa của chính bạn và chỉ nhận được “Monster Barrier” trong vòng này.
 Truy Nã
@@ -38886,7 +38886,7 @@ Khi bị tiêu diệt khỏi hiện trường; Triệu Hồi Đặc Biệt một
 Đạn Linh Hồn
 Mỗi lượt khiến đối phương mất [1] điểm LP
 Nguyên Tố Tương Tác
-Khi vào: Nhận được “Quái vật; Phép thuật; Bẫy Rào chắn”
+Khi lên sân: Nhận Khiên Chắn Quái, Khiên Chắn Phép, Khiên Chắn Bẫy.
 Tế Đá Trắng
 Kỹ năng hoạt động trong nghĩa địa: Thêm một lá bài <Blue Eyes White Dragon> từ bộ bài vào tay bạn. Kỹ năng này chỉ có thể được kích hoạt một lần (hiệu ứng này có thể được kích hoạt cho đến hết lượt của người tiếp theo sau khi vào nghĩa địa).
 Tế Thái Cổ
@@ -40802,7 +40802,7 @@ Nó có thể được kích hoạt khi có quái vật loại Pháp sư trên s
 Hũ Tham Vọng
 Rút [1] lá bài từ Bộ Bài phe ta
 Đạn Bạo Phong
-Nó có thể được kích hoạt khi có <Blue-Eyes White Dragon> ở bên bạn và không ai trong số họ hành động. Nó sẽ tiêu diệt tất cả quái vật bên phía đối thủ (bỏ qua “Khiên ma thuật”; “Rào cản ma thuật”; “Khiên ma thuật” và “Tiêu diệt rào cản”). Tất cả <Blue-Eyes White Dragon> bên phía bạn sẽ bị “chặn” trong vòng này.
+Nó có thể được kích hoạt khi có <Blue-Eyes White Dragon> ở bên bạn và không ai trong số họ hành động. Nó sẽ tiêu diệt tất cả quái vật bên phía đối thủ (bỏ qua “Khiên ma thuật”; “Rào cản ma thuật”; “Khiên ma thuật” và “Tiêu diệt rào cản”). Tất cả Quái tộc rồng bên phía bạn sẽ bị “chặn” trong vòng này.
 Đạn Bão Lốc
 Chọn một <Blue-Eyes Ultimate Dragon>·<Blue-Eyes White Dragon> chưa được kích hoạt bên cạnh bạn để nhận được “Siêu tấn công” và “Lặn” chỉ trong vòng này.
 Lời Nguyền Đen
@@ -50067,23 +50067,23 @@ Khiên Sinh Mệnh
 Khi người chơi nhận sát thương chiến đấu trực tiếp hoặc sát thương hiệu ứng; sát thương đó sẽ bị bỏ qua.
 Tường Chắn Chiến Đấu
 Không thể bị tiêu diệt trong chiến đấu
-Tường Chắn Quái
-Khi bị ảnh hưởng bởi quái vật; hiệu ứng sẽ bị bỏ qua
-Tường Chắn Phép
-Khi bị ảnh hưởng bởi phép thuật; hiệu ứng sẽ bị bỏ qua
-Tường Chắn Bẫy
-Khi bị ảnh hưởng bởi bẫy; hiệu ứng sẽ bị bỏ qua
+Khiên Chắn Quái
+Khi bị ảnh hưởng bởi bài quái, hiệu ứng sẽ bị bỏ qua
+Khiên Chắn Phép
+Khi bị ảnh hưởng bởi bài phép, hiệu ứng sẽ bị bỏ qua
+Khiên Chắn Bẫy
+Khi bị ảnh hưởng bởi bài bẫy, hiệu ứng sẽ bị bỏ qua
 Tường Chắn Sinh Mệnh
 Khi người chơi nhận sát thương chiến đấu trực tiếp hoặc sát thương hiệu ứng; sát thương sẽ bị bỏ qua (“Xuyên thủng phòng thủ” và “Xuyên thủng phòng thủ kép” sẽ không kích hoạt hiệu ứng này)
 Khiên Chắn Phá Hủy
 Không thể bị tiêu diệt trong chiến đấu hoặc hiệu ứng
 Khiên Chắn Hiệu Quả
 Không thể bị hiệu quả phá hủy
-Lá chắn quái vật
+Tường Chắn Quái
 Bị bài quái đối thủ ảnh hưởng sẽ bỏ qua hiệu quả.
-Khiên ma thuật
+Tường Chắn Phép
 Bị bài phép đối thủ ảnh hưởng sẽ bỏ qua hiệu quả.
-Lá chắn bẫy
+Tường Chắn Bẫy
 Bị bài bẫy đối thủ ảnh hưởng sẽ bỏ qua hiệu quả.
 Hỗn Độn-Truyền Thừa II
 Kỹ năng mộ loại bỏ chủ động: Kỹ năng này và “Hỗn Độn Truyền Thừa I” mỗi lượt chỉ 1 lần. Lấy 1 quái Nghi Thức từ bộ bài phe ta vào tay.
@@ -52428,7 +52428,7 @@ Kỹ năng mộ chủ động: Mỗi lượt chỉ 1 lần. Khi bài này đư�
 Mắt Xanh-Giao Nhận
 Kỹ năng tay chủ động: Mỗi lượt chỉ 1 lần. Hi sinh bản thân bài này; Triệu Hồi Đặc Biệt 1 quái có từ khóa “Mắt Xanh”/“Con Mắt Màu Xanh” từ bộ bài phe ta.
 Mắt Xanh-Bộc Phát
-Chủ động: Mỗi lượt tối đa 3 lần; chỉ lượt vừa vào sân có thể dùng. Lấy 1 quái thuộc tính Quang không cùng tên từ bộ bài phe ta vào tay. Kỹ năng chỉ kích hoạt 1 lần.
+Chủ động: Mỗi lượt chỉ 1 lần; chỉ lượt vừa vào sân có thể dùng. Lấy 1 quái thuộc tính Quang không cùng tên từ bộ bài phe ta vào tay. Kỹ năng chỉ kích hoạt 1 lần.
 Hồn Rồng Mắt Xanh
 Kỹ năng mộ chủ động: Mỗi lượt chỉ 1 lần. Trên sân phe ta có <Rồng Trắng Mắt Xanh> sẽ có thể dùng. Triệu Hồi Đặc Biệt bài này từ mộ và nhận được “Quá Tải”.
 Ukiyo-e punk
@@ -56859,9 +56859,9 @@ Khi trên tay phe ta có <Bát hoang hỏa long>, ngoại trừ <Bát hoang hỏ
 Thần Khiển-Nghi Thức Triệu Hồi
 Khi trên tay phe ta có <Bát hoang hỏa long>, ngoại trừ <Bát hoang hỏa long> khi tổng số sao quái trên sân / trên tay phe ta có >= 10 (hoặc khi trên sân phe ta có <Thú thần>, không cần hiến tế), có thể kích hoạt: Triệu hồi nghi thức <Bát hoang hỏa long> từ tay.
 Bát hoang hỏa long
-Không thể triệu hồi thường, lần đầu triệu hồi đặc biệt cần hiệu ứng của <Thần khiển> để triệu hồi đặc biệt.\nKĩ năng chỉ kích hoạt 1 lần vào lần lá bài này được triệu hồi nghi thức, gây thiệt hại cho đối phương bằng 1 nửa LP hiện tại của họ.\nKhi lên sân, phá hủy tất cả bài phép môi trường trên sân 2 bên.\nKhi lá bài này trên sân, 2 bên không thể sử dụng bài phép môi trường.\nKhi lên sân nhận tường chắn 12002, 12003, 12004.\nKhi lá bài này trên sân, hiệu quả tăng LP của đối thủ trở thành nhận sát thương.\nMỗi khi đối phương triệu hồi/triệu hồi đặc biệt quái thú, đối phương nhận 200 thiệt hại (tăng lên thành 400 nếu đối phương có trên 8000 LP).\nKhi lá bài này bị phá hủy, phá hủy tất cả bài trên sân phe ta, phe ta chịu thiệt hại bằng số bài bị phá hủy x 500.
+[Rồng / Nghi Thức / Hiệu Ứng]\nPhải được Triệu Hồi Nghi Thức bởi hiệu ứng của lá bài <Thần khiển>.
 Bát Hoang-Tường Chắn Tam Giới
-Khi lên sân nhận tường chắn 12002, 12003, 12004.
+Khi lên sân nhận Khiên chắn quái, phép, bẫy.
 Bát Hoang-Huyền Hỏa Phệ Hồn
 Kĩ năng chỉ kích hoạt 1 lần vào lần lá bài này được triệu hồi nghi thức, gây thiệt hại cho đối phương bằng 1 nửa LP hiện tại của họ.
 Bát Hoang-Tuyệt Môi Diệt Cảnh
@@ -56936,8 +56936,8 @@ Thú Thần-Tru Tiên Nghi Lễ
 1 lượt 1 lần, chọn: lấy 1 quái thú nghi lễ có từ khóa “Tru tiên” từ bộ bài lên tay, sau đó lấy thêm 1 lá <Thần khiển> từ mộ bài/bộ bài lên tay.
 Thú Thần-Thần Lực Bất Diệt
 1 lượt 1 lần (dùng chung lượt với kỹ năng chủ động 1): Trong lượt này nhận ATK bằng số LP của đối thủ hiện có.
-Thú Thần-Tam Giới Tường Chắn
-Khi có mặt trên sân: Nhận tường chắn quái, phép và bẫy.
+Thú Thần-Tam Giới Khiên Chắn
+Khi lá bài này còn trên sân: Tất cả quái thú có từ khóa "Tru tiên" nhận Nguyên Tố Tương Tác (Khiên Chắn Quái/Phép/Bẫy).
 Thú Thần-Thần Uy Hộ Thể
 Khi trên sân phe ta còn quái khác, lá bài này không thể bị chọn làm mục tiêu.
 Kỳ - Phàm
@@ -56972,9 +56972,9 @@ Tiểu Bạch
 Tiểu Bạch-Huyền Hỏa Giáng Thế
 1 lượt 1 lần (trên tay hoặc trong mộ): Đưa 1 lá [Huyền Hỏa Giám] trên tay hoặc trên sân vào Mộ; Triệu Hồi Đặc Biệt lá bài này lên sân.
 Tiểu Bạch-Cửu Vĩ Hộ Thể
-Khi lên sân: Nhận 1 tầng Khiên Chắn Quái Thú.
+Khi lên sân: Nhận 1 tầng Nguyên Tố Tương Tác (Khiên Chắn Quái/Phép/Bẫy).
 Tiểu Bạch-Mị Hoặc Chúng Sinh
-1 lượt 1 lần: Chiếm quyền điều khiển 1 quái thú trên sân đối phương (xuyên thấu Khiên Chắn Quái).
+Khi lá bài này còn trên sân: Chiếm quyền điều khiển 1 quái thú trên sân đối thủ (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).
 Tiểu Bạch-Huyền Hỏa Thế Thân
 Khi lá bài này bị phá hủy: Loại bỏ 1 lá [Huyền Hỏa Giám] trong Mộ thay vì bị phá hủy.
 Quỷ Lệ - Sát
@@ -57014,7 +57014,7 @@ Kĩ năng chủ động trên sân: 1 lượt 1 lần, chọn hiến tế tối 
 Huyết Tổ-Huyết Hồn Quy Hoàn
 Kĩ năng chủ động mộ loại bỏ: Trả lá bài này về Bộ Bài, phe ta rút 1 lá.
 Độn Thiên
-[Quái thú Hiệu Ứng]\n+ Kĩ năng chủ động trên tay (1 lượt 1 lần): Hiến tế 1 quái thú Phù Thủy thuộc tính Ám trên sân phe ta, Triệu Hồi Đặc Biệt lá bài này lên sân.\n+ Kĩ năng chủ động trên sân (1 lượt 1 lần): Lấy 1 lá <Luyện hồn tông> từ Bộ Bài lên tay.\n+ Khi trên sân phe ta có <Luyện hồn tông>: Nhận Tường Chắn Quái, Phép, Bẫy.
+[Quái thú Hiệu Ứng]\n+ Kĩ năng chủ động trên tay (1 lượt 1 lần): Hiến tế 1 quái thú Phù Thủy thuộc tính Ám trên sân phe ta, Triệu Hồi Đặc Biệt lá bài này lên sân.\n+ Kĩ năng chủ động trên sân (1 lượt 1 lần): Lấy 1 lá <Luyện hồn tông> từ Bộ Bài lên tay.\n+ Kĩ năng chủ động trên sân (1 lượt 1 lần): Chọn 1 quái thú trong Mộ phe ta có từ khóa "Tiên nghịch", Triệu Hồi Đặc Biệt lên sân (nhận <Quá Tải>).\n+ Khi trên sân phe ta có <Luyện hồn tông>: Nhận Tường Chắn Quái, Phép, Bẫy.\n+ Tăng ATK bằng số lá bài trong Mộ loại bỏ phe ta x 200.
 Độn Thiên
 Độn Thiên-Hiến Tế Xuất Thế
 Kĩ năng chủ động tay: 1 lượt 1 lần, hiến tế 1 quái Phù Thủy thuộc tính Ám trên sân phe ta, Triệu Hồi Đặc Biệt lá bài này lên sân.
@@ -57023,18 +57023,18 @@ Kĩ năng chủ động trên sân: 1 lượt 1 lần, lấy 1 lá <Luyện hồ
 Độn Thiên-Luyện Hồn Hộ Thể
 Khi trên sân phe ta có <Luyện hồn tông>: Nhận Tường Chắn Quái, Phép, Bẫy.
 Vương Lâm - bản tôn cổ thần
-[Quái thú Hiệu Ứng]\n+ Khi lên sân: Nhận Khiên Chắn Quái, Phép, Bẫy, [Miệt Thị] và 1 "chỉ thị cổ thần" (tối đa 9).\n+ Khi trở thành mục tiêu tấn công: Vô hiệu hóa hiệu ứng của quái tấn công.\n+ 1 lượt 1 lần, đối phương kích hoạt bài phép/bẫy sẽ kích hoạt: Vô hiệu và đưa lá bài đó vào mộ phe ta, nhận 1 "chỉ thị cổ thần".\n+ Kĩ năng chủ động: 1 lượt 1 lần, đưa 1 bài phép/bẫy trên tay phe ta vào mộ, nhận 1 "chỉ thị cổ thần".\n+ Tăng ATK/DEF bằng số "chỉ thị cổ thần" x 300.\n+ Nếu có từ 3 "chỉ thị cổ thần" trở lên: Nhận Tường Chắn Quái, Phép, Bẫy.\n+ Nếu có từ 5 "chỉ thị cổ thần" trở lên: Nhân đôi giá trị ATK/DEF nhận được từ "chỉ thị cổ thần".\n+ Nếu có từ 7 "chỉ thị cổ thần" trở lên: Đối phương triệu hồi/triệu hồi đặc biệt quái <= 4 sao sẽ bị mất hiệu quả quái.\n+ Nếu có 9 "chỉ thị cổ thần": Đối phương triệu hồi/triệu hồi đặc biệt quái có ATK <= 2000 sẽ lập tức bị tiêu diệt.
+[Cổ Thần / Hiệu Ứng]\n+ Kỹ năng chủ động tay (1 lượt 1 lần): Trên sân phe ta có quái thú có từ khóa "Tiên nghịch", có thể kích hoạt Triệu hồi Đặc biệt lên sân.\n+ Khi lên sân: Nhận Tường Chắn Quái, Phép, Bẫy và [Miệt Thị]; khi trong Mộ phe ta có từ 9 lá bài có từ khóa "Tiên nghịch" trở lên, nhận Khiên Chắn Quái, Phép, Bẫy.\n+ Tăng ATK bằng số lá bài có từ khóa "Tiên nghịch" trong Mộ phe ta x 300.\n+ 1 lượt 1 lần, khi đối phương dùng Phép/Bẫy: Vô hiệu và đưa lá đó vào Mộ. Khi bị tấn công: Vô hiệu hiệu ứng của quái tấn công.\n+ Kỹ năng chủ động (1 lượt 1 lần): Đưa 1 bài Phép/Bẫy trên tay phe ta vào Mộ, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).\n+ 1 lượt 1 lần, khi lá bài này bị phá hủy sẽ kích hoạt: Đưa ngẫu nhiên 2 lá bài có từ khóa "Tiên nghịch" từ Bộ bài vào Mộ, thay thế cho lần phá hủy này.
 Vương Lâm - bản tôn cổ thần
 Bản Tôn-Cổ Thần Hộ Thể
-Khi lên sân: Nhận Khiên Chắn Quái, Phép, Bẫy, 1 "chỉ thị cổ thần" (tối đa 9) và [Miệt Thị].
+Khi lên sân: Nhận Tường Chắn Quái, Tường Chắn Phép, Tường Chắn Bẫy và [Miệt Thị]; khi trong Mộ phe ta có từ 9 lá bài có từ khóa "Tiên nghịch" trở lên, nhận Khiên Chắn Quái, Khiên Chắn Phép, Khiên Chắn Bẫy.
 Bản Tôn-Cổ Thần Chi Lực
-Tăng ATK/DEF bằng số "chỉ thị cổ thần" x 300 (từ 5 chỉ thị trở lên x2 thành x600). Từ 3 chỉ thị trở lên: Nhận Tường Chắn Quái, Phép, Bẫy.
+Tăng ATK bằng số lá bài có từ khóa "Tiên nghịch" trong Mộ phe ta x 300.
 Bản Tôn-Cổ Thần Nghịch Phạt
-1 lượt 1 lần, khi đối phương dùng Phép/Bẫy: Vô hiệu và đưa lá đó vào Mộ phe ta, nhận 1 "chỉ thị cổ thần". Khi bị tấn công: Vô hiệu hiệu ứng của quái tấn công.
-Bản Tôn-Tế Thần Nạp Khí
-Kỹ năng chủ động (1 lượt 1 lần): Đưa 1 bài Phép/Bẫy trên tay phe ta vào Mộ, nhận 1 "chỉ thị cổ thần" (tối đa 9).
-Bản Tôn-Cổ Thần Uy Áp
-Từ 7 chỉ thị trở lên: Đối phương triệu hồi quái <= 4 sao bị mất hiệu ứng. Có 9 chỉ thị: Đối phương triệu hồi quái ATK <= 2000 lập tức bị tiêu diệt.
+1 lượt 1 lần, khi đối phương dùng Phép/Bẫy: Vô hiệu và đưa lá đó vào Mộ. Khi bị tấn công: Vô hiệu hiệu ứng của quái tấn công.
+Bản Tôn-Tế Thuật Trừ Ma
+Kỹ năng chủ động (1 lượt 1 lần): Đưa 1 bài Phép/Bẫy trên tay phe ta vào Mộ, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).
+Bản Tôn-Cổ Thần Thế Thân
+1 lượt 1 lần, khi lá bài này bị phá hủy sẽ kích hoạt: Đưa ngẫu nhiên 2 lá bài có từ khóa "Tiên nghịch" từ Bộ bài vào Mộ, thay thế cho lần phá hủy này.
 Lăng Thiên Hậu
 2+ quái thú có từ khóa "Thánh Kỵ" (kể cả quái từ Bộ Bài Thêm)
 Lăng Thiên Hậu
@@ -57056,10 +57056,10 @@ Kiếm Khí-Hộ Mệnh Phản Kích
 Kiếm Khí-Trọng Chấn Hồi Quy
 1 lượt tối đa 3 lần: Triệu hồi đặc biệt 1 quái "Thánh Kỵ" từ Mộ ở tư thế thủ (không thể đổi tư thế lượt này).
 Đỗ kiến - tiên vệ
-[Quái thú Hiệu Ứng]\n+ Kỹ năng tay chủ động: Khi trên sân phe ta không có quái: Triệu Hồi Đặc Biệt lá bài này từ trên tay.\n+ Khi có mặt trên sân: Đối phương không thể tấn công quái thú khác ngoài lá bài này.\n+ Khi bị phá hủy trong chiến đấu và đưa vào Mộ: Đối phương bỏ ngẫu nhiên 1 lá bài trên tay.\n+ Khi bài này rời sân hoặc rời khỏi bài trên tay và đưa vào Mộ: Lá bài này sẽ bị loại bỏ.\n+ Bỏ qua hiệu ứng từ bài Quái thú, Phép thuật và Bẫy của đối thủ (Kháng Quái, Phép, Bẫy).
+[Côn Trùng / Hiệu Ứng]\n+ Duy Nhất.\n+ 1 lượt 1 lần, khi lá bài này trên tay, nếu trên sân phe ta không có <Đỗ kiến - tiên vệ>, phe ta triệu hồi quái có từ khóa "Tiên nghịch" sẽ kích hoạt, Triệu Hồi Đặc Biệt lá bài này lên sân.\n+ Kĩ năng chủ động: Hy sinh bản thân, chọn 1 quái trên sân đối phương để giảm ATK bằng với ATK hiện tại của bản thân (xuyên qua Tường Chắn Quái và Khiên Chắn Quái), nếu ATK đối phương thấp hơn, quái đó sẽ bị phá hủy (xuyên qua Tường Chắn Quái và Khiên Chắn Quái).\n+ Khi có mặt trên sân: Đối phương không thể tấn công quái thú khác ngoài lá bài này.\n+ Khi bị phá hủy trong chiến đấu và đưa vào Mộ: Đối phương bỏ ngẫu nhiên 1 lá bài trên tay.\n+ Khi bài này rời sân hoặc rời khỏi bài trên tay và đưa vào Mộ: Lá bài này sẽ bị loại bỏ.\n+ Tường Chắn Quái, Phép, Bẫy.
 Đỗ kiến - tiên vệ
 Tiên Vệ-Hàng Thế
-Kỹ năng tay chủ động: Khi trên sân phe ta không có quái sẽ có thể dùng; Triệu Hồi Đặc Biệt bài này từ bài trên tay.
+1 lượt 1 lần, khi lá bài này trên tay, nếu trên sân phe ta không có <Đỗ kiến - tiên vệ>, phe ta triệu hồi quái có từ khóa "Tiên nghịch" sẽ kích hoạt, Triệu Hồi Đặc Biệt bài này lên sân.
 Tiên Vệ-Trụy Lạc
 Khi bị phá hủy trong chiến đấu và đưa vào Mộ; đối phương bỏ ngẫu nhiên 1 lá bài trên tay.
 Thác sâm
@@ -57072,17 +57072,17 @@ Thác Sâm-Nghịch Chuyển Thần Uy
 Thác Sâm-Diệt Thế Táng Lạc
 Kỹ năng chủ động (1 lượt 1 lần): Bỏ 1 chỉ thị XYZ, đưa toàn bộ bài trên tay vào Mộ.
 Đạo hóa hoàng tuyền
-[Phép Vĩnh Cửu]\n+ Khi lá bài này trên sân, và trên sân phe ta có <Vương Lâm - phân thân>: Đối phương không thể kích hoạt hiệu quả quái thú trong Mộ hoặc Mộ loại bỏ.\n+ Kỹ năng chủ động (1 lượt 1 lần): Đưa lá bài này vào Mộ, triệu hồi đặc biệt 1 <12328> từ Mộ lên sân.
+[Phép Vĩnh Cửu]\n+ Khi lá bài này trên sân, và trên sân phe ta có <Vương Lâm - phân thân>: Đối phương không thể kích hoạt hiệu quả quái thú trong Mộ hoặc Mộ loại bỏ.\n+ Kỹ năng chủ động (1 lượt 1 lần): Đưa lá bài này vào Mộ, triệu hồi đặc biệt 1 <Vương Lâm - phân thân> từ Mộ lên sân.
 Đạo hóa hoàng tuyền
 Đạo Hóa Hoàng Tuyền-Phong Tỏa
 Khi lá bài này trên sân và trên sân phe ta có Vương Lâm: Đối phương không thể kích hoạt hiệu quả quái thú trong Mộ hoặc Mộ loại bỏ.
 Vương Lâm - phân thân
-[Phù Thủy - Hiệu Ứng]\n+ Khi lên sân: Lấy 1 lá <Đạo hóa hoàng tuyền> từ bộ bài lên tay.\n+ Kỹ năng chủ động 1: Chọn 1 quái trên sân đối phương để loại bỏ (xuyên qua Tường Chắn Quái 12008), đối phương chịu thiệt hại bằng số sao quái bị phá hủy x 300.\n+ Kỹ năng chủ động 2: Chọn 1 quái trong Mộ phe ta triệu hồi đặc biệt lên sân, phe ta rút 1 lá bài.\n(Kỹ năng chủ động 1 và 2 mỗi lượt chỉ được dùng 1 loại).
+[Phù Thủy / Hiệu Ứng]
 Vương Lâm - phân thân
-Cực Cảnh-Tru Diệt Phá Trận
-Kỹ năng chủ động 1: Chọn 1 quái trên sân đối phương để loại bỏ (xuyên qua Tường Chắn Quái 12008), đối phương chịu thiệt hại bằng số sao quái bị phá hủy x 300 (dùng chung lượt với kỹ năng 2).
+Định thân thuật
+Khi lên sân: Chọn 1 quái thú trên sân đối phương chuyển sang thế thủ và mất hiệu quả quái thú trong lượt này (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).
 Hoàng Tuyền-Luân Hồi Tái Sinh
-Kỹ năng chủ động 2: Chọn 1 quái trong Mộ phe ta triệu hồi đặc biệt lên sân, phe ta rút 1 lá bài (dùng chung lượt với kỹ năng 1).
+Kỹ năng chủ động (1 lượt 1 lần): Chọn 1 quái trong Mộ phe ta Triệu hồi Đặc biệt lên sân, phe ta rút 1 lá bài.
 Phân Thân-Hoàng Tuyền Kêu Gọi
 Khi lên sân: Lấy 1 lá <Đạo hóa hoàng tuyền> từ Bộ bài lên tay.
 Tiên Nghịch Thần Thông-Hộ Mệnh
@@ -57102,12 +57102,12 @@ Kỹ năng chủ động bộ bài thêm (1 lượt 1 lần): Chọn 1 quái có
 Cổ Yêu-Phân Thân Trùng Sinh
 Khi bị phá hủy: Triệu hồi đặc biệt <Vương Lâm - Phân Thân> từ mộ bài lên sân.
 Lý Mộ Uyển
-[Phù Thủy - Hiệu Ứng - Điều Chỉnh]\n+ Kỹ năng chủ động trên tay: 1 lượt 1 lần, chọn lấy 1 lá <Vương Lâm> (12326) hoặc <Vương Lâm - Phân Thân> (12328) từ bộ bài lên tay, sau đó triệu hồi đặc biệt bản thân lên sân.\n+ Kỹ năng chủ động trong Mộ: 1 lượt 1 lần, loại bỏ bản thân, chọn 1 lá <Vương Lâm> (12326) hoặc <Vương Lâm - Phân Thân> (12328) từ trên tay, triệu hồi đặc biệt lên sân.
+[Phù Thủy / Điều Chỉnh / Hiệu Ứng]
 Lý Mộ Uyển
 Uyển Nhi-Tương Phùng
-Kỹ năng chủ động trên tay (1 lượt 1 lần): Chọn lấy 1 lá <Vương Lâm> (12326) hoặc <Vương Lâm - Phân Thân> (12328) từ bộ bài lên tay, sau đó triệu hồi đặc biệt bản thân lên sân.
+Kỹ năng chủ động trên tay (1 lượt 1 lần): Chọn lấy 1 lá <Vương Lâm - bản tôn cổ thần> hoặc <Vương Lâm - phân thân> từ bộ bài lên tay, sau đó triệu hồi đặc biệt bản thân lên sân.
 Uyển Nhi-Hồn Quy
-Kỹ năng chủ động trong Mộ (1 lượt 1 lần): Loại bỏ bản thân, chọn 1 lá <Vương Lâm> (12326) hoặc <Vương Lâm - Phân Thân> (12328) từ trên tay, triệu hồi đặc biệt lên sân.
+Kỹ năng chủ động trong Mộ (1 lượt 1 lần): Loại bỏ bản thân, chọn 1 lá <Vương Lâm - bản tôn cổ thần> hoặc <Vương Lâm - phân thân> từ trên tay, triệu hồi đặc biệt lên sân.
 Vương Lâm - Hợp Đạo
 <Vương Lâm - Thần Đạo> + <Vương Lâm - Ma Đạo>
 Vương Lâm - Hợp Đạo
@@ -57125,14 +57125,14 @@ Loại bỏ lá bài này trong Mộ bài: Triệu hồi Dung Hợp 1 quái thú
 Tiên Nghịch - Trao Đổi
 Gửi lá bài này và 1 quái thú có từ khóa \"Tiên nghịch\" từ Tay vào Mộ: Lấy 1 quái thú có từ khóa \"Tiên nghịch\" từ Bộ bài vào Tay.
 Đạo Hóa Hoàng Tuyền - Triệu Hồi
-Kĩ năng chủ động (1 lượt 1 lần): Đưa lá bài này vào Mộ, triệu hồi đặc biệt 1 <12328> từ Mộ lên sân.
+Kỹ năng chủ động (1 lượt 1 lần): Đưa lá bài này vào Mộ, triệu hồi đặc biệt 1 <Vương Lâm - phân thân> từ Mộ lên sân.
 Thần Âm Phủ - Phong Tỏa Bài Thêm
 Khi lá bài này trên sân: Phe ta không thể triệu hồi quái từ Bộ bài thêm.
 Mèo bắt tay
 [Thú - Hiệu Ứng]\n+ 1 lượt tối đa 3 lần: Khi lá bài này nằm trên tay, đối phương kích hoạt hiệu ứng từ bài trên tay, sẽ kích hoạt: Đưa lá bài này vào Mộ, vô hiệu hiệu ứng đó và đẩy lá bài đó về cuối bộ bài, đối phương rút 1 lá, lấy 1 lá <Mèo bắt tay> từ Bộ bài lên tay.
 Mèo bắt tay
 Mèo Bắt Tay - Chặn Tay
-1 lượt tối đa 3 lần: Khi ở trên tay, đối phương kích hoạt hiệu ứng từ bài trên tay: Đưa lá bài này vào Mộ, vô hiệu hiệu ứng đó và đẩy lá bài đó về cuối bộ bài, đối phương rút 1 lá, lấy 1 lá <Mèo bắt tay> từ Bộ bài lên tay.
+1 lượt tối đa 2 lần: Khi ở trên tay, đối phương kích hoạt hiệu ứng từ bài trên tay: Đưa lá bài này vào Mộ, vô hiệu hiệu ứng đó và đẩy lá bài đó về cuối bộ bài, đối phương rút 1 lá, lấy 1 lá <Mèo bắt tay> từ Bộ bài lên tay.
 KMR-Zio
 [Chiến Binh - Hiệu Ứng]\n+ 1 lượt 1 lần, khi được triệu hồi/triệu hồi đặc biệt lên sân: Lấy 1 lá [Chuyển dạng] từ Bộ bài lên tay.\n+ Kỹ năng chủ động Mộ (1 lượt 1 lần): Chọn lấy 1 quái thú có từ khóa "Hiệp sĩ mặt nạ" từ Bộ bài lên tay.
 KMR-Zio
@@ -57191,7 +57191,7 @@ KMR-Zio-Wizard
 "KMR-Zio" + "KMR-Wizard"
 KMR-Zio-Wizard
 KMR-Zio-Wizard - Phong Tỏa Ma Thuật
-Khi có mặt: Đối phương không thể sử dụng bài Phép.
+Khi có mặt: Đối phương không thể sử dụng bài Phép; vô hiệu hóa tất cả bài Phép, Bẫy trên sân đối phương.
 Bức Tường Gương Mê Lạc
 [Cạm Bẫy Vĩnh Cửu]\n(1) Nhận được các hiệu ứng sau trong khi bạn đang điều khiển một quái thú "Amazoness" hoặc "Harpie Lady":\n• Tất cả quái thú ngửa mặt mà đối thủ đang điều khiển được chuyển sang Thế Tấn công và không thể đổi tư thế.\n• Mỗi trận chiến một lần, khi quái thú của đối thủ tuyên bố tấn công: Bạn có thể giảm một nửa chỉ số ATK của quái thú đó.\n(2) Kỹ năng chủ động Mộ: Bạn có thể trục xuất lá bài này khỏi Mộ; thêm 1 lá bài Phép/Bẫy có từ khóa "Harpie" từ Mộ hoặc đang bị trục xuất lên tay.
 Bức Tường Gương Mê Lạc
@@ -57251,7 +57251,7 @@ Khi lá bài này trên sân, đối phương triệu hồi quái từ Bộ bài
 KMR-Zio-Ghost - Đồng Quy Loại Bỏ
 Kỹ năng chủ động (1 lượt 1 lần): Chọn 1 quái trên sân đối phương, loại bỏ bản thân và quái mục tiêu (xuyên qua tường chắn quái).
 Rồng Phá Giới - Che Chở
-Khi lá bài này còn trên sân; quái có từ khóa “Kiếm Sĩ Diệt Rồng” trên sân phe ta nhận Lá chắn quái vật (12008), Khiên ma thuật (12009), Lá chắn bẫy (12010).
+Khi lá bài này còn trên sân; quái có từ khóa "Kiếm Sĩ Diệt Rồng" trên sân phe ta nhận Tường Chắn Quái/Phép/Bẫy.
 Bó hoa tươi
 "Không quan trọng bạn là ai.\nChúc những người phụ nữ trong gia đình bạn\ncó 1 ngày tràn ngập niềm vui, lúc nào cũng tươi trẻ,\nthành công trong công việc và hạnh phúc trong cuộc sống!".
 Bó hoa tươi
@@ -57317,7 +57317,7 @@ Kỵ Sĩ - Trảm Long Quyết
 Kỵ Sĩ - Long Uy Tận Diệt
 Khi đối thủ rời sân trong lượt đối thủ: đối thủ không thể triệu hồi thông thường hoặc Triệu Hồi Đặc Biệt quái tộc "rồng" ở lượt này. Tất cả Quái Vật tộc "rồng" của đối thủ không thể tấn công . đưa tất cả quái tộc "rồng" trên tay đối phương vào mộ.
 Creeper
-[Xác Sống - Hiệu Ứng]\nKhi lá bài này trên sân, đối phương triệu hồi quái sẽ kích hoạt: phá hủy bản thân và lá bài đối phương vừa triệu hồi. Trong lượt này, ô quái thú đối phương vừa bị phá hủy sẽ không thể đặt quái.
+[Xác Sống / Hiệu Ứng]\n+ Kĩ năng chủ động tay (1 lượt 1 lần): Khi trên sân phe ta có quái có từ khóa "minecraft", Triệu hồi Đặc biệt lá bài này lên sân.\n+ Khi lá bài này trên sân, đối phương triệu hồi quái sẽ kích hoạt: phá hủy bản thân và lá bài đối phương vừa triệu hồi. Trong lượt này, ô quái thú đối phương vừa bị phá hủy sẽ không thể đặt quái.\n+ Khi lá bài này bị phá hủy bởi hiệu ứng, phe ta rút 1 lá bài.\n+ Khi lá bài này trên tay, đối phương Triệu hồi Đặc biệt quái và trên sân phe ta có quái có từ khóa "minecraft" sẽ kích hoạt: Phá hủy quái đó (xuyên qua Khiên Chắn Quái).
 Creeper
 Creeper - Tự Bộc
 Khi lá bài này trên sân, đối phương triệu hồi quái sẽ kích hoạt: phá hủy bản thân và lá bài đối phương vừa triệu hồi. Trong lượt này, ô quái thú đối phương vừa bị phá hủy sẽ không thể đặt quái.
@@ -57339,7 +57339,7 @@ Wither
 Wither - Héo Rũ Tử Khí
 Khi lá bài này trên sân, ngoại trừ quái tộc "Xác Sống", tất cả quái trên sân 2 bên bị giảm 1 nửa ATK (xuyên qua tường chắn quái).
 Ender Dragon
-[Rồng / Hiệu Ứng]\n+ Miễn nhiễm hiệu ứng quái thú, phép và bẫy.\n+ Trong Mộ phe ta có từ 5 quái có từ khóa "minecraft" trở lên có thể triệu hồi đặc biệt lá bài này từ tay.\n+ Khi lá bài này bị phá hủy, phe ta tăng LP bằng tổng tấn công quái thú trên sân đối phương.
+[Rồng / Hiệu Ứng]\n+ Miễn nhiễm hiệu ứng quái thú, phép và bẫy.\n+ Trong Mộ phe ta có từ 5 quái có từ khóa "minecraft" trở lên có thể triệu hồi đặc biệt lá bài này từ tay.\n+ Kĩ năng chủ động (1 lượt 1 lần): Chọn tối đa 2 lá bài trên sân đối phương đưa vào Mộ.\n+ Khi lá bài này bị phá hủy, phe ta tăng LP bằng tổng tấn công quái thú trên sân đối phương.
 Ender Dragon
 Ender Dragon - Giáng Lâm Hư Không
 Trong Mộ phe ta có từ 5 quái có từ khóa "minecraft" trở lên có thể triệu hồi đặc biệt lá bài này từ tay.
@@ -57365,12 +57365,12 @@ Phe ta nhận 3000 LP, nếu LP phe ta thấp hơn 8000 sẽ cộng thêm LP đ�
 Táo vàng - Tinh Chất Hoàng Kim
 Khi lá bài này trong Mộ, ở giai đoạn chuẩn bị mỗi hiệp, phe ta hồi phục 400 LP.
 Trứng rồng ender
-[Rồng / Hiệu Ứng]\n+ Không thể bị tiêu diệt trong chiến đấu hoặc bởi hiệu ứng.\n+ Kĩ năng chủ động (1 lượt 1 lần): Đưa lá bài này vào Mộ, chọn triệu hồi đặc biệt 1 <Ender Dragon> từ trong Bộ bài, Bài trên tay hoặc Mộ bài lên sân. Sau đó trong lượt này phe ta chỉ có thể triệu hồi đặc biệt quái có từ khóa "minecraft".
+[Rồng / Hiệu Ứng]\n+ Không thể bị tiêu diệt trong chiến đấu hoặc bởi hiệu ứng.\n+ Kĩ năng chủ động tay (1 lượt 1 lần): Chọn 1 quái có từ khóa "minecraft" trong Bộ bài phe ta thêm lên tay, sau đó Triệu hồi Đặc biệt lá bài này lên sân.\n+ Kĩ năng chủ động (1 lượt 1 lần): Đưa lá bài này vào Mộ, chọn triệu hồi đặc biệt 1 <Ender Dragon> từ trong Bộ bài, Bài trên tay hoặc Mộ bài lên sân. Sau đó trong lượt này phe ta chỉ có thể triệu hồi đặc biệt quái có từ khóa "minecraft".
 Trứng rồng ender
 Trứng rồng - Khơi Dậy Hắc Long
 1 lượt 1 lần, đưa lá bài này vào Mộ: Chọn triệu hồi đặc biệt 1 <Ender Dragon> từ trong Bộ bài, Bài trên tay hoặc Mộ bài lên sân. Sau đó lượt này phe ta chỉ có thể triệu hồi đặc biệt quái có từ khóa "minecraft".
 Drowned
-[Xác Sống / Hiệu Ứng]\n+ Kĩ năng chủ động Mộ (1 lượt 1 lần): Chọn 1 quái tộc Xác Sống trên sân phe ta đưa vào mộ, triệu hồi đặc biệt bản thân lên sân.\n+ Quái thú này không thể bị phá hủy trong chiến đấu bởi quái thú không phải hệ Thủy.
+[Xác Sống / Hiệu Ứng]\n+ Kĩ năng chủ động tay (1 lượt 1 lần): Hy sinh 1 quái tộc Xác Sống trên sân phe ta, sau đó Triệu hồi Đặc biệt lên sân, lấy ngẫu nhiên 1 lá bài có từ khóa "minecraft" từ Bộ bài lên tay.\n+ Kĩ năng chủ động Mộ (1 lượt 1 lần): Chọn 1 quái tộc Xác Sống trên sân phe ta đưa vào mộ, triệu hồi đặc biệt bản thân lên sân.\n+ Quái thú này không thể bị phá hủy trong chiến đấu bởi quái thú không phải hệ Thủy.
 Drowned - Thủy Triều Trỗi Dậy
 1 lượt 1 lần, chọn 1 quái tộc xác sống trên sân phe ta đưa vào mộ: Triệu hồi đặc biệt lá bài này từ Mộ lên sân.
 Zombified piglin cầm kiếm
@@ -57386,7 +57386,7 @@ Khi bị phá hủy trong chiến đấu, triệu hồi tối đa 3 quái <Zombi
 Zombified piglin rìu - Lời Gọi Viện Binh
 Đưa lá bài này vào mộ: Triệu hồi tối đa 3 quái <Zombified piglin cầm kiếm> trong bộ bài hoặc bài trên tay lên sân.
 Husk
-[Xác Sống / Hiệu Ứng]\n+ Khi bị phá hủy: Đối phương bỏ ngẫu nhiên 1 lá bài trên tay vào mộ.\n+ Kĩ năng chủ động Mộ (1 lượt 1 lần): Triệu hồi đặc biệt bản thân lên sân trong thế thủ (không thể thay đổi tư thế trong lượt này).
+[Xác Sống / Hiệu Ứng]\n+ Kĩ năng chủ động tay: Hy sinh bản thân, chọn 1 quái thú tộc Xác Sống từ 4 sao trở xuống có từ khóa "minecraft" trong Bộ bài phe ta, Triệu hồi Đặc biệt lên sân.\n+ Khi bị phá hủy: Đối phương bỏ ngẫu nhiên 1 lá bài trên tay vào mộ.\n+ Kĩ năng chủ động Mộ (1 lượt 1 lần): Triệu hồi đặc biệt bản thân lên sân trong thế thủ (không thể thay đổi tư thế trong lượt này).
 Husk - Lời Nguyền Sa Mạc
 Khi bị phá hủy, đối phương bỏ ngẫu nhiên 1 lá bài trên tay vào mộ.
 Husk - Hoang Mạc Tái Sinh
@@ -57398,20 +57398,20 @@ Cửa địa ngục - Triệu Hồi Minh Giới
 Cửa địa ngục - Hào Quang Địa Ngục
 Khi lá bài này trên sân, quái tộc xác sống trên sân phe ta nhận 500 ATK và nhận hiệu ứng [2002 Tín Ngưỡng].
 Warden
-[Ác Quỷ / Hiệu Ứng]\n+ 1 lượt 1 lần, khi trên tay, đối phương triệu hồi quái lần thứ 3 trong lượt sẽ kích hoạt: Triệu hồi đặc biệt bài này lên sân, đưa quái đối phương vừa triệu hồi về lại tay đối phương.\n+ Khắc Chế: Khi có mặt trên sân, không thể tấn công trực tiếp điểm gốc.\n+ Hào quang: Khi lá bài này trên sân, phe ta chỉ có thể triệu hồi đặc biệt quái có từ khóa "minecraft".
+[Ác Quỷ / Hiệu Ứng]\n+ Miễn nhiễm hiệu ứng quái thú, phép và bẫy (Nguyên Tố Tương Tác).\n+ 1 lượt 1 lần, khi lá bài này nằm trên tay hoặc trong Mộ, đối phương triệu hồi quái lần thứ 3 trong lượt sẽ kích hoạt: Triệu hồi đặc biệt bài này lên sân, đưa quái đối phương vừa triệu hồi về lại tay đối phương.\n+ Khắc Chế: Khi có mặt trên sân, không thể tấn công trực tiếp điểm gốc.\n+ Hào quang: Khi lá bài này trên sân, phe ta chỉ có thể triệu hồi đặc biệt quái có từ khóa "minecraft".
 Warden - Tiếng Gầm Vực Sâu
-1 lượt 1 lần, khi lá bài này nằm trên tay, đối phương triệu hồi quái 3 lần sẽ kích hoạt: Triệu hồi đặc biệt bài này lên sân, đưa quái đối phương vừa triệu hồi về lại tay đối phương.
+1 lượt 1 lần, khi lá bài này nằm trên tay hoặc trong Mộ, đối phương triệu hồi quái lần thứ 3 trong lượt sẽ kích hoạt: Triệu hồi đặc biệt bài này lên sân, đưa quái đối phương vừa triệu hồi về lại tay đối phương.
 Warden - Lãnh Địa Tăm Tối
 Khi lá bài này trên sân, phe ta chỉ có thể triệu hồi đặc biệt quái có từ khóa "minecraft".
 Creeper sấm sét
 <Creeper> + <Command Block>
 Creeper sấm sét
 Creeper sấm sét - Sấm Sét Tự Bộc
-Khi đối phương triệu hồi quái, kích hoạt: Loại bỏ bản thân và quái đối phương vừa triệu hồi, vô hiệu hóa 2 ô quái đối phương trong lượt này.
+Khi đối phương triệu hồi quái, kích hoạt: Loại bỏ bản thân và quái đối phương vừa triệu hồi (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), vô hiệu hóa 2 ô quái đối phương trong lượt này.
 Creeper sấm sét - Điện Quang Phản Kích
 Khi bài này trở thành mục tiêu của một hiệu ứng: Trả bản thân vào Mộ, phá hủy và loại bỏ 2 lá bài trên tay đối phương, đồng thời vô hiệu hóa 2 ô quái của đối thủ.
 Sói
-[Thú / Thường]\nMột sinh vật trung thành và dũng mãnh của thế giới khối vuông, luôn bảo vệ chủ nhân trước mọi nguy hiểm.
+[Thú / Hiệu Ứng]\n+ Khi lá bài này nằm trên tay hoặc trong Mộ, khi phe ta triệu hồi quái có từ khóa "minecraft": Triệu hồi Đặc biệt lá bài này lên sân.\n+ Kĩ năng chủ động: Hy sinh 1 <Skeleton> trên sân phe ta, nhận 2000 LP sau đó rút 2 lá bài.
 Sói
 Tatu
 [Thú / Hiệu Ứng]\n+ Khiên bảo vệ: Không thể bị phá hủy trong chiến đấu.\n+ Khi một quái có từ khóa "minecraft" phe ta chiến đấu, nếu lá bài này đang nằm trên tay: Quái chiến đấu phe ta không bị tiêu diệt và sát thương chiến đấu bằng 0, triệu hồi đặc biệt bài này lên sân trong thế phòng thủ và nhận "Quá Tải".
@@ -57426,7 +57426,7 @@ Kỹ năng chủ động (không giới hạn lượt): Loại bỏ 1 quái tộ
 Sói mặc giáp - Hào Quang Bầy Đàn
 Khi lá bài này trên sân, tất cả <Sói mặc giáp> nhận thêm 500 ATK.
 Fox
-[Thú / Hiệu Ứng]\n+ Khi lá bài này trên tay phe ta, đối phương rút được quái "thường" lên tay sẽ kích hoạt: Triệu hồi đặc biệt lá bài này lên sân trong thế phòng thủ, cướp lá bài đối phương vừa rút đưa vào tay phe ta.\n+ Khi lá bài này bị phá hủy: Đối phương rút 1 lá bài.
+[Thú / Hiệu Ứng]\n+ Kĩ năng chủ động tay: Triệu hồi Đặc biệt bản thân lên sân, lấy 1 lá bài ngẫu nhiên trên tay đối phương.\n+ Kĩ năng chủ động: Bỏ 1 lá bài trên tay phe ta vào Mộ, lấy 1 lá bài Phép có từ khóa "minecraft" từ Bộ bài lên tay.\n+ Khi lá bài này trên tay phe ta, đối phương rút được quái "thường" lên tay sẽ kích hoạt: Triệu hồi đặc biệt lá bài này lên sân trong thế phòng thủ, cướp lá bài đối phương vừa rút đưa vào tay phe ta.\n+ Khi lá bài này bị phá hủy: Đối phương rút 1 lá bài.
 Fox
 Fox - Rình Mồi Khéo Léo
 Khi lá này trên tay, đối phương rút quái "thường" lên tay sẽ kích hoạt: Triệu hồi đặc biệt lá này lên sân ở thế thủ, đưa lá bài đối phương vừa rút về tay phe ta.
@@ -57453,7 +57453,7 @@ Steve cưỡi rồng ender
 <Steve - armor> + <Ender Dragon> + 2 quái có từ khóa "minecraft"
 Steve cưỡi rồng ender
 Phong Tỏa Thêm
-Khi lá bài này còn trên sân: Đối phương không thể kích hoạt kĩ năng từ bộ bài thêm.
+Khi lá bài này còn trên sân, mỗi lượt 1 lần khi đối phương triệu hồi quái vật từ bộ bài thêm lên sân: phá hủy quái vật đó (đưa thẳng xuống mộ, bỏ qua Khiên Chắn).
 Uy Áp Thần Long
 Khi lá bài này còn trên sân: Quái đối phương không thể tăng ATK bằng bất kì cách nào.
 piglin-rider
@@ -57464,7 +57464,7 @@ Phản Chấn Hư Không
 Trục Xuất Chiến Trường
 Kĩ năng chủ động: 1 lượt 1 lần, bỏ 1 chỉ thị xyz, chọn 1 bài trên sân đối phương đẩy về tay.
 Tro Tàn Xác Sống
-Khi lá bài này bị phá hủy, quái tộc "xác sống" trên sân ta nhận 12007 trong 1 lượt.
+Khi lá bài này bị phá hủy, quái tộc "xác sống" trên sân phe ta nhận Khiên Chắn Hiệu Quả trong 1 lượt.
 Thiên Không Hoàng
 Gói Bài Thiên Không Hoàng
 Gói bài riêng của bộ Thiên Không Hoàng: 34 lá (quái, phép, Link). Mở gói để nhận bài của bộ.
@@ -57844,16 +57844,16 @@ Goku - kid
 Goku - kid - Triệu Hồi Bản Thể
 Kĩ năng chủ động (1 lượt 1 lần): Hi sinh bản thân lá bài này; triệu hồi đặc biệt 1 <Goku> từ bộ bài lên sân.
 Goku
-[Chiến Binh / Thường]\nChiến binh Saiyan huyền thoại mang trái tim thuần khiết bảo vệ Địa Cầu.
+[Chiến Binh / Hiệu Ứng]\nKĩ năng chủ động: Hy sinh bản thân và 1 quái thú có từ khóa "7 viên ngọc rồng" trên tay, triệu hồi đặc biệt 1 <Goku - SSJ 1> từ bộ bài thêm lên sân.
 Goku
 Goku - SSJ 1
-[Chiến Binh / Dung Hợp / Hiệu Ứng]\nNguyên liệu: <Goku> + 1 quái có từ khóa "7 viên ngọc rồng".
+[Chiến Binh / Dung Hợp / Hiệu Ứng]
 Goku - SSJ 1
 Goku - SSJ 2
-[Chiến Binh / Dung Hợp / Hiệu Ứng]\nNguyên liệu: <Goku - SSJ 1> + 1 quái có từ khóa "7 viên ngọc rồng".
+[Chiến Binh / Dung Hợp / Hiệu Ứng]
 Goku - SSJ 2
 Goku - SSJ 3
-[Chiến Binh / Dung Hợp / Hiệu Ứng]\nNguyên liệu: <Goku - SSJ 2> + 1 quái có từ khóa "7 viên ngọc rồng".
+[Chiến Binh / Dung Hợp / Hiệu Ứng]
 Goku - SSJ 3
 Ý Chí Saiyan - SSJ 3
 Khi có mặt; tăng tấn công bằng số lượng quái thú mang từ khóa "7 viên ngọc rồng" trong mộ phe ta x300.
@@ -57874,26 +57874,26 @@ Kĩ năng chủ động (1 lượt 1 lần): Bỏ 1 quái thú có từ khóa "7
 Hồi Sinh Chiến Binh
 Kĩ năng chủ động (1 lượt 1 lần): Chọn tối đa 2 quái thú có từ khóa "7 viên ngọc rồng" từ mộ, triệu hồi đặc biệt lên sân trong thế thủ (quái được triệu hồi không thể thay đổi tư thế trong lượt này).
 Goku - SSJ Blue
-[Chiến Binh / Dung Hợp / Hiệu Ứng]\nNguyên liệu: <Goku - SSJ 3> + 1 quái có từ khóa "7 viên ngọc rồng".
+[Chiến Binh / Dung Hợp / Hiệu Ứng]
 Goku - SSJ Blue
 Xóa Sổ Bộ Bài Phụ
-Khi lên sân: Loại bỏ khỏi trận đấu toàn bộ quái thú có ATK từ 3000 trở xuống trong bộ bài phụ đối phương.
+Khi lên sân: Loại bỏ khỏi trận đấu ngẫu nhiên tối đa 2 quái thú có ATK từ 3000 trở xuống trong bộ bài phụ đối phương.
 Sóng Thần Lam Sắc
-Khi lên sân: Loại bỏ khỏi trận đấu toàn bộ quái thú có ATK từ 2000 trở xuống trên sân và trên tay đối thủ.
+Khi lên sân: Loại bỏ khỏi trận đấu toàn bộ quái thú có ATK từ 2000 trở xuống trên sân đối phương.
 Goku ultra instinct
 [Chiến Binh / Dung Hợp / Hiệu Ứng / GR]\nNguyên liệu: <Goku - SSJ 1> + <Goku - SSJ 2> + <Goku - SSJ 3> + <Goku - SSJ God> + <Goku - SSJ Blue>.
 Goku ultra instinct
 Bản Năng Vô Cực - Hủy Diệt Toàn Diện
-Khi lên sân: Đưa tất cả bài trên tay, trên sân, trong bộ bài chính và bộ bài phụ của đối thủ vào mộ.
+Khi lên sân: Đưa tất cả bài trên tay và trong bộ bài thêm của đối thủ vào mộ.
 Bản Năng Vô Cực - Phong Khóa Vực
-Khi lên sân: Phong tỏa toàn bộ 5 ô quái thú của đối phương, đối phương hoàn toàn không thể triệu hồi bất kỳ quái thú nào.
+Khi lên sân: Ngoại trừ quái thú có ATK cao nhất trên sân đối phương, phá hủy tất cả quái thú trên sân 2 bên (xuyên qua Khiên Quái Vật và Tường Chắn Quái), sau đó khóa 4 ô quái thú của mỗi bên (để lại 1v1).
 Điều ước rồng thần trái đất
-[Bài Phép / Thường / UR]\n+ 1 lượt 1 lần, khi trên sân phe ta có quái thú "7 viên ngọc rồng": Hồi sinh 1 quái thú "7 viên ngọc rồng" từ mộ lên sân hoặc lấy tối đa 2 bài Phép/Bẫy có từ khóa "7 viên ngọc rồng" từ bộ bài lên tay.\n+ Chỉ trong lượt này, phe ta chỉ có thể triệu hồi đặc biệt quái thú có từ khóa "7 viên ngọc rồng".
+
 Điều ước rồng thần trái đất
 Điều Ước Trái Đất
 1 lượt 1 lần, khi trên sân có quái "7 viên ngọc rồng": Hồi sinh 1 quái thú "7 viên ngọc rồng" từ mộ lên sân hoặc lấy tối đa 2 bài Phép/Bẫy "7 viên ngọc rồng" từ bộ bài lên tay. Lượt này chỉ có thể triệu hồi đặc biệt quái "7 viên ngọc rồng".
 Điều ước rồng thần Namec
-[Bài Phép / Thường / GR / Giới hạn: 1 lá]\n+ 1 lượt 1 lần, khi trên sân phe ta có quái thú "7 viên ngọc rồng": Hồi sinh tối đa 3 quái thú "7 viên ngọc rồng" từ mộ lên sân hoặc lấy tối đa 3 bài Phép/Bẫy có từ khóa "7 viên ngọc rồng" từ bộ bài lên tay.\n+ Chỉ trong lượt này, phe ta chỉ có thể triệu hồi đặc biệt quái thú có từ khóa "7 viên ngọc rồng".
+
 Điều ước rồng thần Namec
 Điều Ước Rồng Thần Porunga
 1 lượt 1 lần, khi trên sân có quái "7 viên ngọc rồng": Hồi sinh tối đa 3 quái thú "7 viên ngọc rồng" từ mộ lên sân hoặc lấy tối đa 3 bài Phép/Bẫy "7 viên ngọc rồng" từ bộ bài lên tay. Lượt này chỉ có thể triệu hồi đặc biệt quái "7 viên ngọc rồng".
@@ -57905,7 +57905,7 @@ Kĩ năng chủ động tay: Trên sân phe ta không có quái hoặc có quái
 Trị Liệu Thần Kỳ
 Kĩ năng chủ động (1 lượt 1 lần): Chọn 1 quái trong mộ phe ta có từ khóa "7 viên ngọc rồng" triệu hồi đặc biệt lên sân trong thế thủ (quái được triệu hồi bị khóa tư thế trong lượt này).
 Rada dò ngọc
-[Bài Phép / Thường / UR]\n+ 1 lượt 1 lần: Chọn đưa 1 lá bài có từ khóa "7 viên ngọc rồng" trên tay vào mộ; rút 2 lá bài.
+
 Rada dò ngọc
 Dò Tìm Ngọc Rồng
 1 lượt 1 lần: Chọn đưa 1 lá bài có từ khóa "7 viên ngọc rồng" trên tay vào mộ; rút 2 lá bài.
@@ -57919,7 +57919,7 @@ Ghost-Usher
 Ghost-Usher
 Âm Hồn Triệu Tập
 Kĩ năng chủ động bộ bài thêm (1 lượt 3 lần): Loại bỏ 1 quái thú có từ khóa "7 viên ngọc rồng" trong mộ phe ta, triệu hồi đặc biệt bản thân lên sân.
-[Bài Phép / Thường / UR]\nTừ khóa: "7 viên ngọc rồng"\n+ 1 lượt 1 lần, khi trên tay: Quái thú có từ khóa "7 viên ngọc rồng" trên sân phe ta bị đối thủ phá hủy sẽ kích hoạt: Đưa lá bài này vào mộ, bỏ qua lần phá hủy đó.\n+ 1 lượt 1 lần: Nếu LP phe ta thấp hơn 8000 có thể dùng, hồi lại LP tương ứng với phần LP còn thiếu (hồi phục về 8000 LP).\n+ 1 lượt 1 lần, khi trên tay: Nếu LP phe ta giảm xuống dưới 4000 sẽ kích hoạt: Đưa lá bài này vào mộ, nhận 8000 LP.
+
 Đậu thần
 Bảo Hộ Tiên Đậu
 1 lượt 1 lần, khi trên tay: Quái thú có từ khóa "7 viên ngọc rồng" trên sân phe ta bị đối thủ phá hủy sẽ kích hoạt: Đưa lá bài này vào mộ, bỏ qua lần phá hủy đó. Nếu LP phe ta giảm xuống dưới 4000 sẽ kích hoạt: Đưa lá bài này vào mộ, nhận 8000 LP.
@@ -57928,11 +57928,11 @@ Hồi Phục Sinh Lực
 Vegeta - SSJ Blue 2
 [Chiến Binh / Link 5 / Hiệu Ứng / GR]\nNguyên liệu: 5 quái thú có từ khóa "7 viên ngọc rồng".
 Hoàng Tử Thần Binh
-Kĩ năng chủ động bộ bài phụ: Khi đối phương có quái ATK >= 4000 và phe ta chưa hành động: Đưa cả tay vào mộ, triệu hồi đặc biệt lá bài này lên sân.
+Kĩ năng chủ động bộ bài phụ: Khi đối phương có quái ATK >= 4000, trên tay phe ta có từ 3 lá trở lên và phe ta chưa hành động: Đưa cả tay vào mộ, triệu hồi đặc biệt lá bài này lên sân.
 Kiêu Hãnh Saiyan
 Nếu chỉ có duy nhất lá bài này trên sân phe ta, nhận 1000 ATK cho mỗi quái thú trên sân đối phương.
 Final Explosion
-Kĩ năng chủ động: Loại bỏ bản thân khỏi trận đấu, loại bỏ tất cả bài trên sân đối thủ (bỏ qua phòng hộ).
+Kĩ năng chủ động: Loại bỏ bản thân khỏi trận đấu, loại bỏ tất cả bài trên sân đối thủ (xuyên qua Khiên Chắn Quái, Tường Chắn Quái và Khiên Chắn Hiệu Quả).
 Bản Lĩnh Bất Khuất
 Khi bị phá hủy trong chiến đấu: Triệu hồi đặc biệt 1 Token Vegeta (ATK 0 / DEF 2500) lên sân trong thế thủ.
 Gogeta - SSJ Blue
@@ -57946,12 +57946,12 @@ Vegito - SSJ Blue
 Thanh Kiếm Linh Hồn - Spirit Sword
 Khi lá bài này tấn công và phá hủy quái thú, đối phương nhận 10000 điểm sát thương.
 Fusion dance
-[Bài Phép / Thường / UR]\nTừ khóa: "7 viên ngọc rồng"\n+ Mỗi lượt chỉ 1 lần. Chọn 1 Quái Dung Hợp có từ khóa "7 viên ngọc rồng" trong bộ bài thêm phe ta làm mục tiêu. Chọn bài trên tay/trên sân phe ta làm nguyên liệu dung hợp đưa vào mộ (Bỏ qua hiệu quả "Tường Chắn Phép"); Triệu Hồi Dung Hợp mục tiêu đã chọn.
+
 Fusion dance
 Vũ Điệu Hợp Thể
 Mỗi lượt chỉ 1 lần. Chọn 1 Quái Dung Hợp có từ khóa "7 viên ngọc rồng" trong bộ bài thêm làm mục tiêu. Chọn bài trên tay/sân làm nguyên liệu dung hợp đưa vào mộ (Bỏ qua "Tường Chắn Phép"); Triệu Hồi Dung Hợp mục tiêu.
 Bông tai porata
-[Bài Phép / Thường / UR]\nTừ khóa: "7 viên ngọc rồng"\n+ Mỗi lượt chỉ 1 lần. Chọn 1 Quái Dung Hợp có từ khóa "7 viên ngọc rồng" trong bộ bài thêm phe ta làm mục tiêu. Chọn bài trên tay/trên sân phe ta làm nguyên liệu dung hợp đưa vào mộ (Bỏ qua hiệu quả "Tường Chắn Phép"); Triệu Hồi Dung Hợp mục tiêu đã chọn.
+
 Bông tai porata
 Hợp Thể Potara
 Mỗi lượt chỉ 1 lần. Chọn 1 Quái Dung Hợp có từ khóa "7 viên ngọc rồng" trong bộ bài thêm làm mục tiêu. Chọn bài trên tay/sân làm nguyên liệu dung hợp đưa vào mộ (Bỏ qua "Tường Chắn Phép"); Triệu Hồi Dung Hợp mục tiêu.
@@ -57971,9 +57971,9 @@ Khi tấn công và phá hủy quái thú: Đối phương nhận sát thương 
 
 Điều ước của rồng thần siêu cấp
 Đại Đình Chiến Thần Cấp
-1 lượt 1 lần, khi trên sân có quái "7 viên ngọc rồng": Cả hai bên cùng rút 3 lá bài và nhận được "Tường Chắn Sinh Mệnh" cho đến hết lượt kế tiếp của mỗi bên.
+1 lượt 1 lần, khi trên sân có quái "7 viên ngọc rồng": Cả hai bên cùng rút 3 lá bài và nhận được "Tường Chắn Sinh Mệnh" cho đến hết lượt kế tiếp của mỗi bên. Sau khi kích hoạt, trong lượt này phe ta chỉ có thể triệu hồi quái có từ khóa "7 viên ngọc rồng".
 Nguyện Ước Tối Cao
-Kĩ năng chủ động mộ: Chọn tối đa 3 quái thú có từ khóa "7 viên ngọc rồng" trong mộ phe ta triệu hồi đặc biệt lên sân.
+Kĩ năng chủ động mộ: Loại bỏ bản thân, chọn tối đa 3 quái thú có từ khóa "7 viên ngọc rồng" trong mộ phe ta triệu hồi đặc biệt lên sân. Sau khi kích hoạt, trong lượt này phe ta chỉ có thể triệu hồi quái có từ khóa "7 viên ngọc rồng".
 Ngọc Rồng Thần Bí 57987
 Ngọc Rồng Thần Bí 57988
 Ngọc Rồng Thần Bí 57989
@@ -58080,33 +58080,33 @@ Shin - buồn ngủ
 Buồn ngủ - Triệu hồi
 1 lượt 1 lần, khi đối phương rút bài lên tay, triệu hồi đặc biệt lá bài này lên sân đối phương, đối phương rút 1 lá.
 Buồn ngủ - Kháng hi sinh
-Khi lá bài này trên sân, các quái "shin" khác trên sân phe ta nhận 13033 Từ Chối Hi Sinh.
+Khi lá bài này trên sân, các quái "shin" khác trên sân phe ta nhận Từ Chối Hi Sinh.
 Buồn ngủ - Phá hủy
 Khi bị phá hủy trong chiến đấu, loại bỏ ngẫu nhiên 1 bài trên tay đối phương, phe ta rút 2 lá.
 Buồn ngủ - Khiên quái vật
-Khi lá bài này ở trên sân, quái "shin" nhận 12008 Lá Chắn Quái Vật.
+Khi lá bài này ở trên sân, quái "shin" nhận Tường Chắn Quái.
 Shin - Ngại ngùng
 [Chiến Binh / Hiệu Ứng / UR]
 Shin - Ngại ngùng
 Ngại ngùng - Phản xạ triệu hồi
 1 lượt 1 lần, khi đối phương triệu hồi quái lên sân, đẩy lá bài đối phương vừa triệu hồi lên sân về tay, triệu hồi đặc biệt lá bài này lên sân đối phương.
 Ngại ngùng - Kháng dung hợp & Giới hạn
-Khi lá bài này trên sân, các quái "shin" khác trên sân phe ta nhận 2794 Từ Chối Hi Sinh Dung Hợp; phe ta không thể triệu hồi đặc biệt quái có ATK từ 2000 trở lên.
+Khi lá bài này trên sân, các quái "shin" khác trên sân phe ta nhận Từ Chối Hi Sinh Dung Hợp; phe ta không thể triệu hồi đặc biệt quái có ATK từ 2000 trở lên.
 Ngại ngùng - Khiên ma thuật
-Khi lá bài này ở trên sân, quái "shin" nhận 12009 Khiên Ma Thuật.
+Khi lá bài này ở trên sân, quái "shin" nhận Tường Chắn Phép.
 Ngại ngùng - Phá hủy quái
-Khi bị phá hủy trong chiến đấu, loại bỏ ngẫu nhiên 1 quái trên sân đối phương (xuyên qua 12008).
+Khi bị phá hủy trong chiến đấu, loại bỏ ngẫu nhiên 1 quái trên sân đối phương (xuyên qua Tường Chắn Quái).
 Shin - Ăn vạ
 [Chiến Binh / Hiệu Ứng / UR]
 Shin - Ăn vạ
 Ăn vạ - Kéo viện binh
 Kĩ năng chủ động tay: 1 lượt 1 lần, chọn lấy 2 lá "shin" khác tên từ bộ bài lên tay, sau đó triệu hồi đặc biệt lá bài này lên sân đối thủ.
 Ăn vạ - Kháng dung hợp & Hồi phục
-Khi lá bài này trên sân, các quái "shin" khác trên sân phe ta nhận 2794 Từ Chối Hi Sinh Dung Hợp; phe ta nhận 2000 LP.
+Khi lá bài này trên sân, các quái "shin" khác trên sân phe ta nhận Từ Chối Hi Sinh Dung Hợp; phe ta nhận 2000 LP.
 Ăn vạ - Khiên cạm bẫy
-Khi lá bài này ở trên sân, quái "shin" nhận 12010 Lá Chắn Bẫy.
+Khi lá bài này ở trên sân, quái "shin" nhận Tường Chắn Bẫy.
 Ăn vạ - Tường chắn sinh mệnh
-Khi bị phá hủy trong chiến đấu, phe ta nhận 12005 Tường Chắn Sinh Mệnh.
+Khi bị phá hủy trong chiến đấu, phe ta nhận Tường Chắn Sinh Mệnh.
 LABRYNTH COOCLOCK
 [Quỷ / Hiệu Ứng / Điều Chỉnh / UR]
 LABRYNTH COOCLOCK
@@ -58211,7 +58211,7 @@ Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 lá Bẫy từ b�
 Hoàng Tộc Tương Trợ
 1 lần trong một vòng. Khi ở trên sân, khi phe của bạn triệu hồi một Quái Vật 8 sao có từ khóa “Labrynth” ngoại trừ “Lady Labrynth of the Silver Castle”, hãy rút một lá bài.
 Phong Ấn Ngoại Điện
-Kỹ năng kích hoạt: Chỉ một lần mỗi vòng, Khi phe ta kích hoạt bài Bẫy có thể kích hoạt. Chọn tối đa 2 quái vật từ bộ bài phụ của đối thủ và tạm thời trục xuất chúng cho đến hết lượt tiếp theo của đối thủ.
+Kỹ năng kích hoạt: Chỉ một lần mỗi vòng, nếu lượt này phe ta đã kích hoạt bài Bẫy; ngẫu nhiên tạm thời trục xuất tối đa 2 quái vật từ bộ bài phụ của đối thủ cho đến hết lượt tiếp theo của đối thủ và đối phương nhận LP bằng một nửa tổng ATK của các quái vật bị trục xuất.
 Trừng Phạt Kẻ Xâm Nhập
 Mỗi lượt chỉ 1 lần. Khi đối thủ Triệu Hồi Đặc Biệt quái vật, phá hủy quái đối thủ vừa triệu hồi (bỏ qua "Khiên Chắn Quái").
 Di Sản Bạch Ngân
@@ -58228,7 +58228,7 @@ khi bài này lên sân, sẽ nhận được "Tường Chắn Quái".
 Bảo Hộ Cạm Bẫy
 Khi bài này trên sân, Khi bài Bẫy phe ta điều khiển bị ảnh hưởng bởi bài đối thủ, hiệu ứng sẽ bị bỏ qua.
 Chiếm Đoạt Linh Hồn
-Mỗi lượt chỉ 1 lần. Khi đối thủ Triệu Hồi Đặc Biệt quái vật, đưa quái đối thủ vừa triệu hồi vào mộ phe ta. (bỏ qua "Khiên Chắn Quái")
+Mỗi lượt chỉ 1 lần. Khi đối thủ Triệu Hồi Đặc Biệt quái vật: hi sinh ngẫu nhiên 1 quái có từ khóa "Labrynth" từ 4 sao trở xuống trên sân phe ta, đưa quái đối thủ vừa triệu hồi vào mộ phe ta.
 Trục Xuất Bất Ngờ
 Mỗi lượt chỉ 1 lần. Khi Phe ta hoặc đối thủ dùng bài Bẫy sẽ kích hoạt. Trục xuất ngẫu nhiên 1 lá trên tay đối thủ.
 Tái Thiết Cạm Bẫy
@@ -58241,23 +58241,23 @@ PRINCESS LABRYNTH OF THE SILVER CASTLE
 [Quỷ / Hiệu Ứng / GR]
 PRINCESS LABRYNTH OF THE SILVER CASTLE
 Công Chúa Giá Lâm
-Kỹ năng tay chủ động: Mỗi lượt chỉ 1 lần. Triệu Hồi Đặc Biệt bài này từ bài trên tay.
+Mỗi lượt chỉ 1 lần. Khi phe ta chưa triệu hồi thường trong lượt này, Triệu Hồi Đặc Biệt bài này từ bài trên tay. Phe ta không thể triệu hồi thường trong lượt này.
 Quyền Uy Lâu Đài Bạc
 Khi bài này được Triệu Hồi Đặc Biệt, khi lên sân, bài này tăng tấn công bằng tổng số Bẫy có từ khóa “Labrynth” đang có mặt trong mộ mộ bài loại bỏ phe ta x300 (bỏ qua "Tường Chắn Quái").
 Bảo Hộ Cạm Bẫy
 Khi bài này trên sân, Khi bài Bẫy phe ta điều khiển bị ảnh hưởng bởi bài đối thủ, hiệu ứng sẽ bị bỏ qua.
 Bất Khả Xâm Phạm
-Khi vào: Nhận được "Quái vật, Phép thuật, Bẫy Rào chắn”.
+Khi lên sân: Nhận Tường Chắn Quái/Phép/Bẫy. Trong lượt lá bài này được triệu hồi, phe ta chỉ có thể triệu hồi đặc biệt quái có từ khóa "Labrynth".
 Kho Tàng Cạm Bẫy
 Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 2 lá Bẫy từ bộ bài/mộ/mộ loại bỏ phe ta vào tay.
 Lệnh Triệu Tập Hoàng Gia
 Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 lá quái vật có từ khóa “Labrynth” từ bộ bài phe ta vào tay.
 Hủy Diệt Triệu Hồi Phụ
-Mỗi lượt chỉ 1 lần. Khi đối thủ Triệu Hồi Đặc Biệt Quái từ bộ bài phụ: phá hủy quái đối thủ vừa triệu hồi (bỏ qua "Khiên Chắn Quái").
+Khi phe ta có từ 3 lá bài trở xuống trong bộ bài thêm, Mỗi lượt chỉ 1 lần. Khi đối thủ Triệu Hồi Đặc Biệt Quái từ bộ bài phụ: phá hủy quái đối thủ vừa triệu hồi (bỏ qua "Khiên Chắn Quái").
 Lời Nguyền Bạch Ngân
 Khi rời sân trong lượt của đối thủ. Tất cả Quái Vật của đối thủ không thể tấn công và không thể sử dụng bài trên tay.
 Hồi Sinh Từ Vực Thẳm
-Kỹ năng mộ chủ động: Mỗi lượt chỉ 1 lần. Chọn và loại bỏ 2 lá trong mộ của đối thủ. Triệu hồi đặc biệt bản thân lá này lên sân. Nếu triệu hồi bằng cách lên sân chỉ nhận được “Tường Chắn Quái”.
+Kỹ năng mộ chủ động: Mỗi lượt chỉ 1 lần. Đối phương rút 1 lá và đối phương nhận 2000 LP; Triệu hồi đặc biệt bản thân lá này lên sân. Nếu triệu hồi bằng cách này chỉ nhận được “Tường Chắn Quái”.
 
 
 
@@ -58321,7 +58321,7 @@ Kỹ năng mộ chủ động: Mỗi lượt chỉ 1 lần. Chọn và loại b�
 
 
 
-
+Chủ động: 1 lượt 1 lần, chọn 1 lá bài trên sân phe ta và 1 lá bài trên sân đối phương đưa vào Mộ (bỏ qua Tường Chắn Phép).
 
 
 
@@ -58336,42 +58336,42 @@ Kích hoạt thắng ngay lập tức khi đối phương có trên [1] LP.
 Hồi Âm Thứ Nguyên
 Khi lá bài này vào mộ từ trên sân, phe ta nhận LP bằng số LP hiện tại của đối phương x2.
 Violet - Thứ nguyên vệ thần
-[Chiến Binh / Hiệu Ứng / UR]
+
 Violet - Thứ nguyên vệ thần
 Chiến Tuyến Thứ Nguyên
 Kỹ năng tay chủ động: 1 lượt 1 lần, khi trên sân phe ta có quái "liqi", triệu hồi đặc biệt lá bài lên sân.
 Tiếp Tế Thứ Nguyên
 Kỹ năng chủ động: 1 lượt 1 lần, lấy 1 lá bài phép/bẫy có từ khóa "liqi" từ bộ bài lên tay.
-58345: Vệ thần chiến
-58346: Vệ thần chiến
-58347: Chiến Lực Liqi
-58348: 1 lượt 1 lần, tất cả quái "liqi" trên sân phe ta trở thành 8 sao.
-58349: Triệu Tập Liqi
-58350: Kỹ năng chủ động: 1 lượt 1 lần, chọn 1 quái có từ khóa "liqi" từ bộ bài lấy lên tay.
+Vệ thần chiến
+Vệ thần chiến
+Chiến Lực Liqi
+1 lượt 1 lần, tất cả quái "liqi" trên sân phe ta trở thành 8 sao.
+Triệu Tập Liqi
+Kỹ năng chủ động: 1 lượt 1 lần, chọn 1 quái có từ khóa "liqi" từ bộ bài lấy lên tay.
 Nạp quân huy
-[Bài Phép / Thường / UR]
-Từ khóa: "liqi"
-Chọn tối đa 2 quái thú có từ khóa "liqi" tay phe ta, đưa chúng vào mộ, sau đó phe ta rút bài bằng số quái đã chọn + 1.
+
 Nạp quân huy
 Chọn tối đa 2 quái thú có từ khóa "liqi" tay phe ta, đưa chúng vào mộ, sau đó phe ta rút bài bằng số quái đã chọn + 1.
 Elsu - Mafia
-[Chiến Binh / Hiệu Ứng / UR]
-Thuộc tính: Quang | 4 Sao
-Từ khóa: "liqi"
-ATK: 1800 | DEF: 200
+
 Elsu - Mafia
 Ẩn Thân Bắn Tỉa
-Khi trở thành mục tiêu tấn công, đưa lá bài này về lại tay sau đó phá hủy quái đối phương (xuyên qua 12002).
+Khi trở thành mục tiêu tấn công, đưa lá bài này về lại tay sau đó phá hủy quái đối phương (xuyên qua Tường Chắn Quái).
 Định Mệnh Mafia
+Bắt đầu lượt đối thủ (sau khi đối phương rút bài): 1 lượt 1 lần, tung 1 đồng xu, mặt ngửa: phe địch bỏ 1 lá bài quái thú trên tay vào mộ. Mặt úp: phe ta bỏ 1 lá bài ngẫu nhiên trên tay vào mộ.
+Hu hu các người bắt nạt ta
+
+Hu hu các người bắt nạt ta
+Triệu hồi đặc biệt 1 <Sucs vat Alice> từ mộ lên sân, tất cả <Sucs vat Alice> trên sân phe ta nhận 5000 ATK.
 Airi - Thứ nguyên vệ thần
-[Chiến Binh / Hiệu Ứng / UR]\nThuộc tính: Quang | 8 Sao\nTừ khóa: "liqi"\nATK: 3000 | DEF: 2500
+
 Airi - Thứ nguyên vệ thần
 Thứ Nguyên Giáng Lâm
 Kĩ năng chủ động tay: Chọn hi sinh 2 quái có từ khóa "liqi" trên sân phe ta, triệu hồi đặc biệt lá bài này.
 Long Kiếm Liên Trảm
-Kĩ năng chủ động: 1 lượt 1 lần, nhận 1080 Liên Trảm.
+Kĩ năng chủ động: 1 lượt 1 lần, nhận Liên Trảm, Đòn Ảo Ảnh và Tâm Nhãn.
 tel'annas - Thứ nguyên vệ thần
-[Chiến Binh / Hiệu Ứng / UR]\nThuộc tính: Quang | 4 Sao\nTừ khóa: "liqi"\nATK: 1700 | DEF: 100
+
 tel'annas - Thứ nguyên vệ thần
 Thần Tiễn Triệu Tập
 Kĩ năng chủ động: 1 lượt tối đa 3 lần, khi được triệu hồi lên sân, chọn 1 quái có từ khóa "liqi" 6 sao trở xuống từ trên tay triệu hồi đặc biệt lên sân.
@@ -58380,24 +58380,24 @@ Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 bài trên tay đưa vào m
 Cộng Hưởng Sinh Mệnh
 Khi lên sân, tăng lp phe ta bằng số bài có từ khóa "liqi" trong mộ x100, đối phương cũng đồng thời nhận số lp tương ứng x2.
 Helen
-[Phù Thủy / Hiệu Ứng / UR]\nThuộc tính: Quang | 2 Sao\nTừ khóa: "liqi"\nATK: 0 | DEF: 1800
+
 Helen
 Khúc Ca Cứu Rỗi
 Kĩ năng chủ động tay: Khi phe ta có LP thấp hơn đối phương có thể kích hoạt: Triệu hồi Đặc biệt lá bài này lên sân.
 Thanh Âm Chữa Lành
 Khi lên sân, phe ta tăng 500 LP. Nếu đối phương có nhiều hơn phe ta 4000 LP, phe ta tăng thêm 500 LP nữa.
 Dolia
-[Thủy / Hiệu Ứng / UR]\nThuộc tính: Thủy | 3 Sao\nTừ khóa: "liqi"\nATK: 700 | DEF: 1000
+
 Dolia
 Khúc Ca Đại Dương
 Khi lá bài này nằm trong mộ, bắt đầu mỗi lượt phe ta, phe ta nhận 500 LP.
 Heino
-[Phù Thủy / Hiệu Ứng / UR]\nThuộc tính: Quang | 6 Sao\nTừ khóa: "liqi"\nATK: 2200 | DEF: 1800
+
 Heino
 Hồi Sinh Định Mệnh
 Kĩ năng chủ động mộ: 1 lượt 1 lần, triệu hồi đặc biệt bản thân lên sân trong thế thủ (không thể thay đổi tư thế trong lượt này).
 Heino x Dolia
-[Phù Thủy / Dung Hợp / Hiệu Ứng / UR]\nThuộc tính: Quang | 8 Sao\nTừ khóa: "liqi"\nATK: 2800 | DEF: 2600
+Nguyên liệu: <Dolia> + <Heino>.
 Heino x Dolia
 Phong Tỏa Không Gian
 Kĩ năng chủ động: Chỉ có thể kích hoạt 1 lần: Nếu phe ta chưa tấn công có thể kích hoạt: Phe ta và đối phương không thể tấn công trong 1 lượt.
@@ -58408,25 +58408,25 @@ Kĩ năng chủ động mộ: Loại bỏ bản thân, phe ta rút 1 lá.
 
 
 Sun
-[Bài Phép / Thường / SR]\nTừ khóa: "pvz"\nKỹ năng: Chọn 1 quái thú có từ khóa "pvz" trên tay phe ta, triệu hồi đặc biệt lên sân.
+
 Cà rốt
-[Bài Phép / Thường / UR]\nTừ khóa: "pvz"\nKỹ năng: Chọn 1 quái thú có từ khóa "pvz" trong mộ phe ta, triệu hồi đặc biệt lên sân.
+
 Mìn khoai tây
-[Bài Bẫy / Thường / UR]\nTừ khóa: "pvz"\nKỹ năng: Khi đối phương triệu hồi quái sẽ kích hoạt, phá hủy quái đó (xuyên qua tường chắn quái 12008).
+
 Hướng dương
-[Cây Cối / Hiệu Ứng / SR]\nThuộc tính: Địa | 3 Sao\nTừ khóa: "pvz"\nATK: 0 | DEF: 1000\n- Khi lên sân: Lấy 1 lá <Sun> từ bộ bài/mộ bài/mộ loại bỏ lên tay.\n- Nếu trên sân phe ta có quái thú có từ khóa "pvz" khác, đối phương không thể chọn lá bài này làm mục tiêu tấn công.
+
 Đậu 1
-[Cây Cối / Hiệu Ứng / UR]\nThuộc tính: Địa | 4 Sao\nTừ khóa: "pvz"\nATK: 1500 | DEF: 1500\n- Không thể triệu hồi thường.\n- Kĩ năng chủ động: Hi sinh bản thân và 1 quái nguyên liệu trên tay/sân để triệu hồi dung hợp quái tương ứng <Đậu 2>.
+Không thể triệu hồi thường.
 Đậu 2
-[Cây Cối / Hiệu Ứng / Dung Hợp / UR]\nThuộc tính: Địa | 7 Sao\nTừ khóa: "pvz"\nATK: 3000 | DEF: 1500\nNguyên liệu: <Đậu 1> x2\n- Kĩ năng chủ động: 1 lượt 1 lần, lượt này giảm 1000 ATK, có thể tấn công 2 lần.
+Nguyên liệu: <Đậu 1> x2.
 Cải thìa
-[Cây Cối / Hiệu Ứng / UR]\nThuộc tính: Địa | 4 Sao\nTừ khóa: "pvz"\nATK: 2000 | DEF: 1500\n- Không thể triệu hồi thường.\n- 11001 Khiên Chiến Đấu\n- 1004 Đòn Ảo Ảnh
+Không thể triệu hồi thường.
 Năng Lượng Mặt Trời
 Chọn 1 quái thú có từ khóa "pvz" trên tay phe ta, triệu hồi đặc biệt lên sân.
 Hồi Sinh Cà Rốt
 Chọn 1 quái thú có từ khóa "pvz" trong mộ phe ta, triệu hồi đặc biệt lên sân.
 Phục Kích Nổ
-Khi đối phương triệu hồi quái sẽ kích hoạt, phá hủy quái đó (xuyên qua tường chắn quái 12008).
+Khi đối phương triệu hồi quái sẽ kích hoạt, phá hủy quái đó (xuyên qua Tường Chắn Quái).
 Hấp Thu Ánh Sáng
 Khi lên sân: Lấy 1 lá <Sun> từ bộ bài/mộ bài/mộ loại bỏ lên tay.
 Tán Cây Bảo Vệ
@@ -58435,46 +58435,753 @@ Dung Hợp Đậu
 Kĩ năng chủ động: Hi sinh bản thân và 1 quái nguyên liệu trên tay/sân để triệu hồi dung hợp quái tương ứng <Đậu 2>.
 Liên Xạ Hai Phát
 Kĩ năng chủ động: 1 lượt 1 lần, lượt này giảm 1000 ATK, có thể tấn công 2 lần.
-Thuộc tính: Địa | 7 Sao
-Từ khóa: "pvz"
-ATK: 3000 | DEF: 1500
-Nguyên liệu: <Đậu 1> x2
-- Kĩ năng chủ động: 1 lượt 1 lần, lượt này giảm 1000 ATK, có thể tấn công 2 lần.
-Cải thìa
-[Cây Cối / Hiệu Ứng / UR]
-Thuộc tính: Địa | 4 Sao
-Từ khóa: "pvz"
-ATK: 2000 | DEF: 1500
-- Không thể triệu hồi thường.
-- 11001 Khiên Chiến Đấu
-- 1004 Đòn Ảo Ảnh
-Năng Lượng Mặt Trời
-Chọn 1 quái thú có từ khóa "pvz" trên tay phe ta, triệu hồi đặc biệt lên sân.
-Hồi Sinh Cà Rốt
-Chọn 1 quái thú có từ khóa "pvz" trong mộ phe ta, triệu hồi đặc biệt lên sân.
-Phục Kích Nổ
-Khi đối phương triệu hồi quái sẽ kích hoạt, phá hủy quái đó (xuyên qua tường chắn quái 12008).
-Hấp Thu Ánh Sáng
-Khi lên sân: Lấy 1 lá <Sun> từ bộ bài/mộ bài/mộ loại bỏ lên tay.
-Tán Cây Bảo Vệ
-Nếu trên sân phe ta có quái thú có từ khóa "pvz" khác, đối phương không thể chọn lá bài này làm mục tiêu tấn công.
-Dung Hợp Đậu
-Chủ động: Hi sinh bản thân và 1 quái nguyên liệu trên tay/sân để triệu hồi dung hợp quái tương ứng <Đậu 2>.
-Liên Xạ Hai Phát
-Chủ động: 1 lượt 1 lần, lượt này giảm 1000 ATK, có thể tấn công 2 lần.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Hoa vàng
-[Bài Phép / Thường / UR]\nTừ khóa: "pvz"\n- 1 lượt 1 lần, lấy tối đa 3 lá <Sun> từ bộ bài/mộ bài/mộ loại bỏ lên tay.
+
 Thu Hoạch Mặt Trời
 1 lượt 1 lần, lấy tối đa 3 lá <Sun> từ bộ bài/mộ bài/mộ loại bỏ lên tay.
 Hạt óc chó
-[Cây Cối / Hiệu Ứng / UR]\nThuộc tính: Địa | 5 Sao\nTừ khóa: "pvz"\nATK: 0 | DEF: 2400\n- Không thể triệu hồi thường.\n- Khi ở trên sân, quái có từ khóa "pvz" trên sân phe ta nhận 12008, 12009, 12010.\n- Khi lên sân, nhận Khiêu Khích.
+Không thể triệu hồi thường.
 Tường Chắn Óc Chó
-Khi ở trên sân, tất cả quái có từ khóa "pvz" trên sân phe ta không bị ảnh hưởng bởi hiệu ứng Quái, Phép, Bẫy của đối phương (nhận 12008, 12009, 12010).
-Thuộc tính: Địa | 5 Sao
-Từ khóa: "pvz"
-ATK: 0 | DEF: 2400
-- Không thể triệu hồi thường.
-- Khi ở trên sân, quái có từ khóa "pvz" trên sân phe ta nhận 12008, 12009, 12010.
-- Khi lên sân, nhận Khiêu Khích.
-Tường Chắn Óc Chó
-Khi ở trên sân, quái có từ khóa "pvz" trên sân phe ta không bị ảnh hưởng bởi hiệu ứng Quái, Phép, Bẫy của đối phương (nhận 12008, 12009, 12010).
+Khi ở trên sân, tất cả quái có từ khóa "pvz" trên sân phe ta nhận Tường Chắn Quái/Phép/Bẫy.
+Lauriel - Thứ nguyên vệ thần
+
+Lauriel - Thứ nguyên vệ thần
+Thứ Nguyên Triệu Hồi
+Kĩ năng chủ động tay: Chọn 1 quái có từ khóa "liqi" từ bộ bài đưa vào mộ, triệu hồi đặc biệt bản thân lên sân.
+Lauriel - Phức mộng phồn hoa
+Cần 3 quái hiến tế để triệu hồi thường.
+Lauriel - Phức mộng phồn hoa
+Nguyên Tố Tương Tác
+Khi lá bài này ở trên sân, tất cả quái có từ khóa "liqi" trên sân phe ta nhận Nguyên Tố Tương Tác (Khiên Chắn Quái/Phép/Bẫy).
+Thanh Tẩy Ma Pháp
+Kĩ năng chủ động: 1 lượt 1 lần, bỏ 1 lá bài phép/bẫy có từ khóa "liqi" từ tay vào mộ, phá hủy tất cả bài phép/bẫy trên sân đối phương.
+Khu Vực Phức Mộng
+Khi đối phương triệu hồi quái thú thế công lên sân, giảm 1 nửa ATK của quái đó trong 1 lượt.
+Chiếc bình mì xi
+Chiếc bình mì xi
+Chiết Rót Cổ Vật
+Phe ta rút 1 lá, nếu trên tay phe ta có ít hơn 5 lá, rút thêm 1 lá.
+Hoàn Nguyên Cổ Vật
+Kĩ năng chủ động mộ: Loại bỏ bản thân, chọn 1 lá bài trong mộ loại bỏ phe ta đưa trở về lại bộ bài.
+Shinobu Kocho
+Shinobu Kocho
+Bướm Độc Giáng Lâm
+Bạn có thể Triệu hồi Đặc biệt lá bài này (từ trên tay) nếu bạn điều khiển một quái thú "Demon slayer" khác.
+Hồ Điệp Độc Kích
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương, giảm 1000 ATK quái mục tiêu (xuyên qua Tường Chắn Quái).
+Trùng Hô Hấp Tiếp Tế
+Kĩ năng chủ động mộ: 1 lượt 1 lần, chọn 1 quái có từ khóa "Demon slayer" từ bộ bài phe ta đưa vào mộ, sau đó chọn 1 lá bài phép/bẫy có từ khóa "Demon slayer" từ bộ bài thêm vào tay.
+Inosuke Hashibira
+Inosuke Hashibira
+Thú Hô Hấp Truy Tìm
+Kĩ năng chủ động: 1 lượt 1 lần, chọn lấy 1 quái thú khác tên có từ khóa "Demon slayer" từ bộ bài lên tay.
+Tổng Bộ Sát Quỷ Đội
+Tổng Bộ Sát Quỷ Đội
+Hiệu Triệu Sát Quỷ Đội
+1 lượt 1 lần, chọn lấy 1 quái có từ khóa "Demon slayer" từ bộ bài lên tay.
+Kết Giới Sát Quỷ Đội
+Tất cả quái thú "Demon slayer" trên sân phe ta nhận 500 ATK. 1 lượt 1 lần, bạn có thể triệu hồi thường quái thú "Demon slayer" thêm 1 lần. Khi lá bài này trên sân, quái thú "Demon slayer" trên sân phe ta nhận Tường Chắn Quái.
+Tanjiro Kamado
+Tanjiro Kamado
+Hỏa Thần Khai Thức
+Nếu trên sân hoặc dưới Mộ 2 bên có quái thú hệ Bóng Tối hoặc tộc Quỷ, bạn có thể Triệu hồi Đặc biệt lá bài này từ trên tay.
+Diệt Quỷ Trảm
+1 lượt 1 lần, đối phương triệu hồi quái hệ Bóng Tối hoặc tộc Quỷ sẽ kích hoạt, phá hủy quái thú đó (xuyên qua Tường Chắn Quái), phe ta rút 1 lá.
+Zenitsu Agatsuma
+Zenitsu Agatsuma
+Ngủ Say Vào Thế Thủ
+Khi được triệu hồi lên sân, chuyển sang thế phòng thủ (Không thể thay đổi tư thế trong lượt này).
+Hộ Thân Lôi Tĩnh
+Khi lá bài này ở thế Thủ, nhận Khiên Chắn Quái/Phép/Bẫy.
+Phích Lịch Nhất Thiểm
+Kĩ năng chủ động: 1 lượt 1 lần, khi lá bài này đang trong thế thủ: chuyển sang tư thế tấn công, phá hủy tất cả quái thú trên sân đối phương (xuyên qua Tường Chắn Quái), sau đó lá bài này không thể thay đổi tư thế.
+Đồng Đội Yểm Trợ
+Khi trên sân có quái từ khóa "Demon slayer" khác, đối phương không thể chọn lá bài này làm mục tiêu tấn công.
+Hơi thở tập trung toàn phần
+Hơi thở tập trung toàn phần
+Hơi Thở Tập Trung Toàn Phần
+Chọn 1 quái "Demon slayer" trên sân phe ta, từ giờ đến hết lượt tiếp theo của đối thủ, quái thú đó nhận x2 ATK và Khiên Chắn Quái/Phép/Bẫy.
+Quạ Kasugai Truyền Tin
+Quạ Kasugai Truyền Tin
+Quạ Truyền Tin
+1 lượt 1 lần: Chọn bỏ 1 bài trên tay, chọn 1 quái thú "Demon slayer" từ bộ bài lấy lên tay.
+Hồi Tưởng Chiến Tuyến
+Kĩ năng chủ động mộ (1 lượt 1 lần): Loại bỏ lá bài này, sau đó chọn mục tiêu 2 lá bài "Demon slayer" dưới Mộ; xào chúng vào Bộ bài, sau đó rút 1 lá bài.
+Nezuko Kamado
+Nezuko Kamado
+Huyết Quỷ Thuật Hiện Hình
+Kĩ năng chủ động trên tay: Chọn 1 quái "Demon slayer" trên tay phe ta đưa vào mộ, triệu hồi đặc biệt lá bài này.
+Hồi Sinh Quá Tải
+Kĩ năng chủ động mộ: 1 lượt 1 lần, triệu hồi đặc biệt bản thân lên sân đấu trong tư thế phòng thủ (Không thể thay đổi tư thế trong lượt này) và nhận Quá Tải.
+Sinh Mệnh Cộng Hưởng
+Khi lá bài này trên sân, mỗi khi đối phương triệu hồi quái thú, phe ta nhận 800 LP.
+Giyu Tomioka
+Giyu Tomioka
+Thủy Trụ Chi Viện
+Bạn có thể Triệu hồi Đặc biệt lá bài này (từ trên tay) nếu bạn điều khiển một quái thú "Demon slayer" khác.
+Thủy Hô Hấp Thập Nhất Thức: Lặng
+1 lượt 1 lần, khi lá bài này trên sân trong thế công, quái "Demon slayer" trên sân phe ta bị ảnh hưởng bởi hiệu quả quái thú đối thủ sẽ kích hoạt: chuyển lá bài này sang thế phòng thủ, vô hiệu hóa hiệu quả của quái thú đối phương vừa kích hoạt; trong lượt này tất cả quái "Demon slayer" trên sân phe ta nhận Khiên Chắn Phép/Bẫy.
+Phòng Tuyến Bất Động
+Khi lá bài này ở thế phòng thủ, nhận Khiêu Khích.
+Tengen Uzui
+Tengen Uzui
+Âm Trụ Giá Đáo
+Nếu trên sân phe ta có quái "Demon slayer", có thể triệu hồi thường lá bài này không cần hiến tế.
+Âm Hô Hấp: Minh Huyền Tấu
+Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 lá bài trên tay đưa vào mộ, sau đó chọn phá hủy bài phép trên sân đối thủ (tương ứng với số lá bài phe ta đã đưa vào mộ).
+Đoạn Tuyệt Ma Thuật
+1 lượt 1 lần, khi lá bài này trên sân, đối phương kích hoạt bài phép/bẫy sẽ kích hoạt: đưa bản thân vào mộ, vô hiệu và phá hủy lá bài đối phương vừa kích hoạt.
+Kyojuro Rengoku
+Kyojuro Rengoku
+Viêm Trụ Hào Quang
+Lá bài này không thể triệu hồi đặc biệt. Khi lá bài này trên sân, tất cả quái "Demon slayer" tăng 500 ATK; mỗi khi đối phương triệu hồi quái thú sẽ chịu 300 thiệt hại LP (x2 nếu là quái hệ Bóng Tối hoặc tộc Ác Quỷ).
+Ngọn Lửa Bất Diệt
+Kĩ năng chủ động mộ: 1 lượt 1 lần, chọn 1 quái "Demon slayer" trong mộ phe ta, triệu hồi đặc biệt lên sân.
+Muichiro Tokito
+Muichiro Tokito
+Hà Trụ Hiện Thân
+Nếu trên sân phe ta có quái "Demon slayer" cấp 7 trở lên, có thể triệu hồi đặc biệt lá bài này từ tay.
+Hà Hô Hấp: Thất Thức Lung
+1 lượt 1 lần, khi lá bài này trên sân và quái đối phương tấn công sẽ kích hoạt: đưa lá bài này vào mộ, vô hiệu đòn tấn công đó; nếu quái đối phương có ATK lớn hơn Muichiro Tokito, quái thú đó bị đẩy về lại tay (xuyên qua Tường Chắn Quái).
+Mitsuri Kanroji
+Mitsuri Kanroji
+Luyến Trụ Chi Viện
+Khi trên tay hoặc trên sân phe ta có quái thú "Demon slayer", có thể triệu hồi đặc biệt lá bài này từ tay lên sân.
+Hơi Thở Của Tình Yêu
+Khi lá bài này được triệu hồi lên sân, phe ta nhận 1000 LP.
+Luyến Hô Hấp: Miêu Luyến Shigure
+Kĩ năng chủ động: Nếu LP phe ta cao hơn đối phương, 1 lượt 1 lần chọn 1 quái thú "Demon slayer" trong Mộ hoặc trên tay phe ta, triệu hồi đặc biệt lên sân trong thế thủ (không thể thay đổi tư thế trong lượt này).
+Iguro Obanai
+Iguro Obanai
+Xà Trụ Đột Kích
+Khi phe ta triệu hồi đặc biệt quái thú "Demon slayer", triệu hồi đặc biệt lá bài này từ tay.
+Xà Hô Hấp: Uỷ Khúc Thanh Xà
+Kĩ năng chủ động: 1 lượt 1 lần, chỉ lượt này, giảm 1 nửa ATK nhận Tấn Công Trực Tiếp.
+Xà Độc Kết Liễu
+Kĩ năng chủ động: 1 lượt 1 lần, khi lá bài này gây sát thương chiến đấu cho đối thủ: Có thể chọn mục tiêu 1 quái thú ngửa mặt đối thủ điều khiển để phá hủy (xuyên qua Tường Chắn Quái), đối phương chịu 500 thiệt hại.
+Sanemi Shinazugawa
+Sanemi Shinazugawa
+Phong Trụ Cuồng Bạo
+Kĩ năng chủ động tay: Bỏ 1000 LP, triệu hồi đặc biệt lá bài này lên sân, phe ta rút 1 lá.
+Gyomei Himejima
+Gyomei Himejima
+3 quái thú có từ khóa "Demon slayer"
+Nham Hô Hấp: Nham Trụ Phán Quyết
+Kĩ năng chủ động: 1 lượt 1 lần, bỏ 1 lá bài trên tay; chọn mục tiêu 1 lá bài trên sân đối thủ và gửi xuống Mộ (không tính là tiêu diệt).
+Nham Trụ Bảo Hộ
+Khi lá bài này trên sân, tất cả quái thú có từ khóa "Demon slayer" trên sân phe ta nhận Khiên Chắn Quái.
+Bình Minh Của Sát Quỷ Đoàn
+Bình Minh Của Sát Quỷ Đoàn
+Ánh Dương Sát Quỷ
+Kích hoạt lá bài này khi trên sân phe ta có ít nhất 2 quái thú "Demon slayer" khác nhau hoặc dưới Mộ phe ta có 3 quái thú "Demon slayer" khác nhau trở lên: đối thủ không thể kích hoạt hiệu ứng bài từ dưới Mộ, và tất cả quái thú "Demon slayer" phe ta điều khiển tăng 1000 ATK cho đến hết lượt này. Đối thủ không thể kích hoạt lá bài hay hiệu ứng nào để phản hồi lại việc kích hoạt lá bài này. Chỉ có thể kích hoạt 1 lá mỗi lượt.
+Hành Quân Bình Minh
+Kĩ năng chủ động mộ: 1 lượt 1 lần, chọn tối đa 3 quái thú "Demon slayer" trong Mộ hoặc Mộ loại bỏ đưa về lại Bộ bài, sau đó rút 1 lá.
+Mai harpie lady
+Mai harpie lady
+Vũ Điệu Phong Điểu
+Tăng ATK bằng số quái có từ khóa "Harpie" trên sân và trong mộ x500.
+Nữ Hoàng Harpie Giáng Lâm
+Không thể triệu hồi thường, chỉ có thể triệu hồi đặc biệt bằng cách loại bỏ 5 quái có từ khóa "Harpie" trong mộ phe ta.
+Cơn Lốc Triệu Tập
+Kĩ năng chủ động: 1 lượt 1 lần, lấy 1 lá bài phép có từ khóa "Harpie" từ bộ bài lên tay.
+Bầy Chim Săn Mồi
+Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 quái có từ khóa "Harpie" từ bộ bài triệu hồi đặc biệt lên sân.
+Cuồng Phong Quét Sạch
+Khi lên sân, đưa tất cả bài phép/bẫy trên sân đối thủ vào mộ.
+Đôi Cánh Thế Thân
+1 lượt tối đa 3 lần, khi quái có từ khóa "Harpie" trên sân phe ta bị phá hủy sẽ kích hoạt, đưa ngẫu nhiên 1 quái "Harpie" từ bộ bài vào mộ, bỏ qua lần phá hủy này.
+Phượng Hoàng Tái Tập Hợp
+Khi lá bài này bị phá hủy, triệu hồi tối đa 5 quái có từ khóa "Harpie" lên sân phe ta trong thế phòng thủ.
+Akaza
+Akaza
+2 quái thú 4 sao có từ khóa "Demon slayer".
+Douma
+Douma
+2 quái thú 6 sao có từ khóa "Demon slayer".
+Token Douma
+Token Douma
+[Quỷ / Token] Lá bài này được triệu hồi đặc biệt bởi hiệu ứng của <Douma>.
+La Sát Chiến Ý
+Khi chiến đấu, bỏ 1 "chỉ thị xyz", bản thân tăng ATK bằng 1 nửa ATK của quái chiến đấu cùng.
+Bất Tử Tái Sinh
+Kĩ năng chủ động mộ: chỉ có thể kích hoạt 1 lần, triệu hồi đặc biệt lên sân đấu và nhận Tường Chắn Chiến Đấu.
+Hàn Băng Bạch Liên
+Kĩ năng chủ động: 1 lượt 1 lần, bỏ 2 "chỉ thị xyz", vô hiệu hóa tất cả hiệu quả quái thú trên sân đối phương trong 1 lượt (xuyên qua Tường Chắn Quái và Khiên Quái Vật).
+Vụ Băng Khép Kín
+Khi lá bài này bị phá hủy, đối phương không thể dùng bài trên tay cho đến hết lượt này.
+Hàn Liên Phân Thân
+Kĩ năng chủ động mộ: loại bỏ bản thân, triệu hồi tối đa 2 token lá bài này lên sân trong thế thủ (ATK/DEF: 1500/1500).
+Kokushibo
+Kokushibo
+2 quái thú 7 sao có từ khóa "Demon slayer".
+Muzan
+Muzan
+1 quái thú Tuner + 1 quái thú có từ khóa "Demon slayer".
+Nguyệt Hô - Bộc Phát
+Kĩ năng chủ động: Một lần mỗi lượt: Bỏ 1 chỉ thị xyz, Bạn có thể chọn mục tiêu tối đa 2 lá bài trên sân của đối thủ; tiêu diệt chúng, sau đó gây 500 sát thương cho đối thủ với mỗi lá bài bị tiêu diệt. Nếu bạn kích hoạt hiệu ứng này, lá bài này không thể tấn công trực tiếp trong lượt này (xuyên qua Tường Chắn Quái).
+Song Nguyệt Liên Trảm
+Có thể tấn công 2 lần.
+Nguyệt Nha Thủ Hộ
+Khi lá bài này còn chỉ thị xyz, nhận Tường Chắn Chiến Đấu.
+Huyết Quỷ Truyền Đạo
+Kĩ năng chủ động bộ bài thêm: 1 lượt 1 lần, chọn 1 quái có từ khóa "Demon slayer" trên sân phe ta, quái đó nhận Nhịp Điệu Synchro.
+Hấp Thụ Huyết Nhục
+Kĩ năng chủ động: Chọn hy sinh 1 quái có từ khóa "Demon slayer" trên sân phe ta, tăng ATK bản thân bằng ATK quái vừa hy sinh cho đến hết lượt tiếp theo của đối thủ.
+Huyết Vực Đoạt Thân
+1 lần 1 lượt, đối phương triệu hồi quái sẽ kích hoạt, phá hủy và đưa quái đó vào mộ phe ta, sau đó lá bài này nhận Khiên Chiến Đấu, Khiên Quái, Khiên Phép Thuật, Khiên Bẫy trong lượt này.
+Bất Tử Huyết Nguyên
+Kĩ năng chủ động: 1 lượt 1 lần, bỏ 1000 LP, nhận Liên Trảm.
+Shin - siêu nhân
+Shin - siêu nhân
+Chiến Khí Ánh Dương
+Khi trên sân có quái có từ khóa "Shin" khác, lá bài này không thể tấn công.
+Sức Mạnh Đồng Hành
+Tăng ATK bằng số quái khác có từ khóa "Shin" trên sân phe ta x 1000.
+Bảo Hộ Bất Ngờ
+1 lượt 1 lần, khi lá bài này nằm trên tay và quái đối phương tấn công trực tiếp phe ta sẽ kích hoạt, phá hủy quái đối phương (xuyên qua Tường Chắn Quái), triệu hồi đặc biệt lá bài này lên sân đối phương.
+Tiếp Tế Quân Lương
+Kĩ năng chủ động: 1 lượt 1 lần, bỏ 1 lá bài quái thú trên tay phe ta vào mộ, phe ta rút 1 lá.
+Shin - khủng long
+Shin - khủng long
+Gầm Thét Đoạt Thân
+1 lượt 1 lần, khi lá bài này nằm trên tay và đối phương triệu hồi quái từ bộ bài thêm sẽ kích hoạt: phá hủy quái đó (xuyên qua Tường Chắn Quái), triệu hồi đặc biệt lá bài này lên sân đối phương.
+Thực Thể Hấp Thụ
+Kĩ năng chủ động: 1 lượt 1 lần, loại bỏ 1 quái trong bộ bài thêm phe ta, phe ta nhận LP bằng ATK quái vừa bị loại bỏ.
+Bản Năng Sinh Tồn
+Khi lên sân, đưa 2 quái thú có tấn công cao nhất trong mộ phe ta về lại bộ bài, phe ta nhận LP bằng 1 nửa tổng ATK các quái thú vừa được trả về.
+Chopper cắn thuốc lắc
+Chopper cắn thuốc lắc
+[Thú / Dung Hợp]
+Tony Tony Chopper
+Tony Tony Chopper
+Chi Viện Băng Mũ Rơm
+Kĩ năng chủ động 1: 1 lượt 1 lần (kĩ năng này và kĩ năng chủ động 2 chỉ có thể kích hoạt 1 loại trong 1 lượt): Chọn 1 quái có từ khóa "one piece" trong mộ triệu hồi đặc biệt lên sân.
+Rumble Ball Cuồng Nộ
+Kĩ năng chủ động 2: 1 lượt 1 lần (kĩ năng này và kĩ năng chủ động 1 chỉ có thể kích hoạt 1 loại trong 1 lượt): Hy sinh bản thân, triệu hồi đặc biệt <Chopper cắn thuốc lắc> từ bộ bài thêm lên sân.
+Y Thuật Băng Mũ Rơm
+Khi lên sân, phe ta tăng LP bằng số quái "one piece" trong mộ x 300.
+Monkey D. Luffy gear 2
+Monkey D. Luffy gear 2
+[Chiến Binh / Dung Hợp / Hiệu Ứng]
+Gia Tốc Hô Hấp
+Khi lên sân, phe ta rút 1 lá.
+Monkey D. Luffy gear 3
+Monkey D. Luffy gear 3
+[Chiến Binh / Dung Hợp / Hiệu Ứng]
+Nắm Đấm Khổng Lồ
+Kĩ năng chủ động: 1 lượt 1 lần, khi phe ta chưa có quái nào tấn công mới có thể dùng, nhận x2 ATK. Sau đó trong lượt này chỉ có quái này có thể tấn công.
+Monkey D. Luffy gear 4
+Monkey D. Luffy gear 4
+[Chiến Binh / Dung Hợp / Hiệu Ứng]
+Haki Bọc Thép
+Nếu trên sân đối phương có quái có ATK lớn hơn bản thân, tăng ATK sao cho bằng ATK quái có sức tấn công cao nhất trên sân đối phương.
+Phản Kích Đàn Hồi
+Khi bị phá hủy bởi hiệu ứng của đối thủ, đẩy quái thú có tấn công cao nhất trên sân đối phương về lại bộ bài (xuyên qua Tường Chắn Quái).
+Monkey D. Luffy gear 5
+Monkey D. Luffy gear 5
+[Chiến Binh / Dung Hợp / Hiệu Ứng]
+Monkey D. Luffy
+Monkey D. Luffy
+Thăng Cấp Chiến Đấu
+Kĩ năng chủ động: 1 lượt 1 lần, hy sinh bản thân, chọn 1 <Monkey D. Luffy gear 2>/<Monkey D. Luffy gear 3>/<Monkey D. Luffy gear 4>/<Monkey D. Luffy gear 5> từ bộ bài thêm phe ta, triệu hồi đặc biệt lên sân.
+Trả thưởng truy nã
+Trả thưởng truy nã
+Lệnh Truy Nã Hải Tặc
+1 lượt có thể kích hoạt tối đa 3 lá, chọn loại bỏ 1 quái có từ khóa "one piece" trên sân hoặc tay phe ta, nếu quái thú từ 10 sao trở lên rút 3 lá; nếu quái thú từ 7 sao trở lên rút 2 lá; nếu quái thú dưới 7 sao rút 1 lá.
+Sabo
+Sabo
+Vô Hiệu Giao Chiến
+Quái chiến đấu với quái này sẽ bị mất hiệu quả quái trong lượt giao chiến đó (kết thúc lượt sẽ hồi lại hiệu quả).
+Portgas D. Ace
+Portgas D. Ace
+Hỏa Quyền Đột Kích
+Kĩ năng chủ động tay: Triệu hồi đặc biệt lên sân, đối phương chịu 300 thiệt hại cho mỗi lá bài trên sân đối phương.
+Hỏa Đế Phá Hủy
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy; nếu quái mục tiêu đó có Tường Chắn Quái hoặc Khiên Quái, đối phương chịu thiệt hại bằng 1 nửa ATK ban đầu của quái mục tiêu đó.
+Kế Thừa Hỏa Chí
+Kĩ năng chủ động mộ: Loại bỏ bản thân, triệu hồi đặc biệt <Sabo> từ bộ bài lên sân.
+Donut
+Donut
+Lấy Thân Đỡ Đòn
+Khi trên sân phe ta có <Monkey D. Luffy>/<Monkey D. Luffy gear 2>/<Monkey D. Luffy gear 3>/<Monkey D. Luffy gear 4> bị tấn công sẽ kích hoạt: đưa 1 lá <Portgas D. Ace> từ bộ bài hoặc bài trên tay vào mộ, vô hiệu hóa đòn tấn công.
+Ý Chí Không Tắt
+Kĩ năng chủ động mộ: Loại bỏ bản thân, triệu hồi đặc biệt 1 <Monkey D. Luffy> từ bộ bài lên sân trong thế thủ (không thể thay đổi tư thế trong lượt này).
+Kaido
+Kaido
+Bất Bại Tứ Hoàng
+Không thể triệu hồi thường, cần hiến tế 3 quái có từ khóa "one piece" trên sân để triệu hồi đặc biệt.
+Khát Vọng Bại Trận III
+Nếu phe ta chịu thiệt hại chiến đấu quá 3000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Quái và Tường Chắn Quái).
+Lôi Minh Bát Quái
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Quái và Tường Chắn Quái).
+Thức Tỉnh Bán Long
+Kĩ năng chủ động: Hy sinh lá bài này và 1 quái "one piece" trên tay, triệu hồi đặc biệt <Kaido bán long> từ bộ bài phụ lên sân.
+Kaido bán long
+Kaido bán long
+[Thú Chiến Binh / Dung Hợp / Hiệu Ứng]
+Khát Vọng Bại Trận II
+Nếu phe ta chịu thiệt hại chiến đấu quá 2000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Quái và Tường Chắn Quái).
+Hàng Ma Tam Thế
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Quái và Tường Chắn Quái).
+Hóa Thân Thanh Long
+Kĩ năng chủ động: Hy sinh lá bài này và 1 quái "one piece" trên tay, triệu hồi đặc biệt <Kaido hóa long> từ bộ bài phụ lên sân.
+Kaido hóa long
+Kaido hóa long
+[Rồng / Dung Hợp / Hiệu Ứng]
+Khát Vọng Bại Trận I
+Nếu phe ta chịu thiệt hại chiến đấu quá 1000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Quái và Tường Chắn Quái).
+Hỏa Long Đại Cự
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Quái và Tường Chắn Quái), bản thân tăng 1000 ATK.
+Nhiệt Tức Quét Sạch
+Khi lên sân, đưa tất cả bài phép/bẫy trên sân đối phương vào mộ.
+Đình chiến và rượu
+Đình chiến và rượu
+Đình Chiến Hải Tặc
+1 lượt chỉ có thể dùng 1 lá: Có thể kích hoạt khi trên sân phe ta có từ khóa "one piece". Tương tự Đình Chiến Tạm Thời — mỗi bên rút 1 lá và không nhận sát thương cho đến hết lượt kế tiếp của đối thủ; thêm vào đó 2 bên nhận 1000 LP, sau đó phe ta chỉ có thể triệu hồi quái có từ khóa "one piece" trong lượt này.
+Chén Rượu Kết Giao
+Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ lá bài này, 2 bên rút 1 lá và đưa lá bài vừa rút được cho đối thủ.
+Shank
+Shank
+[Chiến Binh / Link 5 / Hiệu Ứng / GR]\nNguyên liệu: 2 quái có từ khóa "one piece" trở lên.
+Chấm Dứt Chiến Tranh
+1 lần duy nhất trong trận, khi lá bài này được triệu hồi lên sân: Hai bên đều nhận được Tường Chắn Sinh Mệnh cho đến khi kết thúc lượt kế của mỗi bên.
+Bá Vương Khí Thức Tỉnh
+Kĩ năng chủ động: 1 lượt 1 lần, chọn vô hiệu hiệu ứng của 1 quái trên sân đối phương (xuyên qua Khiên Quái và Tường Chắn Quái).
+Uy Áp Tứ Hoàng
+Khi lá bài này trên sân, tất cả quái thú trên sân đối phương có ATK thấp hơn 4000 sẽ bị mất hiệu quả và không thể tấn công (xuyên qua Khiên Quái và Tường Chắn Quái).
+Thần Tị Nhất Kích
+Khi lá bài này bị phá hủy, phá hủy quái có tấn công cao nhất trên sân đối phương (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Quái và Tường Chắn Quái).
+Quán rượu của Makino
+Quán rượu của Makino
+Quán Rượu Đông Khách
+Kĩ năng chủ động: 1 lượt 1 lần, lấy 1 lá quái từ khóa "one piece" từ 4 sao trở xuống từ bộ bài lên tay.
+Chén Rượu Dẫn Đường
+Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ lá bài này, lấy 1 lá bài phép có từ khóa "one piece" từ bộ bài lên tay.
+Tu bi con tờ neo
+Tu bi con tờ neo
+Hành Trình Bất Tận
+Lấy 1 bài ngẫu nhiên có từ khóa "one piece" không cùng tên từ bộ bài lên tay.
+Kế Tiếp Chương Mới
+Kĩ năng chủ động mộ: Loại bỏ bản thân và chọn đưa 1 lá bài trên tay vào mộ, lấy 1 lá <Tu bi con tờ neo> từ bộ bài lên tay.
+Giấy Vivre dẫn lối
+Giấy Vivre dẫn lối
+Sợi Giấy Sinh Mệnh
+Kĩ năng chủ động: 1 lượt 1 lần, lấy 1 lá bài quái thú có từ khóa "one piece" từ mộ hoặc bộ bài lên tay.
+Vivre Dẫn Lối
+Kĩ năng chủ động: 1 lượt 1 lần, khi trên sân phe ta không có quái: chọn triệu hồi đặc biệt 1 quái từ khóa "one piece" từ trên tay, sau đó đưa lá bài này vào mộ.
+Vinsmoke Sanji
+Vinsmoke Sanji
+Diable Jambe Chặn Đứng
+Khi lá bài này nằm trên tay, đối phương triệu hồi quái từ 4 sao trở xuống sẽ kích hoạt: phá hủy quái đối phương (xuyên qua Tường Chắn Quái) và triệu hồi đặc biệt lá bài này lên sân đấu.
+Hắc Cước Xuất Kích
+Kĩ năng tay chủ động: 1 lượt 1 lần, nếu trên sân phe ta không có quái hoặc chỉ có quái có từ khóa "one piece": triệu hồi đặc biệt lá bài này lên sân.
+Thực Đơn Hậu Phương
+Kĩ năng chủ động: 1 lượt 1 lần, lấy 1 lá bài phép có từ khóa "one piece" từ bộ bài lên tay.
+Roronoa Zoro
+Roronoa Zoro
+Tam Kiếm Xuất Trận
+Kĩ năng chủ động tay: 1 lượt 1 lần, khi trên sân hoặc trong mộ phe ta có quái từ khóa "one piece" từ 4 sao trở xuống: triệu hồi đặc biệt lá bài này lên sân.
+Nhất Kiếm Dẫn Đường
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái từ khóa "one piece" từ 4 sao trở xuống trên tay phe ta để triệu hồi đặc biệt lên sân.
+A Tu La - Cửu Kiếm
+Kĩ năng chủ động: 1 lượt 1 lần, nhận gấp đôi ATK, Xuyên Phòng Thủ và Quy Trần I.
+Biến Hình SSJ 1
+Kĩ năng chủ động: Hy sinh bản thân và 1 quái thú có từ khóa "7 viên ngọc rồng" trên tay, triệu hồi đặc biệt 1 <Goku - SSJ 1> từ bộ bài thêm lên sân.
+Biến Hình SSJ 2
+Kĩ năng chủ động: Hy sinh bản thân và 1 quái thú có từ khóa "7 viên ngọc rồng" trên tay, triệu hồi đặc biệt 1 <Goku - SSJ 2> từ bộ bài thêm lên sân.
+Biến Hình SSJ 3
+Kĩ năng chủ động: Hy sinh bản thân và 1 quái thú có từ khóa "7 viên ngọc rồng" trên tay, triệu hồi đặc biệt 1 <Goku - SSJ 3> từ bộ bài thêm lên sân.
+Biến Hình SSJ Blue
+Kĩ năng chủ động: Hy sinh bản thân và 1 quái thú có từ khóa "7 viên ngọc rồng" trên tay, triệu hồi đặc biệt 1 <Goku - SSJ Blue> từ bộ bài thêm lên sân.
+Bùng Nổ Lam Khí
+Kĩ năng chủ động: 1 lượt 1 lần, nhận x2 ATK trong lượt này và nhận hiệu ứng Quy Trần I.
+Nami
+Nami
+Hoa Tiêu Đồng Hành
+1 lượt tối đa 2 lần, khi lá bài này trên tay và phe ta triệu hồi quái thú có từ khóa "one piece", sẽ triệu hồi đặc biệt lá bài này lên sân.
+Điều Hướng Hải Trình
+Kĩ năng chủ động: 1 lượt tối đa 2 lần, chọn 1 quái thú có từ khóa "one piece" từ 4 sao trở xuống trên tay phe ta để triệu hồi đặc biệt lên sân.
+Bản Đồ Kho Báu
+Kĩ năng chủ động mộ: 1 lượt 1 lần, bỏ 1 lá bài phép có từ khóa "one piece" trên tay phe ta vào mộ, triệu hồi đặc biệt lá bài này lên sân và rút 1 lá.
+Trafalgar Law
+Trafalgar Law
+Phẫu Thuật Không Gian
+Kĩ năng chủ động tay: 1 lượt 1 lần, nếu trong mộ phe ta có quái có từ khóa "one piece", triệu hồi đặc biệt lá bài này.
+Triệu Hồi Phòng Tuyến
+Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 quái có từ khóa "one piece" trong mộ phe ta, triệu hồi đặc biệt lên sân trong thế thủ (quái được triệu hồi bị vô hiệu hóa hiệu ứng và không thể thay đổi tư thế trong lượt này).
+Hào Quang Bác Sĩ Tử Thần
+Khi lá bài này trên sân, quái có từ khóa "one piece" trên sân phe ta nhận hiệu ứng Tín Ngưỡng.
+Tráo Đổi Tọa Độ
+1 lượt 1 lần, khi quái đối phương tấn công và trên sân đối phương có từ 2 quái trở lên sẽ kích hoạt: chuyển hướng đòn tấn công đó qua 1 quái thú ngẫu nhiên khác trên sân đối phương.
+Edward Newgate
+Edward Newgate
+[Chiến Binh / Dung Hợp / Hiệu Ứng / GR]\nNguyên liệu: Quái có từ khóa "one piece" x 5.
+Chấn Động Biển Cả
+Khi lá bài này lên sân, phá hủy tối đa 2 quái có ATK thấp nhất trên sân đối phương (xuyên qua Khiên Quái và Tường Chắn Quái), sau đó 2 ô trên sân đối phương không thể triệu hồi quái trong 2 lượt của đối phương.
+Địa Chấn Toàn Cầu
+Kĩ năng chủ động: 1 lượt 1 lần, tất cả quái trên sân 2 bên ngoại trừ lá bài này bị giảm 1000 ATK; nếu quái vốn có ATK từ 1000 trở xuống sẽ bị phá hủy (xuyên qua Khiên Quái và Tường Chắn Quái), mỗi quái bị phá hủy khiến đối phương chịu 1000 thiệt hại.
+Ý Chí Râu Trắng
+Khi lá bài này bị phá hủy trong chiến đấu, phe ta nhận hiệu ứng Tường Chắn Sinh Mệnh trong 1 lượt.
+Natsu Dragneel
+Natsu Dragneel
+Hỏa Long Xuất Kích
+Kĩ năng chủ động tay: Nếu bạn điều khiển 1 quái thú có từ khóa "Fairy Tail" khác trên sân, có thể triệu hồi đặc biệt lá bài này lên sân.
+Hỏa Long Hấp Thụ
+Mỗi khi có hiệu ứng gây sát thương (làm giảm thiệt hại LP của phe ta bằng hiệu ứng) hoặc mỗi khi 1 quái thú hệ Hỏa bị phá hủy trên sân: Bạn có thể vô hiệu hóa sát thương đó (nếu có), và lá bài này nhận thêm vĩnh viễn 800 ATK.
+Hỏa Long Diệt Rồng
+Nếu quái chiến đấu với bài này là quái tộc Rồng; bản thân x2 tấn công.
+Lôi Viêm Long Thức Tỉnh
+Khi bị phá hủy bởi chiến đấu hoặc hiệu ứng của đối thủ, sẽ triệu hồi đặc biệt <Natsu - Lôi Viêm Long> từ bộ bài thêm lên sân.
+Natsu - Lôi Viêm Long
+Natsu - Lôi Viêm Long
+[Rồng / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Natsu Dragneel>.
+Lôi Viêm Áp Chế
+Kĩ năng chủ động: Khi lên sân, tất cả quái tộc Rồng bị khóa (không thể kích hoạt hiệu quả và tấn công).
+Gray Fullbuster
+Gray Fullbuster
+Băng Quỷ Xuất Kích
+Kĩ năng chủ động tay: Nếu bạn điều khiển 1 quái thú có từ khóa "Fairy Tail" khác trên sân, có thể triệu hồi đặc biệt lá bài này lên sân.
+Băng Phong Triệu Hồi
+Một lần mỗi lượt, khi đối thủ Triệu hồi Đặc biệt một quái thú: Vô hiệu hóa hiệu ứng của nó, và nó không thể tấn công hoặc dùng làm nguyên liệu Triệu hồi từ Extra Deck cho đến hết lượt sau.
+Băng Quỷ Diệt Ác
+Khi chiến đấu với quái hệ Bóng Tối hoặc tộc Quỷ, lá bài này nhận 1000 ATK trong 1 lượt và nhận Đoạt Ý Chí.
+Băng Thuẫn Tuyệt Đối
+Khi lá bài này bị phá hủy bởi chiến đấu hoặc hiệu quả của đối phương, trong lượt này đối phương không thể tấn công.
+Erza Scarlet - Thiết Luân Giáp
+Erza Scarlet - Thiết Luân Giáp
+[Chiến Binh / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Erza Scarlet>.
+Thiết Luân Phòng Ngự
+Khi tấn công, nhận Khiên Chắn Phá Hủy.
+Erza Scarlet - Kim Cương Giáp
+Erza Scarlet - Kim Cương Giáp
+[Chiến Binh / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Erza Scarlet>.
+Kim Cương Thủ Hộ
+Khi lá bài này trên sân, tất cả quái có từ khóa "Fairy Tail" nhận Nguyên Tố Tương Tác.
+Erza Scarlet - Hồng Liên Giáp
+Erza Scarlet - Hồng Liên Giáp
+[Chiến Binh / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Erza Scarlet>.
+Hồng Liên Cộng Hưởng
+Tăng 500 ATK với mỗi quái thú có từ khóa "Fairy Tail" khác trên sân phe ta.
+Phản Phệ Hồng Liên
+Khi lá bài này bị phá hủy, phe ta chịu thiệt hại bằng ATK của lá bài này.
+Erza Scarlet
+Erza Scarlet
+Kỵ Sĩ Tiến Công
+Kĩ năng chủ động tay: Nếu bạn điều khiển 1 quái thú có từ khóa "Fairy Tail" khác trên sân, có thể triệu hồi đặc biệt lá bài này lên sân.
+Hoán Trang Chiến Giáp
+Kĩ năng chủ động: Hy sinh bản thân, chọn <Erza Scarlet - Thiết Luân Giáp> hoặc <Erza Scarlet - Kim Cương Giáp> hoặc <Erza Scarlet - Hồng Liên Giáp> từ bộ bài thêm triệu hồi đặc biệt lên sân.
+Tuyển Chọn Ma Đạo Sĩ
+Kĩ năng chủ động mộ: 1 lượt 1 lần, chọn 1 quái có từ khóa "Fairy Tail" trên tay đưa về bộ bài, sau đó chọn 1 quái có từ khóa "Fairy Tail" từ bộ bài lấy lên tay.
+Lucy Heartfilia
+Lucy Heartfilia
+Tinh Linh Triệu Hoán
+Kĩ năng chủ động tay: Nếu trên sân phe ta không có quái thú hoặc phe ta chỉ điều khiển toàn quái thú có từ khóa "Fairy Tail" khác trên sân, có thể triệu hồi đặc biệt lá bài này lên sân.
+Khế Ước Ma Đạo
+Kĩ năng chủ động: 1 lượt 1 lần, chọn lấy 1 lá Phép có từ khóa "Fairy Tail" từ Bộ bài lên tay.
+Ánh Sáng Tinh Linh
+Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ bản thân, chọn 1 quái có từ khóa "Fairy Tail" từ Bộ bài lấy lên tay.
+Wendy Marvell
+Wendy Marvell
+Thiên Long Xuất Kích
+Bạn có thể Triệu hồi Đặc biệt lá bài này (từ trên tay) nếu bạn điều khiển một quái thú "Fairy Tail" khác.
+Thiên Long Chữa Trị
+Một lần mỗi lượt: Bạn có thể chọn mục tiêu 1 quái thú "Fairy Tail" ngửa mặt bạn điều khiển; hồi 1000 Điểm Gốc (LP), nó nhận thêm 600 ATK/DEF và quái đó nhận Nguyên Tố Tương Tác cho đến hết lượt sau.
+Hậu Duệ Thiên Long
+Nếu lá bài này được dùng làm nguyên liệu Triệu hồi Synchro cho một quái thú "Fairy Tail" hoặc tộc Rồng, quái thú Synchro đó nhận Nguyên Tố Tương Tác.
+Sage Dragon - Irene Belserion
+Sage Dragon - Irene Belserion
+[Rồng / Đồng Bộ / Hiệu Ứng / UR]\nNguyên liệu: 1 quái Điều Chỉnh có từ khóa "Fairy Tail" + 1 quái có từ khóa "Fairy Tail" trở lên.\nTriệu hồi đồng bộ hoặc triệu hồi vô điều kiện bởi hiệu ứng của <Irene Belserion>. Miễn nhiễm hiệu ứng quái, phép và bẫy đối phương.
+Hiền Long Giáng Thế
+Khi lên sân, phá hủy ngẫu nhiên 1 lá bài trên sân đối phương (xuyên qua Tường Chắn Quái).
+Irene Belserion
+Irene Belserion
+[Phù Thủy / Đồng Bộ / Hiệu Ứng / GR]\nNguyên liệu: 1 quái Điều Chỉnh có từ khóa "Fairy Tail" + 1 quái có từ khóa "Fairy Tail" trở lên.
+Lòng Son Ma Đạo
+Kỹ năng bộ bài thêm chủ động: Mỗi lượt chỉ 1 lần. Chọn 1 quái có số sao có từ khóa "Fairy Tail" trên sân phe ta; quái đã chọn nhận được Nhịp Điệu Synchro.
+Bái Kiến Đế Quốc
+Kĩ năng chủ động: Một lần mỗi trận đấu: Bạn có thể trả 1500 Điểm Gốc (LP); xào tất cả các lá bài trong tay của cả hai người chơi vào Bộ bài, sau đó mỗi người chơi rút số lá bài bằng số lá bài họ từng có trên tay.
+Ấn Phép Vô Hiệu
+1 lượt 1 lần, khi đối phương kích hoạt bài Phép, vô hiệu và đưa lá bài Phép đó vào mộ phe ta.
+Ấn Bẫy Hỗn Loạn
+1 lượt tối đa 3 lần, khi đối phương kích hoạt bài Bẫy, vô hiệu hóa và đưa lá bài Bẫy đó vào mộ phe ta, phe ta và đối phương rút 1 lá, nếu lá bài vừa rút được là bài Bẫy: đưa lá bài đó vào mộ.
+Hiền Long Thức Tỉnh
+Khi lá bài này bị phá hủy bởi chiến đấu hoặc hiệu quả của đối phương, triệu hồi vô điều kiện <Sage Dragon - Irene Belserion> từ bộ bài thêm lên sân.
+Wendy Marvell - Long Lực Thức Tỉnh
+Wendy Marvell - Long Lực Thức Tỉnh
+[Rồng / Dung Hợp / Hiệu Ứng / UR]\nNguyên liệu: <Wendy Marvell> + 1 quái tộc Rồng.\nTriệu hồi dung hợp từ Bộ bài thêm bằng kĩ năng chủ động của bản thân.
+Long Lực Thức Tỉnh
+Kĩ năng chủ động bộ bài thêm: Chọn hy sinh 1 <Wendy Marvell> và 1 quái tộc Rồng trong Bộ bài phe ta đưa vào Mộ, triệu hồi dung hợp lá bài này.
+Thiên Long Bão Tố
+Khi lá bài này được Triệu hồi Đặc biệt: Ngẫu nhiên trả tối đa 2 lá bài Phép/Bẫy trên sân đối thủ về tay chủ sở hữu.
+Juvia Lockser
+Juvia Lockser
+Thủy Lưu Xuất Kích
+Bạn có thể Triệu hồi Đặc biệt lá bài này (từ trên tay) nếu bạn điều khiển một quái thú "Fairy Tail" khác trên sân; nếu trên sân phe ta có <Gray Fullbuster>, rút 1 lá.
+Hợp Lực Băng Thủy
+Nếu bạn điều khiển <Gray Fullbuster> trên sân, tất cả quái thú "Fairy Tail" bạn điều khiển nhận thêm 500 ATK và Khiên Chắn Hiệu Quả.
+Màn Sương Che Chở
+Nếu trên sân phe ta có quái thú có từ khóa "Fairy Tail" khác, đối phương không thể chọn lá bài này làm mục tiêu tấn công.
+Hội Quán Fairy Tail - Ngôi Nhà Chung
+Hội Quán Fairy Tail - Ngôi Nhà Chung
+Gia Đình Yêu Tinh
+Kĩ năng chủ động: 1 lượt 1 lần, chọn lấy 1 quái thú có từ khóa "Fairy Tail" từ Bộ bài lên tay.
+Khí Thế Hội Quán
+Tất cả quái thú có từ khóa "Fairy Tail" trên sân phe ta nhận thêm 400 ATK/DEF.
+Tụ Họp Cuối Ngày
+Khi kết thúc lượt của phe ta, nếu trên sân phe ta có từ 3 quái thú có từ khóa "Fairy Tail" trở lên, rút 1 lá.
+Fairy Sphere
+Fairy Sphere
+Vòng Cầu Tuyệt Đối
+Khi được úp trên sân và trên sân phe ta có từ 2 quái thú có từ khóa "Fairy Tail" trở lên: Khi đối phương kích hoạt bài Phép/Bẫy, hiệu ứng quái thú hoặc tuyên bố tấn công, vô hiệu hóa kích hoạt/đòn tấn công đó, và tất cả quái thú có từ khóa "Fairy Tail" trên sân phe ta nhận Khiên Chắn Hiệu Quả trong 1 lượt.
+Phép Bảo Hộ Tuyệt Đối
+Khi ở trên tay và đối phương tấn công trực tiếp Điểm Gốc phe ta: Đưa 2 quái thú có từ khóa "Fairy Tail" ngẫu nhiên từ Bộ bài phe ta vào Mộ (và đưa lá bài này vào Mộ); cho đến hết lượt này, phe ta không chịu bất kỳ sát thương nào.
+Cung Sử Tử - Leo
+Cung Sử Tử - Leo
+Hào Quang Sư Tử
+Khi lá bài này trên sân, quái thú tộc Thiên Sứ có từ khóa "Fairy Tail" trên sân phe ta nhận Nguyên Tố Tương Tác.
+Chiến Khí Hoàng Đạo
+Khi lá bài này trên sân, quái thú tộc Thiên Sứ có từ khóa "Fairy Tail" trên sân phe ta nhận 500 ATK cho mỗi quái thú tộc Thiên Sứ có từ khóa "Fairy Tail" khác trên sân phe ta.
+Cung Bảo Bình - Aquarius
+Cung Bảo Bình - Aquarius
+Thủy Triều Tinh Linh
+Khi lá bài này trên sân, quái thú tộc Thiên Sứ có từ khóa "Fairy Tail" trên sân phe ta nhận 400 ATK.
+Dòng Chảy Chữa Lành
+Khi lá bài này trên sân, mỗi khi quái thú có từ khóa "Fairy Tail" phe ta chiến đấu, phe ta nhận 800 Điểm Gốc (LP).
+Thế Giới Tinh Linh
+Thế Giới Tinh Linh
+Hoán Đổi Tinh Linh
+Kĩ năng chủ động: 1 lượt 1 lần, chọn mục tiêu 1 quái thú "Fairy Tail" trên sân phe ta trả về tay, chọn và Triệu hồi Đặc biệt 1 quái thú "Fairy Tail" khác tên từ trên tay hoặc Mộ phe ta, sau đó ngẫu nhiên tiêu diệt 1 lá bài Phép/Bẫy trên sân đối phương.
+Triệu Hồi Tinh Giới
+Kĩ năng chủ động mộ: Loại bỏ lá bài này, chọn thêm 1 lá bài Phép có từ khóa "Fairy Tail" từ Bộ bài lên tay.
+Cổng Cung Hoàng Đạo
+Cổng Cung Hoàng Đạo
+Triệu Hoán Tinh Linh
+Chọn Triệu hồi Đặc biệt 1 quái thú tộc Thiên Sứ có từ khóa "Fairy Tail" từ Bộ bài, Mộ hoặc trên tay phe ta lên sân.
+Khế Ước Hoàng Đạo
+Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ bản thân và hy sinh 1 quái thú tộc Thiên Sứ có từ khóa "Fairy Tail" trên sân phe ta, chọn Triệu hồi Đặc biệt 1 quái thú có từ khóa "Fairy Tail" không thuộc tộc Thiên Sứ 7 sao trở lên từ Bộ bài phe ta lên sân.
+Ấn Ký Hội Fairy Tail
+Ấn Ký Hội Fairy Tail
+Chiêu Mộ Đồng Đội
+Kĩ năng chủ động: 1 lượt 1 lần, chọn mục tiêu 1 quái thú "Fairy Tail" trong Mộ phe ta; Triệu hồi Đặc biệt nó ở thế Thủ.
+Hội Tụ Sức Mạnh
+Kĩ năng chủ động: 1 lượt 1 lần, chọn mục tiêu 1 quái thú "Fairy Tail" phe ta điều khiển; cho đến hết lượt này, ATK của nó tăng thêm bằng tổng ATK gốc của 1 quái thú "Fairy Tail" khác trên sân phe ta (quái thú khác đó không thể tấn công trong lượt này).
+Ý Chí Bất Diệt
+Nếu lá bài này bị tiêu diệt bởi hiệu ứng bài của đối thủ: Rút 1 lá bài.
+Niềm Tự Hào Hội Quán
+Tất cả quái thú "Fairy Tail" trên sân phe ta nhận thêm 100 ATK/DEF cho mỗi quái thú "Fairy Tail" trên sân phe ta và trong Mộ phe ta.
+Minerva Orland
+Minerva Orland
+Ma Đạo Hiện Thân
+Kĩ năng chủ động tay: 1 lượt 1 lần, khi sân phe ta có từ 2 quái thú "Fairy Tail" trở lên: Triệu hồi Đặc biệt lá bài này lên sân.
+Chuyển Hoán Yakuma
+Kĩ năng chủ động: Chọn hy sinh 1 lá bài trên tay, đưa 1 lá <Thập bát chiến thần - Yakuma> từ Bộ bài hoặc Mộ bài lên tay, sau đó rút 1 lá bài.
+Tuyệt Đối Ngự Giáp
+Không thể bị chọn làm mục tiêu bởi quái thú có sức tấn công trên 5000.
+Chi Viện Bất Ngờ
+Khi lá bài này bị phá hủy trong chiến đấu hoặc hiệu ứng của đối thủ: Triệu hồi Đặc biệt 1 quái thú "Fairy Tail" cấp độ 8 trở xuống từ Bộ bài lên sân trong thế Thủ.
+Thập bát chiến thần - Yakuma
+Thập bát chiến thần - Yakuma
+Thập Bát Chiến Thần - Yakuma
+Chỉ có thể kích hoạt khi <Minerva Orland> trên sân phe ta chưa hành động. Tiêu diệt toàn bộ quái thú trên sân đối phương (vượt qua Khiên Quái và Tường Chắn Quái), sau đó toàn bộ quái thú trên sân phe ta không thể tấn công trong lượt này. Hiệu quả này không thể ngăn chặn.
+Mèo Happy
+Mèo Happy
+Bạn Đồng Hành Lửa Đỏ
+Kĩ năng chủ động tay: 1 lượt 1 lần, Triệu hồi Đặc biệt <Natsu Dragneel> từ Bộ bài lên sân, sau đó Triệu hồi Đặc biệt lá bài này lên sân.
+Cặp Cánh Tìm Bẫy
+Kĩ năng chủ động: 1 lượt 1 lần, chọn lấy 1 lá Bẫy có từ khóa "Fairy Tail" từ Bộ bài lên tay.
+Sorano
+Sorano
+Kinh Đô Tinh Linh
+Kĩ năng chủ động tay: 1 lượt 1 lần, chọn 1 quái thú trên sân đối phương và 1 lá bài khác trên tay phe ta đưa vào Mộ loại bỏ (vượt qua Khiên Quái và Tường Chắn Quái), sau đó Triệu hồi Đặc biệt lá bài này lên sân.
+Ma Thuật Thiên Thần
+Tăng thêm 300 điểm tấn công ứng với mỗi quái thú "Fairy Tail" có trên sân.
+Bắn Tỉa Thiên Sứ
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái thú trên sân đối phương, giảm một nửa ATK của nó (vượt qua Khiên Quái và Tường Chắn Quái).
+Sợi Dây Hoàng Đạo
+Kĩ năng chủ động mộ: 1 lượt 1 lần, chọn lấy 1 quái thú tộc Thiên Sứ có từ khóa "Fairy Tail" từ Bộ bài lên tay.
+Cung Xử Nữ - Virgo
+Cung Xử Nữ - Virgo
+Nữ Hầu Hoàng Đạo
+Khi lá bài này nằm trên tay, trên sân phe ta có quái thú tộc Thiên Sứ có từ khóa "Fairy Tail" và đối phương sử dụng bài Phép hoặc Bẫy sẽ kích hoạt: 1 lượt 1 lần, vô hiệu và đưa lá bài đó vào Mộ phe ta, sau đó Triệu hồi Đặc biệt lá bài này lên sân.
+Đào Hầm Lòng Đất
+1 lượt 1 lần, khi lá bài này lên sân, đưa 2 lá bài trên cùng Bộ bài phe ta vào Mộ.
+Thu Hồi Tinh Giới
+Kĩ năng chủ động: 1 lượt 1 lần, chọn lấy 1 bài Phép hoặc Bẫy có từ khóa "Fairy Tail" từ Mộ phe ta về tay.
+Băng Tuyết Phong Ấn
+Băng Tuyết Phong Ấn
+Viện Binh Băng Tuyết
+Khi đối thủ tấn công, nếu trên sân phe ta không có <Gray Fullbuster> sẽ kích hoạt: 1 lượt 1 lần, Triệu hồi Đặc biệt <Gray Fullbuster> từ Bộ bài hoặc trên tay lên sân, chuyển hướng tấn công vào <Gray Fullbuster>.
+Băng Lao Tường Chắn
+Khi đối thủ tấn công, nếu trên sân phe ta có <Gray Fullbuster> sẽ kích hoạt: 1 lượt 1 lần, khóa quái thú đang tấn công của đối thủ trong lượt này (vượt qua Khiên Quái và Tường Chắn Quái), sau đó quái thú "Fairy Tail" phe ta nhận Tường Chắn Chiến Đấu trong 1 lượt.
+Đại Pháp Phép Thuật - Jupiter
+Đại Pháp Phép Thuật - Jupiter
+Pháo Ma Đạo Jupiter
+Chọn hy sinh 1 quái thú có từ khóa "Fairy Tail" trên sân phe ta, sau đó chọn 1 quái thú trên sân đối phương để phá hủy (vượt qua Khiên Quái và Tường Chắn Quái).
+Đại Hội Ma Thuật
+Đại Hội Ma Thuật
+Khán Đài Bất Hoại
+Lá bài này không thể bị phá hủy bởi hiệu ứng từ quái thú. Khi lá bài này trên sân, quái thú có từ khóa "Fairy Tail" phe ta nhận Khiên Chắn Hiệu Quả.
+Khí Thế Quán Quân
+Khi lên sân, quái thú "Fairy Tail" phe ta nhận Tường Chắn Quái, Tường Chắn Phép và Tường Chắn Bẫy Đối Phương.
+Lễ Hội Ma Thuật
+Mỗi khi quái thú có từ khóa "Fairy Tail" được triệu hồi lên sân, phe ta nhận 500 Điểm Gốc (LP).
+Hào Khí Hội Thi Đấu
+Quái thú "Fairy Tail" phe ta tăng 500 ATK và DEF.
+Long Vương - Acnologia
+Long Vương - Acnologia
+[Rồng / Link / Hiệu Ứng / GR]\nlimited cho vợ Duy\nNguyên liệu: 2 quái có từ khóa "Fairy Tail" trở lên.
+Hắc Long Giáng Lâm
+Khi lá bài này nằm trong Bộ bài thêm: khi trên sân đối thủ có từ 4 quái tộc Rồng trở lên, tự động triệu hồi vô điều kiện lá bài này lên sân.
+Long Hồn Sao Chép
+Sao chép ATK và DEF gốc của quái thú tộc Rồng có sức tấn công cao nhất trên sân; ngoài ra tăng thêm 500 ATK với mỗi quái thú tộc Rồng trên sân.
+Áp Chế Diệt Long
+Khi lá bài này trên sân, đối phương không thể triệu hồi quái thú tộc Rồng từ Bộ bài thêm.
+Gầm Thét Hủy Diệt
+Kĩ năng chủ động: Đưa 2 quái thú ngẫu nhiên từ Bộ bài phe ta vào Mộ, đưa tất cả bài Phép và Bẫy trên sân đối phương vào Mộ.
+Hắc Pháp Sư - Zeref
+Hắc Pháp Sư - Zeref
+[Pháp Sư / XYZ / Hiệu Ứng / GR]\nlimited cho vợ Duy\nNguyên liệu: 3 quái thú 12 sao.
+Hắc Ám Giáng Thế
+Khi lá bài này nằm trong Bộ bài thêm: khi trên sân đối thủ có từ 4 quái thuộc tính Ám trở lên, tự động triệu hồi vô điều kiện lá bài này lên sân, nhận chỉ thị XYZ bằng số bài trên tay phe ta.
+Nghi Thức Bất Tử
+Kĩ năng chủ động Bộ bài thêm: Có thể triệu hồi vô điều kiện lên sân bằng cách chọn hy sinh 3 quái thú có từ khóa "Fairy Tail" trên sân phe ta, nhận 3 chỉ thị XYZ.
+Lời Nguyền Mâu Thuẫn
+Khi lá bài này rời sân bởi hiệu quả của đối phương, phe ta nhận Khiên Chắn Sinh Mệnh trong 1 lượt.
+Long Uy Áp Đảo
+Khi lá bài này trên sân, quái thú tộc Rồng trên sân đối phương bị giảm 1000 ATK (vượt qua Khiên Quái và Tường Chắn Quái).
+Hiến Tế Long Lực
+Kĩ năng chủ động: Chọn hy sinh 1 quái thú có từ khóa "Fairy Tail" trên sân phe ta, trong lượt này lá bài này tăng ATK bằng ATK quái thú vừa hy sinh.
+Hắc Ấn Phá Phép
+1 lượt 1 lần, khi đối phương kích hoạt bài Phép sẽ kích hoạt: vô hiệu và phá hủy lá bài đó.
+Thu Phục Long Hồn
+1 lượt 1 lần, khi đối phương triệu hồi quái thú tộc Rồng sẽ kích hoạt: đưa quái thú đó vào Mộ phe ta (vượt qua Khiên Quái và Tường Chắn Quái), tăng vĩnh viễn 500 ATK.
+Sangen Furo
+Sangen Furo
+Sangen Trục Hồn
+Kỹ năng tay chủ động: Mỗi lượt chỉ 1 lần. Hy sinh bản thân lá bài này, chọn và lấy 1 lá Phép/Bẫy có từ khóa "Sangen" từ Bộ bài lên tay.
+Long Hồn Tái Sinh
+Khi lá bài này nằm trong Mộ, khi quái thú Đồng Bộ có từ khóa "Tenpai Dragon" bị phá hủy hoặc đưa vào Mộ sẽ kích hoạt: loại bỏ bản thân lá bài này, Triệu hồi Đặc biệt lá quái thú Đồng Bộ đó quay lại sân.
+Lưu Chuyển Sangen
+Kỹ năng Mộ Loại Bỏ chủ động: Mỗi lượt chỉ 1 lần. Chọn và đưa 1 lá Phép/Bẫy có từ khóa "Sangen" trong Mộ về Bộ bài phe ta.
+Sangen Kaimen
+Sangen Kaimen
+Khởi Động Hỏa Long
+Kỹ năng tay chủ động: Mỗi lượt chỉ 1 lần. Hy sinh bản thân lá bài này, chọn và lấy 1 quái thú tộc Rồng hệ Lửa cấp 4 trở xuống trong Bộ bài phe ta lên tay.
+Hỏa Long Xuất Kích
+Kỹ năng Mộ chủ động: Mỗi lượt chỉ 1 lần. Loại bỏ bản thân lá bài này, Triệu hồi Đặc biệt 1 quái thú tộc Rồng hệ Lửa từ tay phe ta.
+Hỏa Long Tái Lâm
+Kỹ năng Mộ Loại Bỏ: Mỗi lượt chỉ 1 lần. Chọn và Triệu hồi Đặc biệt 1 quái thú tộc Rồng hệ Lửa từ Mộ phe ta. Kỹ năng chỉ kích hoạt 1 lần.
+Sangen Summoning
+Sangen Summoning
+Kết Giới Sangen
+Khi lá bài này có mặt trên sân, quái thú có từ khóa "Tenpai Dragon" trên sân phe ta nhận được Nguyên Tố Tương Tác (Khiên Chắn Quái/Phép/Bẫy).
+Chiêu Mộ Tenpai
+Kỹ năng chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 quái thú có từ khóa "Tenpai Dragon" từ Bộ bài lên tay, sau đó bỏ 1 lá bài trên tay.
+Triệu Tập Tenpai
+Kỹ năng chủ động: Mỗi lượt chỉ 1 lần. Chọn và Triệu hồi Đặc biệt 1 quái thú có từ khóa "Tenpai Dragon" từ tay.
+Uy Lực Chấn Thiên
+Kỹ năng chủ động: Sau khi phe ta đã tấn công từ 3 lần trở lên trong lượt, mỗi lượt 1 lần có thể kích hoạt: chọn và đưa 1 lá bài trên sân đối thủ vào Mộ (bỏ qua Khiên Chắn Phép và Tường Chắn Phép).
+Cuồng Nộ Tenpai
+Khi quái thú có từ khóa "Tenpai Dragon" tấn công hoặc bị tấn công, quái thú đó nhận x2 ATK (bỏ qua Khiên Chắn Phép).
+Sangen Kaiho
+Sangen Kaiho
+Khai Mở Sangen
+Kích hoạt bài này và đưa vào Khu Bẫy Phép.
+Thu Hồi Long Hồn
+Kỹ năng chủ động: Mỗi lượt chỉ dùng 1 lần. Chọn và lấy 1 lá bài có từ khóa "Tenpai Dragon" từ Mộ hoặc Mộ Loại Bỏ lên tay.
+Liên Kích Tenpai
+Kỹ năng kích hoạt: Khi phe ta đã tấn công từ 3 lần trở lên trong lượt, mỗi lượt 1 lần có thể kích hoạt: chọn và Triệu hồi Đặc biệt 1 quái thú có từ khóa "Tenpai Dragon" từ tay phe ta, sau đó rút 1 lá.
+Luân Hồi Sangen
+Kỹ năng Mộ chủ động: Mỗi lượt chỉ dùng 1 lần. Loại bỏ bản thân lá bài này, chọn tối đa 2 lá bài có từ khóa "Tenpai Dragon" hoặc "Sangen" trong Mộ phe ta đưa trở lại Bộ bài.
+Tenpai Dragon Chundra
+Tenpai Dragon Chundra
+Tenpai Dragon Fadra
+Tenpai Dragon Fadra
+Tenpai Dragon Paidra
+Tenpai Dragon Paidra
+Tenpai Dragon Genroku
+Tenpai Dragon Genroku
+Sangenpai Bident Dragion
+Sangenpai Bident Dragion
+Quái Tùy Chỉnh + 1 Quái Khác Tùy Chỉnh có từ khóa "Tenpai Dragon".
+Sangenpai Transcendent Dragon
+Sangenpai Transcendent Dragon
+Quái Tùy Chỉnh + 1 Quái Khác Tùy Chỉnh có từ khóa "Tenpai Dragon".
+Trident Dragion
+Trident Dragion
+Quái Tùy Chỉnh tộc Rồng hệ Hỏa + 1 Quái Khác Tùy Chỉnh. Bài này trên nguyên tắc mang từ khóa "Tenpai Dragon".
+Hỏa Long Tập Hợp
+Kỹ năng tay chủ động: Khi trên sân phe ta có quái thú tộc Rồng hệ Hỏa có thể dùng: Triệu hồi Đặc biệt lá này từ tay.
+Hiệu Triệu Hỏa Long
+Kỹ năng chủ động: Mỗi lượt chỉ 1 lần. Chọn và Triệu hồi Đặc biệt 1 lá quái thú tộc Rồng hệ Hỏa 4 sao trở xuống từ Bộ bài phe ta.
+Liên Kích Đồng Bộ
+Sau khi tấn công, lá bài này vẫn có thể dùng làm nguyên liệu để Triệu hồi Đồng Bộ.
+Bất Khuất Chiến Ý
+Khi lên sân: Lá bài này không bị tác động bởi hiệu ứng không thể tấn công và khóa tấn công do đối thủ gây ra.
+Tái Triệu Hỏa Long
+Kỹ năng chủ động: Mỗi lượt chỉ 1 lần. Chọn và Triệu hồi Đặc biệt 1 lá quái thú tộc Rồng hệ Hỏa 4 sao trở xuống từ Mộ hoặc Mộ Loại Bỏ phe ta.
+Hỏa Giáp Bất Diệt
+Khi có mặt: Lá bài này và các quái thú tộc Rồng hệ Hỏa khác trên sân phe ta không thể bị tiêu diệt trong chiến đấu.
+Dẫn Lối Sangen
+Kỹ năng chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 lá Phép/Bẫy có từ khóa "Sangen" từ Bộ bài phe ta vào tay.
+Kiên Thủ Vô Tổn
+Khi có mặt: Lá bài này và các quái thú tộc Rồng hệ Hỏa khác trên sân phe ta không chịu sát thương trong trận chiến.
+Hỏa Điệp Giáng Thế
+Kỹ năng tay chủ động: Mỗi lượt chỉ 1 lần. Triệu hồi Đặc biệt lá này từ trên tay.
+Nhịp Điệu Hỏa Điệp
+Chủ động: Khi lá bài này được Triệu hồi Đặc biệt có thể kích hoạt: nhận được Nhịp Điệu Synchro, sau đó tăng Cấp độ của lá này lên 4 sao.
+Hỏa Điệp Hóa Thân
+Chủ động: Mỗi lượt chỉ 1 lần. Hy sinh bản thân lá này; chọn và Triệu hồi Đặc biệt 1 quái thú có từ khóa "Tenpai Dragon" từ Bộ bài phe ta ngoại trừ "Tenpai Dragon Genroku", đồng thời trong phần còn lại của lượt này chỉ có thể Triệu hồi Đặc biệt quái thú tộc Rồng.
+Tro Tàn Áp Chế
+Kỹ năng Mộ chủ động: Mỗi lượt chỉ 1 lần. Loại bỏ bản thân lá này; chọn 1 quái thú trên sân đối thủ, giảm ATK của quái đã chọn xuống 0 (bỏ qua Khiên Chắn Quái và Tường Chắn Quái).
+Long Hồn Hỏa Diễm
+Khi có mặt: Lá bài này tăng ATK bằng tổng số bài quái thú tộc Rồng hệ Hỏa trên sân và trong Mộ hai bên x500.
+Song Đao Hồi Sinh
+Chủ động: Mỗi lượt chỉ 1 lần. Chọn và Triệu hồi Đặc biệt 1 quái thú tộc Rồng hệ Hỏa trong Mộ hoặc Mộ Loại Bỏ của phe ta.
+Chiếm Đoạt Chiến Hồn
+Chủ động: Mỗi lượt chỉ 1 lần. Chọn 1 quái thú không phải quái Dung Hợp (ngoại trừ quái Đồng Bộ) trong Mộ đối thủ; Triệu hồi Đặc biệt lên sân phe ta, sau đó tăng ATK bằng ATK của quái thú vừa triệu hồi.
+Song Giác Phản Kích
+Kỹ năng Mộ chủ động: Khi có từ 3 đòn tấn công trở lên được tuyên bố trong lượt này có thể kích hoạt: Triệu hồi Đặc biệt lá này lên sân, sau đó phá hủy 1 lá bài trên sân đối thủ (ưu tiên phá hủy Phép/Bẫy).
+Uy Áp Tuyệt Đối
+Khi tấn công: Quái thú trên sân, tay hoặc Mộ của đối thủ không thể kích hoạt hiệu ứng quái thú, và đối thủ không thể kích hoạt hiệu ứng Phép Thuật hoặc Bẫy trên sân.
+Chấn Động Cưỡng Bức
+Chủ động: Chuyển tất cả quái thú ở thế thủ trên sân đối thủ sang thế công (xuyên Khiên, Tường và Rào Chắn).
+Thiên Hỏa Phán Quyết
+Chủ động: Mỗi lượt chỉ 1 lần. Chọn và phá hủy 1 quái thú trên sân đối thủ (xuyên Khiên, Tường và Rào Chắn), sau đó tăng ATK bằng sức tấn công gốc của lá bị phá hủy đó.
+Thu Hồn Tam Đao
+Kỹ năng kích hoạt: Mỗi lượt chỉ 1 lần. Khi có từ 3 đòn tấn công trở lên được tuyên bố trong lượt này có thể kích hoạt: chọn tối đa 2 lá bài trong Mộ đối thủ đưa vào Mộ phe ta.
+Kết Giới Hộ Mệnh
+Khi rời sân trong lượt của đối thủ, phe ta chỉ nhận một nửa sát thương cho đến hết lượt này.
+Thiên Long Đoạn Kích
+Mỗi lượt chỉ 1 lần. Khi bài này nằm trong Bộ bài Thêm, trên sân phe ta không có quái hoặc chỉ có quái mang từ khóa "Tenpai Dragon", đồng thời quái thú đối thủ có ATK cao hơn lá này tấn công có thể dùng: Hy sinh bản thân lá này, vô hiệu đòn tấn công đó và đưa quái thú đó vào Mộ (bỏ qua Tường Chắn Quái).
+Tam Đầu Khai Phá
+Kỹ năng chủ động Bộ bài Extra: Mỗi lượt chỉ 1 lần. Hy sinh 1 lá quái thú tộc Rồng hệ Hỏa từ Bộ bài phe ta vào Mộ, chọn 1 lá bài trên sân đối thủ đưa vào Mộ.
+Tam Liên Trảm Phá
+Chủ động: Mỗi lượt chỉ 1 lần. Chọn và phá hủy tối đa 2 quái thú trên sân đối thủ (bỏ qua Tường Chắn Quái), sau đó tăng số lần tấn công trong lượt bằng số lá đã phá hủy.

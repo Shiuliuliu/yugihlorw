@@ -450,14 +450,20 @@ function var_0_0.accountStatus(arg_20_0, arg_20_1, arg_20_2)
 	if var_20_3 == BattleData.CardStatus.board or var_20_2 == BattleData.CardStatus.board or var_20_3 == BattleData.CardStatus.show or var_20_2 == BattleData.CardStatus.show then
 		if arg_20_0._pBoardCards then
 			for _, spr in pairs(arg_20_0._pBoardCards) do
-				if spr and spr.updateAtkHp then spr:updateAtkHp() end
-				if spr and spr.updatePositiveStatus then spr:updatePositiveStatus() end
+				if spr and spr.updatePositiveStatus then
+					spr:updatePositiveStatus()
+				elseif spr and spr.updateAtkHp then
+					spr:updateAtkHp()
+				end
 			end
 		end
 		if arg_20_0._opponentUi and arg_20_0._opponentUi._pBoardCards then
 			for _, spr in pairs(arg_20_0._opponentUi._pBoardCards) do
-				if spr and spr.updateAtkHp then spr:updateAtkHp() end
-				if spr and spr.updatePositiveStatus then spr:updatePositiveStatus() end
+				if spr and spr.updatePositiveStatus then
+					spr:updatePositiveStatus()
+				elseif spr and spr.updateAtkHp then
+					spr:updateAtkHp()
+				end
 			end
 		end
 	end
@@ -838,9 +844,6 @@ function var_0_0.playAction(arg_25_0, arg_25_1, arg_25_2, arg_25_3, arg_25_4)
 
 		local var_25_11 = arg_25_1:getEffectByType(Data.SkinEffectType.attack)
 		local var_25_12, var_25_13 = arg_25_0:calLengthAndAngle(var_25_8, var_25_9)
-
-		print("attack_card angle", var_25_13)
-		print("attack_card angle", 90 - var_25_13)
 
 		local var_25_14
 

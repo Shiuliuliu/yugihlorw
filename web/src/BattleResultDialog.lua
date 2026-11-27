@@ -98,9 +98,24 @@ function var_0_0.onEnter(arg_5_0)
 	else
 		lc.Audio.playAudio(AUDIO.M_BATTLE_LOSE)
 	end
+	arg_5_0._logListeners = {}
+	local function onShareUpdated(evt)
+		local shareLog = (arg_5_0._result and arg_5_0._result._log) or ClientData._replayingLog
+		if arg_5_0._pBtnShare and shareLog and shareLog._id and evt and evt._logId and tostring(evt._logId) == tostring(shareLog._id) then
+			arg_5_0._pBtnShare:setEnabled(false)
+		end
+	end
+	table.insert(arg_5_0._logListeners, lc.addEventListener(Data.Event.log_dirty, onShareUpdated))
+	table.insert(arg_5_0._logListeners, lc.addEventListener(Data.Event.log_shared, onShareUpdated))
 end
 
 function var_0_0.onCleanup(arg_6_0)
+	if arg_6_0._logListeners then
+		for _, l in ipairs(arg_6_0._logListeners) do
+			lc.Dispatcher:removeEventListener(l)
+		end
+		arg_6_0._logListeners = nil
+	end
 	lc.TextureCache:removeTextureForKey("res/jpg/dark_result_bg.jpg")
 end
 
@@ -779,15 +794,14 @@ function var_0_0.createButton(arg_25_0)
 
 		var_25_11:addLabel(Str(STR.REPLAY))
 		lc.addChildToPos(arg_25_0, var_25_11, cc.p(lc.w(arg_25_0) / 2, lc.y(var_25_1)))
-		var_25_1:setPositionX(lc.w(arg_25_0) / 2 - 220)
 
 		arg_25_0._pBtnReplay = var_25_11
 
 		local var_25_video = ClientView.createScale9ShaderButton("img_btn_1", function()
-			require("ExportVideoForm").create(arg_25_0._battleUi, arg_25_0._result and arg_25_0._result._log):show()
+			require("ExportVideoForm").create(arg_25_0._battleUi, arg_25_0._result and (arg_25_0._result._log or ClientData._replayingLog)):show()
 		end, ClientView.CRECT_BUTTON, var_25_0)
 		var_25_video:addLabel("Tải Video")
-		lc.addChildToPos(arg_25_0, var_25_video, cc.p(lc.w(arg_25_0) / 2 + 220, lc.y(var_25_1)))
+		lc.addChildToPos(arg_25_0, var_25_video, cc.p(lc.w(arg_25_0) / 2, lc.y(var_25_1)))
 		arg_25_0._pBtnVideo = var_25_video
 	end
 
@@ -797,10 +811,38 @@ function var_0_0.createButton(arg_25_0)
 		end, ClientView.CRECT_BUTTON, var_25_0)
 
 		var_25_12:addLabel(Str(STR.SHARE))
-		lc.addChildToPos(arg_25_0, var_25_12, cc.p(lc.w(arg_25_0) / 2 + 200, lc.y(var_25_1)))
-		lc.offset(var_25_1, -200, 0)
+		var_25_12:setDisabledShader(ClientView.SHADER_DISABLE)
+		local shareLogObj = (arg_25_0._result and arg_25_0._result._log) or ClientData._replayingLog
+		local alreadyShared = shareLogObj and shareLogObj._id and P and P._playerMessage and P._playerMessage.isLogShared and P._playerMessage:isLogShared(shareLogObj._id)
+		if alreadyShared then
+			var_25_12:setEnabled(false)
+		end
+		lc.addChildToPos(arg_25_0, var_25_12, cc.p(lc.w(arg_25_0) / 2, lc.y(var_25_1)))
 
 		arg_25_0._pBtnShare = var_25_12
+	end
+
+	-- Sap xep deu cac nut o day dialog, tranh chong cheo khi co ca Xem lai, Tai Video va Chia se
+	local bottomBtns = { var_25_1 }
+	if var_25_3 and arg_25_0._pBtnRetry then
+		table.insert(bottomBtns, arg_25_0._pBtnRetry)
+	end
+	if arg_25_0._pBtnReplay then
+		table.insert(bottomBtns, arg_25_0._pBtnReplay)
+	end
+	if arg_25_0._pBtnVideo then
+		table.insert(bottomBtns, arg_25_0._pBtnVideo)
+	end
+	if arg_25_0._pBtnShare then
+		table.insert(bottomBtns, arg_25_0._pBtnShare)
+	end
+	if #bottomBtns > 1 then
+		local btnStep = (#bottomBtns == 2) and 400 or (#bottomBtns == 3 and 260 or 230)
+		local totalW = btnStep * (#bottomBtns - 1)
+		local startX = lc.w(arg_25_0) / 2 - totalW / 2
+		for idx, btn in ipairs(bottomBtns) do
+			btn:setPositionX(startX + (idx - 1) * btnStep)
+		end
 	end
 
 	if var_25_6 then
@@ -855,7 +897,8 @@ function var_0_0.createReplayResult(arg_32_0, arg_32_1)
 
 				lc.addChildToPos(arg_32_0, var_32_8, cc.p(var_32_4 - 80, ClientView.SCR_CH - 100))
 
-				local var_32_9 = (iter_32_0 == 1 and (arg_32_1._trophy or 0) or arg_32_1._oppoTrophy or 0) * (var_32_2 and 1 or -1)
+				local trophyDelta = iter_32_0 == 1 and (arg_32_1._trophy or 0) or (arg_32_1._oppoTrophy or 0)
+				local var_32_9 = math.abs(trophyDelta) * (var_32_2 and 1 or -1)
 				local var_32_10 = string.format("%d (%s%d)", var_32_6._trophy or 0, var_32_9 >= 0 and "+" or "", var_32_9)
 				local var_32_11 = cc.Label:createWithTTF(var_32_10, ClientView.TTF_FONT, ClientView.FontSize.M1)
 
@@ -1093,7 +1136,10 @@ function var_0_0.onButtonEvent(arg_41_0, arg_41_1)
 	elseif arg_41_1 == arg_41_0._pBtnReplay then
 		arg_41_0._battleUi:replay()
 	elseif arg_41_1 == arg_41_0._pBtnShare then
-		arg_41_0._battleUi:showShare(arg_41_0._result._log._id)
+		local shareLog = (arg_41_0._result and arg_41_0._result._log) or ClientData._replayingLog
+		if shareLog and shareLog._id then
+			arg_41_0._battleUi:showShare(shareLog._id)
+		end
 	elseif arg_41_1 == arg_41_0._pBtnRetreat then
 		require("Dialog").showDialog(Str(STR.DARK_BATTLE_WARNING), function()
 			P._playerFindDark:retreat()

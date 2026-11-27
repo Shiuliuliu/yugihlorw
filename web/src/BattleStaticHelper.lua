@@ -3461,6 +3461,10 @@ function var_0_0.isOppoTrapTriggeringOnOppoMonster(arg_229_0, arg_229_1)
 end
 
 function var_0_0.isMagicIngoreDefend(arg_230_0)
+	if B and B.isSucThon21198Card and B.isSucThon21198Card(arg_230_0) then
+		return true
+	end
+
 	local var_230_0 = Data._skillInfo[arg_230_0._skills[1]._id]
 
 	if var_230_0 and (var_230_0._isIgnoreDefend == 2 or var_230_0._isIgnoreDefend == 4 or var_230_0._isIgnoreDefend == 9 or var_230_0._isIgnoreDefend == 10) then
@@ -4197,7 +4201,8 @@ function var_0_0.parseOperations(arg_270_0, arg_270_1, arg_270_2)
 			else
 				local is_dup = false
 				local prev_op = var_270_1[#var_270_1]
-				if prev_op and prev_op._card == var_270_3._card and prev_op._target == var_270_3._target and prev_op._choice == var_270_3._choice and prev_op._timestamp == var_270_3._timestamp and (var_270_3._timestamp and var_270_3._timestamp > 0) then
+				-- Chi loai bo round marker trung lap (forceOppoTurnEnd); khong xoa lenh danh/skill trung giay (Double Attack 6578...)
+				if prev_op and var_270_3._card == BattleData.UseCardId.round and prev_op._card == BattleData.UseCardId.round and prev_op._target == var_270_3._target then
 					is_dup = true
 				end
 				if not is_dup then

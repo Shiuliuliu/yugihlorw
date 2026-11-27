@@ -11,7 +11,7 @@
 
 	<meta charset="utf-8">
 
-	<script>window.JDZC_CONFIG = { version: '20261116v141000' };</script>
+	<script>window.JDZC_CONFIG = { version: '20261127v161500' };</script>
 
 	<title>Yugihlor - Trading "Nạp" Game</title>
 
@@ -151,10 +151,6 @@
 			overflow: hidden;
 			touch-action: none;
 			-webkit-touch-callout: none;
-			transform: translate3d(0, 0, 0);
-			-webkit-transform: translate3d(0, 0, 0);
-			will-change: transform;
-			contain: strict;
 		}
 		#gameCanvas {
 			display: block;
@@ -164,7 +160,6 @@
 			-webkit-transform: translate3d(0, 0, 0);
 			backface-visibility: hidden;
 			-webkit-backface-visibility: hidden;
-			will-change: transform;
 		}
 
 
@@ -192,7 +187,7 @@
 			position: fixed; inset: 0; z-index: 100;
 			display: flex; align-items: center; justify-content: center;
 			background:
-				url('res/updater/loading.jpg?v=20261112v190000') center center / cover no-repeat,
+				url('res/updater/loading.jpg?v=20261117v185500') center center / cover no-repeat,
 				#090f1d;
 		}
 
@@ -565,6 +560,8 @@
 
 	<script>
 
+	window.JDZC_ASSET_VERSION = '20261127v060000';
+
 	document.ccConfig = {
 
 		"debugMode": 0,
@@ -590,9 +587,9 @@
 			    "transitions", "motion-streak", "editbox"],
 
 		"jsList": [
-			"js/res.js?v=" + ((window.JDZC_CONFIG && window.JDZC_CONFIG.version) || '20261112v190000'),
-			"js/engine.js?v=" + ((window.JDZC_CONFIG && window.JDZC_CONFIG.version) || '20261112v190000'),
-			"js/net.js?v=" + ((window.JDZC_CONFIG && window.JDZC_CONFIG.version) || '20261112v190000')
+			"js/res.js?v=" + window.JDZC_ASSET_VERSION,
+			"js/engine.js?v=" + window.JDZC_ASSET_VERSION,
+			"js/net.js?v=" + window.JDZC_ASSET_VERSION
 		]
 
 	};
@@ -625,7 +622,7 @@
 
 		},
 
-		version: '20261115v064000',
+		version: window.JDZC_ASSET_VERSION,
 
 		wsHost: window.location.hostname || '127.0.0.1',
 
@@ -685,7 +682,7 @@
 
 		region: { id: 1, ip: window.location.hostname || '127.0.0.1', port: 9191, name: 'S1 - Yugihlor - Trading "Nạp" Game' },
 
-		version: '20261115v064000',
+		version: window.JDZC_ASSET_VERSION,
 
 	}, window.JDZC_CONFIG || {});
 
@@ -1512,13 +1509,22 @@
 
 		window.jdzcApi.loadChatHistory = function () { window.loadChatHistory(); };
 
+		window.__jdzcIsIOS = function () {
+			if (typeof navigator === 'undefined') return false;
+			var ua = navigator.userAgent || '';
+			var plat = navigator.platform || '';
+			if (/iPad|iPhone|iPod/.test(ua)) return true;
+			if (/Mac/i.test(plat + ' ' + ua) && navigator.maxTouchPoints > 1) return true;
+			return false;
+		};
+
 		window.jdzcApi.setFpsLimit = function (fps) {
 			fps = parseInt(fps, 10);
 			if (isNaN(fps)) fps = 60;
 			try {
 				localStorage.setItem('game_fps_limit', String(fps));
 			} catch (e) {}
-			var isIOS = (typeof navigator !== 'undefined') && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+			var isIOS = window.__jdzcIsIOS();
 			if (isIOS && (fps === 0 || fps > 60)) {
 				fps = 60; /* Cap on iOS to prevent WebGL thermal throttling and Jetsam memory crash */
 			}
@@ -1544,9 +1550,9 @@
 			try {
 				localStorage.setItem('game_graphic_quality', String(quality));
 			} catch (e) {}
-			var isIOS = (typeof navigator !== 'undefined') && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-			var map = { 1: 1.0, 2: 1.5, 3: (isIOS ? 1.5 : 2.0) };
-			var targetDpr = map[quality] !== undefined ? map[quality] : (isIOS ? 1.5 : 2.0);
+			var isIOS = window.__jdzcIsIOS();
+			var map = { 1: 1.0, 2: (isIOS ? 1.25 : 1.5), 3: (isIOS ? 1.5 : 2.0) };
+			var targetDpr = map[quality] !== undefined ? map[quality] : (isIOS ? 1.25 : 1.5);
 			if (window.cc && cc.view) {
 				cc.view._customDpr = targetDpr;
 				if (typeof cc.view._resizeEvent === 'function') {
@@ -1563,8 +1569,7 @@
 				var v = localStorage.getItem('game_graphic_quality');
 				if (v !== null) return parseInt(v, 10);
 			} catch (e) {}
-			var isIOS = (typeof navigator !== 'undefined') && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-			return isIOS ? 2 : 3;
+			return window.__jdzcIsIOS() ? 2 : 3;
 		};
 
 		window.jdzcApi.toggleDisplayFps = function (show) {
@@ -2034,11 +2039,67 @@
 
 					var pkt = JSON.parse(text);
 
+					var luaStateSync = function (p) {
+
+						if (!window.jdzcLua || !window.jdzcLua.run || !p) return;
+
+						var hasState = (p.turn_duration !== undefined || p.turn_slot || p.p1_offline !== undefined || p.p2_offline !== undefined || p.p1_timeouts !== undefined || p.p2_timeouts !== undefined);
+
+						if (!hasState) return;
+
+						var tLeft = (p.time_left !== undefined && p.time_left !== null) ? Number(p.time_left) : -1;
+
+						var tSlot = JSON.stringify(String(p.turn_slot || ""));
+
+						var tDur = (p.turn_duration !== undefined && p.turn_duration !== null) ? Number(p.turn_duration) : 0;
+
+						var p1Off = (p.p1_offline === undefined) ? "nil" : (p.p1_offline ? "true" : "false");
+
+						var p2Off = (p.p2_offline === undefined) ? "nil" : (p.p2_offline ? "true" : "false");
+
+						var p1To = (p.p1_timeouts === undefined) ? "nil" : String(Number(p.p1_timeouts) || 0);
+
+						var p2To = (p.p2_timeouts === undefined) ? "nil" : String(Number(p.p2_timeouts) || 0);
+
+						window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpStateSync) == "function" then bUi:onPvpStateSync(' + tLeft + ', ' + tSlot + ', ' + tDur + ', ' + p1Off + ', ' + p2Off + ', ' + p1To + ', ' + p2To + ') end end)');
+
+					};
+
 					if (pkt.t === "action" && pkt.ints) {
+
+						luaStateSync(pkt);
+
+						if (pkt.auto_timeout && !self.isWatcher) {
+
+							return;
+
+						}
 
 						if (self.onActionCallback) {
 
-							self.onActionCallback(JSON.stringify(pkt.ints), pkt.add_time || 0, pkt.max_time || 120, pkt.time_left, String(pkt.from || ""));
+							self.onActionCallback(JSON.stringify(pkt.ints), pkt.add_time || 0, pkt.max_time || 240, pkt.time_left, String(pkt.from || ""));
+
+						}
+
+					} else if (pkt.t === "bind_ok" || pkt.t === "peer_ready") {
+
+						luaStateSync(pkt);
+
+						if (pkt.t === "bind_ok" && pkt.reconnected && window.jdzcLua && window.jdzcLua.run) {
+
+							var bSlot = JSON.stringify(String(pkt.slot || ""));
+
+							var bLeft = (pkt.time_left !== undefined && pkt.time_left !== null) ? Number(pkt.time_left) : -1;
+
+							var bDur = (pkt.turn_duration !== undefined && pkt.turn_duration !== null) ? Number(pkt.turn_duration) : 0;
+
+							var bTurn = JSON.stringify(String(pkt.turn_slot || ""));
+
+							var bp1 = (pkt.p1_offline === undefined) ? "nil" : (pkt.p1_offline ? "true" : "false");
+
+							var bp2 = (pkt.p2_offline === undefined) ? "nil" : (pkt.p2_offline ? "true" : "false");
+
+							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpPeerResumed) == "function" then bUi:onPvpPeerResumed(' + bSlot + ', ' + bLeft + ', ' + bDur + ', ' + bTurn + ', ' + bp1 + ', ' + bp2 + ') elseif ToastManager and ToastManager.push then ToastManager.push("Đã kết nối lại trận đấu!") end end)');
 
 						}
 
@@ -2050,13 +2111,25 @@
 
 							var tSlot = JSON.stringify(String(pkt.turn_slot || ""));
 
-							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onServerTimeSync) == "function" then bUi:onServerTimeSync(' + tLeft + ', ' + tSlot + ') end end)');
+							var tDur = (pkt.turn_duration !== undefined && pkt.turn_duration !== null) ? Number(pkt.turn_duration) : 0;
+
+							var p1Off = (pkt.p1_offline === undefined) ? "nil" : (pkt.p1_offline ? "true" : "false");
+
+							var p2Off = (pkt.p2_offline === undefined) ? "nil" : (pkt.p2_offline ? "true" : "false");
+
+							var p1To = (pkt.p1_timeouts === undefined) ? "nil" : String(Number(pkt.p1_timeouts) || 0);
+
+							var p2To = (pkt.p2_timeouts === undefined) ? "nil" : String(Number(pkt.p2_timeouts) || 0);
+
+							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onServerTimeSync) == "function" then bUi:onServerTimeSync(' + tLeft + ', ' + tSlot + ', ' + tDur + ', ' + p1Off + ', ' + p2Off + ', ' + p1To + ', ' + p2To + ') end end)');
 
 						}
 
 					} else if (pkt.t === "force_oppo_turn_end") {
 
 						console.log('[PVP JS] Received force_oppo_turn_end from server');
+
+						luaStateSync(pkt);
 
 						if (window.jdzcLua && window.jdzcLua.run) {
 
@@ -2067,6 +2140,8 @@
 					} else if (pkt.t === "force_turn_end") {
 
 						console.log('[PVP JS] Received force_turn_end from server');
+
+						luaStateSync(pkt);
 
 						if (window.jdzcLua && window.jdzcLua.run) {
 
@@ -2080,7 +2155,19 @@
 
 						if (window.jdzcLua && window.jdzcLua.run) {
 
-							window.jdzcLua.run('pcall(function() if ToastManager and ToastManager.push then ToastManager.push("Đối thủ tạm thời mất kết nối, đang chờ kết nối lại...") end end)');
+							var dSlot = JSON.stringify(String(pkt.slot || ""));
+
+							var dLeft = (pkt.time_left !== undefined && pkt.time_left !== null) ? Number(pkt.time_left) : -1;
+
+							var dDur = (pkt.turn_duration !== undefined && pkt.turn_duration !== null) ? Number(pkt.turn_duration) : 15;
+
+							var dTurn = JSON.stringify(String(pkt.turn_slot || ""));
+
+							var dp1 = (pkt.p1_offline === undefined) ? "nil" : (pkt.p1_offline ? "true" : "false");
+
+							var dp2 = (pkt.p2_offline === undefined) ? "nil" : (pkt.p2_offline ? "true" : "false");
+
+							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpPeerDropped) == "function" then bUi:onPvpPeerDropped(' + dSlot + ', ' + dLeft + ', ' + dDur + ', ' + dTurn + ', ' + dp1 + ', ' + dp2 + ') elseif ToastManager and ToastManager.push then ToastManager.push("Đối thủ tạm thời mất kết nối, các lượt sau giảm còn 15s...") end end)');
 
 						}
 
@@ -2090,7 +2177,19 @@
 
 						if (window.jdzcLua && window.jdzcLua.run) {
 
-							window.jdzcLua.run('pcall(function() if ToastManager and ToastManager.push then ToastManager.push("Đối thủ đã kết nối lại trận đấu!") end end)');
+							var rSlot = JSON.stringify(String(pkt.slot || ""));
+
+							var rLeft = (pkt.time_left !== undefined && pkt.time_left !== null) ? Number(pkt.time_left) : -1;
+
+							var rDur = (pkt.turn_duration !== undefined && pkt.turn_duration !== null) ? Number(pkt.turn_duration) : 90;
+
+							var rTurn = JSON.stringify(String(pkt.turn_slot || ""));
+
+							var rp1 = (pkt.p1_offline === undefined) ? "nil" : (pkt.p1_offline ? "true" : "false");
+
+							var rp2 = (pkt.p2_offline === undefined) ? "nil" : (pkt.p2_offline ? "true" : "false");
+
+							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpPeerResumed) == "function" then bUi:onPvpPeerResumed(' + rSlot + ', ' + rLeft + ', ' + rDur + ', ' + rTurn + ', ' + rp1 + ', ' + rp2 + ') elseif ToastManager and ToastManager.push then ToastManager.push("Đối thủ đã kết nối lại trận đấu!") end end)');
 
 						}
 
@@ -2213,6 +2312,12 @@
 				}
 
 				if (!self._matchEnded && !self._userLeft && self.matchId) {
+
+					if (window.jdzcLua && window.jdzcLua.run) {
+
+						window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished then bUi._isPlayerDisconnected = true; local mySlot = bUi.getMyPvpSlot and bUi:getMyPvpSlot(); if mySlot and bUi._slotOffline then bUi._slotOffline[mySlot] = true end end end)');
+
+					}
 
 					self._reconnectAttempts = (self._reconnectAttempts || 0) + 1;
 
@@ -2466,14 +2571,14 @@
 
 	</script>
 
-	<script src="vendor/pako.min.js?v=20261112v190000"></script>
-	<script src="dist/lua51.js?v=20261112v190000"></script>
+	<script src="vendor/pako.min.js?v=20261123v163000"></script>
+	<script src="dist/lua51.js?v=20261123v163000"></script>
 
-	<script src="js/lua.js?v=20261112v190000"></script>
+	<script src="js/lua.js?v=20261123v163000"></script>
 
-	<script src="vendor/CCBoot.js?v=20261112v190000"></script>
+	<script src="vendor/CCBoot.js?v=20261125v022000"></script>
 
-	<script src="js/boot.js?v=20261112v190000"></script>
+	<script src="js/boot.js?v=20261125v022000"></script>
 
 
 

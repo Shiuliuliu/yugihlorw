@@ -325,10 +325,22 @@ function var_0_0.onLogEvent(arg_13_0, arg_13_1)
 	local var_13_1 = arg_13_1._event
 
 	if var_13_1 == var_13_0.Event.attack_log_dirty then
+		if arg_13_0._indicator then
+			arg_13_0._indicator:removeFromParent()
+
+			arg_13_0._indicator = nil
+		end
+
 		arg_13_0:refreshLog(Str(STR.ATTACK_LOG))
 	elseif var_13_1 == var_13_0.Event.defense_log_dirty then
+		if arg_13_0._indicator then
+			arg_13_0._indicator:removeFromParent()
+
+			arg_13_0._indicator = nil
+		end
+
 		arg_13_0:refreshLog(Str(STR.DEFENSE_LOG))
-	elseif var_13_1 == var_13_0.Event.clash_log_dirty or var_13_1 == var_13_0.Event.melee_log_dirty or var_13_1 == var_13_0.Event.dark_log_dirty or var_13_1 == var_13_0.Event.survival_log_dirty or var_13_1 == var_13_0.Event.survival_ex_log_dirty or var_13_1 == var_13_0.Event.clash_ex_log_dirty then
+	elseif var_13_1 == var_13_0.Event.clash_log_dirty or var_13_1 == var_13_0.Event.melee_log_dirty or var_13_1 == var_13_0.Event.room_log_dirty or var_13_1 == var_13_0.Event.dark_log_dirty or var_13_1 == var_13_0.Event.survival_log_dirty or var_13_1 == var_13_0.Event.survival_ex_log_dirty or var_13_1 == var_13_0.Event.clash_ex_log_dirty then
 		if arg_13_0._indicator then
 			arg_13_0._indicator:removeFromParent()
 

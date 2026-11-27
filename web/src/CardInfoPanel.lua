@@ -373,7 +373,7 @@ function var_0_0.createRightArea(arg_19_0)
 
 	var_19_1:setPosition(lc.left(arg_19_0._thumbnail) - var_0_6 - var_0_3 / 2, lc.top(arg_19_0._thumbnail) - lc.h(var_19_1) / 2 + 14)
 
-	local var_19_2 = cc.size(lc.w(var_19_1) - ClientView.FRAME_INNER_LEFT - ClientView.FRAME_INNER_RIGHT, lc.h(var_19_1) - ClientView.FRAME_INNER_TOP - ClientView.FRAME_INNER_BOTTOM)
+	local var_19_2 = cc.size(lc.w(var_19_1) - 100, lc.h(var_19_1) - 100)
 
 	var_19_1._lists = {}
 

@@ -14,7 +14,8 @@
 (function (global) {
 	'use strict';
 
-	var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	var isIOS = (typeof global.__jdzcIsIOS === 'function') ? global.__jdzcIsIOS() :
+		(/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) && navigator.maxTouchPoints > 1));
 	/* The native client uses FIXED_HEIGHT with a 768px design height.  The
 	 * authored scene coordinates (including FindClashArea's field at y=244)
 	 * are in this logical surface; the browser viewport supplies only the
@@ -53,8 +54,14 @@
 			Boot.done = true;
 			status('running');
 			var el = document.getElementById('bootOverlay');
-			if (el) el.style.display = 'none';
-			if (global.jdzcPreloadCommonBattleEffects) {
+			if (el) {
+				el.style.display = 'none';
+				el.style.backgroundImage = 'none';
+				if (el.parentNode) {
+					try { el.parentNode.removeChild(el); } catch (e) {}
+				}
+			}
+			if (!isIOS && global.jdzcPreloadCommonBattleEffects) {
 				setTimeout(global.jdzcPreloadCommonBattleEffects, 2000);
 			}
 			if (!isIOS && global.jdzcRes && global.jdzcRes.startBackgroundPreloader) {
@@ -260,7 +267,7 @@
 					safe('BattleEffects', global.jdzcPreloadBattleEffects ? global.jdzcPreloadBattleEffects() : Promise.resolve())
 				]).then(function () {
 					Boot.progress(0.60);
-					if (jdzcRes.preloadAllAudio) {
+					if (!isIOS && jdzcRes.preloadAllAudio) {
 						return jdzcRes.preloadAllAudio(function (loaded, total) {
 							var p = 0.60 + (loaded / total) * 0.10;
 							Boot.progress(p);
@@ -272,10 +279,12 @@
 				Boot.progress(0.70);
 				status('Stage 70%: Nạp Toàn Bộ Kho Thẻ Bài...');
 
-				/* Stage 5: Preload All Card Thumbnails (70% - 95%) */
+				/* Stage 5: Preload Card Thumbnails (70% - 95%) */
 				if (isIOS) {
-					Boot.progress(0.95);
-					status('Stage 95%: Tối ưu bộ nhớ iOS hoàn tất...');
+					return safe('IOSStarterThumb', jdzcRes.loadContainer('res/thumb_monster/10001.lcres'), 15000).then(function () {
+						Boot.progress(0.95);
+						status('Stage 95%: Tối ưu bộ nhớ iOS hoàn tất...');
+					});
 				} else if (jdzcRes.preloadAllCardThumbnails) {
 					return jdzcRes.preloadAllCardThumbnails(function (loaded, total) {
 						var p = 0.70 + (loaded / total) * 0.25;
@@ -365,8 +374,8 @@
 		if (global.jdzcFreeUploadedCanvases) global.jdzcFreeUploadedCanvases();
 		if (global.jdzcApi && global.jdzcApi.getGraphicQuality) {
 			var q = global.jdzcApi.getGraphicQuality();
-			var map = { 1: 1.0, 2: 1.5, 3: (isIOS ? 1.5 : 2.0) };
-			cc.view._customDpr = map[q] !== undefined ? map[q] : (isIOS ? 1.5 : 2.0);
+			var map = { 1: 1.0, 2: (isIOS ? 1.25 : 1.5), 3: (isIOS ? 1.5 : 2.0) };
+			cc.view._customDpr = map[q] !== undefined ? map[q] : (isIOS ? 1.25 : 1.5);
 		}
 		cc.view.adjustViewPort(true);
 		cc.view.enableRetina(true);

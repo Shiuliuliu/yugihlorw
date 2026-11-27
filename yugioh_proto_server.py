@@ -203,7 +203,7 @@ def build_player_card(cards, decks):
         items = list(counts.items())
         b += encode_field(2, 2, build_troop(items, d.get('deck_name', 'Deck')))
     
-    b += encode_field(10, 0, 5) # extra_troop_count = 5
+    b += encode_field(10, 0, 20) # extra_troop_count = 20
     return bytes(b)
 
 def build_user_info(acc):
@@ -393,9 +393,9 @@ def load_or_create_account(cid=None, user_id=None):
                 cards = cur.fetchall()
                 if not cards:
                     # Grant starter cards
-                    cur.execute("SELECT id FROM card_monsters WHERE quality != 'GR' LIMIT 20")
+                    cur.execute("SELECT id FROM card_monsters WHERE quality != 'GR' LIMIT 25")
                     m_ids = [r['id'] for r in cur.fetchall()]
-                    cur.execute("SELECT id FROM card_spells WHERE quality != 'GR' LIMIT 10")
+                    cur.execute("SELECT id FROM card_spells WHERE quality != 'GR' LIMIT 15")
                     s_ids = [r['id'] for r in cur.fetchall()]
                     cur.execute("SELECT id FROM card_traps WHERE quality != 'GR' LIMIT 10")
                     t_ids = [r['id'] for r in cur.fetchall()]
@@ -425,7 +425,7 @@ def load_or_create_account(cid=None, user_id=None):
                 cur.execute("SELECT deck_slot, deck_name, cards, extra_cards, is_active FROM user_decks WHERE account_id = %s ORDER BY deck_slot", (acc_id,))
                 decks = cur.fetchall()
                 if not decks and cards:
-                    sample_cards = [c['card_id'] for c in cards[:40]]
+                    sample_cards = [c['card_id'] for c in cards if c['card_id'] < 40000][:50]
                     sample_json = json.dumps(sample_cards)
                     cur.execute("INSERT INTO user_decks (account_id, deck_slot, deck_name, cards, extra_cards, is_active) VALUES (%s, 1, 'Bộ Bài S1', %s, '[]', 1)", (acc_id, sample_json))
                     decks = [{'deck_slot': 1, 'deck_name': 'Bộ Bài S1', 'cards': sample_cards, 'extra_cards': [], 'is_active': 1}]

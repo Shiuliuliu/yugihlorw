@@ -3,7 +3,7 @@ local var_0_1 = class("TavernScene", var_0_0)
 local var_0_2 = require("CardInfoPanel")
 local var_0_3 = 1
 local var_0_4 = 250
-local var_0_5 = 160
+local var_0_5 = 168
 local var_0_6 = 110
 local var_0_7 = {
 	Data.PropsId.miracle_indicator,
@@ -373,6 +373,37 @@ function var_0_1.generateCardPackageData(arg_5_0)
 		local lab50 = getValidPackInfo(228050) or lab1
 		if lab1 then
 			table.insert(var_5_fairy_hero, var_5_9(lab1, lab10, lab50))
+		end
+
+		local dm1 = getValidPackInfo(229001)
+		local dm10 = getValidPackInfo(229010) or dm1
+		local dm50 = getValidPackInfo(229050) or dm1
+		if dm1 then
+			table.insert(var_5_fairy_hero, var_5_9(dm1, dm10, dm50))
+		end
+		local op1 = getValidPackInfo(230001)
+		local op10 = getValidPackInfo(230010) or op1
+		local op50 = getValidPackInfo(230050) or op1
+		if op1 then
+			table.insert(var_5_fairy_hero, var_5_9(op1, op10, op50))
+		end
+		local ft1 = getValidPackInfo(231001)
+		local ft10 = getValidPackInfo(231010) or ft1
+		local ft50 = getValidPackInfo(231050) or ft1
+		if ft1 then
+			table.insert(var_5_fairy_hero, var_5_9(ft1, ft10, ft50))
+		end
+		local tp1 = getValidPackInfo(232001)
+		local tp10 = getValidPackInfo(232010) or tp1
+		local tp50 = getValidPackInfo(232050) or tp1
+		if tp1 then
+			table.insert(var_5_fairy_hero, var_5_9(tp1, tp10, tp50))
+		end
+		local pvz1 = getValidPackInfo(233001)
+		local pvz10 = getValidPackInfo(233010) or pvz1
+		local pvz50 = getValidPackInfo(233050) or pvz1
+		if pvz1 then
+			table.insert(var_5_fairy_hero, var_5_9(pvz1, pvz10, pvz50))
 		end
 	end
 
@@ -871,6 +902,50 @@ function var_0_1.createRecruitItem(arg_29_0, arg_29_1, arg_29_2)
 	return arg_29_1
 end
 
+local function buildBulkPackOption(baseOption, targetCount, baseCount)
+	local ratio = math.max(1, targetCount) / math.max(1, baseCount or 50)
+	local baseParam = baseOption._param or {}
+	local basePrice = tonumber(baseParam[2]) or 22500
+	return {
+		_id = baseOption._id,
+		_value = baseOption._value,
+		_packCount = targetCount,
+		_type = baseOption._type,
+		_isHide = 0,
+		_nameSid = baseOption._nameSid,
+		_descSid = baseOption._descSid,
+		_param = {
+			baseParam[1] or Data.ResType.gold,
+			math.floor(basePrice * ratio),
+			baseParam[3] or 0,
+			baseParam[4] or 0,
+			baseParam[5] or 0,
+			baseParam[6],
+			baseParam[7],
+			baseParam[8],
+			baseParam[9],
+		},
+		_pid = baseOption._pid,
+		_rid = baseOption._rid,
+		_cards = baseOption._cards,
+		_showRes = baseOption._showRes or { 0 },
+	}
+end
+
+local function resolveStandardPackGoldCost(packCount, isLiyaPkg)
+	local unit = isLiyaPkg and 600 or 500
+	local bulk10 = isLiyaPkg and 6000 or 4500
+	local bulk50 = isLiyaPkg and 28500 or 22500
+	if packCount >= 250 then
+		return bulk50 * math.floor(packCount / 50) + unit * (packCount % 50)
+	elseif packCount >= 50 then
+		return bulk50
+	elseif packCount >= 10 then
+		return bulk10
+	end
+	return unit * math.max(1, packCount)
+end
+
 function var_0_1.createCostArea(arg_32_0, arg_32_1, arg_32_2, arg_32_3, arg_32_4, arg_32_5)
 	local var_32_0 = arg_32_5 and var_0_5 or var_0_4
 	local var_32_1 = "img_blank"
@@ -924,28 +999,18 @@ function var_0_1.createCostArea(arg_32_0, arg_32_1, arg_32_2, arg_32_3, arg_32_4
 
 	function var_32_7.update(arg_33_0)
 		local var_33_4 = arg_32_1._param[1] or Data.ResType.gold
+		local packCount = arg_32_1._packCount or (arg_32_1._value and (arg_32_1._value % 100)) or arg_32_2 or 1
+		if packCount <= 0 then packCount = math.max(1, arg_32_2 or 1) end
 		local var_33_1 = 500
 
 		if var_33_4 == Data.ResType.ingot then
-			var_33_1 = arg_32_1._param[2] or 500
+			var_33_1 = arg_32_1._param[2] or (500 * packCount)
 		elseif isLiyaPkg then
 			var_33_4 = Data.ResType.gold
-			if arg_32_2 == 50 or (arg_32_1._value and arg_32_1._value % 100 == 50) then
-				var_33_1 = 28500
-			elseif arg_32_2 == 10 or (arg_32_1._value and arg_32_1._value % 100 == 10) then
-				var_33_1 = 6000
-			else
-				var_33_1 = 600
-			end
+			var_33_1 = resolveStandardPackGoldCost(packCount, true)
 		elseif isCharPkg then
 			var_33_4 = Data.ResType.gold
-			if arg_32_2 == 50 or (arg_32_1._value and arg_32_1._value % 100 == 50) then
-				var_33_1 = 22500
-			elseif arg_32_2 == 10 or (arg_32_1._value and arg_32_1._value % 100 == 10) then
-				var_33_1 = 4500
-			else
-				var_33_1 = 500
-			end
+			var_33_1 = resolveStandardPackGoldCost(packCount, false)
 		else
 			var_33_1 = arg_32_1._param[2] or (arg_32_2 * 500)
 		end
@@ -1333,8 +1398,9 @@ function var_0_1.sendBuyPackage(arg_42_0, arg_42_1, arg_42_2)
 
 	arg_42_0._curRecruitInfo = arg_42_2
 
+	local packCount = arg_42_2._packCount or math.max(1, arg_42_2._value % 100)
 	if arg_42_0._remainUrCount then
-		arg_42_0._remainUrCount = arg_42_0._remainUrCount - arg_42_2._value % 100
+		arg_42_0._remainUrCount = arg_42_0._remainUrCount - packCount
 	end
 
 	local var_42_0 = arg_42_1._resType
@@ -1345,7 +1411,7 @@ function var_0_1.sendBuyPackage(arg_42_0, arg_42_1, arg_42_2)
 	end
 
 	ClientView.getActiveIndicator():show(Str(STR.RECRUITING), var_0_3)
-	ClientData.sendCardLottery(arg_42_2._value, false, var_42_0)
+	ClientData.sendCardLottery(arg_42_2._value, false, var_42_0, packCount)
 	P:addResource(var_42_0, 0, -var_42_1)
 end
 
@@ -1622,13 +1688,21 @@ function var_0_1.showCardBox(arg_44_0)
 		end
 	end
 
+	if not var_44_34 and not Data.getIsTimeLimitRoleRecruite(var_44_1) and #var_44_37 >= 3 then
+		local lastOpt = var_44_37[#var_44_37]
+		local lastCount = lastOpt._packCount or math.max(1, lastOpt._value % 100)
+		if lastCount == 50 then
+			var_44_37[#var_44_37 + 1] = buildBulkPackOption(lastOpt, 250, lastCount)
+		end
+	end
+
 	local var_44_38 = #var_44_37 > 3
 	local var_44_39 = 26 - 20 * (1366 - ClientView.SCR_W) / 342
 
 	if not var_44_34 then
 		for iter_44_4 = 1, #var_44_37 do
 			local var_44_40 = var_44_37[iter_44_4]
-			local var_44_41 = math.max(1, var_44_40._value % 100)
+			local var_44_41 = var_44_40._packCount or math.max(1, var_44_40._value % 100)
 			local var_44_42 = arg_44_0:createCostArea(var_44_40, var_44_41, var_44_1, var_44_35, var_44_38)
 
 			var_44_36[#var_44_36 + 1] = var_44_42
@@ -1685,7 +1759,7 @@ function var_0_1.showCardBox(arg_44_0)
 	end
 
 	if #var_44_36 == 4 then
-		var_44_39 = 40
+		var_44_39 = math.min(40, math.max(10, math.floor((ClientView.SCR_W - 280 - #var_44_36 * var_0_5) / 3)))
 	end
 
 	lc.addNodesToCenter(var_44_2, var_44_36, var_44_39, 50, nil, nil, lc.x(arg_44_0._cardList))

@@ -926,7 +926,7 @@ function var_0_1.switchScene(arg_21_0)
 				performWithDelay(arg_21_0, function()
 					setProgress(85, "Đang khôi phục bộ bài...")
 
-					local BANNED_DECK_CARDS = { [40657] = true, [40693] = true, [40694] = true }
+					local BANNED_DECK_CARDS = { [40693] = true, [40694] = true }
 					for _, d in ipairs(decks or {}) do
 						local counts, order = {}, {}
 						for _, cid in ipairs(d.cards or {}) do

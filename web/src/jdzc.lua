@@ -2170,12 +2170,12 @@ local function var_0_9()
 			end
 		end
 
-		local var_81_4 = var_81_0 == "union" and 60 or 40
+		local var_81_4 = var_81_0 == "union" and 60 or 50
 		local var_81_5 = tonumber(Data.MAX_TROOP_CARD_COUNT) or 60
 		local var_81_6 = var_81_0 == "union" and (tonumber(Data.GROUP_NUM) or 2) or 1
 
 		if var_81_0 == "dark" or var_81_0 == "roomDark" then
-			var_81_5 = tonumber(Data.MAX_TROOP_CARD_COUNT_2) or 40
+			var_81_5 = tonumber(Data.MAX_TROOP_CARD_COUNT_2) or 50
 		end
 
 		return var_81_0 or "normal", var_81_1, var_81_4, var_81_5, var_81_6
@@ -3733,8 +3733,8 @@ local function var_0_9()
 
 	function var_8_0.buildDefaultTroop()
 		local var_124_0 = {
-			[Data.CardType.monster] = 20,
-			[Data.CardType.magic] = 10,
+			[Data.CardType.monster] = 25,
+			[Data.CardType.magic] = 15,
 			[Data.CardType.trap] = 10
 		}
 		local var_124_1 = {}
@@ -3759,12 +3759,12 @@ local function var_0_9()
 				end
 			end
 
-			if var_124_2 == 40 then
+			if var_124_2 == 50 then
 				break
 			end
 		end
 
-		assert(var_124_2 == 40, "failed to build the offline starter troop")
+		assert(var_124_2 == 50, "failed to build the offline starter troop")
 
 		var_8_0.defaultTroop = var_124_1
 
@@ -3893,11 +3893,11 @@ local function var_0_9()
 		} or {
 			{
 				Data.CardType.monster,
-				20
+				25
 			},
 			{
 				Data.CardType.magic,
-				10
+				15
 			},
 			{
 				Data.CardType.trap,
@@ -3948,11 +3948,11 @@ local function var_0_9()
 	function var_8_0.ensureSpecialTroops()
 		local var_129_0 = var_8_0.state.specialTroops
 
-		if not var_8_28(var_129_0.dark, 3, 1, 40, tonumber(Data.MAX_TROOP_CARD_COUNT_2) or 40) then
+		if not var_8_28(var_129_0.dark, 3, 1, 50, tonumber(Data.MAX_TROOP_CARD_COUNT_2) or 50) then
 			var_129_0.dark = var_8_0.generateDistinctTroops(3, 0)
 		end
 
-		if not var_8_28(var_129_0.roomDark, 3, 1, 40, tonumber(Data.MAX_TROOP_CARD_COUNT_2) or 40) then
+		if not var_8_28(var_129_0.roomDark, 3, 1, 50, tonumber(Data.MAX_TROOP_CARD_COUNT_2) or 50) then
 			var_129_0.roomDark = var_8_0.generateDistinctTroops(3, 97)
 		end
 
@@ -4075,8 +4075,8 @@ local function var_0_9()
 		end
 
 		local var_133_2 = arg_133_0 == "union" and 2 or 1
-		local var_133_3 = arg_133_0 == "union" and 60 or 40
-		local var_133_4 = tonumber(Data.MAX_TROOP_CARD_COUNT_2) or 40
+		local var_133_3 = arg_133_0 == "union" and 60 or 50
+		local var_133_4 = tonumber(Data.MAX_TROOP_CARD_COUNT_2) or 50
 
 		if arg_133_0 == "union" then
 			var_133_4 = tonumber(Data.MAX_UNION_TROOP_CARD_COUNT) or 60

@@ -164,7 +164,7 @@ cc.Audio = cc.Class.extend({
             }
             elem.src = this.src;
             audio.setElement(elem);
-        } else {
+        } else if (this._element && this._element.buffer) {
             audio.setBuffer(this._element.buffer);
         }
         return audio;
@@ -471,6 +471,7 @@ cc.Audio.WebAudio.prototype = {
      */
     cc.audioEngine = {
         _currMusic: null,
+        _currMusicUrl: null,
         _musicVolume: 1,
         _musicMuted: false,
         _effectsMuted: false,
@@ -518,6 +519,7 @@ cc.Audio.WebAudio.prototype = {
          */
         playMusic: function(url, loop){
             var bgMusic = this._currMusic;
+            var prevUrl = this._currMusicUrl;
             if (bgMusic && bgMusic.getPlaying()) {
                 bgMusic.stop();
             }
@@ -526,10 +528,14 @@ cc.Audio.WebAudio.prototype = {
                 cc.loader.load(url);
                 audio = cc.loader.getRes(url);
             }
+            if (cc.sys && cc.sys.isMobile && bgMusic && bgMusic !== audio && prevUrl && prevUrl !== url) {
+                try { cc.loader.release(prevUrl); } catch (e) {}
+            }
             if (audio) {
                 audio.setVolume(this._musicVolume);
             }
             this._currMusic = audio;
+            this._currMusicUrl = url;
 
             if (this._musicMuted) {
                 return;
@@ -652,7 +658,7 @@ cc.Audio.WebAudio.prototype = {
         },
 
         _audioPool: {},
-        _maxAudioInstance: 10,
+        _maxAudioInstance: (typeof cc !== 'undefined' && cc.sys && cc.sys.isMobile) ? 4 : 10,
         _effectVolume: 1,
         /**
          * Play sound effect.
@@ -663,9 +669,25 @@ cc.Audio.WebAudio.prototype = {
          * //example
          * var soundId = cc.audioEngine.playEffect(path);
          */
+        preloadEffect: function(url){
+            if (!url) return;
+            var existing = cc.loader.getRes(url);
+            if (existing && (!SWA || existing._AUDIO_TYPE === 'WEBAUDIO')) return;
+            if (existing && SWA && existing._AUDIO_TYPE === 'AUDIO' && existing._element) {
+                cc.loader.release(url);
+            }
+            loader.useWebAudio = !!SWA;
+            cc.loader.load(url);
+            loader.useWebAudio = false;
+        },
+
         playEffect: function(url, loop){
             if (this._effectsMuted) {
                 return null;
+            }
+
+            if (SWA && cc.Audio._context && cc.Audio._context.state === 'suspended' && cc.Audio._context.resume) {
+                try { cc.Audio._context.resume(); } catch (e) {}
             }
 
             if (SWB && this._currMusic && this._currMusic.getPlaying()) {
@@ -705,14 +727,20 @@ cc.Audio.WebAudio.prototype = {
             audio = cc.loader.getRes(url);
 
             if (audio && SWA && audio._AUDIO_TYPE === 'AUDIO') {
-                cc.loader.release(url);
-                audio = null;
+                if (audio._element) {
+                    cc.loader.release(url);
+                    audio = null;
+                } else {
+                    /* WebAudio buffer load is already in progress; avoid releasing or clobbering */
+                    return null;
+                }
             }
 
             if (audio) {
 
                 if (SWA && audio._AUDIO_TYPE === 'AUDIO') {
                     loader.loadBuffer(url, function (error, buffer) {
+                        if (!buffer) return;
                         audio.setBuffer(buffer);
                         audio.setVolume(cc.audioEngine._effectVolume);
                         if (!audio.getPlaying())
@@ -729,12 +757,13 @@ cc.Audio.WebAudio.prototype = {
             }
 
             loader.useWebAudio = true;
-            cc.loader.load(url, function (audio) {
-                audio = cc.loader.getRes(url);
-                audio = audio.cloneNode();
-                audio.setVolume(cc.audioEngine._effectVolume);
-                audio.play(0, loop || false);
-                effectList.push(audio);
+            cc.loader.load(url, function () {
+                var loaded = cc.loader.getRes(url);
+                if (!loaded || !loaded._element) return;
+                var inst = loaded.cloneNode();
+                inst.setVolume(cc.audioEngine._effectVolume);
+                inst.play(0, loop || false);
+                effectList.push(inst);
             });
             loader.useWebAudio = false;
 

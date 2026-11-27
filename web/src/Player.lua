@@ -436,16 +436,22 @@ function var_0_25.init(arg_3_0, arg_3_1)
 	end
 
 	local savedTroop = nil
+	local dbTroop = (ClientData and ClientData._account and tonumber(ClientData._account.cur_troop))
+		or (arg_3_1 and arg_3_1.user_info and tonumber(arg_3_1.user_info.def_troop))
 	if lc.UserDefault ~= nil then
 		local pTroop = lc.UserDefault:getIntegerForKey("last_used_troop_" .. tostring(arg_3_0._id or 0), 0)
 		if pTroop and pTroop > 0 then
 			savedTroop = pTroop
+		elseif dbTroop and dbTroop > 0 then
+			savedTroop = dbTroop
 		else
 			local gTroop = lc.UserDefault:getIntegerForKey("last_used_troop", 0)
 			if gTroop and gTroop > 0 then
 				savedTroop = gTroop
 			end
 		end
+	elseif dbTroop and dbTroop > 0 then
+		savedTroop = dbTroop
 	end
 
 	if not savedTroop or savedTroop < 1 then
@@ -1726,7 +1732,7 @@ function var_0_25.filterBySearch(arg_67_0, arg_67_1, arg_67_2)
 			elseif var_67_1._keyword ~= nil and (
 				((var_67_1._id == 21146 or var_67_1._id == 30594 or var_67_1._id == 30595 or var_67_1._id == 40742) and (matchCardSearch(Str(STR.CARD_KEYWORD_BEGIN + 6), arg_67_2) or matchCardSearch(Str(STR.CARD_KEYWORD_BEGIN + 7), arg_67_2) or matchCardSearch("amazon", arg_67_2) or matchCardSearch("harpie", arg_67_2)))
 				or (((var_67_1._id == 40743 or var_67_1._id == 40744)) and (matchCardSearch(Str(STR.CARD_KEYWORD_BEGIN + 21), arg_67_2) or matchCardSearch(Str(STR.CARD_KEYWORD_BEGIN + 204), arg_67_2) or matchCardSearch("kiếm sĩ diệt rồng", arg_67_2) or matchCardSearch("kiếm phá hủy", arg_67_2) or matchCardSearch("diệt rồng", arg_67_2) or matchCardSearch("phá hủy", arg_67_2)))
-				or matchCardSearch(((var_67_1._keyword == 300 and "Tru tiên") or (var_67_1._keyword == 301 and "Tiên nghịch") or (var_67_1._keyword == 302 and "Hiệp sĩ mặt nạ") or (var_67_1._keyword == 303 and "liqi") or (var_67_1._keyword == 304 and "minecraft") or (var_67_1._keyword == 306 and "7 viên ngọc rồng") or (var_67_1._keyword == 307 and "shin") or (var_67_1._keyword == 308 and "Labrynth") or Str(STR.CARD_KEYWORD_BEGIN + var_67_1._keyword)), arg_67_2)
+				or matchCardSearch(((var_67_1._keyword == 300 and "Tru tiên") or (var_67_1._keyword == 301 and "Tiên nghịch") or (var_67_1._keyword == 302 and "Hiệp sĩ mặt nạ") or (var_67_1._keyword == 303 and "liqi") or (var_67_1._keyword == 304 and "minecraft") or (var_67_1._keyword == 306 and "7 viên ngọc rồng") or (var_67_1._keyword == 307 and "shin") or (var_67_1._keyword == 308 and "Labrynth") or (var_67_1._keyword == 309 and "pvz") or (var_67_1._keyword == 310 and "Demon slayer") or (var_67_1._keyword == 311 and "one piece") or (var_67_1._keyword == 312 and "Fairy Tail") or (var_67_1._keyword == 313 and "Sangen") or (var_67_1._keyword == 314 and "Tenpai Dragon") or Str(STR.CARD_KEYWORD_BEGIN + var_67_1._keyword)), arg_67_2)
 			) then
 				table.insert(var_67_0, iter_67_1)
 			else
@@ -1910,7 +1916,8 @@ function var_0_25.getUnlockSlotLevel(arg_92_0, arg_92_1)
 end
 
 function var_0_25.getMaxTroopCount(arg_93_0)
-	return arg_93_0:getCharacterUnlockCount() + arg_93_0._playerCard:getExtraTroopCount()
+	local cap = (Data and Data.MAX_SAVED_TROOP_COUNT) or 20
+	return math.min(cap, arg_93_0:getCharacterUnlockCount() + arg_93_0._playerCard:getExtraTroopCount())
 end
 
 function var_0_25.getTitle(arg_94_0, arg_94_1)

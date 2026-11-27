@@ -715,7 +715,7 @@ function var_0_1.popSelectTroop(arg_31_0)
 		local var_31_7 = P:getMaxTroopCount()
 		local var_31_8 = var_31_7
 
-		if P._playerCard:getExtraTroopCount() < P:getCharacterUnlockCount() then
+		if var_31_7 < ((Data and Data.MAX_SAVED_TROOP_COUNT) or 20) and P._playerCard:getExtraTroopCount() < P:getCharacterUnlockCount() then
 			var_31_8 = var_31_8 + 1
 		end
 
