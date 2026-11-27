@@ -4607,6 +4607,7 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 
 			arg_52_0._isAnyMonsterActioned = true
 			arg_52_1._actionIndex = arg_52_1._actionIndex + 1
+			arg_52_1._hasAttackedOnBoard = true
 			arg_52_1._atkCount = 1
 			arg_52_1._atkTarget = arg_52_2
 			var_52_4 = BattleData.Status.before_account_attack
@@ -5393,6 +5394,7 @@ function var_0_0.beforeAttack(arg_64_0)
 		if not var_64_1 then
 			arg_64_0._attackedMonsters[#arg_64_0._attackedMonsters + 1] = var_64_0._id
 		end
+		var_64_0._hasAttackedOnBoard = true
 
 		if not arg_64_0:checkCanAttack(var_64_0) then
 			arg_64_0._stepStatus = arg_64_0:needEndAttack(var_64_0) and BattleData.Status.end_attack or BattleData.Status.after_account_attack

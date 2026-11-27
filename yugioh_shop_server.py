@@ -29,6 +29,8 @@ from shop_catalog_helper import (
     parse_buy_package_request,
     compute_package_gold_cost,
     compute_fairy_hero_ur_target,
+    resolve_fairy_hero_series,
+    supplement_cards_map_from_lua,
 )
 
 try:
@@ -272,6 +274,16 @@ def init_global_cards(cur=None):
                     _do(c)
     except Exception as e:
         print(f"[SHOP SERVER] Error loading global cards into memory: {e}")
+    finally:
+        added = supplement_cards_map_from_lua(
+            os.path.dirname(os.path.abspath(__file__)),
+            ALL_CARDS_MAP,
+            ALL_CARDS_BY_QUALITY,
+            ALL_SR_AND_BELOW_CARDS,
+            ALL_CARD_MAX_COUNTS,
+        )
+        if added:
+            print(f"[SHOP SERVER] Supplemented {added} missing cards into memory cache from Lua data.")
 
 load_pack_mappings()
 load_all_shop_data()
@@ -360,85 +372,14 @@ def resolve_pack_cards(pkg_num, req_pool=None):
 def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, broadcast_fn=None, user_tru_tien_pity=0, user_gr_pity=None, owned_counts=None):
     curr_gr_pity = int(user_gr_pity if user_gr_pity is not None else (user_tru_tien_pity or 0))
     running_counts = {int(k): int(v or 0) for k, v in (owned_counts or {}).items()}
-    is_tru_tien = (221001 <= pkg_num <= 221050) or (pkg_num == 1)
-    is_tien_nghich = (222001 <= pkg_num <= 222050) or (pkg_num == 2)
-    is_kmr = (223001 <= pkg_num <= 223050) or (pkg_num == 3)
-    is_minecraft = (224001 <= pkg_num <= 224050) or (pkg_num == 4)
-    is_sky_striker = (225001 <= pkg_num <= 225050) or (pkg_num == 5)
-    is_dragon_ball = (226001 <= pkg_num <= 226050) or (pkg_num == 6)
-    is_liqi = (227001 <= pkg_num <= 227050) or (pkg_num == 7)
-    is_labrynth = (228001 <= pkg_num <= 228050) or (pkg_num == 8)
-    is_demon_slayer = (229001 <= pkg_num <= 229050)
-    is_one_piece = (230001 <= pkg_num <= 230050)
-    is_fairy_tail = (231001 <= pkg_num <= 231050)
-    is_tenpai = (232001 <= pkg_num <= 232050)
-    is_pvz = (233001 <= pkg_num <= 233050)
-    is_fairy_hero = is_tru_tien or is_tien_nghich or is_kmr or is_minecraft or is_sky_striker or is_dragon_ball or is_liqi or is_labrynth or is_demon_slayer or is_one_piece or is_fairy_tail or is_tenpai or is_pvz or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
-    if is_fairy_hero:
-        sr_pool = []
-        if is_dragon_ball or (pkg_num in (6, 226001, 226010, 226050)):
-            series_name = "7 Viên Bi Rồng"
-            gr_pool = [21166, 21171, 40779]
-            ur_pool = [12358, 12359, 12360, 12363, 12364, 12365, 21165, 21167, 21168, 21169, 21170, 40767, 40768, 40769, 40770, 40771, 40774, 40780]
-            sr_pool = [12361, 40775]
-        elif is_liqi or (pkg_num in (7, 227001, 227010, 227050)):
-            series_name = "Liên Quân"
-            gr_pool = [40781, 12394]
-            ur_pool = [12382, 12383, 12384, 12385, 12386, 12387, 12388, 12393, 40782, 21174, 21175, 30606]
-            sr_pool = []
-        elif is_labrynth or (pkg_num in (8, 228001, 228010, 228050)):
-            series_name = "Mê Cung Labrynth"
-            gr_pool = [12381]
-            ur_pool = [12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 21172, 21173, 30598, 30599, 30601, 30602, 30603, 30604, 30605]
-            sr_pool = []
-        elif is_demon_slayer or (pkg_num in (229001, 229010, 229050)):
-            series_name = "Sát Quỷ Đoàn"
-            gr_pool = []
-            ur_pool = [12395, 12397, 12398, 12399, 12400, 12401, 12402, 12403, 12404, 12405, 12406, 21180, 21181, 21182, 30608, 40784, 40785, 40786, 40787, 40788]
-            sr_pool = [12396]
-        elif is_fairy_tail or (pkg_num in (231001, 231010, 231050)):
-            series_name = "Fairy Tail"
-            gr_pool = [40803, 21191]
-            ur_pool = [12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431, 40798, 40799, 40800, 40801, 40802, 40804, 21188, 21189, 21190, 21192, 21193, 30610, 30611, 30612]
-            sr_pool = []
-        elif is_tenpai or (pkg_num in (232001, 232010, 232050)):
-            series_name = "Tenpai Dragon"
-            gr_pool = [40808]
-            ur_pool = [12432, 12433, 12434, 12435, 40807, 40809, 21194, 21195, 21196, 30613]
-            sr_pool = []
-        elif is_pvz or (pkg_num in (233001, 233010, 233050)):
-            series_name = "Plant vs Zombie"
-            gr_pool = [12440, 12446]
-            ur_pool = [12390, 12391, 12392, 12439, 12441, 12442, 40783, 40812, 40813, 40814, 40815, 40816, 40817, 40818, 21177, 21178, 21201, 21202, 30607, 30616, 30617]
-            sr_pool = [12389, 21176, 21203, 30618]
-        elif is_one_piece or (pkg_num in (230001, 230010, 230050)):
-            series_name = "One Piece"
-            gr_pool = [12415, 40793, 40794, 40795, 40796, 40797]
-            ur_pool = [12411, 12412, 12413, 12414, 12416, 12417, 12418, 12419, 21183, 21184, 21185, 21186, 21187, 30609, 40789, 40790, 40791, 40792]
-            sr_pool = []
-        elif is_sky_striker or (pkg_num in (5, 225001, 225010, 225050)):
-            series_name = "Thiên Không Hoàng"
-            gr_pool = [40766]
-            ur_pool = [12349, 12350, 12351, 12352, 12353, 12354, 12355, 12356, 21151, 21152, 21153, 21155, 21156, 21157, 21158, 21159, 21160, 21161, 21162, 21163, 21164, 40755, 40756, 40758, 40759, 40760, 40761, 40762, 40763, 40764, 40765]
-            sr_pool = [21154, 40757]
-        elif is_minecraft or (pkg_num in (4, 224001, 224010, 224050)):
-            series_name = "Minecraft"
-            gr_pool = [12339, 40753]
-            ur_pool = [12337, 12338, 12340, 12341, 12342, 12343, 12344, 12345, 12346, 12347, 21148, 21149, 21150, 30596, 30597, 40747, 40748, 40749, 40750, 40751, 40752, 40754]
-        elif is_kmr or (pkg_num in (3, 223001, 223010, 223050)):
-            series_name = "Hiệp sĩ mặt nạ"
-            gr_pool = [40739]
-            ur_pool = [12331, 12332, 12333, 12334, 12335, 21143, 21144, 40734, 40735, 40737, 40738, 40740, 40741]
-        elif is_tien_nghich or (pkg_num in (2, 222001, 222010, 222050)):
-            series_name = "Tiên Nghịch"
-            gr_pool = [40730, 40810, 21198, 30615]
-            ur_pool = [12322, 12323, 12324, 12325, 12326, 12327, 12328, 12329, 12436, 12438, 21141, 21134, 40732, 21142, 40733, 21197, 30614]
-        else:
-            series_name = "Tru Tiên"
-            gr_pool = [12316, 12320, 21139]
-            ur_pool = [12314, 12315, 12317, 12318, 12319, 21135, 21136, 21137, 21138, 30244, 12321, 30593, 40728]
-        r_pool = [10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004]
-        n_pool = [10001, 10004, 10006, 10018, 10020]
+    fairy_hero = resolve_fairy_hero_series(pkg_num, SERVER_FAIRY_HERO_CARDS_MAP)
+    if fairy_hero:
+        series_name = fairy_hero['series_name']
+        gr_pool = fairy_hero['gr_pool']
+        ur_pool = fairy_hero['ur_pool']
+        sr_pool = fairy_hero['sr_pool']
+        r_pool = fairy_hero['r_pool']
+        n_pool = fairy_hero['n_pool']
 
         cards_won = []
         has_ur = False

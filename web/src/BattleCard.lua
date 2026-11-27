@@ -248,6 +248,7 @@ function var_0_0.resetMonster(arg_17_0)
 	arg_17_0._roundBeginActionCount = 1
 	arg_17_0._roundBeginActionIndex = 1
 	arg_17_0._atkCount = 1
+	arg_17_0._hasAttackedOnBoard = nil
 	arg_17_0._isBorrowed = false
 
 	arg_17_0:resetBuff()
@@ -409,6 +410,7 @@ function var_0_0.resetCardWhenRoundBegin(arg_24_0)
 
 	arg_24_0._isCardSkillDisabledInRound = nil
 	arg_24_0._canNotBeLinked = nil
+	arg_24_0._hasAttackedOnBoard = nil
 	arg_24_0._option2016 = nil
 	arg_24_0._option2017 = {}
 	arg_24_0._mark1080 = nil
@@ -650,6 +652,7 @@ function var_0_0.resetCardWhenOppoRoundBegin(arg_25_0)
 	end
 
 	arg_25_0._canNotBeLinked = nil
+	arg_25_0._hasAttackedOnBoard = nil
 	arg_25_0._option2016 = nil
 	arg_25_0._option2017 = {}
 	arg_25_0._mark1080 = nil
@@ -8745,6 +8748,10 @@ function var_0_0.actioned(arg_214_0)
 	return arg_214_0._actionIndex > 1
 end
 
+function var_0_0.hasAttackedOnBoard(arg_214_0)
+	return arg_214_0._hasAttackedOnBoard == true
+end
+
 function var_0_0.hasShin20314AttackLock(arg_214_0)
 	if not arg_214_0 or arg_214_0._status ~= BattleData.CardStatus.board then
 		return false
@@ -9928,7 +9935,7 @@ function var_0_0.canBeLinked(arg_262_0, arg_262_1, arg_262_2)
 	end
 
 	if arg_262_1 and arg_262_1._infoId == 40776 and (arg_262_0:isKeyword(306) or (arg_262_0._info and arg_262_0._info._keyword == 306)) then
-		return true
+		-- Allowed for Vegeta - SSJ Blue 2 if it has keyword 7 vien bi rong (still subject to actioned/attacked/lock checks)
 	elseif arg_262_1 and (arg_262_1._infoId == 40725 or arg_262_1._infoId == 40726) and (arg_262_0:isKeyword(7) or (arg_262_0._info and arg_262_0._info._category == 13)) then
 		-- Allowed for Chu Tuoc Tu and 5 chi em Harpie if it has keyword Harpie or Winged-Beast
 	elseif arg_262_1 and arg_262_1._infoId == 40729 and B.isThanhKyMonster(arg_262_0) then
@@ -9965,7 +9972,9 @@ function var_0_0.canBeLinked(arg_262_0, arg_262_1, arg_262_2)
 		return false
 	end
 
--- actioned cards can still be linked
+	if arg_262_0:hasAttackedOnBoard() or arg_262_0:actioned() then
+		return false
+	end
 
 	return true
 end

@@ -815,7 +815,7 @@ function var_0_0.refreshItemCustom(arg_29_0, arg_29_1, arg_29_2)
 			var_29_60 = true
 		end
 
-		arg_29_1._thumbnail:updateRareShopFlag(var_29_58, var_29_59 + var_29_58, var_29_57._price, var_29_57._priceType, var_29_60)
+		arg_29_1._thumbnail:updateRareShopFlag(var_29_58, var_29_59 + var_29_58, var_29_57._price, var_29_57._priceType, var_29_60, var_29_57._discount)
 
 		local var_29_61 = arg_29_1._btnCustom1
 

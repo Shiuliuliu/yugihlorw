@@ -19,16 +19,16 @@ SHOP_DATA_FILE_MAP = {
 
 _SPECIAL_FIXED_BY_SHOP = {
     'privilege': {
-        15: (12330, 7000, 3),
-        16: (12336, 50000, 3),
-        17: (40745, 20000, 3),
-        24: (12367, 5000, 3),
-        25: (21179, 5000, 3),
-        26: (12407, 50000, 3),
-        27: (40750, 500, 3),
-        28: (12443, 100000, 3),
-        29: (12444, 100000, 3),
-        30: (12445, 100000, 3),
+        15: (12330, 3500, 3),
+        16: (12336, 25000, 3),
+        17: (40745, 10000, 3),
+        24: (12367, 2500, 3),
+        25: (21179, 2500, 3),
+        26: (12407, 25000, 3),
+        27: (40750, 250, 3),
+        28: (12443, 50000, 3),
+        29: (12444, 50000, 3),
+        30: (12445, 50000, 3),
     },
     'diamond': {
         546: (12330, 7000, 3),
@@ -369,3 +369,239 @@ def compute_fairy_hero_ur_target(packs, total_cards, rng=None):
     batches = max(1, int(packs) // 50)
     target = sum(rand_mod.choice((1, 2)) for _ in range(batches))
     return min(int(total_cards), target)
+
+
+FAIRY_HERO_R_POOL = (10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004)
+FAIRY_HERO_N_POOL = (10001, 10004, 10006, 10018, 10020)
+_LUA_QUALITY_MAP = {1: 'N', 2: 'R', 3: 'SR', 4: 'UR', 5: 'GR'}
+
+# Canonical pools shared by both shop and web servers so series drops stay aligned.
+FAIRY_HERO_SERIES_DEFS = (
+    {
+        'pkg_range': (226001, 226050),
+        'alias_ids': (6,),
+        'series_name': '7 Viên Bi Rồng',
+        'gr_pool': (21166, 21171, 40779),
+        'ur_pool': (12358, 12359, 12360, 12363, 12364, 12365, 21165, 21167, 21168, 21169, 21170, 40767, 40768, 40769, 40770, 40771, 40774, 40780),
+        'sr_pool': (12361, 40775),
+    },
+    {
+        'pkg_range': (227001, 227050),
+        'alias_ids': (7,),
+        'series_name': 'Liên Quân',
+        'gr_pool': (40781, 12394),
+        'ur_pool': (12382, 12383, 12384, 12385, 12386, 12387, 12388, 12393, 40782, 21174, 21175, 30606),
+        'sr_pool': (),
+    },
+    {
+        'pkg_range': (228001, 228050),
+        'alias_ids': (8,),
+        'series_name': 'Mê Cung Labrynth',
+        'gr_pool': (12381,),
+        'ur_pool': (12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 21172, 21173, 30598, 30599, 30601, 30602, 30603, 30604, 30605),
+        'sr_pool': (),
+    },
+    {
+        'pkg_range': (229001, 229050),
+        'alias_ids': (),
+        'series_name': 'Sát Quỷ Đoàn',
+        'gr_pool': (),
+        'ur_pool': (12395, 12397, 12398, 12399, 12400, 12401, 12402, 12403, 12404, 12405, 12406, 21180, 21181, 21182, 30608, 40784, 40785, 40786, 40787, 40788),
+        'sr_pool': (12396,),
+    },
+    {
+        'pkg_range': (231001, 231050),
+        'alias_ids': (),
+        'series_name': 'Fairy Tail',
+        'gr_pool': (40803, 21191),
+        'ur_pool': (12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431, 40798, 40799, 40800, 40801, 40802, 40804, 21188, 21189, 21190, 21192, 21193, 30610, 30611, 30612),
+        'sr_pool': (),
+    },
+    {
+        'pkg_range': (232001, 232050),
+        'alias_ids': (),
+        'series_name': 'Tenpai Dragon',
+        'gr_pool': (40808,),
+        'ur_pool': (12432, 12433, 12434, 12435, 40807, 40809, 21194, 21195, 21196, 30613),
+        'sr_pool': (),
+    },
+    {
+        'pkg_range': (233001, 233050),
+        'alias_ids': (),
+        'series_name': 'Plant vs Zombie',
+        'gr_pool': (12440, 12446),
+        'ur_pool': (12390, 12391, 12392, 12439, 12441, 12442, 40783, 40812, 40813, 40814, 40815, 40816, 40817, 40818, 21177, 21178, 21201, 21202, 30607, 30616, 30617),
+        'sr_pool': (12389, 21176, 21203, 30618),
+    },
+    {
+        'pkg_range': (230001, 230050),
+        'alias_ids': (),
+        'series_name': 'One Piece',
+        'gr_pool': (12415, 40793, 40794, 40795, 40796, 40797),
+        'ur_pool': (12411, 12412, 12413, 12414, 12416, 12417, 12418, 12419, 21183, 21184, 21185, 21186, 21187, 30609, 40789, 40790, 40791, 40792),
+        'sr_pool': (),
+    },
+    {
+        'pkg_range': (225001, 225050),
+        'alias_ids': (5,),
+        'series_name': 'Thiên Không Hoàng',
+        'gr_pool': (40766,),
+        'ur_pool': (12349, 12350, 12351, 12352, 12353, 12354, 12355, 12356, 21151, 21152, 21153, 21155, 21156, 21157, 21158, 21159, 21160, 21161, 21162, 21163, 21164, 40755, 40756, 40758, 40759, 40760, 40761, 40762, 40763, 40764, 40765),
+        'sr_pool': (21154, 40757),
+    },
+    {
+        'pkg_range': (224001, 224050),
+        'alias_ids': (4,),
+        'series_name': 'Minecraft',
+        'gr_pool': (12339, 40753),
+        'ur_pool': (12337, 12338, 12340, 12341, 12342, 12343, 12344, 12345, 12346, 12347, 21148, 21149, 21150, 21199, 21200, 30596, 30597, 40747, 40748, 40749, 40750, 40751, 40752, 40754, 40811),
+        'sr_pool': (),
+    },
+    {
+        'pkg_range': (223001, 223050),
+        'alias_ids': (3,),
+        'series_name': 'Hiệp sĩ mặt nạ',
+        'gr_pool': (40739,),
+        'ur_pool': (12331, 12332, 12333, 12334, 12335, 21143, 21144, 40734, 40735, 40737, 40738, 40740, 40741),
+        'sr_pool': (),
+    },
+    {
+        'pkg_range': (222001, 222050),
+        'alias_ids': (2,),
+        'series_name': 'Tiên Nghịch',
+        'gr_pool': (40730, 40810, 21198, 30615),
+        'ur_pool': (12322, 12323, 12324, 12325, 12326, 12327, 12328, 12329, 12436, 12438, 21141, 21134, 40732, 21142, 40733, 21197, 30614),
+        'sr_pool': (),
+    },
+    {
+        'pkg_range': (221001, 221050),
+        'alias_ids': (1,),
+        'series_name': 'Tru Tiên',
+        'gr_pool': (12316, 12320, 21139),
+        'ur_pool': (12314, 12315, 12317, 12318, 12319, 21135, 21136, 21137, 21138, 30244, 12321, 30593, 40728),
+        'sr_pool': (),
+    },
+)
+
+
+def _to_series_pools(entry):
+    return {
+        'series_name': entry['series_name'],
+        'gr_pool': list(entry['gr_pool']),
+        'ur_pool': list(entry['ur_pool']),
+        'sr_pool': list(entry['sr_pool']),
+        'r_pool': list(FAIRY_HERO_R_POOL),
+        'n_pool': list(FAIRY_HERO_N_POOL),
+    }
+
+
+def resolve_fairy_hero_series(pkg_num, fairy_hero_cards_map=None):
+    """Return canonical Fairy Hero pool dict for pkg_num, or None if not a Fairy Hero pack."""
+    for entry in FAIRY_HERO_SERIES_DEFS:
+        lo, hi = entry['pkg_range']
+        if (lo <= pkg_num <= hi) or (pkg_num in entry['alias_ids']):
+            return _to_series_pools(entry)
+    if fairy_hero_cards_map and (pkg_num in fairy_hero_cards_map):
+        return _to_series_pools(FAIRY_HERO_SERIES_DEFS[-1])
+    return None
+
+
+def _get_fairy_hero_card_qualities():
+    """Return {card_id: quality} derived from FAIRY_HERO_SERIES_DEFS."""
+    qmap = {}
+    for cid in FAIRY_HERO_N_POOL:
+        qmap[cid] = 'N'
+    for cid in FAIRY_HERO_R_POOL:
+        qmap[cid] = 'R'
+    for entry in FAIRY_HERO_SERIES_DEFS:
+        for cid in entry['sr_pool']:
+            qmap[cid] = 'SR'
+        for cid in entry['ur_pool']:
+            qmap[cid] = 'UR'
+        for cid in entry['gr_pool']:
+            qmap[cid] = 'GR'
+    return qmap
+
+
+def _parse_lua_card_metadata(base_dir):
+    """Extract {cid: {'id', 'name', 'quality', 'max_count'}} from Lua data and h5_patch.lua."""
+    sid_map = {}
+    for rel in ('web/data/sid.lua', 'web/data/sid_en.lua', 'web/src/h5_patch.lua'):
+        path = os.path.join(base_dir, rel)
+        if not os.path.isfile(path):
+            continue
+        with open(path, 'r', encoding='utf-8', errors='replace') as f:
+            txt = f.read()
+        for m in re.finditer(r'\[(\d+)\]\s*=\s*"([^"\n]*)"', txt):
+            sid_map[int(m.group(1))] = m.group(2)
+
+    parsed = {}
+    for rel in ('web/data/monster.lua', 'web/data/magic.lua', 'web/data/trap.lua', 'web/data/rare.lua'):
+        path = os.path.join(base_dir, rel)
+        if not os.path.isfile(path):
+            continue
+        with open(path, 'r', encoding='utf-8', errors='replace') as f:
+            for line in f:
+                m = re.match(r'\s*\[(\d+)\]\s*=\s*\{(.*)', line)
+                if not m:
+                    continue
+                cid = int(m.group(1))
+                body = m.group(2)
+                ns = re.search(r'_nameSid\s*=\s*(\d+)', body)
+                qm = re.search(r'_quality\s*=\s*(\d+)', body)
+                mc = re.search(r'_maxCount\s*=\s*(\d+)', body)
+                parsed[cid] = {
+                    'id': cid,
+                    'name': sid_map.get(int(ns.group(1)), f'Card {cid}') if ns else f'Card {cid}',
+                    'quality': _LUA_QUALITY_MAP.get(int(qm.group(1)), 'N') if qm else 'N',
+                    'max_count': int(mc.group(1)) if mc else 3,
+                }
+
+    patch_path = os.path.join(base_dir, 'web/src/h5_patch.lua')
+    if os.path.isfile(patch_path):
+        with open(patch_path, 'r', encoding='utf-8', errors='replace') as f:
+            patch_txt = f.read()
+        for m in re.finditer(r'Data\._(?:monsterInfo|magicInfo|trapInfo|rareInfo)\[(\d+)\]\s*=\s*\{(.*?)\n\s*\}', patch_txt, re.S):
+            cid = int(m.group(1))
+            body = m.group(2)
+            ns = re.search(r'_nameSid\s*=\s*(\d+)', body)
+            qm = re.search(r'_quality\s*=\s*(\d+)', body)
+            mc = re.search(r'_maxCount\s*=\s*(\d+)', body)
+            cur = parsed.get(cid, {'id': cid, 'name': f'Card {cid}', 'quality': 'N', 'max_count': 3})
+            if ns:
+                cur['name'] = sid_map.get(int(ns.group(1)), cur['name'])
+            if qm:
+                cur['quality'] = _LUA_QUALITY_MAP.get(int(qm.group(1)), cur['quality'])
+            if mc:
+                cur['max_count'] = int(mc.group(1))
+            parsed[cid] = cur
+    return parsed
+
+
+def supplement_cards_map_from_lua(base_dir, cards_map, cards_by_quality, sr_and_below, max_counts_map, extra_ids=None):
+    """Fill any Fairy Hero or pack card IDs missing from DB using Lua card definitions."""
+    pool_qualities = _get_fairy_hero_card_qualities()
+    target_ids = set(pool_qualities.keys())
+    if extra_ids:
+        target_ids.update(int(x) for x in extra_ids)
+    missing = [cid for cid in target_ids if cid not in cards_map]
+    if not missing:
+        return 0
+
+    lua_meta = _parse_lua_card_metadata(base_dir)
+    added = 0
+    for cid in missing:
+        meta = lua_meta.get(cid)
+        if not meta and cid not in pool_qualities:
+            continue
+        cq = pool_qualities.get(cid) or (meta['quality'] if meta else 'N')
+        cname = meta['name'] if meta else f'Card {cid}'
+        cobj = {'id': cid, 'name': cname, 'quality': cq}
+        cards_map[cid] = cobj
+        max_counts_map.setdefault(cid, meta['max_count'] if meta else 3)
+        bucket = cards_by_quality.get(cq, cards_by_quality['N'])
+        bucket.append(cobj)
+        if cq in ('SR', 'R', 'N'):
+            sr_and_below.append(cobj)
+        added += 1
+    return added

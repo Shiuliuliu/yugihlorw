@@ -187,12 +187,16 @@ function var_0_0.addCardList(arg_9_0)
 					_infoId = var_9_6,
 					_price = var_9_5._cost,
 					_priceType = var_9_5._resType,
-					_id = var_9_5._id
+					_id = var_9_5._id,
+					_discount = var_9_5._discount or 50
 				}
 
 				for iter_9_1, iter_9_2 in pairs(var_9_5) do
 					var_9_10[iter_9_1] = iter_9_2
 				end
+
+				var_9_10._discount = var_9_10._discount or 50
+				var_9_10._price = var_9_10._cost or var_9_10._price
 
 				table.insert(var_9_4, var_9_10)
 			end

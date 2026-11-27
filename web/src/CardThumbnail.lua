@@ -561,7 +561,7 @@ function var_0_0.updateUnionShopFlag(arg_22_0, arg_22_1, arg_22_2, arg_22_3, arg
 	arg_22_0._item._btnCustom1:setEnabled(true)
 end
 
-function var_0_0.updateRareShopFlag(arg_23_0, arg_23_1, arg_23_2, arg_23_3, arg_23_4, arg_23_5)
+function var_0_0.updateRareShopFlag(arg_23_0, arg_23_1, arg_23_2, arg_23_3, arg_23_4, arg_23_5, arg_23_6)
 	local var_23_0 = arg_23_0._item._countArea
 
 	var_23_0:setVisible(true)
@@ -582,6 +582,32 @@ function var_0_0.updateRareShopFlag(arg_23_0, arg_23_1, arg_23_2, arg_23_3, arg_
 
 	if false then
 		arg_23_0._item._countArea._label:setString("0/1")
+	end
+
+	if arg_23_0._discountFlag then
+		arg_23_0._discountFlag:removeFromParent()
+
+		arg_23_0._discountFlag = nil
+	end
+
+	local discountVal = tonumber(arg_23_6) or 0
+
+	if discountVal > 0 then
+		local badge = lc.createSprite("img_hl_bg")
+
+		badge:setScale(0.62)
+		badge:setRotation(-10)
+		badge:setPosition(lc.w(arg_23_0) - 14, lc.h(arg_23_0) - 14)
+		badge:setCameraMask(arg_23_0:getCameraMask())
+		arg_23_0:addChild(badge, 2)
+
+		local lbl = ClientView.createBMFont(ClientView.BMFont.huali_20, "-" .. tostring(math.floor(discountVal)) .. "%")
+
+		lbl:setColor(ClientView.COLOR_TEXT_RED_DARK or ClientView.COLOR_TEXT_RED)
+		lbl:setScale(0.9)
+		lc.addChildToPos(badge, lbl, cc.p(lc.w(badge) / 2, lc.h(badge) / 2 + 2))
+
+		arg_23_0._discountFlag = badge
 	end
 
 	arg_23_0._item._btnCustom1:setEnabled(true)

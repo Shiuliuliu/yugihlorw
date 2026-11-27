@@ -32441,7 +32441,7 @@ function var_0_0.castMonster2HaloSkill(arg_6_0, arg_6_1, arg_6_2, arg_6_3)
 				if pOwner and pOwner.getBoardCards then
 					for _, bCard in ipairs(pOwner:getBoardCards()) do
 						if B.getSumLink(var_6_191) >= targetLinkCount then break end
-						if bCard ~= var_6_190 and bCard._owner == pOwner then
+						if bCard ~= var_6_190 and bCard._owner == pOwner and bCard:canBeLinked(var_6_190, true) then
 							local alreadyIn = false
 							for _, chosen in ipairs(var_6_191) do
 								if chosen == bCard then

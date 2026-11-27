@@ -9832,7 +9832,7 @@ function patchClientData()
 				costType = prod and prod._resType or 3
 				if cardId == 12330 or productId == 15 or productId == 12330 then
 					cardId = 12330
-					cost = 7000
+					cost = 3500
 					costType = 3
 				end
 			end
@@ -11288,7 +11288,8 @@ function patchClientData()
 				Data._monthCard5ProductsInfo[15] = {
 					_id = 15,
 					_cardId = 12330,
-					_cost = 7000,
+					_cost = 3500,
+					_discount = 50,
 					_resType = 3,
 					_date = "20240101.0"
 				}
@@ -11299,7 +11300,8 @@ function patchClientData()
 				Data._monthCard5ProductsInfo[pid] = {
 					_id = pid,
 					_cardId = cid,
-					_cost = 50000,
+					_cost = 25000,
+					_discount = 50,
 					_resType = 3,
 					_date = "20240101.0"
 				}
@@ -11307,28 +11309,32 @@ function patchClientData()
 			Data._monthCard5ProductsInfo[24] = {
 				_id = 24,
 				_cardId = 12367,
-				_cost = 5000,
+				_cost = 2500,
+				_discount = 50,
 				_resType = 3,
 				_date = "20240101.0"
 			}
 			Data._monthCard5ProductsInfo[25] = {
 				_id = 25,
 				_cardId = 21179,
-				_cost = 5000,
+				_cost = 2500,
+				_discount = 50,
 				_resType = 3,
 				_date = "20240101.0"
 			}
 			Data._monthCard5ProductsInfo[26] = {
 				_id = 26,
 				_cardId = 12407,
-				_cost = 50000,
+				_cost = 25000,
+				_discount = 50,
 				_resType = 3,
 				_date = "20240101.0"
 			}
 			Data._monthCard5ProductsInfo[27] = {
 				_id = 27,
 				_cardId = 40750,
-				_cost = 500,
+				_cost = 250,
+				_discount = 50,
 				_resType = 3,
 				_date = "20240101.0"
 			}
@@ -11338,10 +11344,17 @@ function patchClientData()
 				Data._monthCard5ProductsInfo[pid] = {
 					_id = pid,
 					_cardId = cid,
-					_cost = 100000,
+					_cost = 50000,
+					_discount = 50,
 					_resType = 3,
 					_date = "20240101.0"
 				}
+			end
+			for _, item in pairs(Data._monthCard5ProductsInfo) do
+				if type(item) == "table" and not item._discount and item._cost then
+					item._cost = math.floor(item._cost * 0.5)
+					item._discount = 50
+				end
 			end
 		end
 		if rawget(_G, "Data") and Data._diamondProductsInfo then
