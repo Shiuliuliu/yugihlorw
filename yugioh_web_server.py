@@ -1428,6 +1428,12 @@ def claim_player_mail(account_id, mail_id):
                 leya_ticket_add = total_rewards.get('leya_ticket', 0)
 
                 yubi_add = int(total_rewards.get('yubi', 0) or total_rewards.get('7024', 0) or total_rewards.get(7024, 0) or 0)
+                inter_gold_cup_add = int(
+                    total_rewards.get('inter_gold_cup', 0)
+                    or total_rewards.get('7201', 0)
+                    or total_rewards.get(7201, 0)
+                    or 0
+                )
 
                 cur.execute("""
                     UPDATE accounts
@@ -1448,14 +1454,32 @@ def claim_player_mail(account_id, mail_id):
                     """, (account_id, yubi_add, yubi_add))
                     print(f"[MAIL CLAIM] Trao tặng {yubi_add} Ma Tinh Guild cho tài khoản {account_id}")
 
+                if inter_gold_cup_add > 0:
+                    cur.execute("""
+                        INSERT INTO user_props (account_id, prop_id, count)
+                        VALUES (%s, 7201, %s)
+                        ON DUPLICATE KEY UPDATE count = count + %s
+                    """, (account_id, inter_gold_cup_add, inter_gold_cup_add))
+                    print(f"[MAIL CLAIM] Trao tặng {inter_gold_cup_add} Cúp Liên Server (7201) cho tài khoản {account_id}")
+
                 conn.commit()
 
                 cur.execute("SELECT id, gold, gem, gold_cup, silver_cup, bronze_cup, leya_ticket FROM accounts WHERE id = %s", (account_id,))
                 updated_acc = cur.fetchone() or {}
-                if yubi_add > 0 or True:
-                    cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = 7024", (account_id,))
-                    upr = cur.fetchone()
-                    updated_acc['yubi'] = upr['count'] if upr else 0
+                cur.execute("SELECT prop_id, count FROM user_props WHERE account_id = %s AND prop_id IN (7024, 7201, 7202, 7203)", (account_id,))
+                props_rows = cur.fetchall() or []
+                acc_props = {int(pr['prop_id']): int(pr['count'] or 0) for pr in props_rows}
+                updated_acc['yubi'] = acc_props.get(7024, 0)
+                updated_acc['props'] = acc_props
+                updated_acc['inter_gold_cup'] = acc_props.get(7201, 0)
+                crown_cid, crown_num = resolve_crown_info(
+                    acc_props,
+                    updated_acc.get('gold_cup', 0),
+                    updated_acc.get('silver_cup', 0),
+                    updated_acc.get('bronze_cup', 0),
+                )
+                updated_acc['crown_id'] = crown_cid
+                updated_acc['crown_num'] = crown_num
 
                 return True, "Nhận quà thành công!", {"rewards": total_rewards, "account": updated_acc}
     except Exception as e:
@@ -2334,8 +2358,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     force_reset = bool(req.get('force_reset_rank', False))
                     set_last_awarded_date(today_str)
                     distribute_daily_leaderboard_rewards(force_reset_rank=force_reset)
-                    is_sunday = force_reset or (now.weekday() == 6)
-                    resp = {"code": 200, "msg": f"Đã gửi thưởng Cúp và Vàng vào hòm thư thành công! (Reset rank: {'Có' if is_sunday else 'Không (Chỉ Chủ Nhật)'})"}
+                    is_weekly_reset = force_reset or (now.weekday() == 0)
+                    resp = {"code": 200, "msg": f"Đã gửi thưởng Cúp và Vàng vào hòm thư thành công! (Reset rank & Cúp Liên Server Top 1: {'Có' if is_weekly_reset else 'Không (Chỉ 0h Thứ 2 / 12h đêm CN)'})"}
                 except Exception as ex:
                     resp = {"code": 500, "msg": str(ex)}
 
@@ -6823,8 +6847,9 @@ def distribute_daily_leaderboard_rewards(force_reset_rank=False):
     try:
         now = datetime.datetime.now()
         today_str = now.strftime('%Y-%m-%d')
-        is_sunday = (now.weekday() == 6) or force_reset_rank
-        print(f"[DAILY LEADERBOARD] Running daily rewards distribution for {today_str} (is_sunday={is_sunday}, force_reset_rank={force_reset_rank})...")
+        # Reset rank hàng tuần vào 0h sáng Thứ 2 (tức 12h đêm ngày Chủ Nhật)
+        is_weekly_reset = (now.weekday() == 0) or force_reset_rank
+        print(f"[DAILY LEADERBOARD] Running daily rewards distribution for {today_str} (is_weekly_reset={is_weekly_reset}, force_reset_rank={force_reset_rank})...")
         with get_db() as conn:
             with conn.cursor() as cur:
                 # ---------------------------------------------------------
@@ -6879,9 +6904,18 @@ def distribute_daily_leaderboard_rewards(force_reset_rank=False):
                     pname = p['character_name'] or f"Duelist_{pid}"
                     if rank == 1:
                         mail_title = "🏆 Thưởng Quán Quân Top 1 Đấu Hạng"
-                        mail_content = f"Chúc mừng bài thủ đã xuất sắc đạt ngôi Quán Quân Top 1 Đấu Hạng ngày {today_str}!"
                         rewards_dict = {"gold_cup": 1, "gold": 4800, "leya_ticket": 1}
-                        cup_icon = "🥇 Cúp Vàng (Bonus 10749)"
+                        if is_weekly_reset:
+                            rewards_dict["inter_gold_cup"] = 1
+                            rewards_dict["7201"] = 1
+                            mail_content = (
+                                f"Chúc mừng bài thủ đã xuất sắc đạt ngôi Quán Quân Top 1 Đấu Hạng ngày {today_str} "
+                                f"(kết toán 0h sáng Thứ 2 / 12h đêm Chủ Nhật)! Bạn nhận được 1 Cúp Liên Server cùng phần thưởng Top 1!"
+                            )
+                            cup_icon = "🥇 Cúp Vàng + 🏆 Cúp Liên Server (7201)"
+                        else:
+                            mail_content = f"Chúc mừng bài thủ đã xuất sắc đạt ngôi Quán Quân Top 1 Đấu Hạng ngày {today_str}!"
+                            cup_icon = "🥇 Cúp Vàng (Bonus 10749)"
                     elif rank == 2:
                         mail_title = "🥈 Thưởng Á Quân Top 2 Đấu Hạng"
                         mail_content = f"Chúc mừng bài thủ đã xuất sắc đạt ngôi Á Quân Top 2 Đấu Hạng ngày {today_str}!"
@@ -6939,14 +6973,14 @@ def distribute_daily_leaderboard_rewards(force_reset_rank=False):
                         print(f"[RANK REWARD MAIL] Player {pid} ({pname}): Rank {p_trophy} -> Thư +{gold_bonus:,} Linh Thạch")
 
                 # ---------------------------------------------------------
-                # BƯỚC 3: RESET RANK NẾU LÀ CHỦ NHẬT (Sunday 00:00)
+                # BƯỚC 3: RESET RANK VÀO 0H SÁNG THỨ 2 (12H ĐÊM CHỦ NHẬT)
                 # ---------------------------------------------------------
-                if is_sunday:
+                if is_weekly_reset:
                     cur.execute("UPDATE accounts SET trophy = 800 WHERE status = 1 AND (trophy IS NULL OR trophy != 800)")
-                    print(f"[WEEKLY RANK RESET (SUNDAY)] Đã reset toàn bộ mức Rank về 800 cho mùa giải mới!")
+                    print(f"[WEEKLY RANK RESET (MONDAY 00:00)] Đã reset toàn bộ mức Rank về 800 cho mùa giải mới!")
                 else:
                     cur.execute("UPDATE accounts SET trophy = 800 WHERE status = 1 AND trophy IS NULL")
-                    print(f"[DAILY RANK MAINTAINED] Hôm nay không phải Chủ Nhật -> Giữ nguyên điểm Rank của tất cả người chơi!")
+                    print(f"[DAILY RANK MAINTAINED] Hôm nay không phải 0h sáng Thứ 2 -> Giữ nguyên điểm Rank của tất cả người chơi!")
 
                 # ---------------------------------------------------------
                 # BƯỚC 4: RESET SỐ TRẬN RANK HÀNG NGÀY VỀ 0
@@ -7005,7 +7039,7 @@ def distribute_daily_leaderboard_rewards(force_reset_rank=False):
 
                 conn.commit()
 
-                print(f"[DAILY LEADERBOARD COMPLETE] Đã gửi Cúp Top 1,2,3 và tặng tổng cộng {total_gold_distributed:,} Linh Thạch vào hòm thư cho {rewarded_count} người chơi (Reset rank: {is_sunday}).")
+                print(f"[DAILY LEADERBOARD COMPLETE] Đã gửi Cúp Top 1,2,3 và tặng tổng cộng {total_gold_distributed:,} Linh Thạch vào hòm thư cho {rewarded_count} người chơi (Reset rank: {is_weekly_reset}).")
 
                 # ---------------------------------------------------------
                 # BƯỚC 5: THÔNG BÁO HỆ THỐNG TRÊN KÊNH CHAT TOÀN SERVER
@@ -7030,11 +7064,11 @@ def distribute_daily_leaderboard_rewards(force_reset_rank=False):
                     send_chat_broadcast_to_server(guild_broadcast_msg)
 
                 top1 = top_players[0]
-                if is_sunday:
+                if is_weekly_reset:
                     broadcast_text = (
-                        f"🏆 [KẾT TOÁN MÙA GIẢI TUẦN (CHỦ NHẬT) - {today_str}]\n"
-                        f"🥇 Chúc mừng Tân Vương [{top1['character_name']}] đã xuất sắc đoạt Cúp Vàng tuần này!\n"
-                        f"📬 Đã gửi Cúp Top và Linh Thạch (Rank x 10) vào HÒM THƯ cho {rewarded_count} bài thủ (tổng: {total_gold_distributed:,} Linh Thạch).\n"
+                        f"🏆 [KẾT TOÁN MÙA GIẢI TUẦN (0H SÁNG THỨ 2 / 12H ĐÊM CHỦ NHẬT) - {today_str}]\n"
+                        f"🥇 Chúc mừng Tân Vương [{top1['character_name']}] đã xuất sắc đoạt Cúp Vàng và 1 Cúp Liên Server tuần này!\n"
+                        f"📬 Đã gửi Cúp Top, Cúp Liên Server (Top 1) và Linh Thạch (Rank x 10) vào HÒM THƯ cho {rewarded_count} bài thủ (tổng: {total_gold_distributed:,} Linh Thạch).\n"
                         f"🔄 Toàn bộ điểm Rank đã được reset về 800 chuẩn bị cho mùa giải tuần mới!"
                     )
                 else:
@@ -7042,7 +7076,7 @@ def distribute_daily_leaderboard_rewards(force_reset_rank=False):
                         f"🏆 [KẾT TOÁN ĐẤU HẠNG 12H ĐÊM - {today_str}]\n"
                         f"🥇 Chúc mừng Tân Vương [{top1['character_name']}] đang dẫn đầu bảng xếp hạng!\n"
                         f"📬 Đã gửi Cúp Top và Linh Thạch (Rank x 10) vào HÒM THƯ cho {rewarded_count} bài thủ (tổng: {total_gold_distributed:,} Linh Thạch).\n"
-                        f"⭐ Điểm Rank tiếp tục được giữ nguyên trong tuần (chỉ reset vào Chủ Nhật lúc 0h)!"
+                        f"⭐ Điểm Rank tiếp tục được giữ nguyên trong tuần (chỉ reset vào 0h sáng Thứ 2 / 12h đêm Chủ Nhật)!"
                     )
                 broadcast_msg = {
                     "id": int(time.time()*1000),

@@ -5922,6 +5922,8 @@ function var_0_0.getXYZCandidates(arg_254_0, arg_254_1, arg_254_2, arg_254_3, ar
 		var_254_4 = B.filterInKeywordCards(var_254_4, 306)
 	elseif arg_254_1._infoId == 40785 or arg_254_1._infoId == 40786 or arg_254_1._infoId == 40787 then
 		var_254_4 = B.filterInKeywordCards(var_254_4, 310)
+	elseif arg_254_1._infoId == 40819 then
+		var_254_4 = B.filterInKeywordCards(var_254_4, 312)
 	end
 
 	for iter_254_3 = 1, #var_254_4 do
@@ -5992,6 +5994,12 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 		end
 	elseif arg_255_1._infoId == 40785 or arg_255_1._infoId == 40786 or arg_255_1._infoId == 40787 then
 		if #B.filterInKeywordCards(arg_255_2, 310) < var_255_0 then
+			return false
+		end
+	elseif arg_255_1._infoId == 40819 then
+		local var_ft4 = B.filterInStarCards(B.filterInKeywordCards(arg_255_2, 312), 4)
+
+		if #var_ft4 < var_255_0 or #var_ft4 < #arg_255_2 then
 			return false
 		end
 	elseif arg_255_1._infoId == 40353 then
@@ -6227,6 +6235,15 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		B.appendTable(var_260_1, B.filterCanBeLinkedCards(B.filterNotActionedCards(B.filterInKeywordCards(arg_260_0:getBattleCardsByType("B", Data.CardType.rare), Data._skillInfo[13749]._refCards[1])), arg_260_1, true))
 	elseif arg_260_1._infoId == 40655 or arg_260_1._infoId == 40656 or arg_260_1._infoId == 40657 or arg_260_1._infoId == 40699 then
 		B.appendTable(var_260_1, B.filterCanBeLinkedCards(B.filterNotActionedCards(B.filterInKeywordCards(arg_260_0:getBattleCardsByType("B", Data.CardType.rare), Data._skillInfo[13885]._refCards[1])), arg_260_1, true))
+	elseif arg_260_1._infoId == 40820 or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20634)) then
+		local ftExtraMats = {}
+		for _, rc in ipairs(arg_260_0:getBattleCardsByType("B", Data.CardType.rare)) do
+			if rc and (rc:isKeyword(312) or (rc._info and rc._info._keyword == 312))
+				and (rc:isMerge() or rc._infoId == 40819 or (rc.isInfoId and rc:isInfoId(40819)) or (rc.isLink and rc:isLink())) then
+				ftExtraMats[#ftExtraMats + 1] = rc
+			end
+		end
+		B.appendTable(var_260_1, B.filterCanBeLinkedCards(B.filterNotActionedCards(ftExtraMats), arg_260_1, true))
 	elseif arg_260_1._infoId == 40690 or arg_260_1._infoId == 40691 or arg_260_1._infoId == 40693 or arg_260_1._infoId == 40694 then
 		B.appendTable(var_260_1, B.filterCanBeLinkedCards(B.filterNotActionedCards(B.filterInKeywordCards(arg_260_0:getBattleCardsByType("B", Data.CardType.rare), Data._skillInfo[14234]._refCards[1])), arg_260_1, true))
 	elseif arg_260_1._infoId == 40692 then
@@ -32078,4 +32095,511 @@ function var_0_0.executeNewgate20629(arg_player, arg_card, arg_choiceVal, arg_mo
 		end
 	end
 	return summonedAny
+end
+
+-- Tel'Annas (12385 / 20233): valid deck search candidates ("liqi" monster <= 6 stars, addable to hand)
+function var_0_0.getTelAnnas20233DeckCands(arg_player)
+	local out = {}
+	if not arg_player then return out end
+	local pCards = arg_player.filterCanChangeToHandCards and arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P")) or arg_player:getBattleCards("P")
+	for _, c in ipairs(pCards or {}) do
+		if c and (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare)
+			and ((c._info and c._info._keyword == 303) or (c.isKeyword and c:isKeyword(303)))
+			and (not c.getStar or c:getStar() <= 6) then
+			table.insert(out, c)
+		end
+	end
+	return out
+end
+
+-- =====================================================================
+-- MiraJane Strauss (40819: 20630..20633), MiraJane Seilah (40820: 20634..20638),
+-- and Long Vuong - Acnologia (40805: 20639)
+-- =====================================================================
+
+local function detachOneXyzMark(arg_player, arg_card)
+	if not arg_card or (arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) < 1 then
+		return false
+	end
+	if arg_card.removeMark then
+		arg_card:removeMark(BattleData.PositiveType.xyzMark, 1)
+		if arg_card.accountBuffValue then
+			arg_card:accountBuffValue(true, BattleData.PositiveType.xyzMark)
+		end
+	end
+	arg_card._needAccount = true
+	if arg_player and arg_player.accountTarget then
+		arg_player:accountTarget(arg_card)
+	end
+	return true
+end
+
+local function isMiraJaneStrauss40819(arg_card)
+	return arg_card ~= nil and (arg_card._infoId == 40819 or (arg_card.isInfoId and arg_card:isInfoId(40819)))
+end
+
+-- 40819 / 20630: Active 1/turn, detach 1 XYZ unit, SS 1 Fairy Tail monster from self Grave
+function var_0_0.getMiraJaneStrauss20630Cands(arg_player)
+	if not arg_player or arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
+		return {}
+	end
+	return sangenCollectCands(arg_player, "G", function(c)
+		local hasPos = (c.isLink and c:isLink() and arg_player:getEmptyLinkPos(c) ~= nil) or (arg_player:getEmptyBoardPos(c) ~= nil)
+		return var_0_0.isFairyTailMonster(c)
+			and hasPos
+			and (not c.canChangeToBoard or c:canChangeToBoard())
+			and (not arg_player.canSpecialSummon or arg_player:canSpecialSummon(c))
+	end)
+end
+
+function var_0_0.canMiraJaneStrauss20630Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled or arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20630] or 0) > 0 then
+		return false
+	end
+	if (arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) < 1 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20630) then
+		return false
+	end
+	return #var_0_0.getMiraJaneStrauss20630Cands(arg_player) > 0
+end
+
+function var_0_0.executeMiraJaneStrauss20630(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMiraJaneStrauss20630Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getMiraJaneStrauss20630Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	local isLink = target.isLink and target:isLink()
+	local emptyPos = isLink and (arg_player:getEmptyLinkPos(target) or arg_player:getEmptyBoardPos(target)) or arg_player:getEmptyBoardPos(target)
+	if emptyPos == nil then
+		return false
+	end
+	if not detachOneXyzMark(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20630] = (arg_player._castedSkillCounts[20630] or 0) + 1
+	target._saved = target._saved or {}
+	target._saved._pos = emptyPos
+	if isLink then
+		target._saved._bypassLink = true
+	end
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.board, arg_card._id, 20630, mode, BattleData.CardStatusVal.g2b_normal)
+	return true
+end
+
+-- 40819 / 20631: Active 1/turn, detach 1 XYZ unit, all Fairy Tail monsters on self board gain 800 ATK
+function var_0_0.canMiraJaneStrauss20631Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20631] or 0) > 0 then
+		return false
+	end
+	if (arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) < 1 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20631) then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards()) do
+		if bc and var_0_0.isAlive(bc) and var_0_0.isFairyTailMonster(bc) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.executeMiraJaneStrauss20631(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMiraJaneStrauss20631Use(arg_player, arg_card) then
+		return false
+	end
+	if not detachOneXyzMark(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20631] = (arg_player._castedSkillCounts[20631] or 0) + 1
+	for _, bc in ipairs(arg_player:getBoardCards()) do
+		if bc and var_0_0.isAlive(bc) and var_0_0.isFairyTailMonster(bc) then
+			arg_player:incAtk(bc, 800, false, arg_card._id, 20631, mode)
+			bc._needAccount = true
+			if arg_player.accountTarget then
+				arg_player:accountTarget(bc)
+			end
+		end
+	end
+	return true
+end
+
+-- 40819 / 20632: Grave Active, banish self, draw 1 card
+function var_0_0.canMiraJaneStrauss20632Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20632] or 0) > 0 then
+		return false
+	end
+	if arg_card.canChangeToLeave and not arg_card:canChangeToLeave() then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_grave, 20632) then
+		return false
+	end
+	if arg_player.canDrawCards and not arg_player:canDrawCards() then
+		return false
+	end
+	if #(arg_player._handCards or {}) >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	return #arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P")) > 0
+end
+
+function var_0_0.executeMiraJaneStrauss20632(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMiraJaneStrauss20632Use(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_grave
+	arg_player._castedSkillCounts[20632] = (arg_player._castedSkillCounts[20632] or 0) + 1
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.leave, arg_card._id, 20632, mode, BattleData.CardStatusVal.x2gl_cost)
+	arg_player:drawCards(1, arg_card._id, 20632, mode, BattleData.CardStatusVal.p2h_draw)
+	return true
+end
+
+-- 40819 / 20633: Once per turn while in Extra Deck, at End Phase if no FT Trap in Hand & 0 monsters on self Board,
+-- add 1 FT Trap and 1 random FT Monster from Deck to Hand
+local function tryTriggerMiraJane20633ForPlayer(arg_player)
+	if not arg_player or not arg_player.getBoardCards or arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20633] or 0) > 0 then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards()) do
+		if bc and var_0_0.isAlive(bc) then
+			return false
+		end
+	end
+	for _, hc in ipairs(arg_player:getBattleCards("H")) do
+		if hc and var_0_0.isFairyTailTrap(hc) then
+			return false
+		end
+	end
+	local freeHand = math.max(0, Data.MAX_CARD_COUNT_IN_HAND - #(arg_player._handCards or {}))
+	if freeHand <= 0 then
+		return false
+	end
+	local miraCard = nil
+	for _, rc in ipairs(arg_player:getBattleCards("R")) do
+		if rc and rc._status == BattleData.CardStatus.rare
+			and (isMiraJaneStrauss40819(rc) or (rc.hasSkillFast and rc:hasSkillFast(20633)))
+			and (not rc.canCastMonsterSkill or rc:canCastMonsterSkill(Data.SkillMode.round_end, 20633)) then
+			miraCard = rc
+			break
+		end
+	end
+	if not miraCard then
+		return false
+	end
+	local deckHandCands = arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P"))
+	local trapCands, monCands = {}, {}
+	for _, pc in ipairs(deckHandCands) do
+		if var_0_0.isFairyTailTrap(pc) then
+			table.insert(trapCands, pc)
+		elseif var_0_0.isFairyTailMonster(pc) then
+			table.insert(monCands, pc)
+		end
+	end
+	if #trapCands == 0 and #monCands == 0 then
+		return false
+	end
+	local pickedTrap = #trapCands > 0 and arg_player:randomOne(trapCands) or nil
+	local pickedMon = #monCands > 0 and arg_player:randomOne(monCands) or nil
+	if not pickedTrap and not pickedMon then
+		return false
+	end
+	arg_player._castedSkillCounts[20633] = (arg_player._castedSkillCounts[20633] or 0) + 1
+	local added = 0
+	if pickedTrap and added < freeHand then
+		flushSetCardStatus(arg_player, pickedTrap, BattleData.CardStatus.hand, miraCard._id, 20633, Data.SkillMode.round_end, BattleData.CardStatusVal.p2h_show)
+		added = added + 1
+	end
+	if pickedMon and added < freeHand then
+		flushSetCardStatus(arg_player, pickedMon, BattleData.CardStatus.hand, miraCard._id, 20633, Data.SkillMode.round_end, BattleData.CardStatusVal.p2h_show)
+	end
+	return true
+end
+
+function var_0_0.tryTriggerMiraJaneStrauss20633OnRoundEnd(arg_roundPlayer)
+	if not arg_roundPlayer then
+		return false
+	end
+	local t1 = tryTriggerMiraJane20633ForPlayer(arg_roundPlayer)
+	local t2 = false
+	if arg_roundPlayer._opponent then
+		t2 = tryTriggerMiraJane20633ForPlayer(arg_roundPlayer._opponent)
+	end
+	return t1 or t2
+end
+
+-- 40820 / 20635: Extra Deck Active 1/turn, send 1 FT monster from Deck to Grave & 1 oppo Spell/Trap to Grave
+function var_0_0.getMiraJaneSeilah20635DeckCands(arg_player)
+	return sangenCollectCands(arg_player, "P", function(c)
+		return var_0_0.isFairyTailMonster(c) and (not c.canChangeToGrave or c:canChangeToGrave())
+	end)
+end
+
+function var_0_0.getMiraJaneSeilah20635OppoSTCands(arg_player)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	local seen = {}
+	local function tryAddST(st)
+		if st and not seen[st] and not st._isDying
+			and (st._status == BattleData.CardStatus.cover or st._status == BattleData.CardStatus.show or st._status == BattleData.CardStatus.field)
+			and (st._type == Data.CardType.magic or st._type == Data.CardType.trap or (st.isMagic and st:isMagic()) or (st.isTrap and st:isTrap()))
+			and (not st.canChangeToGrave or st:canChangeToGrave())
+			and (not st.hasShieldInType or (not st:hasShieldInType(BattleData.PositiveType.shieldMonster) and not st:hasShieldInType(BattleData.PositiveType.shieldOppoMonster))) then
+			seen[st] = true
+			table.insert(out, st)
+		end
+	end
+	local maxPos = Data.MAX_CARD_COUNT_ON_BOARD or 5
+	for i = 1, maxPos do
+		if oppo._coverCards then tryAddST(oppo._coverCards[i]) end
+	end
+	for i = 1, maxPos do
+		if oppo._showCards then tryAddST(oppo._showCards[i]) end
+	end
+	if oppo._fieldCard then
+		tryAddST(oppo._fieldCard)
+	end
+	for _, c in ipairs(oppo:getBattleCards("CSD")) do
+		tryAddST(c)
+	end
+	return out
+end
+
+function var_0_0.canMiraJaneSeilah20635Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20635] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20635) then
+		return false
+	end
+	return #var_0_0.getMiraJaneSeilah20635DeckCands(arg_player) > 0 and #var_0_0.getMiraJaneSeilah20635OppoSTCands(arg_player) > 0
+end
+
+function var_0_0.executeMiraJaneSeilah20635(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMiraJaneSeilah20635Use(arg_player, arg_card) then
+		return false
+	end
+	local deckCands = var_0_0.getMiraJaneSeilah20635DeckCands(arg_player)
+	local stCands = var_0_0.getMiraJaneSeilah20635OppoSTCands(arg_player)
+	if #deckCands == 0 or #stCands == 0 then
+		return false
+	end
+	local deckId = type(arg_extraIds) == "table" and arg_extraIds[1] or arg_choiceVal
+	local stId = type(arg_extraIds) == "table" and arg_extraIds[2] or nil
+	local deckTarget = sangenResolveSingleTarget(arg_player, deckId, nil, deckCands)
+	local stTarget = sangenResolveSingleTarget(arg_player, stId, nil, stCands)
+	if not deckTarget or not stTarget then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	arg_player._castedSkillCounts[20635] = (arg_player._castedSkillCounts[20635] or 0) + 1
+	flushSetCardStatus(arg_player, deckTarget, BattleData.CardStatus.grave, arg_card._id, 20635, mode, BattleData.CardStatusVal.p2g_fast)
+	flushSetCardStatus(arg_player._opponent, stTarget, BattleData.CardStatus.grave, arg_card._id, 20635, mode, BattleData.CardStatusVal.x2g_oppo)
+	return true
+end
+
+-- 40820 / 20636: Active 1/turn, select 1 oppo monster, take permanent control (pierces 12002 & 12008)
+function var_0_0.getMiraJaneSeilah20636Cands(arg_player, arg_card)
+	local out = {}
+	if not arg_player or not arg_player._opponent or arg_player:getEmptyBoardPos() == nil then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(arg_player._opponent:getBoardCards())) do
+		if oc and oc._status == BattleData.CardStatus.board and var_0_0.isAnyMonster(oc) and var_0_0.isAlive(oc) then
+			local ok = runWithPvzPierce(oc, true, false, function()
+				return #var_0_0.filterNoShieldCards({ oc }, BattleData.PositiveType.shieldMonster) > 0
+			end)
+			if ok then
+				table.insert(out, oc)
+			end
+		end
+	end
+	return out
+end
+
+function var_0_0.canMiraJaneSeilah20636Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20636] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20636) then
+		return false
+	end
+	if arg_player:getEmptyBoardPos() == nil then
+		return false
+	end
+	return #var_0_0.getMiraJaneSeilah20636Cands(arg_player, arg_card) > 0
+end
+
+function var_0_0.executeMiraJaneSeilah20636(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMiraJaneSeilah20636Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getMiraJaneSeilah20636Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local emptyPos = arg_player:getEmptyBoardPos(target)
+	if emptyPos == nil then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20636] = (arg_player._castedSkillCounts[20636] or 0) + 1
+	target._saved = target._saved or {}
+	target._saved._pos = emptyPos
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.board, arg_card._id, 20636, mode, BattleData.CardStatusVal.b2b_oppo_forever)
+	return true
+end
+
+-- 40820 / 20637: Active 1/turn, select up to 2 Fairy Tail cards from self Grave -> Hand
+function var_0_0.getMiraJaneSeilah20637Cands(arg_player)
+	if not arg_player then
+		return {}
+	end
+	local out = {}
+	for _, c in ipairs(arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("G"))) do
+		if var_0_0.isFairyTailCard(c) then
+			table.insert(out, c)
+		end
+	end
+	return out
+end
+
+function var_0_0.canMiraJaneSeilah20637Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20637] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20637) then
+		return false
+	end
+	return #var_0_0.getMiraJaneSeilah20637Cands(arg_player) > 0
+end
+
+function var_0_0.executeMiraJaneSeilah20637(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMiraJaneSeilah20637Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getMiraJaneSeilah20637Cands(arg_player)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	if #picks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20637] = (arg_player._castedSkillCounts[20637] or 0) + 1
+	for _, tc in ipairs(picks) do
+		local dst = (tc.isMonsterRare and tc:isMonsterRare()) and BattleData.CardStatus.rare or BattleData.CardStatus.hand
+		flushSetCardStatus(arg_player, tc, dst, arg_card._id, 20637, mode, BattleData.CardStatusVal.g2h_normal)
+	end
+	return true
+end
+
+-- 40805 (Long Vuong - Acnologia) / 20639: Extra Deck Active 1/turn, send 1 oppo Dragon >= 4500 ATK to Grave (pierces 12002 & 12008), SS self
+function var_0_0.getAcnologia20639Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if oc and oc._status == BattleData.CardStatus.board and var_0_0.isAlive(oc)
+			and var_0_0.isDragonMonster(oc)
+			and getCardEffectiveAtk(oc) >= 4500
+			and var_0_0.canSendMonsterToGraveBypass12002And12008(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canAcnologia20639Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled or arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20639] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20639) then
+		return false
+	end
+	if not (arg_player:getEmptyLinkPos(arg_card) or arg_player:getEmptyBoardPos(arg_card)) then
+		return false
+	end
+	return #var_0_0.getAcnologia20639Cands(arg_player, arg_card) > 0
+end
+
+function var_0_0.executeAcnologia20639(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canAcnologia20639Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getAcnologia20639Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not var_0_0.canSendMonsterToGraveBypass12002And12008(target) then
+		return false
+	end
+	local emptyPos = arg_player:getEmptyLinkPos(arg_card) or arg_player:getEmptyBoardPos(arg_card)
+	if emptyPos == nil then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	arg_player._castedSkillCounts[20639] = (arg_player._castedSkillCounts[20639] or 0) + 1
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20639, mode, BattleData.CardStatusVal.x2g_oppo)
+	arg_card._saved = arg_card._saved or {}
+	arg_card._saved._bypassLink = true
+	arg_card._saved._pos = emptyPos
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20639, mode, nil)
+	return true
 end

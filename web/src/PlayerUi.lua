@@ -2170,7 +2170,8 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 				table.insert(handCands, c)
 			end
 		end
-		if #handCands > 0 then
+		local deckCands = B and B.getTelAnnas20233DeckCands and B.getTelAnnas20233DeckCands(arg_55_0._player) or {}
+		if #handCands > 0 and #deckCands > 0 then
 			return arg_55_0:showChoiceGrave(var_55_0, nil, handCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "tel_discard_hand")
 		end
 	elseif arg_55_2._id == 20393 then
@@ -2204,6 +2205,12 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 		if #sacCands >= 3 then
 			return arg_55_0:showChoiceGrave(var_55_0, nil, sacCands, 3, var_55_4 * BattleData.ChoiceId.stage_3, "ft_zeref_20455_sac")
 		end
+	elseif arg_55_2._id == 20635 then
+		local deckCands = B.getMiraJaneSeilah20635DeckCands(arg_55_0._player)
+		local stCands = B.getMiraJaneSeilah20635OppoSTCands(arg_55_0._player)
+		if #deckCands > 0 and #stCands > 0 then
+			return arg_55_0:showChoiceGrave(var_55_0, nil, deckCands, 1, var_55_4 * BattleData.ChoiceId.stage_3, "ft_miraj_20635_deck")
+		end
 	elseif arg_55_2._id == 20396 or arg_55_2._id == 20397 or arg_55_2._id == 20399 or arg_55_2._id == 20412 or arg_55_2._id == 20421 or arg_55_2._id == 20422 or arg_55_2._id == 20424 or arg_55_2._id == 20425 or arg_55_2._id == 20426 or arg_55_2._id == 20435 or arg_55_2._id == 20438 or arg_55_2._id == 20439 or arg_55_2._id == 20442 or arg_55_2._id == 20458 then
 		local ftChoiceGetters = {
 			[20396] = { fn = B.getLucy20396Targets, tag = "ft_lucy_20396" },
@@ -2226,12 +2233,12 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 		if #cands > 0 then
 			return arg_55_0:showChoiceGrave(var_55_0, nil, cands, 1, var_55_4 * BattleData.ChoiceId.stage_3, entry.tag)
 		end
-	elseif arg_55_2._id == 20472 or arg_55_2._id == 20476 or arg_55_2._id == 20484 or arg_55_2._id == 20485 or arg_55_2._id == 20493 or arg_55_2._id == 20518 or arg_55_2._id == 20545 or arg_55_2._id == 20550 or arg_55_2._id == 20587 or arg_55_2._id == 20590 or arg_55_2._id == 20606 or arg_55_2._id == 20612 or arg_55_2._id == 20615 or arg_55_2._id == 20622 then
+	elseif arg_55_2._id == 20472 or arg_55_2._id == 20476 or arg_55_2._id == 20484 or arg_55_2._id == 20485 or arg_55_2._id == 20493 or arg_55_2._id == 20518 or arg_55_2._id == 20545 or arg_55_2._id == 20550 or arg_55_2._id == 20587 or arg_55_2._id == 20590 or arg_55_2._id == 20606 or arg_55_2._id == 20612 or arg_55_2._id == 20615 or arg_55_2._id == 20622 or arg_55_2._id == 20631 or arg_55_2._id == 20632 then
 		return arg_55_0:sendEvent(var_0_0.EventType.send_use_card, {
 			_choice = var_55_4 * BattleData.ChoiceId.stage_3,
 			_card = var_55_0._card
 		})
-	elseif arg_55_2._id == 20461 or arg_55_2._id == 20463 or arg_55_2._id == 20464 or arg_55_2._id == 20465 or arg_55_2._id == 20466 or arg_55_2._id == 20468 or arg_55_2._id == 20469 or arg_55_2._id == 20470 or arg_55_2._id == 20473 or arg_55_2._id == 20474 or arg_55_2._id == 20475 or arg_55_2._id == 20477 or arg_55_2._id == 20480 or arg_55_2._id == 20482 or arg_55_2._id == 20486 or arg_55_2._id == 20487 or arg_55_2._id == 20489 or arg_55_2._id == 20490 or arg_55_2._id == 20491 or arg_55_2._id == 20494 or arg_55_2._id == 20495 or arg_55_2._id == 20498 or arg_55_2._id == 20499 or arg_55_2._id == 20500 or arg_55_2._id == 20501 or arg_55_2._id == 20502 or arg_55_2._id == 20508 or arg_55_2._id == 20509 or arg_55_2._id == 20512 or arg_55_2._id == 20513 or arg_55_2._id == 20514 or arg_55_2._id == 20515 or arg_55_2._id == 20524 or arg_55_2._id == 20529 or arg_55_2._id == 20530 or arg_55_2._id == 20531 or arg_55_2._id == 20532 or arg_55_2._id == 20533 or arg_55_2._id == 20535 or arg_55_2._id == 20541 or arg_55_2._id == 20543 or arg_55_2._id == 20544 or arg_55_2._id == 20549 or arg_55_2._id == 20551 or arg_55_2._id == 20552 or arg_55_2._id == 20553 or arg_55_2._id == 20556 or arg_55_2._id == 20559 or arg_55_2._id == 20560 or arg_55_2._id == 20562 or arg_55_2._id == 20563 or arg_55_2._id == 20565 or arg_55_2._id == 20566 or arg_55_2._id == 20578 or arg_55_2._id == 20579 or arg_55_2._id == 20588 or arg_55_2._id == 20589 or arg_55_2._id == 20598 or arg_55_2._id == 20599 or arg_55_2._id == 20603 or arg_55_2._id == 20611 or arg_55_2._id == 20614 or arg_55_2._id == 20619 or arg_55_2._id == 20620 or arg_55_2._id == 20625 or arg_55_2._id == 20626 or arg_55_2._id == 20627 or arg_55_2._id == 20628 then
+	elseif arg_55_2._id == 20461 or arg_55_2._id == 20463 or arg_55_2._id == 20464 or arg_55_2._id == 20465 or arg_55_2._id == 20466 or arg_55_2._id == 20468 or arg_55_2._id == 20469 or arg_55_2._id == 20470 or arg_55_2._id == 20473 or arg_55_2._id == 20474 or arg_55_2._id == 20475 or arg_55_2._id == 20477 or arg_55_2._id == 20480 or arg_55_2._id == 20482 or arg_55_2._id == 20486 or arg_55_2._id == 20487 or arg_55_2._id == 20489 or arg_55_2._id == 20490 or arg_55_2._id == 20491 or arg_55_2._id == 20494 or arg_55_2._id == 20495 or arg_55_2._id == 20498 or arg_55_2._id == 20499 or arg_55_2._id == 20500 or arg_55_2._id == 20501 or arg_55_2._id == 20502 or arg_55_2._id == 20508 or arg_55_2._id == 20509 or arg_55_2._id == 20512 or arg_55_2._id == 20513 or arg_55_2._id == 20514 or arg_55_2._id == 20515 or arg_55_2._id == 20524 or arg_55_2._id == 20529 or arg_55_2._id == 20530 or arg_55_2._id == 20531 or arg_55_2._id == 20532 or arg_55_2._id == 20533 or arg_55_2._id == 20535 or arg_55_2._id == 20541 or arg_55_2._id == 20543 or arg_55_2._id == 20544 or arg_55_2._id == 20549 or arg_55_2._id == 20551 or arg_55_2._id == 20552 or arg_55_2._id == 20553 or arg_55_2._id == 20556 or arg_55_2._id == 20559 or arg_55_2._id == 20560 or arg_55_2._id == 20562 or arg_55_2._id == 20563 or arg_55_2._id == 20565 or arg_55_2._id == 20566 or arg_55_2._id == 20578 or arg_55_2._id == 20579 or arg_55_2._id == 20588 or arg_55_2._id == 20589 or arg_55_2._id == 20598 or arg_55_2._id == 20599 or arg_55_2._id == 20603 or arg_55_2._id == 20611 or arg_55_2._id == 20614 or arg_55_2._id == 20619 or arg_55_2._id == 20620 or arg_55_2._id == 20625 or arg_55_2._id == 20626 or arg_55_2._id == 20627 or arg_55_2._id == 20628 or arg_55_2._id == 20630 or arg_55_2._id == 20636 or arg_55_2._id == 20637 or arg_55_2._id == 20639 then
 		local sangenChoiceGetters = {
 			[20461] = { fn = B.getSangenFuro20461Cands, tag = "sangen_20461_deck" },
 			[20463] = { fn = B.getSangenFuro20463Cands, tag = "sangen_20463_gy" },
@@ -2300,7 +2307,11 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			[20625] = { fn = B.getWitchHazel20625Cands, tag = "pvz_20625_deck" },
 			[20626] = { fn = B.getWitchHazel20626Cands, tag = "pvz_20626_oppo" },
 			[20627] = { fn = B.getWitchHazel20627Cands, tag = "pvz_20627_hand" },
-			[20628] = { fn = B.getWitchHazel20628Cands, tag = "pvz_20628_board" }
+			[20628] = { fn = B.getWitchHazel20628Cands, tag = "pvz_20628_board" },
+			[20630] = { fn = B.getMiraJaneStrauss20630Cands, tag = "ft_miras_20630_gy" },
+			[20636] = { fn = B.getMiraJaneSeilah20636Cands, tag = "ft_miraj_20636_oppo" },
+			[20637] = { fn = B.getMiraJaneSeilah20637Cands, tag = "ft_miraj_20637_gy", maxCount = 2 },
+			[20639] = { fn = B.getAcnologia20639Cands, tag = "ft_acno_20639_oppo" }
 		}
 		local entry = sangenChoiceGetters[arg_55_2._id]
 		local cands = entry and entry.fn and entry.fn(arg_55_0._player, arg_55_1) or {}
@@ -3599,16 +3610,16 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20242, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(20242) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 quái thú 'pvz' trong Mộ để Triệu hồi Đặc biệt"
-	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20232, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(20232) then
-		var_85_0 = BattleListDialog.Mode.choice
-		var_85_1 = "Chọn 1 quái thú 'liqi' 6 sao trở xuống từ trên tay để Triệu hồi Đặc biệt"
-	elseif (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20233, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or arg_85_1._card:hasSkillFast(20233) then
+	elseif arg_85_6 == "tel_discard_hand" or arg_85_6 == "tel_stage2" or (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20233, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or (arg_85_5 == nil and arg_85_1._card:hasSkillFast(20233) and not arg_85_1._card:hasSkillFast(20232)) then
 		var_85_0 = BattleListDialog.Mode.choice
 		if arg_85_6 == "tel_discard_hand" then
 			var_85_1 = "Chọn 1 lá bài trên tay đưa vào Mộ"
 		else
 			var_85_1 = "Chọn 1 quái thú 'liqi' 6 sao trở xuống từ Bộ bài lên tay"
 		end
+	elseif arg_85_6 == "tel_hand_summon" or (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20232, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) or (arg_85_5 == nil and arg_85_1._card:hasSkillFast(20232)) then
+		var_85_0 = BattleListDialog.Mode.choice
+		var_85_1 = "Chọn 1 quái thú 'liqi' 6 sao trở xuống từ trên tay để Triệu hồi Đặc biệt"
 	elseif arg_85_6 == "ft_erza_armor" or (arg_85_5 ~= nil and arg_85_1._card:isSkillAtIndex(20393, math.floor(arg_85_5 / BattleData.ChoiceId.stage_3))) then
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = "Chọn 1 Giáp <Erza Scarlet> từ Bộ bài thêm để Triệu hồi Đặc biệt"
@@ -3626,7 +3637,7 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 		else
 			var_85_1 = "Chọn hy sinh 1 quái tộc Rồng từ Bộ bài vào Mộ"
 		end
-	elseif arg_85_6 == "ft_20421_board" or arg_85_6 == "ft_20421_hand_gy" or arg_85_6 == "ft_20422_spell" or arg_85_6 == "ft_20423_ss" or arg_85_6 == "ft_20424_sac" or arg_85_6 == "ft_20424_deck" or arg_85_6 == "ft_20425_gy" or arg_85_6 == "ft_20426_t1" or arg_85_6 == "ft_20426_t2" or arg_85_6 == "ft_minerva_hand" or arg_85_6 == "ft_minerva_yakuma" or arg_85_6 == "ft_happy_20435" or arg_85_6 == "ft_sorano_20436_oppo" or arg_85_6 == "ft_sorano_20436_hand" or arg_85_6 == "ft_sorano_20438" or arg_85_6 == "ft_sorano_20439" or arg_85_6 == "ft_virgo_20442" or arg_85_6 == "ft_20445_sac" or arg_85_6 == "ft_20445_destroy" or arg_85_6 == "ft_zeref_20455_sac" or arg_85_6 == "ft_irene_20458_sac" or arg_85_6 == "sangen_20461_deck" or arg_85_6 == "sangen_20463_gy" or arg_85_6 == "sangen_20464_deck" or arg_85_6 == "sangen_20465_hand" or arg_85_6 == "sangen_20466_gy" or arg_85_6 == "sangen_20468_search" or arg_85_6 == "sangen_20468_discard" or arg_85_6 == "sangen_20469_hand" or arg_85_6 == "sangen_20470_oppo" or arg_85_6 == "sangen_20473_gl" or arg_85_6 == "sangen_20474_hand" or arg_85_6 == "sangen_20475_gy" or arg_85_6 == "tenpai_20477_deck" or arg_85_6 == "tenpai_20480_gl" or arg_85_6 == "tenpai_20482_deck" or arg_85_6 == "tenpai_20486_deck" or arg_85_6 == "tenpai_20487_oppo" or arg_85_6 == "tenpai_20489_gl" or arg_85_6 == "tenpai_20490_oppogy" or arg_85_6 == "tenpai_20491_oppo" or arg_85_6 == "tenpai_20494_oppo" or arg_85_6 == "tenpai_20495_oppogy" or arg_85_6 == "tenpai_20498_deck" or arg_85_6 == "tenpai_20498_oppo" or arg_85_6 == "tenpai_20499_oppo" or arg_85_6 == "tn_20500_sac" or arg_85_6 == "tn_20501_oppo" or arg_85_6 == "tn_20502_gy" or arg_85_6 == "tn_20508_hand" or arg_85_6 == "tn_20509_st" or arg_85_6 == "tn_20512_hand" or arg_85_6 == "tn_20513_board" or arg_85_6 == "tn_20514_deck" or arg_85_6 == "tn_20515_board" or arg_85_6 == "tn_20524_trap" or arg_85_6 == "tn_20529_banish" or arg_85_6 == "tn_20532_oppo" or arg_85_6 == "tn_20533_gy" or arg_85_6 == "tn_20535_target" or arg_85_6 == "ft_zeref_20541_oppo" or arg_85_6 == "mc_20543_deck" or arg_85_6 == "mc_20544_oppo" or arg_85_6 == "mc_20549_sac" or arg_85_6 == "mc_20551_discard" or arg_85_6 == "mc_20551_spell" or arg_85_6 == "mc_20552_sac" or arg_85_6 == "mc_20553_deck" or arg_85_6 == "mc_20556_sac" or arg_85_6 == "mc_20559_spell" or arg_85_6 == "mc_20560_deck" or arg_85_6 == "mc_20562_deck" or arg_85_6 == "mc_20563_deck" or arg_85_6 == "mc_20565_deck" or arg_85_6 == "mc_20566_oppo" or arg_85_6 == "pvz_20578_oppo" or arg_85_6 == "pvz_20579_sun" or arg_85_6 == "pvz_20588_oppo" or arg_85_6 == "pvz_20589_gy" or arg_85_6 == "pvz_20598_deck" or arg_85_6 == "pvz_20599_deck" or arg_85_6 == "pvz_20603_board" or arg_85_6 == "pvz_20611_oppo" or arg_85_6 == "pvz_20614_oppo" or arg_85_6 == "pvz_20619_deck" or arg_85_6 == "ptbd_20620_deck" or arg_85_6 == "pvz_20625_deck" or arg_85_6 == "pvz_20626_oppo" or arg_85_6 == "pvz_20627_hand" or arg_85_6 == "pvz_20628_board" then
+	elseif arg_85_6 == "ft_20421_board" or arg_85_6 == "ft_20421_hand_gy" or arg_85_6 == "ft_20422_spell" or arg_85_6 == "ft_20423_ss" or arg_85_6 == "ft_20424_sac" or arg_85_6 == "ft_20424_deck" or arg_85_6 == "ft_20425_gy" or arg_85_6 == "ft_20426_t1" or arg_85_6 == "ft_20426_t2" or arg_85_6 == "ft_minerva_hand" or arg_85_6 == "ft_minerva_yakuma" or arg_85_6 == "ft_happy_20435" or arg_85_6 == "ft_sorano_20436_oppo" or arg_85_6 == "ft_sorano_20436_hand" or arg_85_6 == "ft_sorano_20438" or arg_85_6 == "ft_sorano_20439" or arg_85_6 == "ft_virgo_20442" or arg_85_6 == "ft_20445_sac" or arg_85_6 == "ft_20445_destroy" or arg_85_6 == "ft_zeref_20455_sac" or arg_85_6 == "ft_irene_20458_sac" or arg_85_6 == "sangen_20461_deck" or arg_85_6 == "sangen_20463_gy" or arg_85_6 == "sangen_20464_deck" or arg_85_6 == "sangen_20465_hand" or arg_85_6 == "sangen_20466_gy" or arg_85_6 == "sangen_20468_search" or arg_85_6 == "sangen_20468_discard" or arg_85_6 == "sangen_20469_hand" or arg_85_6 == "sangen_20470_oppo" or arg_85_6 == "sangen_20473_gl" or arg_85_6 == "sangen_20474_hand" or arg_85_6 == "sangen_20475_gy" or arg_85_6 == "tenpai_20477_deck" or arg_85_6 == "tenpai_20480_gl" or arg_85_6 == "tenpai_20482_deck" or arg_85_6 == "tenpai_20486_deck" or arg_85_6 == "tenpai_20487_oppo" or arg_85_6 == "tenpai_20489_gl" or arg_85_6 == "tenpai_20490_oppogy" or arg_85_6 == "tenpai_20491_oppo" or arg_85_6 == "tenpai_20494_oppo" or arg_85_6 == "tenpai_20495_oppogy" or arg_85_6 == "tenpai_20498_deck" or arg_85_6 == "tenpai_20498_oppo" or arg_85_6 == "tenpai_20499_oppo" or arg_85_6 == "tn_20500_sac" or arg_85_6 == "tn_20501_oppo" or arg_85_6 == "tn_20502_gy" or arg_85_6 == "tn_20508_hand" or arg_85_6 == "tn_20509_st" or arg_85_6 == "tn_20512_hand" or arg_85_6 == "tn_20513_board" or arg_85_6 == "tn_20514_deck" or arg_85_6 == "tn_20515_board" or arg_85_6 == "tn_20524_trap" or arg_85_6 == "tn_20529_banish" or arg_85_6 == "tn_20532_oppo" or arg_85_6 == "tn_20533_gy" or arg_85_6 == "tn_20535_target" or arg_85_6 == "ft_zeref_20541_oppo" or arg_85_6 == "mc_20543_deck" or arg_85_6 == "mc_20544_oppo" or arg_85_6 == "mc_20549_sac" or arg_85_6 == "mc_20551_discard" or arg_85_6 == "mc_20551_spell" or arg_85_6 == "mc_20552_sac" or arg_85_6 == "mc_20553_deck" or arg_85_6 == "mc_20556_sac" or arg_85_6 == "mc_20559_spell" or arg_85_6 == "mc_20560_deck" or arg_85_6 == "mc_20562_deck" or arg_85_6 == "mc_20563_deck" or arg_85_6 == "mc_20565_deck" or arg_85_6 == "mc_20566_oppo" or arg_85_6 == "pvz_20578_oppo" or arg_85_6 == "pvz_20579_sun" or arg_85_6 == "pvz_20588_oppo" or arg_85_6 == "pvz_20589_gy" or arg_85_6 == "pvz_20598_deck" or arg_85_6 == "pvz_20599_deck" or arg_85_6 == "pvz_20603_board" or arg_85_6 == "pvz_20611_oppo" or arg_85_6 == "pvz_20614_oppo" or arg_85_6 == "pvz_20619_deck" or arg_85_6 == "ptbd_20620_deck" or arg_85_6 == "pvz_20625_deck" or arg_85_6 == "pvz_20626_oppo" or arg_85_6 == "pvz_20627_hand" or arg_85_6 == "pvz_20628_board" or arg_85_6 == "op_20629_ss" or arg_85_6 == "ft_miras_20630_gy" or arg_85_6 == "ft_miraj_20635_deck" or arg_85_6 == "ft_miraj_20635_st" or arg_85_6 == "ft_miraj_20636_oppo" or arg_85_6 == "ft_miraj_20637_gy" or arg_85_6 == "ft_acno_20639_oppo" then
 		local ftParamPrompts = {
 			lab_20216_self = "Chọn 1 lá bài trên sân phe ta để đưa vào Mộ",
 			lab_20216_oppo = "Chọn 1 lá bài trên sân đối phương để đưa vào Mộ (bỏ qua Tường Chắn Phép)",
@@ -3723,7 +3734,13 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 			pvz_20626_oppo = "Chọn 1 quái thú trên sân đối phương để chiếm quyền điều khiển lượt này (xuyên qua Tường Chắn Quái)",
 			pvz_20627_hand = "Chọn 1 quái thú trên tay phe ta để Triệu hồi Đặc biệt lên sân",
 			pvz_20628_board = "Chọn 1 quái thú \"pvz\" tộc Cây Cối trên sân phe ta để chuyển thành 4 sao",
-			op_20629_ss = "Chọn tối đa 3 quái \"one piece\" (<= 7 sao) từ Tay / Mộ / Bộ bài để triệu hồi đặc biệt"
+			op_20629_ss = "Chọn tối đa 3 quái \"one piece\" (<= 7 sao) từ Tay / Mộ / Bộ bài để triệu hồi đặc biệt",
+			ft_miras_20630_gy = "Chọn 1 quái thú có từ khóa \"Fairy Tail\" trong Mộ phe ta để Triệu hồi Đặc biệt",
+			ft_miraj_20635_deck = "Chọn 1 quái thú có từ khóa \"Fairy Tail\" trong Bộ bài phe ta đưa vào Mộ",
+			ft_miraj_20635_st = "Chọn 1 bài Phép/Bẫy trên sân đối phương đưa vào Mộ",
+			ft_miraj_20636_oppo = "Chọn 1 quái thú trên sân đối phương để chiếm quyền điều khiển (xuyên qua 12002, 12008)",
+			ft_miraj_20637_gy = "Chọn tối đa 2 lá bài có từ khóa \"Fairy Tail\" từ Mộ phe ta lấy lên tay",
+			ft_acno_20639_oppo = "Chọn 1 quái thú tộc Rồng có ATK >= 4500 trên sân đối phương đưa vào Mộ (xuyên qua 12002, 12008)"
 		}
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = ftParamPrompts[arg_85_6]
@@ -5793,7 +5810,34 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 	-- Tel'Annas skills (20232, 20233)
 	if arg_89_1._choiceBase then
 		local telIdx = math.floor(arg_89_1._choiceBase / BattleData.ChoiceId.stage_3)
-		if arg_89_2._card:isSkillAtIndex(20232, telIdx) or arg_89_2._card:hasSkillFast(20232)
+		if arg_89_1._choiceParam == "tel_discard_hand" or arg_89_1._choiceParam == "tel_stage2" or (telIdx > 0 and arg_89_2._card:isSkillAtIndex(20233, telIdx)) then
+			if arg_89_1._choiceParam == "tel_discard_hand" then
+				arg_89_2._card._telStage1Id = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				local stage2Cands = B and B.getTelAnnas20233DeckCands and B.getTelAnnas20233DeckCands(arg_89_0._player) or {}
+				if #stage2Cands > 0 then
+					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "tel_stage2")
+				end
+				local s1 = arg_89_2._card._telStage1Id or 0
+				arg_89_2._card._telStage1Id = nil
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = s1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+					_extra = { [9] = { s1, 0 } }
+				})
+			else
+				local s1 = arg_89_2._card._telStage1Id or 0
+				local s2 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
+				arg_89_2._card._telStage1Id = nil
+				local var_choice = s2 * BattleData.UseCardId.id_group + s1
+				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+					_card = arg_89_2._card,
+					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
+					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+					_extra = { [9] = { s1, s2 } }
+				})
+			end
+		elseif arg_89_1._choiceParam == "tel_hand_summon" or (telIdx > 0 and arg_89_2._card:isSkillAtIndex(20232, telIdx)) or (telIdx == 0 and arg_89_2._card:hasSkillFast(20232))
 			or arg_89_2._card:isSkillAtIndex(20241, telIdx) or arg_89_2._card:hasSkillFast(20241)
 			or arg_89_2._card:isSkillAtIndex(20242, telIdx) or arg_89_2._card:hasSkillFast(20242)
 			or arg_89_1._choiceParam == "pvz_20241_deck"
@@ -5805,36 +5849,6 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 				_target = targetCard,
 				_choice = chVal * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
 			})
-		elseif arg_89_2._card:isSkillAtIndex(20233, telIdx) or arg_89_2._card:hasSkillFast(20233) then
-			if arg_89_1._choiceParam == "tel_discard_hand" then
-				arg_89_2._card._telStage1Id = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
-				local stage2Cands = {}
-				for _, c in ipairs(arg_89_0._player:filterCanChangeToHandCards(arg_89_0._player:getBattleCards("P"))) do
-					if (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare) and (c:isKeyword(303) or (c._info and c._info._keyword == 303)) and c:getStar() <= 6 then
-						table.insert(stage2Cands, c)
-					end
-				end
-				if #stage2Cands > 0 then
-					return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, stage2Cands, 1, arg_89_1._choiceBase, "tel_stage2")
-				end
-				local s1 = arg_89_2._card._telStage1Id or 0
-				arg_89_2._card._telStage1Id = nil
-				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
-					_card = arg_89_2._card,
-					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
-					_choice = s1 * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
-				})
-			else
-				local s1 = arg_89_2._card._telStage1Id or 0
-				local s2 = (var_89_0 and #var_89_0 > 0) and var_89_0[1]._id or 0
-				arg_89_2._card._telStage1Id = nil
-				local var_choice = s2 * BattleData.UseCardId.id_group + s1
-				return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
-					_card = arg_89_2._card,
-					_target = arg_89_3 ~= nil and arg_89_3._card or nil,
-					_choice = var_choice * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0)
-				})
-			end
 		elseif arg_89_1._choiceParam == "ft_erza_armor" or arg_89_2._card:isSkillAtIndex(20393, telIdx) then
 			local targetArmor = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
 			local var_choice = targetArmor and targetArmor._id or 0
@@ -6023,7 +6037,23 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 				_choice = s1Id * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
 				_extra = { [9] = { s1Id, s2Id } }
 			})
-		elseif arg_89_1._choiceParam == "sangen_20475_gy" or arg_89_1._choiceParam == "tenpai_20495_oppogy" or arg_89_1._choiceParam == "tenpai_20499_oppo" or arg_89_1._choiceParam == "tn_20509_st" or arg_89_1._choiceParam == "mc_20544_oppo" or arg_89_1._choiceParam == "mc_20553_deck" or arg_89_1._choiceParam == "pvz_20588_oppo" or arg_89_1._choiceParam == "op_20629_ss" then
+		elseif arg_89_1._choiceParam == "ft_miraj_20635_deck" then
+			local s1Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			if not s1Card then return end
+			arg_89_2._card._ftMiraj20635Stage1Id = s1Card._id
+			return arg_89_0:showChoiceGrave(arg_89_2, arg_89_3, B.getMiraJaneSeilah20635OppoSTCands(arg_89_0._player), 1, arg_89_1._choiceBase or 0, "ft_miraj_20635_st")
+		elseif arg_89_1._choiceParam == "ft_miraj_20635_st" then
+			local s1Id = arg_89_2._card._ftMiraj20635Stage1Id or 0
+			local s2Card = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
+			local s2Id = s2Card and s2Card._id or 0
+			arg_89_2._card._ftMiraj20635Stage1Id = nil
+			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
+				_card = arg_89_2._card,
+				_target = s2Card or (arg_89_3 ~= nil and arg_89_3._card or nil),
+				_choice = s1Id * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
+				_extra = { [9] = { s1Id, s2Id } }
+			})
+		elseif arg_89_1._choiceParam == "sangen_20475_gy" or arg_89_1._choiceParam == "tenpai_20495_oppogy" or arg_89_1._choiceParam == "tenpai_20499_oppo" or arg_89_1._choiceParam == "tn_20509_st" or arg_89_1._choiceParam == "mc_20544_oppo" or arg_89_1._choiceParam == "mc_20553_deck" or arg_89_1._choiceParam == "pvz_20588_oppo" or arg_89_1._choiceParam == "op_20629_ss" or arg_89_1._choiceParam == "ft_miraj_20637_gy" then
 			local picks = var_89_0 or {}
 			local pIds = {}
 			for _, c in ipairs(picks) do
@@ -6056,7 +6086,7 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 				_target = targetCard or (arg_89_3 ~= nil and arg_89_3._card or nil),
 				_choice = arg_89_1._choiceBase or 0
 			})
-		elseif arg_89_1._choiceParam == "sangen_20461_deck" or arg_89_1._choiceParam == "sangen_20463_gy" or arg_89_1._choiceParam == "sangen_20464_deck" or arg_89_1._choiceParam == "sangen_20465_hand" or arg_89_1._choiceParam == "sangen_20466_gy" or arg_89_1._choiceParam == "sangen_20469_hand" or arg_89_1._choiceParam == "sangen_20470_oppo" or arg_89_1._choiceParam == "sangen_20473_gl" or arg_89_1._choiceParam == "sangen_20474_hand" or arg_89_1._choiceParam == "tenpai_20477_deck" or arg_89_1._choiceParam == "tenpai_20480_gl" or arg_89_1._choiceParam == "tenpai_20482_deck" or arg_89_1._choiceParam == "tenpai_20486_deck" or arg_89_1._choiceParam == "tenpai_20487_oppo" or arg_89_1._choiceParam == "tenpai_20489_gl" or arg_89_1._choiceParam == "tenpai_20490_oppogy" or arg_89_1._choiceParam == "tenpai_20491_oppo" or arg_89_1._choiceParam == "tenpai_20494_oppo" or arg_89_1._choiceParam == "tn_20500_sac" or arg_89_1._choiceParam == "tn_20501_oppo" or arg_89_1._choiceParam == "tn_20502_gy" or arg_89_1._choiceParam == "tn_20508_hand" or arg_89_1._choiceParam == "tn_20512_hand" or arg_89_1._choiceParam == "tn_20513_board" or arg_89_1._choiceParam == "tn_20514_deck" or arg_89_1._choiceParam == "tn_20515_board" or arg_89_1._choiceParam == "tn_20532_oppo" or arg_89_1._choiceParam == "tn_20533_gy" or arg_89_1._choiceParam == "tn_20535_target" or arg_89_1._choiceParam == "tn_20524_trap" or arg_89_1._choiceParam == "tn_20529_banish" or arg_89_1._choiceParam == "ft_zeref_20541_oppo" or arg_89_1._choiceParam == "mc_20543_deck" or arg_89_1._choiceParam == "mc_20549_sac" or arg_89_1._choiceParam == "mc_20552_sac" or arg_89_1._choiceParam == "mc_20556_sac" or arg_89_1._choiceParam == "mc_20559_spell" or arg_89_1._choiceParam == "mc_20560_deck" or arg_89_1._choiceParam == "mc_20562_deck" or arg_89_1._choiceParam == "mc_20563_deck" or arg_89_1._choiceParam == "mc_20565_deck" or arg_89_1._choiceParam == "mc_20566_oppo" or arg_89_1._choiceParam == "pvz_20578_oppo" or arg_89_1._choiceParam == "pvz_20579_sun" or arg_89_1._choiceParam == "pvz_20589_gy" or arg_89_1._choiceParam == "pvz_20598_deck" or arg_89_1._choiceParam == "pvz_20599_deck" or arg_89_1._choiceParam == "pvz_20603_board" or arg_89_1._choiceParam == "pvz_20611_oppo" or arg_89_1._choiceParam == "pvz_20614_oppo" or arg_89_1._choiceParam == "pvz_20619_deck" or arg_89_1._choiceParam == "ptbd_20620_deck" or arg_89_1._choiceParam == "pvz_20625_deck" or arg_89_1._choiceParam == "pvz_20626_oppo" or arg_89_1._choiceParam == "pvz_20627_hand" or arg_89_1._choiceParam == "pvz_20628_board" then
+		elseif arg_89_1._choiceParam == "sangen_20461_deck" or arg_89_1._choiceParam == "sangen_20463_gy" or arg_89_1._choiceParam == "sangen_20464_deck" or arg_89_1._choiceParam == "sangen_20465_hand" or arg_89_1._choiceParam == "sangen_20466_gy" or arg_89_1._choiceParam == "sangen_20469_hand" or arg_89_1._choiceParam == "sangen_20470_oppo" or arg_89_1._choiceParam == "sangen_20473_gl" or arg_89_1._choiceParam == "sangen_20474_hand" or arg_89_1._choiceParam == "tenpai_20477_deck" or arg_89_1._choiceParam == "tenpai_20480_gl" or arg_89_1._choiceParam == "tenpai_20482_deck" or arg_89_1._choiceParam == "tenpai_20486_deck" or arg_89_1._choiceParam == "tenpai_20487_oppo" or arg_89_1._choiceParam == "tenpai_20489_gl" or arg_89_1._choiceParam == "tenpai_20490_oppogy" or arg_89_1._choiceParam == "tenpai_20491_oppo" or arg_89_1._choiceParam == "tenpai_20494_oppo" or arg_89_1._choiceParam == "tn_20500_sac" or arg_89_1._choiceParam == "tn_20501_oppo" or arg_89_1._choiceParam == "tn_20502_gy" or arg_89_1._choiceParam == "tn_20508_hand" or arg_89_1._choiceParam == "tn_20512_hand" or arg_89_1._choiceParam == "tn_20513_board" or arg_89_1._choiceParam == "tn_20514_deck" or arg_89_1._choiceParam == "tn_20515_board" or arg_89_1._choiceParam == "tn_20532_oppo" or arg_89_1._choiceParam == "tn_20533_gy" or arg_89_1._choiceParam == "tn_20535_target" or arg_89_1._choiceParam == "tn_20524_trap" or arg_89_1._choiceParam == "tn_20529_banish" or arg_89_1._choiceParam == "ft_zeref_20541_oppo" or arg_89_1._choiceParam == "mc_20543_deck" or arg_89_1._choiceParam == "mc_20549_sac" or arg_89_1._choiceParam == "mc_20552_sac" or arg_89_1._choiceParam == "mc_20556_sac" or arg_89_1._choiceParam == "mc_20559_spell" or arg_89_1._choiceParam == "mc_20560_deck" or arg_89_1._choiceParam == "mc_20562_deck" or arg_89_1._choiceParam == "mc_20563_deck" or arg_89_1._choiceParam == "mc_20565_deck" or arg_89_1._choiceParam == "mc_20566_oppo" or arg_89_1._choiceParam == "pvz_20578_oppo" or arg_89_1._choiceParam == "pvz_20579_sun" or arg_89_1._choiceParam == "pvz_20589_gy" or arg_89_1._choiceParam == "pvz_20598_deck" or arg_89_1._choiceParam == "pvz_20599_deck" or arg_89_1._choiceParam == "pvz_20603_board" or arg_89_1._choiceParam == "pvz_20611_oppo" or arg_89_1._choiceParam == "pvz_20614_oppo" or arg_89_1._choiceParam == "pvz_20619_deck" or arg_89_1._choiceParam == "ptbd_20620_deck" or arg_89_1._choiceParam == "pvz_20625_deck" or arg_89_1._choiceParam == "pvz_20626_oppo" or arg_89_1._choiceParam == "pvz_20627_hand" or arg_89_1._choiceParam == "pvz_20628_board" or arg_89_1._choiceParam == "ft_miras_20630_gy" or arg_89_1._choiceParam == "ft_miraj_20636_oppo" or arg_89_1._choiceParam == "ft_acno_20639_oppo" then
 			local targetCard = (var_89_0 and #var_89_0 > 0) and var_89_0[1] or nil
 			local chVal = targetCard and targetCard._id or 0
 			return arg_89_0:sendEvent(var_0_0.EventType.send_use_card, {
@@ -9954,10 +9984,12 @@ end
 function var_0_0.cancelChoiceGrave(arg_90_0, arg_90_1, arg_90_2, arg_90_3)
 	arg_90_0._battleUi._choiceGraveDialog = nil
 	if arg_90_2 and arg_90_2._card then
+		arg_90_2._card._telStage1Id = nil
 		arg_90_2._card._sangen20468Stage1Id = nil
 		arg_90_2._card._mc20551Stage1Id = nil
 		arg_90_2._card._vl14709Stage1Id = nil
 		arg_90_2._card._vlpt14723TargetId = nil
+		arg_90_2._card._ftMiraj20635Stage1Id = nil
 	end
 
 	if arg_90_2._card._status == BattleData.CardStatus.hand then
@@ -10058,7 +10090,7 @@ function var_0_0.checkChoiceGrave(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91
 		return var_91_0 == 5
 	elseif arg_91_1 and arg_91_1._choiceParam == "mai_harpie_spell" then
 		return var_91_0 == 1
-	elseif arg_91_1 and (arg_91_1._choiceParam == "mai_harpie_sp2" or arg_91_1._choiceParam == "op_20373_gy" or arg_91_1._choiceParam == "sangen_20475_gy" or arg_91_1._choiceParam == "tenpai_20495_oppogy" or arg_91_1._choiceParam == "tenpai_20499_oppo" or arg_91_1._choiceParam == "tn_20509_st" or arg_91_1._choiceParam == "mc_20544_oppo") then
+	elseif arg_91_1 and (arg_91_1._choiceParam == "mai_harpie_sp2" or arg_91_1._choiceParam == "op_20373_gy" or arg_91_1._choiceParam == "sangen_20475_gy" or arg_91_1._choiceParam == "tenpai_20495_oppogy" or arg_91_1._choiceParam == "tenpai_20499_oppo" or arg_91_1._choiceParam == "tn_20509_st" or arg_91_1._choiceParam == "mc_20544_oppo" or arg_91_1._choiceParam == "ft_miraj_20637_gy") then
 		return var_91_0 >= 1 and var_91_0 <= (arg_91_4 or 2)
 	elseif arg_91_1 and (arg_91_1._choiceParam == "mc_20553_deck" or arg_91_1._choiceParam == "pvz_20588_oppo") then
 		return var_91_0 == (arg_91_4 or 2)
@@ -10068,7 +10100,7 @@ function var_0_0.checkChoiceGrave(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91
 		return var_91_0 == 3
 	elseif arg_91_1 and arg_91_1._choiceParam == "tn_20530_traps" then
 		return var_91_0 == 2 and B and B.isValidLyNguyen20530Selection and B.isValidLyNguyen20530Selection(arg_91_1:getSelectedCards())
-	elseif arg_91_1 and (arg_91_1._choiceParam == "ft_minerva_hand" or arg_91_1._choiceParam == "ft_minerva_yakuma" or arg_91_1._choiceParam == "shin_20317_discard" or arg_91_1._choiceParam == "shin_20319_banish_extra" or arg_91_1._choiceParam == "op_20321_gy" or arg_91_1._choiceParam == "op_20328_extra" or arg_91_1._choiceParam == "op_20329_banish" or arg_91_1._choiceParam == "op_20332_destroy" or arg_91_1._choiceParam == "op_20333_sabo" or arg_91_1._choiceParam == "op_20335_luffy" or arg_91_1._choiceParam == "op_20338_destroy" or arg_91_1._choiceParam == "op_20339_sac" or arg_91_1._choiceParam == "op_20341_destroy" or arg_91_1._choiceParam == "op_20342_sac" or arg_91_1._choiceParam == "op_20344_destroy" or arg_91_1._choiceParam == "op_20349_negate" or arg_91_1._choiceParam == "op_20371_discard" or arg_91_1._choiceParam == "db_20364_sac" or arg_91_1._choiceParam == "db_20365_sac" or arg_91_1._choiceParam == "db_20366_sac" or arg_91_1._choiceParam == "db_20367_sac" or arg_91_1._choiceParam == "ft_20421_board" or arg_91_1._choiceParam == "ft_20421_hand_gy" or arg_91_1._choiceParam == "ft_20422_spell" or arg_91_1._choiceParam == "ft_20423_ss" or arg_91_1._choiceParam == "ft_20424_sac" or arg_91_1._choiceParam == "ft_20424_deck" or arg_91_1._choiceParam == "ft_20425_gy" or arg_91_1._choiceParam == "ft_20426_t1" or arg_91_1._choiceParam == "ft_20426_t2" or arg_91_1._choiceParam == "ft_happy_20435" or arg_91_1._choiceParam == "ft_sorano_20436_oppo" or arg_91_1._choiceParam == "ft_sorano_20436_hand" or arg_91_1._choiceParam == "ft_sorano_20438" or arg_91_1._choiceParam == "ft_sorano_20439" or arg_91_1._choiceParam == "ft_virgo_20442" or arg_91_1._choiceParam == "ft_20445_sac" or arg_91_1._choiceParam == "ft_20445_destroy" or arg_91_1._choiceParam == "ft_irene_20458_sac" or arg_91_1._choiceParam == "sangen_20461_deck" or arg_91_1._choiceParam == "sangen_20463_gy" or arg_91_1._choiceParam == "sangen_20464_deck" or arg_91_1._choiceParam == "sangen_20465_hand" or arg_91_1._choiceParam == "sangen_20466_gy" or arg_91_1._choiceParam == "sangen_20468_search" or arg_91_1._choiceParam == "sangen_20468_discard" or arg_91_1._choiceParam == "sangen_20469_hand" or arg_91_1._choiceParam == "sangen_20470_oppo" or arg_91_1._choiceParam == "sangen_20473_gl" or arg_91_1._choiceParam == "sangen_20474_hand" or arg_91_1._choiceParam == "tenpai_20477_deck" or arg_91_1._choiceParam == "tenpai_20480_gl" or arg_91_1._choiceParam == "tenpai_20482_deck" or arg_91_1._choiceParam == "tenpai_20486_deck" or arg_91_1._choiceParam == "tenpai_20487_oppo" or arg_91_1._choiceParam == "tenpai_20489_gl" or arg_91_1._choiceParam == "tenpai_20490_oppogy" or arg_91_1._choiceParam == "tenpai_20491_oppo" or arg_91_1._choiceParam == "tenpai_20494_oppo" or arg_91_1._choiceParam == "tenpai_20498_deck" or arg_91_1._choiceParam == "tenpai_20498_oppo" or arg_91_1._choiceParam == "tn_20500_sac" or arg_91_1._choiceParam == "tn_20501_oppo" or arg_91_1._choiceParam == "tn_20502_gy" or arg_91_1._choiceParam == "tn_20508_hand" or arg_91_1._choiceParam == "tn_20512_hand" or arg_91_1._choiceParam == "tn_20513_board" or arg_91_1._choiceParam == "tn_20514_deck" or arg_91_1._choiceParam == "tn_20515_board" or arg_91_1._choiceParam == "tn_20524_trap" or arg_91_1._choiceParam == "tn_20529_banish" or arg_91_1._choiceParam == "ft_zeref_20541_oppo" or arg_91_1._choiceParam == "mc_20543_deck" or arg_91_1._choiceParam == "mc_20549_sac" or arg_91_1._choiceParam == "mc_20551_discard" or arg_91_1._choiceParam == "mc_20551_spell" or arg_91_1._choiceParam == "mc_20552_sac" or arg_91_1._choiceParam == "mc_20556_sac" or arg_91_1._choiceParam == "mc_20559_spell" or arg_91_1._choiceParam == "mc_20560_deck" or arg_91_1._choiceParam == "mc_20562_deck" or arg_91_1._choiceParam == "mc_20563_deck" or arg_91_1._choiceParam == "mc_20565_deck" or arg_91_1._choiceParam == "mc_20566_oppo" or arg_91_1._choiceParam == "lab_20216_self" or arg_91_1._choiceParam == "lab_20216_oppo" or arg_91_1._choiceParam == "pvz_20241_deck" or arg_91_1._choiceParam == "pvz_20571_oppo" or arg_91_1._choiceParam == "pvz_20578_oppo" or arg_91_1._choiceParam == "pvz_20579_sun" or arg_91_1._choiceParam == "pvz_20589_gy" or arg_91_1._choiceParam == "pvz_20598_deck" or arg_91_1._choiceParam == "pvz_20599_deck" or arg_91_1._choiceParam == "pvz_20603_board" or arg_91_1._choiceParam == "pvz_20611_oppo" or arg_91_1._choiceParam == "pvz_20614_oppo" or arg_91_1._choiceParam == "pvz_20619_deck" or arg_91_1._choiceParam == "ptbd_20620_deck" or arg_91_1._choiceParam == "pvz_20625_deck" or arg_91_1._choiceParam == "pvz_20626_oppo" or arg_91_1._choiceParam == "pvz_20627_hand" or arg_91_1._choiceParam == "pvz_20628_board") then
+	elseif arg_91_1 and (arg_91_1._choiceParam == "tel_hand_summon" or arg_91_1._choiceParam == "tel_discard_hand" or arg_91_1._choiceParam == "tel_stage2" or arg_91_1._choiceParam == "ft_minerva_hand" or arg_91_1._choiceParam == "ft_minerva_yakuma" or arg_91_1._choiceParam == "shin_20317_discard" or arg_91_1._choiceParam == "shin_20319_banish_extra" or arg_91_1._choiceParam == "op_20321_gy" or arg_91_1._choiceParam == "op_20328_extra" or arg_91_1._choiceParam == "op_20329_banish" or arg_91_1._choiceParam == "op_20332_destroy" or arg_91_1._choiceParam == "op_20333_sabo" or arg_91_1._choiceParam == "op_20335_luffy" or arg_91_1._choiceParam == "op_20338_destroy" or arg_91_1._choiceParam == "op_20339_sac" or arg_91_1._choiceParam == "op_20341_destroy" or arg_91_1._choiceParam == "op_20342_sac" or arg_91_1._choiceParam == "op_20344_destroy" or arg_91_1._choiceParam == "op_20349_negate" or arg_91_1._choiceParam == "op_20371_discard" or arg_91_1._choiceParam == "db_20364_sac" or arg_91_1._choiceParam == "db_20365_sac" or arg_91_1._choiceParam == "db_20366_sac" or arg_91_1._choiceParam == "db_20367_sac" or arg_91_1._choiceParam == "ft_20421_board" or arg_91_1._choiceParam == "ft_20421_hand_gy" or arg_91_1._choiceParam == "ft_20422_spell" or arg_91_1._choiceParam == "ft_20423_ss" or arg_91_1._choiceParam == "ft_20424_sac" or arg_91_1._choiceParam == "ft_20424_deck" or arg_91_1._choiceParam == "ft_20425_gy" or arg_91_1._choiceParam == "ft_20426_t1" or arg_91_1._choiceParam == "ft_20426_t2" or arg_91_1._choiceParam == "ft_happy_20435" or arg_91_1._choiceParam == "ft_sorano_20436_oppo" or arg_91_1._choiceParam == "ft_sorano_20436_hand" or arg_91_1._choiceParam == "ft_sorano_20438" or arg_91_1._choiceParam == "ft_sorano_20439" or arg_91_1._choiceParam == "ft_virgo_20442" or arg_91_1._choiceParam == "ft_20445_sac" or arg_91_1._choiceParam == "ft_20445_destroy" or arg_91_1._choiceParam == "ft_irene_20458_sac" or arg_91_1._choiceParam == "sangen_20461_deck" or arg_91_1._choiceParam == "sangen_20463_gy" or arg_91_1._choiceParam == "sangen_20464_deck" or arg_91_1._choiceParam == "sangen_20465_hand" or arg_91_1._choiceParam == "sangen_20466_gy" or arg_91_1._choiceParam == "sangen_20468_search" or arg_91_1._choiceParam == "sangen_20468_discard" or arg_91_1._choiceParam == "sangen_20469_hand" or arg_91_1._choiceParam == "sangen_20470_oppo" or arg_91_1._choiceParam == "sangen_20473_gl" or arg_91_1._choiceParam == "sangen_20474_hand" or arg_91_1._choiceParam == "tenpai_20477_deck" or arg_91_1._choiceParam == "tenpai_20480_gl" or arg_91_1._choiceParam == "tenpai_20482_deck" or arg_91_1._choiceParam == "tenpai_20486_deck" or arg_91_1._choiceParam == "tenpai_20487_oppo" or arg_91_1._choiceParam == "tenpai_20489_gl" or arg_91_1._choiceParam == "tenpai_20490_oppogy" or arg_91_1._choiceParam == "tenpai_20491_oppo" or arg_91_1._choiceParam == "tenpai_20494_oppo" or arg_91_1._choiceParam == "tenpai_20498_deck" or arg_91_1._choiceParam == "tenpai_20498_oppo" or arg_91_1._choiceParam == "tn_20500_sac" or arg_91_1._choiceParam == "tn_20501_oppo" or arg_91_1._choiceParam == "tn_20502_gy" or arg_91_1._choiceParam == "tn_20508_hand" or arg_91_1._choiceParam == "tn_20512_hand" or arg_91_1._choiceParam == "tn_20513_board" or arg_91_1._choiceParam == "tn_20514_deck" or arg_91_1._choiceParam == "tn_20515_board" or arg_91_1._choiceParam == "tn_20524_trap" or arg_91_1._choiceParam == "tn_20529_banish" or arg_91_1._choiceParam == "ft_zeref_20541_oppo" or arg_91_1._choiceParam == "mc_20543_deck" or arg_91_1._choiceParam == "mc_20549_sac" or arg_91_1._choiceParam == "mc_20551_discard" or arg_91_1._choiceParam == "mc_20551_spell" or arg_91_1._choiceParam == "mc_20552_sac" or arg_91_1._choiceParam == "mc_20556_sac" or arg_91_1._choiceParam == "mc_20559_spell" or arg_91_1._choiceParam == "mc_20560_deck" or arg_91_1._choiceParam == "mc_20562_deck" or arg_91_1._choiceParam == "mc_20563_deck" or arg_91_1._choiceParam == "mc_20565_deck" or arg_91_1._choiceParam == "mc_20566_oppo" or arg_91_1._choiceParam == "lab_20216_self" or arg_91_1._choiceParam == "lab_20216_oppo" or arg_91_1._choiceParam == "pvz_20241_deck" or arg_91_1._choiceParam == "pvz_20571_oppo" or arg_91_1._choiceParam == "pvz_20578_oppo" or arg_91_1._choiceParam == "pvz_20579_sun" or arg_91_1._choiceParam == "pvz_20589_gy" or arg_91_1._choiceParam == "pvz_20598_deck" or arg_91_1._choiceParam == "pvz_20599_deck" or arg_91_1._choiceParam == "pvz_20603_board" or arg_91_1._choiceParam == "pvz_20611_oppo" or arg_91_1._choiceParam == "pvz_20614_oppo" or arg_91_1._choiceParam == "pvz_20619_deck" or arg_91_1._choiceParam == "ptbd_20620_deck" or arg_91_1._choiceParam == "pvz_20625_deck" or arg_91_1._choiceParam == "pvz_20626_oppo" or arg_91_1._choiceParam == "pvz_20627_hand" or arg_91_1._choiceParam == "pvz_20628_board" or arg_91_1._choiceParam == "ft_miras_20630_gy" or arg_91_1._choiceParam == "ft_miraj_20635_deck" or arg_91_1._choiceParam == "ft_miraj_20635_st" or arg_91_1._choiceParam == "ft_miraj_20636_oppo" or arg_91_1._choiceParam == "ft_acno_20639_oppo") then
 		return var_91_0 == 1
 	elseif dbCard and dbCard:hasSkillFast(20336) and arg_91_1._choiceBase == 3 then
 		return var_91_0 == 3

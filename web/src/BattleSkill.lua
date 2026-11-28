@@ -11979,15 +11979,16 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			end
 		end
 	elseif var_4_4 == 20233 then
-		-- TEL'ANNAS - THU NGUYEN VE THAN (12385): 1 luot 1 lan, bo 1 bai tren tay vao mo -> lay 1 quai liqi <= 6 sao tu deck len tay
+		-- TEL'ANNAS - THU NGUYEN VE THAN (12385): 1 luot 1 lan, bo 1 bai tren tay vao mo -> chon 1 quai liqi <= 6 sao tu deck len tay
 		local telCard = var_4_1 or arg_4_1
 		local pOwner = (telCard and telCard._owner) or arg_4_0
 		pOwner._castedSkillCounts[var_4_4] = (pOwner._castedSkillCounts[var_4_4] or 0) + 1
 
-		local handDiscardId = var_4_15 % BattleData.UseCardId.id_group
-		local deckSearchId = math.floor(var_4_15 / BattleData.UseCardId.id_group) % BattleData.UseCardId.id_group
+		local extraIds = telCard and telCard._extra and telCard._extra[9]
+		local handDiscardId = (type(extraIds) == "table" and tonumber(extraIds[1])) or (var_4_15 % BattleData.UseCardId.id_group)
+		local deckSearchId = (type(extraIds) == "table" and tonumber(extraIds[2])) or (math.floor(var_4_15 / BattleData.UseCardId.id_group) % BattleData.UseCardId.id_group)
 
-		local discardCard = pOwner:getCardById(handDiscardId)
+		local discardCard = handDiscardId > 0 and pOwner:getCardById(handDiscardId) or nil
 		if discardCard == nil or discardCard._status ~= BattleData.CardStatus.hand then
 			for _, c in ipairs(pOwner:getBattleCards("H")) do
 				if c:canChangeToLeave() then
@@ -12001,16 +12002,18 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			pOwner:setCardStatus(discardCard, BattleData.CardStatus.grave, var_4_5, var_4_4, arg_4_3, BattleData.CardStatusVal.h2g_sacrifice)
 		end
 
-		local searchCard = pOwner:getCardById(deckSearchId)
-		if searchCard == nil or searchCard._status ~= BattleData.CardStatus.pile then
-			for _, c in ipairs(pOwner:filterCanChangeToHandCards(pOwner:getBattleCards("P"))) do
-				if (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare)
-					and (c:isKeyword(303) or (c._info and c._info._keyword == 303))
-					and c:getStar() <= 6 then
+		local deckCands = B and B.getTelAnnas20233DeckCands and B.getTelAnnas20233DeckCands(pOwner) or {}
+		local searchCard = nil
+		if deckSearchId > 0 then
+			for _, c in ipairs(deckCands) do
+				if c._id == deckSearchId then
 					searchCard = c
 					break
 				end
 			end
+		end
+		if searchCard == nil then
+			searchCard = deckCands[1]
 		end
 
 		if searchCard and searchCard._status == BattleData.CardStatus.pile then
@@ -13705,7 +13708,7 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 		local iCard = var_4_1 or arg_4_1
 		local pOwner = (iCard and iCard._owner) or arg_4_0
 		var_4_13 = B and B.executeSageIrene20458 and B.executeSageIrene20458(pOwner, iCard, var_4_15 ~= 0 and var_4_15 or var_4_14, arg_4_3) or false
-	elseif var_4_4 == 20476 or var_4_4 == 20477 or var_4_4 == 20480 or var_4_4 == 20482 or var_4_4 == 20484 or var_4_4 == 20485 or var_4_4 == 20486 or var_4_4 == 20487 or var_4_4 == 20489 or var_4_4 == 20490 or var_4_4 == 20491 or var_4_4 == 20493 or var_4_4 == 20494 or var_4_4 == 20495 or var_4_4 == 20498 or var_4_4 == 20499 or var_4_4 == 20500 or var_4_4 == 20501 or var_4_4 == 20502 or var_4_4 == 20508 or var_4_4 == 20509 or var_4_4 == 20524 or var_4_4 == 20529 or var_4_4 == 20530 or var_4_4 == 20531 or var_4_4 == 20532 or var_4_4 == 20533 or var_4_4 == 20535 or var_4_4 == 20541 or var_4_4 == 20543 or var_4_4 == 20544 or var_4_4 == 20545 or var_4_4 == 20549 or var_4_4 == 20550 or var_4_4 == 20551 or var_4_4 == 20552 or var_4_4 == 20553 or var_4_4 == 20556 or var_4_4 == 20559 or var_4_4 == 20560 or var_4_4 == 20566 or var_4_4 == 20569 or var_4_4 == 20570 or var_4_4 == 20571 or var_4_4 == 20577 or var_4_4 == 20578 or var_4_4 == 20579 or var_4_4 == 20587 or var_4_4 == 20590 or var_4_4 == 20606 or var_4_4 == 20611 or var_4_4 == 20612 or var_4_4 == 20614 or var_4_4 == 20615 or var_4_4 == 20619 or var_4_4 == 20620 or var_4_4 == 20622 or var_4_4 == 20623 or var_4_4 == 20625 or var_4_4 == 20626 or var_4_4 == 20627 or var_4_4 == 20628 or var_4_4 == 20629 then
+	elseif var_4_4 == 20476 or var_4_4 == 20477 or var_4_4 == 20480 or var_4_4 == 20482 or var_4_4 == 20484 or var_4_4 == 20485 or var_4_4 == 20486 or var_4_4 == 20487 or var_4_4 == 20489 or var_4_4 == 20490 or var_4_4 == 20491 or var_4_4 == 20493 or var_4_4 == 20494 or var_4_4 == 20495 or var_4_4 == 20498 or var_4_4 == 20499 or var_4_4 == 20500 or var_4_4 == 20501 or var_4_4 == 20502 or var_4_4 == 20508 or var_4_4 == 20509 or var_4_4 == 20524 or var_4_4 == 20529 or var_4_4 == 20530 or var_4_4 == 20531 or var_4_4 == 20532 or var_4_4 == 20533 or var_4_4 == 20535 or var_4_4 == 20541 or var_4_4 == 20543 or var_4_4 == 20544 or var_4_4 == 20545 or var_4_4 == 20549 or var_4_4 == 20550 or var_4_4 == 20551 or var_4_4 == 20552 or var_4_4 == 20553 or var_4_4 == 20556 or var_4_4 == 20559 or var_4_4 == 20560 or var_4_4 == 20566 or var_4_4 == 20569 or var_4_4 == 20570 or var_4_4 == 20571 or var_4_4 == 20577 or var_4_4 == 20578 or var_4_4 == 20579 or var_4_4 == 20587 or var_4_4 == 20590 or var_4_4 == 20606 or var_4_4 == 20611 or var_4_4 == 20612 or var_4_4 == 20614 or var_4_4 == 20615 or var_4_4 == 20619 or var_4_4 == 20620 or var_4_4 == 20622 or var_4_4 == 20623 or var_4_4 == 20625 or var_4_4 == 20626 or var_4_4 == 20627 or var_4_4 == 20628 or var_4_4 == 20629 or var_4_4 == 20630 or var_4_4 == 20631 or var_4_4 == 20632 or var_4_4 == 20635 or var_4_4 == 20636 or var_4_4 == 20637 or var_4_4 == 20639 then
 		local tCard = var_4_1 or arg_4_1
 		local pOwner = (tCard and tCard._owner) or arg_4_0
 		local choiceVal = var_4_15 ~= 0 and var_4_15 or var_4_14
@@ -13771,6 +13774,13 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			[20627] = function() return B.executeWitchHazel20627(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20628] = function() return B.executeWitchHazel20628(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20629] = function() return B.executeNewgate20629(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20630] = function() return B.executeMiraJaneStrauss20630(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20631] = function() return B.executeMiraJaneStrauss20631(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20632] = function() return B.executeMiraJaneStrauss20632(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20635] = function() return B.executeMiraJaneSeilah20635(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20636] = function() return B.executeMiraJaneSeilah20636(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20637] = function() return B.executeMiraJaneSeilah20637(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20639] = function() return B.executeAcnologia20639(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20579] = function() return B.executeDuaHau20579(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20587] = function() return B.executeNamDen20587(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20590] = function() return B.executeOtCay20590(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
@@ -32602,6 +32612,20 @@ function var_0_0.castMonster2HaloSkill(arg_6_0, arg_6_1, arg_6_2, arg_6_3)
 				var_6_213[#var_6_213 + 1] = Data._skillInfo[13991]._refSkills[1]
 			end
 
+			if (var_6_190:isInfoId(40820) or var_6_190._infoId == 40820 or var_6_190:hasSkillFast(20638)) then
+				local usedStrauss = false
+				for _, matCard in ipairs(var_6_191) do
+					if matCard and (matCard._infoId == 40819 or (matCard.isInfoId and matCard:isInfoId(40819))) then
+						usedStrauss = true
+						break
+					end
+				end
+				if usedStrauss then
+					var_6_213[#var_6_213 + 1] = 12002
+					var_6_213[#var_6_213 + 1] = 13893
+				end
+			end
+
 			if #var_6_213 > 0 then
 				var_6_190._saved._addSkills = var_6_213
 			end
@@ -32611,6 +32635,15 @@ function var_0_0.castMonster2HaloSkill(arg_6_0, arg_6_1, arg_6_2, arg_6_3)
 
 			if var_6_198 > 0 and var_6_190:isKeyword(Data._skillInfo[13427]._refCards[1]) then
 				var_6_215[#var_6_215 + 1] = B.getShieldTypeBySkillId(Data._skillInfo[13427]._refSkills[1], false)
+			end
+
+			if (var_6_190:isInfoId(40820) or var_6_190._infoId == 40820 or var_6_190:hasSkillFast(20638)) and var_6_190._saved._addSkills then
+				for _, asid in ipairs(var_6_190._saved._addSkills) do
+					if asid == 12002 then
+						var_6_214[#var_6_214 + 1] = BattleData.PositiveType.shieldMonster
+						break
+					end
+				end
 			end
 
 			if var_6_200 > 0 and var_6_190:isNature(Data._skillInfo[13592]._refCards[1]) then
@@ -95481,17 +95514,8 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 			return false
 		end
 
-		local pCards = arg_37_0._pileCards or arg_37_0:getBattleCards("P")
-		for iter_p = 1, #pCards do
-			local c = pCards[iter_p]
-			if (c:isMonster() or c:isMonsterRare() or c._type == Data.CardType.monster or c._type == Data.CardType.rare)
-				and ((c._info and c._info._keyword == 303) or c:isKeyword(303))
-				and c:getStar() <= 6 then
-				return true
-			end
-		end
-
-		return false
+		local deckCands = B and B.getTelAnnas20233DeckCands and B.getTelAnnas20233DeckCands(arg_37_0) or {}
+		return #deckCands > 0
 	elseif var_37_0 == 20235 then
 		-- HELEN (12386): Chu dong tay: LP phe ta thap hon doi phuong -> trieu hoi dac biet len san
 		if arg_37_1._status ~= BattleData.CardStatus.hand then
@@ -96633,6 +96657,20 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 		return B.canWitchHazel20628Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20629 then
 		return B.canNewgate20629Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20630 then
+		return B.canMiraJaneStrauss20630Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20631 then
+		return B.canMiraJaneStrauss20631Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20632 then
+		return B.canMiraJaneStrauss20632Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20635 then
+		return B.canMiraJaneSeilah20635Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20636 then
+		return B.canMiraJaneSeilah20636Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20637 then
+		return B.canMiraJaneSeilah20637Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20639 then
+		return B.canAcnologia20639Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20579 then
 		return B.canDuaHau20579Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20587 then

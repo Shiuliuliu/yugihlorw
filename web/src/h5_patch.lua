@@ -5096,6 +5096,77 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_option = { 1 }, _priority = 0, _quality = 5, _refCards = { 311 },
 					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 3 }
 				}
+				-- MiraJane Strauss (40819): 20630..20633; MiraJane Seilah (40820): 20634..20638; Acnologia (40805): 20639
+				Data._skillInfo[20630] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59515, _effectVal = { 0 }, _targetType = 0, _id = 20630, _isIgnoreDefend = 0,
+					_modes = { 31 }, _nameSid = 59514, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 40819 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1 }
+				}
+				Data._skillInfo[20631] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59517, _effectVal = { 0 }, _targetType = 0, _id = 20631, _isIgnoreDefend = 0,
+					_modes = { 31 }, _nameSid = 59516, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 40819 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 800 }
+				}
+				Data._skillInfo[20632] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59519, _effectVal = { 0 }, _targetType = 0, _id = 20632, _isIgnoreDefend = 0,
+					_modes = { 32 }, _nameSid = 59518, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 40819 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1 }
+				}
+				Data._skillInfo[20633] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59521, _effectVal = { 0 }, _targetType = 0, _id = 20633, _isIgnoreDefend = 0,
+					_modes = { 42 }, _nameSid = 59520, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 0 }, _priority = 0, _quality = 4, _refCards = { 40819 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1 }
+				}
+				Data._skillInfo[20634] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59525, _effectVal = { 0 }, _targetType = 0, _id = 20634, _isIgnoreDefend = 0,
+					_modes = { 0 }, _nameSid = 59524, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 0 }, _priority = 0, _quality = 4, _refCards = { 312 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 0 }
+				}
+				Data._skillInfo[20635] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59527, _effectVal = { 0 }, _targetType = 0, _id = 20635, _isIgnoreDefend = 0,
+					_modes = { 33 }, _nameSid = 59526, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 40820 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1 }
+				}
+				Data._skillInfo[20636] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59529, _effectVal = { 0 }, _targetType = 0, _id = 20636, _isIgnoreDefend = 7,
+					_modes = { 31 }, _nameSid = 59528, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 40820 },
+					_refSkills = { 12002, 12008 }, _removeMode = { 0 }, _val = { 1 }
+				}
+				Data._skillInfo[20637] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59531, _effectVal = { 0 }, _targetType = 0, _id = 20637, _isIgnoreDefend = 0,
+					_modes = { 31 }, _nameSid = 59530, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 40820 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 2 }
+				}
+				Data._skillInfo[20638] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59533, _effectVal = { 0 }, _targetType = 0, _id = 20638, _isIgnoreDefend = 0,
+					_modes = { 1 }, _nameSid = 59532, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 0 }, _priority = 0, _quality = 4, _refCards = { 40819 },
+					_refSkills = { 12002, 13893 }, _removeMode = { 0 }, _val = { 1 }
+				}
+				Data._skillInfo[20639] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59535, _effectVal = { 0 }, _targetType = 0, _id = 20639, _isIgnoreDefend = 7,
+					_modes = { 33 }, _nameSid = 59534, _needExtraGem = 0, _needNoGem = 0,
+					_option = { 1 }, _priority = 0, _quality = 5, _refCards = { 40805 },
+					_refSkills = { 12002, 12008 }, _removeMode = { 0 }, _val = { 4500 }
+				}
 				if Data._skillInfo[14704] then Data._skillInfo[14704]._refCards = { 21134 } end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
@@ -5802,7 +5873,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "K==312", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59057, _nature = 7, _option = 204802, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "longvuongacnologia", _quality = 5, _recruitable = 1,
-				_skillId = { 9298, 20450, 20451, 20452, 20453, 3043, 20542 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 9298, 20450, 20451, 20452, 20453, 3043, 20542, 20639 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40806] = {
 				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59069, _category = 1,
@@ -5920,6 +5991,24 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_maxCount = 3, _nameSid = 59474, _nature = 3, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "namcham", _quality = 4, _recruitable = 1,
 				_skillId = { 20616, 20617, 20618, 12008, 12009, 12010 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40819] = {
+				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59512, _category = 1,
+				_cost = 0, _descSid = 59513, _guideSid = 0, _hp = { 1100 }, _id = 40819, _isHide = 0,
+				_joinComponent = { 4, 4 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
+				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
+				_maxCount = 3, _nameSid = 59512, _nature = 1, _option = 1026, _originId = 0, _packageId = { 231001 },
+				_picId = 0, _py = "mirajanestrauss", _quality = 4, _recruitable = 1,
+				_skillId = { 6753, 20630, 20631, 20632, 20633 }, _skin = { 0 }, _star = 4, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40820] = {
+				_atk = { 2900 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59522, _category = 4,
+				_cost = 0, _descSid = 59523, _guideSid = 0, _hp = { 0 }, _id = 40820, _isHide = 0,
+				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 2, 4 },
+				_linkAllCandidates = "0.0", _linkCandidate = "K==312", _linkCount = "#==2", _linkSelectedCandidates = "0.0",
+				_maxCount = 3, _nameSid = 59522, _nature = 2, _option = 8194, _originId = 0, _packageId = { 231001 },
+				_picId = 0, _py = "mirajaneseilah", _quality = 4, _recruitable = 1,
+				_skillId = { 9298, 20634, 20635, 20636, 20637, 20638 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 		end
 
@@ -8891,6 +8980,10 @@ function patchClientData()
 						if r.gold_cup and tonumber(r.gold_cup) > 0 then
 							table.insert(extraBonus, { _infoId = 7204, _count = tonumber(r.gold_cup), _level = 1, _isFragment = false })
 						end
+						if (r.inter_gold_cup and tonumber(r.inter_gold_cup) > 0) or (r[7201] and tonumber(r[7201]) > 0) or (r["7201"] and tonumber(r["7201"]) > 0) then
+							local igc = tonumber(r.inter_gold_cup or r[7201] or r["7201"])
+							table.insert(extraBonus, { _infoId = 7201, _count = igc, _level = 1, _isFragment = false })
+						end
 						if r.silver_cup and tonumber(r.silver_cup) > 0 then
 							table.insert(extraBonus, { _infoId = 7205, _count = tonumber(r.silver_cup), _level = 1, _isFragment = false })
 						end
@@ -8980,6 +9073,21 @@ function patchClientData()
 							if res.account.gold ~= nil then P._gold = res.account.gold end
 							if res.account.gem ~= nil then P._ingot = res.account.gem end
 							if res.account.gold_cup ~= nil then P._goldCup = res.account.gold_cup end
+							if res.account.props and type(res.account.props) == "table" and P._propBag then
+								for pid, cnt in pairs(res.account.props) do
+									local nid = tonumber(pid)
+									if nid then P._propBag:setProps(nid, tonumber(cnt) or 0) end
+								end
+								if res.account.props[7201] ~= nil or res.account.props["7201"] ~= nil then
+									local icCnt = tonumber(res.account.props[7201] or res.account.props["7201"]) or 0
+									if icCnt > 0 and P._propBag.setProps then
+										P._propBag:setProps(7201, icCnt)
+									end
+								end
+								if lc and lc.Dispatcher and Data and Data.Event then
+									lc.Dispatcher:dispatchEvent(cc.EventCustom:new(Data.Event.prop_dirty))
+								end
+							end
 							if res.account.yubi ~= nil and P._propBag then
 								P._propBag:setProps(7024, tonumber(res.account.yubi) or 0)
 								if lc and lc.Dispatcher and Data and Data.Event then
@@ -10859,7 +10967,7 @@ function patchClientData()
 		},
 		[11] = {
 			40803, 21191,
-			12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431, 40798, 40799, 40800, 40801, 40802, 40804, 21188, 21189, 21190, 21192, 21193, 30610, 30611, 30612,
+			12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431, 40798, 40799, 40800, 40801, 40802, 40804, 40819, 40820, 21188, 21189, 21190, 21192, 21193, 30610, 30611, 30612,
 			10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004,
 			10001, 10004, 10006, 10018, 10020
 		},
@@ -11214,7 +11322,7 @@ function patchClientData()
 			for _, cid in ipairs({ 12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431 }) do
 				setPack(Data._monsterInfo, cid, { 231001 })
 			end
-			for _, cid in ipairs({ 40798, 40799, 40800, 40801, 40802, 40803, 40804 }) do
+			for _, cid in ipairs({ 40798, 40799, 40800, 40801, 40802, 40803, 40804, 40819, 40820 }) do
 				setPack(Data._rareInfo, cid, { 231001 })
 			end
 			for _, cid in ipairs({ 21188, 21189, 21190, 21191, 21192, 21193 }) do
@@ -12953,6 +13061,30 @@ function patchClientData()
 		[59509] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái có từ khóa \"pvz\" tộc Cây Cối trên sân phe ta, chuyển lá bài đó thành 4 sao.",
 		[59510] = "Hiệu Triệu Băng Râu Trắng",
 		[59511] = "Kĩ năng chủ động: Mỗi trận chỉ có thể kích hoạt 1 lần, chọn tối đa 3 quái có từ khóa \"one piece\" từ 7 sao trở xuống từ Tay / Mộ bài / Bộ bài phe ta triệu hồi đặc biệt lên sân.",
+		[59512] = "MiraJane Strauss",
+		[59513] = "[Phù Thủy / XYZ / Hiệu Ứng]\nNguyên liệu: 2 quái thú 4 sao có từ khóa \"Fairy Tail\".",
+		[59514] = "Hồn Quỷ Thức Tỉnh - Chiêu Hồn",
+		[59515] = "Kĩ năng chủ động: 1 lượt 1 lần, hy sinh 1 chỉ thị XYZ, chọn 1 quái thú có từ khóa \"Fairy Tail\" trong Mộ phe ta, Triệu hồi Đặc biệt lên sân.",
+		[59516] = "Ma Lực Cộng Hưởng",
+		[59517] = "Kĩ năng chủ động: 1 lượt 1 lần, bỏ 1 chỉ thị XYZ, tất cả quái thú có từ khóa \"Fairy Tail\" trên sân phe ta tăng 800 ATK.",
+		[59518] = "Tro Tàn Hồi Sinh",
+		[59519] = "Kĩ năng chủ động Mộ: Loại bỏ bản thân, phe ta rút 1 lá bài.",
+		[59520] = "Hậu Tuyến Ma Đạo Sĩ",
+		[59521] = "1 lượt 1 lần, khi lá bài này nằm trong Bộ bài phụ, khi kết thúc lượt mà trên tay phe ta không có bài Bẫy có từ khóa \"Fairy Tail\" và trên sân phe ta không có quái thú sẽ kích hoạt: lấy 1 lá bài Bẫy có từ khóa \"Fairy Tail\" và 1 quái thú ngẫu nhiên có từ khóa \"Fairy Tail\" từ Bộ bài lên tay.",
+		[59522] = "MiraJane Seilah",
+		[59523] = "[Quỷ / Link / Hiệu Ứng]\nNguyên liệu: 2 quái thú có từ khóa \"Fairy Tail\".",
+		[59524] = "Liên Kết Quỷ Hồn",
+		[59525] = "Bài này có thể dùng Quái Dung Hợp có từ khóa \"Fairy Tail\" làm nguyên liệu Link.",
+		[59526] = "Chuyển Hóa Ma Lực",
+		[59527] = "Kĩ năng chủ động Bộ bài thêm: 1 lượt 1 lần, chọn 1 quái thú có từ khóa \"Fairy Tail\" trong Bộ bài phe ta đưa vào Mộ, chọn 1 bài Phép/Bẫy trên sân đối phương đưa vào Mộ.",
+		[59528] = "Thao Túng Ý Chí - Macro",
+		[59529] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái thú trên sân đối phương, chiếm quyền điều khiển quái thú đó (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).",
+		[59530] = "Thu Hồi Quỷ Thư",
+		[59531] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 lá bài có từ khóa \"Fairy Tail\" từ Mộ phe ta lấy lên tay.",
+		[59532] = "Song Hồn Giáng Thế",
+		[59533] = "Khi sử dụng <MiraJane Strauss> làm nguyên liệu triệu hồi, lá bài này nhận Khiên Chắn Quái và Thánh Ca Cầu Chúc.",
+		[59534] = "Long Thôn Diệt Thế",
+		[59535] = "Kĩ năng chủ động Bộ bài thêm: 1 lượt 1 lần, đưa 1 quái thú tộc Rồng có ATK >= 4500 trên sân đối phương vào Mộ (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), Triệu hồi Đặc biệt lá bài này lên sân.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",

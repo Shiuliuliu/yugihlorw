@@ -9944,7 +9944,7 @@ function var_0_0.canBeLinked(arg_262_0, arg_262_1, arg_262_2)
 		-- Allowed for KMR-Decade if it has keyword Hiệp sĩ mặt nạ
 	elseif arg_262_1 and (arg_262_1._infoId == 40748 or arg_262_1._infoId == 40751 or arg_262_1._infoId == 40752 or arg_262_1._infoId == 40753) and (arg_262_0:isKeyword(304) or (arg_262_0._info and arg_262_0._info._keyword == 304) or arg_262_0._keyword == 304) then
 		-- Allowed for Wither if it has keyword Minecraft
-	elseif not arg_262_2 and not (arg_262_1 and (arg_262_1._infoId == 40817 or (arg_262_1.hasSkillFast and arg_262_1:hasSkillFast(20607))) and B and B.isPvzCard and B.isPvzCard(arg_262_0)) and (arg_262_0:isMerge() and not arg_262_0:hasSkillFast(14389) or arg_262_0:isSync() or arg_262_0:isXYZ()) then
+	elseif not arg_262_2 and not (arg_262_1 and (arg_262_1._infoId == 40817 or (arg_262_1.hasSkillFast and arg_262_1:hasSkillFast(20607))) and B and B.isPvzCard and B.isPvzCard(arg_262_0)) and not (arg_262_1 and (arg_262_1._infoId == 40820 or (arg_262_1.hasSkillFast and arg_262_1:hasSkillFast(20634))) and (arg_262_0._infoId == 40819 or (arg_262_0.isInfoId and arg_262_0:isInfoId(40819)) or (arg_262_0:isMerge() and B and B.isFairyTailCard and B.isFairyTailCard(arg_262_0)))) and (arg_262_0:isMerge() and not arg_262_0:hasSkillFast(14389) or arg_262_0:isSync() or arg_262_0:isXYZ()) then
 		return false
 	end
 
