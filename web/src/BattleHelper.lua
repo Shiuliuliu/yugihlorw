@@ -29338,6 +29338,10 @@ function var_0_0.executeDuaHau20578(arg_player, arg_card, arg_choiceVal, arg_mod
 		if arg_card.accountBuffValue then
 			arg_card:accountBuffValue(true, BattleData.PositiveType.xyzMark)
 		end
+		local remain = arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0
+		if remain <= 0 and arg_card._positiveStatus then
+			arg_card._positiveStatus[BattleData.PositiveType.xyzMark] = false
+		end
 	end
 	local tOwner = target._owner or oppo
 	runWithPvzPierce(target, true, false, function()
@@ -32126,6 +32130,10 @@ local function detachOneXyzMark(arg_player, arg_card)
 		if arg_card.accountBuffValue then
 			arg_card:accountBuffValue(true, BattleData.PositiveType.xyzMark)
 		end
+		local remain = arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0
+		if remain <= 0 and arg_card._positiveStatus then
+			arg_card._positiveStatus[BattleData.PositiveType.xyzMark] = false
+		end
 	end
 	arg_card._needAccount = true
 	if arg_player and arg_player.accountTarget then
@@ -32538,7 +32546,7 @@ function var_0_0.executeMiraJaneSeilah20637(arg_player, arg_card, arg_choiceVal,
 	local mode = arg_mode or Data.SkillMode.initiative_bcs
 	arg_player._castedSkillCounts[20637] = (arg_player._castedSkillCounts[20637] or 0) + 1
 	for _, tc in ipairs(picks) do
-		local dst = (tc.isMonsterRare and tc:isMonsterRare()) and BattleData.CardStatus.rare or BattleData.CardStatus.hand
+		local dst = (tc._type == Data.CardType.rare) and BattleData.CardStatus.rare or BattleData.CardStatus.hand
 		flushSetCardStatus(arg_player, tc, dst, arg_card._id, 20637, mode, BattleData.CardStatusVal.g2h_normal)
 	end
 	return true

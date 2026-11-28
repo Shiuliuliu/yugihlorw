@@ -7566,7 +7566,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 	if sid1 == 20098 and (arg_158_3 == 12002 or arg_158_3 == 12007 or arg_158_3 == 12008) then
 		return false
 	end
-	if (sid1 == 20338 or sid1 == 20341 or sid1 == 20344 or sid1 == 20349 or sid1 == 20350 or sid1 == 20376 or sid1 == 20377 or sid1 == 20505 or sid1 == 20506 or sid1 == 20507 or sid1 == 14689 or sid1 == 14709 or sid1 == 20532 or sid1 == 14723 or sid1 == 20538 or sid1 == 20541 or sid1 == 14816 or sid1 == 20557 or sid1 == 20566 or sid1 == 20567 or sid1 == 20575 or sid1 == 20578 or sid1 == 20588 or sid1 == 20600 or sid1 == 20601 or sid1 == 20602 or sid1 == 20605 or sid1 == 20612 or sid1 == 20624)
+	if (sid1 == 20338 or sid1 == 20341 or sid1 == 20344 or sid1 == 20349 or sid1 == 20350 or sid1 == 20376 or sid1 == 20377 or sid1 == 20505 or sid1 == 20506 or sid1 == 20507 or sid1 == 14689 or sid1 == 14709 or sid1 == 20532 or sid1 == 14723 or sid1 == 20538 or sid1 == 20541 or sid1 == 14816 or sid1 == 20557 or sid1 == 20566 or sid1 == 20567 or sid1 == 20575 or sid1 == 20578 or sid1 == 20588 or sid1 == 20600 or sid1 == 20601 or sid1 == 20602 or sid1 == 20605 or sid1 == 20612 or sid1 == 20624 or sid1 == 20636 or sid1 == 20639)
 		and (arg_158_3 == 12002 or arg_158_3 == 12008) then
 		return false
 	end

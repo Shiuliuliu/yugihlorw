@@ -3242,14 +3242,6 @@ function var_0_0.roundEnd(arg_30_0)
 			clean_orphan_ttk(arg_30_0)
 			clean_orphan_ttk(arg_30_0._opponent)
 
-			if B and B.tryTriggerTuDoNam20504OnRoundEnd then
-				B.tryTriggerTuDoNam20504OnRoundEnd(arg_30_0)
-			end
-
-			if B and B.tryTriggerMiraJaneStrauss20633OnRoundEnd then
-				B.tryTriggerMiraJaneStrauss20633OnRoundEnd(arg_30_0)
-			end
-
 			arg_30_0:account()
 			arg_30_0:removeDeadCards()
 		elseif arg_30_0._fortress:hasBuff(false, BattleData.NegativeType.boardLock) and not B.hasAnyGokuUi20085OnBoard(arg_30_0) and not B.hasTimedBoardLocks(arg_30_0) then
@@ -3262,6 +3254,17 @@ function var_0_0.roundEnd(arg_30_0)
 			}, false, arg_30_0._fortress._id, 0, Data.SkillMode.once)
 			arg_30_0:account()
 			B.updateGokuUiBoardLockUi(arg_30_0)
+		end
+
+		if B and B.tryTriggerTuDoNam20504OnRoundEnd then
+			B.tryTriggerTuDoNam20504OnRoundEnd(arg_30_0)
+		end
+
+		if B and B.tryTriggerMiraJaneStrauss20633OnRoundEnd then
+			if B.tryTriggerMiraJaneStrauss20633OnRoundEnd(arg_30_0) then
+				arg_30_0:account()
+				arg_30_0:removeDeadCards()
+			end
 		end
 
 		if arg_30_0._hadTimedLockChange then
