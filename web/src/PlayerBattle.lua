@@ -2625,9 +2625,9 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			and arg_38_1.hasActiveLabrynthLabyrinth and arg_38_1:hasActiveLabrynthLabyrinth() then
 			arg_38_1._atk = (arg_38_1._atk or 0) + 300
 			arg_38_1._labLabyrinthBonus = 300
-			arg_38_1._positiveStatus[BattleData.PositiveType.shieldMonster] = true
-			arg_38_1._positiveStatus[BattleData.PositiveType.shieldMagic] = true
-			arg_38_1._positiveStatus[BattleData.PositiveType.shieldTrap] = true
+			arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = true
+			arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
+			arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = true
 			arg_38_1._labLabyrinthShieldApplied = true
 		else
 			arg_38_1._labLabyrinthBonus = 0
@@ -2664,9 +2664,9 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 						arg_38_1._positiveStatus[pt] = nil
 					end
 				end
-				clearLabShieldIfUnused(BattleData.PositiveType.shieldMonster, 11002)
-				clearLabShieldIfUnused(BattleData.PositiveType.shieldMagic, 11003)
-				clearLabShieldIfUnused(BattleData.PositiveType.shieldTrap, 11004)
+				clearLabShieldIfUnused(BattleData.PositiveType.shieldOppoMonster, 12008)
+				clearLabShieldIfUnused(BattleData.PositiveType.shieldOppoMagic, 12009)
+				clearLabShieldIfUnused(BattleData.PositiveType.shieldOppoTrap, 12010)
 			end
 		end
 

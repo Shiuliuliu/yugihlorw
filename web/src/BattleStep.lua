@@ -5553,6 +5553,7 @@ function var_0_0.beforeAttack(arg_64_0)
 			var_64_2._attackNegatedBy20415 = nil
 			var_64_2._attackNegatedBy20444 = nil
 			var_64_2._attackNegatedBy20497 = nil
+			var_64_2._attackNegatedBy20657 = nil
 		end
 		arg_64_0._stepStatus = arg_64_0:needEndAttack(var_64_2) and BattleData.Status.end_attack or BattleData.Status.after_account_attack
 		arg_64_0._normalStatus = BattleData.Status.default

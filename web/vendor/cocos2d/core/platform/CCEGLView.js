@@ -206,9 +206,12 @@ cc.EGLView = cc.Class.extend(/** @lends cc.view# */{
 
         // Check frame size changed or not
         var prevFrameW = view._frameSize.width, prevFrameH = view._frameSize.height, prevRotated = view._isRotated;
+        var prevDpr = view._devicePixelRatio;
         view._initFrameSize();
-        if (view._isRotated === prevRotated && view._frameSize.width === prevFrameW && view._frameSize.height === prevFrameH)
+        var nextCustomDpr = (view._customDpr !== undefined && view._customDpr > 0) ? view._customDpr : null;
+        if (!view._forceResizeOnce && view._isRotated === prevRotated && view._frameSize.width === prevFrameW && view._frameSize.height === prevFrameH && (nextCustomDpr === null || nextCustomDpr === prevDpr))
             return;
+        view._forceResizeOnce = false;
 
         // Frame size changed, do resize works
         if (view._resizeCallback) {
@@ -945,7 +948,7 @@ cc.ContainerStrategy = cc.Class.extend(/** @lends cc.ContainerStrategy# */{
         } else if (view.isRetinaEnabled()) {
             var dpr = window.devicePixelRatio || 1;
             var isIOS = (typeof navigator !== 'undefined') && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-            var maxDpr = isIOS ? 1.5 : 2.5;
+            var maxDpr = isIOS ? 3.0 : 2.5;
             devicePixelRatio = view._devicePixelRatio = Math.min(maxDpr, Math.max(1, dpr));
         }
         // Setup canvas

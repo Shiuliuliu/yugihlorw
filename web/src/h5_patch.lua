@@ -2231,7 +2231,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_descSid = 58320, _effectVal = { 214 }, _targetType = 0, _id = 20214, _isIgnoreDefend = 0,
 					_modes = { 1 }, _nameSid = 58319, _needExtraGem = 0, _needNoGem = 0,
 					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 0 },
-					_refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					_refSkills = { 12008, 12009, 12010 }, _sourceStatus = 0, _target = 1, _val = { 0 }
 				}
 				Data._skillInfo[20215] = {
 					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
@@ -3939,7 +3939,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_descSid = 59104, _effectVal = { 0 }, _targetType = 0, _id = 20467, _isIgnoreDefend = 0,
 					_modes = { 1 }, _nameSid = 59103, _needExtraGem = 0, _needNoGem = 0,
 					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 21196 },
-					_refSkills = { 3043, 12002, 12003, 12004 }, _removeMode = { 0 }, _val = { 1 }
+					_refSkills = { 12008, 12009, 12010 }, _removeMode = { 0 }, _val = { 1 }
 				}
 				Data._skillInfo[20468] = {
 					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
@@ -5286,6 +5286,41 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_option = { 0 }, _priority = 0, _quality = 4, _refCards = { 0 },
 					_refSkills = { 11002 }, _removeMode = { 0 }, _val = { 1 }
 				}
+				Data._skillInfo[20657] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59584, _effectVal = { 0 }, _targetType = 0, _id = 20657, _isIgnoreDefend = 0,
+					_modes = { 71 }, _nameSid = 59583, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+					_quality = 4, _refCards = { 307 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1 }
+				}
+				Data._skillInfo[20658] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59586, _effectVal = { 0 }, _targetType = 0, _id = 20658, _isIgnoreDefend = 0,
+					_modes = { 32 }, _nameSid = 59585, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+					_quality = 4, _refCards = { 307 },
+					_refSkills = { 12002, 12003, 12004 }, _removeMode = { 0 }, _val = { 2 }
+				}
+				Data._skillInfo[20659] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59590, _effectVal = { 0 }, _targetType = 0, _id = 20659, _isIgnoreDefend = 0,
+					_modes = { 1 }, _nameSid = 59589, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+					_quality = 5, _refCards = { 0 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 8 }
+				}
+				Data._skillInfo[20660] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59592, _effectVal = { 0 }, _targetType = 0, _id = 20660, _isIgnoreDefend = 0,
+					_modes = { 31 }, _nameSid = 59591, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+					_quality = 5, _refCards = { 0 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 8 }
+				}
+				Data._skillInfo[20661] = {
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+					_descSid = 59594, _effectVal = { 0 }, _targetType = 0, _id = 20661, _isIgnoreDefend = 0,
+					_modes = { 31 }, _nameSid = 59593, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+					_quality = 5, _refCards = { 0 },
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1 }
+				}
 				if Data._skillInfo[14704] then Data._skillInfo[14704]._refCards = { 21134 } end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
@@ -5578,6 +5613,13 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_nameSid = 59438, _option = 1, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "bocaovuon", _quality = 3, _recruitable = 1,
 				_skillId = { 20602 }, _targetType = 0, _type = 12
+			}
+			Data._trapInfo[30619] = {
+				_available = 1, _briefNameSid = 59581, _descSid = 59582, _guideSid = 0,
+				_id = 30619, _isHide = 0, _isSummon = 0, _keyword = 307, _maxCount = 3,
+				_nameSid = 59581, _option = 1, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "shinchonsai", _quality = 4, _recruitable = 1,
+				_skillId = { 20657, 20658 }, _targetType = 0, _type = 12
 			}
 		end
 		if Data._magicInfo then
@@ -6636,6 +6678,15 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_joinResult = { 0 }, _keyword = 316, _maxCount = 3, _nameSid = 59557, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "arona", _quality = 4, _recruitable = 1,
 				_skillId = { 20648, 20649, 20650 }, _skin = { 0 }, _star = 3
+			}
+			Data._monsterInfo[12450] = {
+				_atk = { 0 }, _attackEffect = 1, _available = 1, _bgId = 0, _briefNameSid = 59587,
+				_category = 20, _cost = 0, _descSid = 59588, _guideSid = 0, _hp = { 0 },
+				_id = 12450, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 0,
+				_maxCount = 3, _nameSid = 59587, _nature = 7, _option = 196610, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "tathan8ball", _quality = 5, _recruitable = 1,
+				_skillId = { 3131, 3043, 3232, 3079, 6074, 20659, 20660, 20661 },
+				_skin = { 0 }, _star = 10
 			}
 			if Data._monsterInfo[12318] then
 				Data._monsterInfo[12318]._skillId = { 14658, 14659, 14660, 14661, 12002, 12003, 12004 }
@@ -10409,6 +10460,7 @@ function patchClientData()
 		[231001] = "Gói bài Fairy Tail", [231010] = "Gói bài Fairy Tail", [231050] = "Gói bài Fairy Tail",
 		[232001] = "Gói bài Tenpai", [232010] = "Gói bài Tenpai", [232050] = "Gói bài Tenpai",
 		[233001] = "Gói bài Plant vs Zombie", [233010] = "Gói bài Plant vs Zombie", [233050] = "Gói bài Plant vs Zombie",
+		[234001] = "Gói bài Giới hạn 1", [234010] = "Gói bài Giới hạn 1", [234050] = "Gói bài Giới hạn 1",
 	}
 	ClientData._packTitles = PACK_TITLES
 	ClientData.getPackTitle = function(boxId)
@@ -10554,6 +10606,7 @@ function patchClientData()
 		[231001] = "lottery_231001", [231010] = "lottery_231001", [231050] = "lottery_231001",
 		[232001] = "lottery_232001", [232010] = "lottery_232001", [232050] = "lottery_232001",
 		[233001] = "lottery_233001", [233010] = "lottery_233001", [233050] = "lottery_233001",
+		[234001] = "lottery_234001", [234010] = "lottery_234001", [234050] = "lottery_234001",
 	}
 	ClientData._packImages = PACK_IMAGES
 	ClientData.getPackImageName = function(boxId)
@@ -11150,6 +11203,13 @@ function patchClientData()
 			12389, 21176, 21203, 30618,
 			10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004,
 			10001, 10004, 10006, 10018, 10020
+		},
+		[14] = {
+			12450,
+			12367, 12368, 12369, 12370, 12409, 12410, 30619,
+			12444, 12447, 12448, 12449, 40821, 40822,
+			10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004,
+			10001, 10004, 10006, 10018, 10020
 		}
 	}
 	FAIRY_HERO_CARDS_MAP[231001] = FAIRY_HERO_CARDS_MAP[11]
@@ -11161,6 +11221,9 @@ function patchClientData()
 	FAIRY_HERO_CARDS_MAP[233001] = FAIRY_HERO_CARDS_MAP[13]
 	FAIRY_HERO_CARDS_MAP[233010] = FAIRY_HERO_CARDS_MAP[13]
 	FAIRY_HERO_CARDS_MAP[233050] = FAIRY_HERO_CARDS_MAP[13]
+	FAIRY_HERO_CARDS_MAP[234001] = FAIRY_HERO_CARDS_MAP[14]
+	FAIRY_HERO_CARDS_MAP[234010] = FAIRY_HERO_CARDS_MAP[14]
+	FAIRY_HERO_CARDS_MAP[234050] = FAIRY_HERO_CARDS_MAP[14]
 	ClientData._fairyHeroCardsMap = FAIRY_HERO_CARDS_MAP
 
 	-- Card Box Info & Reset (Tavern / draw)
@@ -11308,6 +11371,10 @@ function patchClientData()
 		registerPack(233001, pvzList, 1001, 600)
 		registerPack(233010, pvzList, 1001, 6000)
 		registerPack(233050, pvzList, 1001, 28500)
+		local gh1List = (FAIRY_HERO_CARDS_MAP and FAIRY_HERO_CARDS_MAP[14]) or {}
+		registerPack(234001, gh1List, 1001, 600)
+		registerPack(234010, gh1List, 1001, 6000)
+		registerPack(234050, gh1List, 1001, 28500)
 
 		if rawget(_G, "Data") and Data._magicInfo and Data._magicInfo[21134] then
 			Data._magicInfo[21134]._keyword = 301
@@ -11529,6 +11596,24 @@ function patchClientData()
 			for _, cid in ipairs({ 30607, 30616, 30617, 30618 }) do
 				setPack(Data._trapInfo, cid, { 233001 })
 			end
+			local function addPack(t, id, pid)
+				if not (t and t[id]) then return end
+				local p = {}
+				for _, v in ipairs(t[id]._packageId or {}) do
+					if v and v ~= 0 and v ~= pid then
+						table.insert(p, v)
+					end
+				end
+				table.insert(p, pid)
+				t[id]._packageId = p
+			end
+			for _, cid in ipairs({ 12367, 12368, 12369, 12370, 12409, 12410, 12444, 12447, 12448, 12449, 12450 }) do
+				addPack(Data._monsterInfo, cid, 234001)
+			end
+			for _, cid in ipairs({ 40821, 40822 }) do
+				addPack(Data._rareInfo, cid, 234001)
+			end
+			addPack(Data._trapInfo, 30619, 234001)
 		end
 
 		if rawget(_G, "Data") and Data._productsExInfo then
@@ -11691,7 +11776,7 @@ function patchClientData()
 		local cList = nil
 
 		if boxId then
-			if boxId >= 221001 and boxId <= 233050 then
+			if boxId >= 221001 and boxId <= 234050 then
 				local fhIdx = math.floor((boxId - 220000) / 1000)
 				local fhm = ClientData._fairyHeroCardsMap or FAIRY_HERO_CARDS_MAP
 				cList = fhm and (fhm[boxId] or fhm[fhIdx])
@@ -12810,7 +12895,7 @@ function patchClientData()
 		[59101] = "Sangen Summoning",
 		[59102] = "Sangen Summoning",
 		[59103] = "Kết Giới Sangen",
-		[59104] = "Khi lá bài này có mặt trên sân, quái thú có từ khóa \"Tenpai Dragon\" trên sân phe ta nhận được Nguyên Tố Tương Tác (Khiên Chắn Quái/Phép/Bẫy).",
+		[59104] = "Khi lá bài này có mặt trên sân, quái thú có từ khóa \"Tenpai Dragon\" trên sân phe ta nhận được 12008, 12009, 12010.",
 		[59105] = "Chiêu Mộ Tenpai",
 		[59106] = "Kỹ năng chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 quái thú có từ khóa \"Tenpai Dragon\" từ Bộ bài lên tay, sau đó bỏ 1 lá bài trên tay.",
 		[59107] = "Triệu Tập Tenpai",
@@ -13303,6 +13388,20 @@ function patchClientData()
 		[59578] = "Đối phương không thể tấn công quái có từ khóa \"Blue Archive\"; ngoại trừ quái này.",
 		[59579] = "Khiên Bảo Hộ",
 		[59580] = "Khi lên sân nhận 1 tầng Khiên Quái (11002).",
+		[59581] = "Shin - chọn sai",
+		[59582] = "[Cạm Bẫy]\n+ Khi đối phương phát động tấn công và trên sân đối phương có quái có từ khóa \"shin\" sẽ kích hoạt: Vô hiệu đòn tấn công, phe ta rút 1 lá có từ khóa \"shin\" ngẫu nhiên từ Bộ bài lên tay.\n+ Kĩ năng chủ động Mộ: Loại bỏ lá bài này, tất cả quái có từ khóa \"shin\" trên sân đối phương nhận 12002, 12003, 12004 trong 2 lượt.",
+		[59583] = "Bẫy Kích Hoạt",
+		[59584] = "Khi đối phương phát động tấn công và trên sân đối phương có quái có từ khóa \"shin\" sẽ kích hoạt, vô hiệu đòn tấn công, phe ta rút 1 lá có từ khóa \"shin\" ngẫu nhiên từ Bộ bài lên tay.",
+		[59585] = "Kĩ năng chủ động Mộ",
+		[59586] = "Loại bỏ lá bài này từ Mộ, tất cả quái có từ khóa \"shin\" trên sân đối phương nhận Khiên Quái, Khiên Phép, Khiên Bẫy (12002, 12003, 12004) trong 2 lượt.",
+		[59587] = "Tà thần - 8 ball",
+		[59588] = "[Thần / Hiệu Quả]\nCần 3 quái hiến tế để Triệu hồi Thường.\n+ Khi lá bài này trên sân, 2 bên chỉ có thể triệu hồi quái tối đa 8 lần trong 1 lượt.\n+ Kĩ năng chủ động: 1 lượt 1 lần, đưa 8 lá bài trên cùng trong Bộ bài 2 bên vào Mộ. Sau đó phe ta rút 1 lá.\n+ Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 lá bài trong Bộ bài phe ta có cùng tên với lá bài trên sân/trong Mộ đối phương lấy lên tay.",
+		[59589] = "Giới Hạn 8 Lần Triệu Hồi",
+		[59590] = "Khi lá bài này trên sân, 2 bên chỉ có thể triệu hồi quái tối đa 8 lần trong 1 lượt.",
+		[59591] = "Kĩ năng chủ động: Nghiền Bộ Bài",
+		[59592] = "1 lượt 1 lần, đưa 8 lá bài trên cùng trong Bộ bài 2 bên vào Mộ. Sau đó phe ta rút 1 lá.",
+		[59593] = "Kĩ năng chủ động: Tìm Kiếm Đồng Danh",
+		[59594] = "1 lượt 1 lần, chọn 1 lá bài trong Bộ bài phe ta có cùng tên với lá bài trên sân/trong Mộ đối phương lấy lên tay.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",
@@ -14202,7 +14301,7 @@ function patchClientData()
 		[58317] = "Lãnh Địa Mê Cung",
 		[58318] = "Kích hoạt và đặt vào khu Phép/Bẫy.",
 		[58319] = "Hộ Thần Mê Cung",
-		[58320] = "Khi lá bài này trên sân: quái vật có từ khóa “Labrynth” trên sân phe ta nhận Khiên Chắn Quái/Phép/Bẫy và tăng 300 tấn công (hiệu ứng chỉ kích hoạt khi lá bài này trên sân, khi rời sân quái sẽ mất).",
+		[58320] = "Khi lá bài này trên sân: quái vật có từ khóa “Labrynth” trên sân phe ta nhận 12008, 12009, 12010 và tăng 300 tấn công (hiệu ứng chỉ kích hoạt khi lá bài này trên sân, khi rời sân quái sẽ mất).",
 		[58321] = "Hiệu Triệu Cạm Bẫy",
 		[58322] = "Chủ động: 1 lượt 1 lần khi kích hoạt bẫy thành công: Triệu hồi đặc biệt 1 quái Labrynth từ tay lên sân.",
 		[58323] = "Tiêu Diệt Xâm Lược",
@@ -18851,7 +18950,7 @@ function M.patchLateClientData()
 				end
 			end
 
-			local isLiyaOrExtra = (boxId and boxId >= 101001 and boxId <= 233050)
+			local isLiyaOrExtra = (boxId and boxId >= 101001 and boxId <= 234050)
 			local packIdx = nil
 			if isLiyaOrExtra then
 				if boxId <= 120050 then

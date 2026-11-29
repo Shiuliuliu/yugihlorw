@@ -435,6 +435,14 @@ FAIRY_HERO_SERIES_DEFS = (
         'sr_pool': (12389, 21176, 21203, 30618),
     },
     {
+        'pkg_range': (234001, 234050),
+        'alias_ids': (),
+        'series_name': 'Giới hạn 1',
+        'gr_pool': (12450,),
+        'ur_pool': (12367, 12368, 12369, 12370, 12409, 12410, 30619, 12444, 12447, 12448, 12449, 40821, 40822),
+        'sr_pool': (),
+    },
+    {
         'pkg_range': (230001, 230050),
         'alias_ids': (),
         'series_name': 'One Piece',

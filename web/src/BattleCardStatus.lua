@@ -2056,14 +2056,14 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	arg_15_1._labLabyrinthShieldApplied = nil
 
 	-- Labrynth Labyrinth (21173 / 20214): Chi kich hoat khi 21173 con tren san (se tu mat khi roi san)
-	if (arg_15_1:isKeyword(308) or (arg_15_1._info and arg_15_1._info._keyword == 308)) then
+	if (arg_15_1:isKeyword(308) or (arg_15_1._info and arg_15_1._info._keyword == 308)) and B.isAnyMonster(arg_15_1) then
 		if arg_15_1.hasActiveLabrynthLabyrinth and arg_15_1:hasActiveLabrynthLabyrinth() then
 			arg_15_1._atk = (arg_15_1._atk or arg_15_1._maxAtk or 0) + 300
 			arg_15_1._labLabyrinthBonus = 300
 			if arg_15_1._positiveStatus then
-				arg_15_1._positiveStatus[BattleData.PositiveType.shieldMonster] = true
-				arg_15_1._positiveStatus[BattleData.PositiveType.shieldMagic] = true
-				arg_15_1._positiveStatus[BattleData.PositiveType.shieldTrap] = true
+				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = true
+				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
+				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = true
 				arg_15_1._labLabyrinthShieldApplied = true
 			end
 		end

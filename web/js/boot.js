@@ -374,8 +374,11 @@
 		if (global.jdzcFreeUploadedCanvases) global.jdzcFreeUploadedCanvases();
 		if (global.jdzcApi && global.jdzcApi.getGraphicQuality) {
 			var q = global.jdzcApi.getGraphicQuality();
-			var map = { 1: 1.0, 2: (isIOS ? 1.25 : 1.5), 3: (isIOS ? 1.5 : 2.0) };
-			cc.view._customDpr = map[q] !== undefined ? map[q] : (isIOS ? 1.25 : 1.5);
+			cc.view._customDpr = global.jdzcApi.resolveDpr
+				? global.jdzcApi.resolveDpr(q)
+				: (isIOS ? Math.min(3.0, Math.max(2.0, global.devicePixelRatio || 2.0)) : 1.5);
+		} else if (isIOS) {
+			cc.view._customDpr = Math.min(3.0, Math.max(2.0, global.devicePixelRatio || 2.0));
 		}
 		cc.view.adjustViewPort(true);
 		cc.view.enableRetina(true);

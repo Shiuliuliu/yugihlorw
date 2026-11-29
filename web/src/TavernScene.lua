@@ -405,6 +405,12 @@ function var_0_1.generateCardPackageData(arg_5_0)
 		if pvz1 then
 			table.insert(var_5_fairy_hero, var_5_9(pvz1, pvz10, pvz50))
 		end
+		local gh11 = getValidPackInfo(234001)
+		local gh110 = getValidPackInfo(234010) or gh11
+		local gh150 = getValidPackInfo(234050) or gh11
+		if gh11 then
+			table.insert(var_5_fairy_hero, var_5_9(gh11, gh110, gh150))
+		end
 	end
 
 	if arg_5_0:isGuideRarePackage() then

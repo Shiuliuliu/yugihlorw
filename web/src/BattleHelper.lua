@@ -7519,6 +7519,10 @@ function var_0_0.canSpecialSummonAnyCard(arg_292_0)
 		return false
 	end
 
+	if B.isSummonBlockedByTaThan8Ball20659 and B.isSummonBlockedByTaThan8Ball20659(arg_292_0) then
+		return false
+	end
+
 	if arg_292_0:hasBattleCardsBySkillFast("S", 8052) or var_292_0:hasBattleCardsBySkillFast("S", 8052) then
 		return false
 	end
@@ -7532,6 +7536,9 @@ end
 
 function var_0_0.canSpecialSummon(arg_293_0, arg_293_1, arg_293_2, arg_293_3)
 	if not arg_293_1 then return false end
+	if var_0_0.isSummonBlockedByTaThan8Ball20659(arg_293_0) then
+		return false
+	end
 	if arg_293_0._battleType == Data.BattleType.PVP_room and arg_293_0._round == 1 then
 		return false
 	end
@@ -16489,7 +16496,7 @@ function var_0_0.checkCanAttack(arg_332_0, arg_332_1)
 	end
 
 	local immuneOppoLock = B.isImmuneToOppoAttackLock and B.isImmuneToOppoAttackLock(arg_332_1) or false
-	if var_332_0 and (arg_332_1._attackNegatedBy20283 or arg_332_1._attackNegatedBy20316 or arg_332_1._attackNegatedBy20334 or arg_332_1._attackNegatedBy20415 or arg_332_1._attackNegatedBy20497 or arg_332_1._attackNegatedBy20582 or arg_332_1._attackNegatedByLabGrave or (not immuneOppoLock and (B.isNegatedByShank20350(arg_332_1) or B.isLockedByEmblem20426(arg_332_1)))) then
+	if var_332_0 and (arg_332_1._attackNegatedBy20283 or arg_332_1._attackNegatedBy20316 or arg_332_1._attackNegatedBy20334 or arg_332_1._attackNegatedBy20415 or arg_332_1._attackNegatedBy20497 or arg_332_1._attackNegatedBy20582 or arg_332_1._attackNegatedBy20657 or arg_332_1._attackNegatedByLabGrave or (not immuneOppoLock and (B.isNegatedByShank20350(arg_332_1) or B.isLockedByEmblem20426(arg_332_1)))) then
 		var_332_0 = false
 	end
 
@@ -18630,6 +18637,10 @@ function var_0_0.clearExpiredFairyTailTurnBuffs(arg_player)
 			if pl._liqi20645ExpireSum ~= nil and curSum > pl._liqi20645ExpireSum then
 				pl._liqi20645ExpireSum = nil
 				var_0_0.refreshLiqiBoardAuras(pl)
+			end
+			if pl._shin20658ExpireSum ~= nil and curSum > pl._shin20658ExpireSum then
+				pl._shin20658ExpireSum = nil
+				if pl.account then pl:account() end
 			end
 			for _, bc in ipairs(pl:getBoardCards()) do
 				if bc then
@@ -22557,7 +22568,7 @@ function var_0_0.hasActiveSangenSummoning(arg_player)
 	return fc
 end
 
-function var_0_0.hasActiveSangenSummoning12002To12004(arg_card)
+function var_0_0.hasActiveSangenSummoning12008To12010(arg_card)
 	if not arg_card or arg_card._status ~= BattleData.CardStatus.board then
 		return false
 	end
@@ -22565,6 +22576,10 @@ function var_0_0.hasActiveSangenSummoning12002To12004(arg_card)
 		return false
 	end
 	return var_0_0.hasActiveSangenSummoning(arg_card._owner) ~= nil
+end
+
+function var_0_0.hasActiveSangenSummoning12002To12004(arg_card)
+	return false
 end
 
 local function sangenHasRawSkill(arg_card, arg_sid)
@@ -22580,7 +22595,7 @@ end
 function var_0_0.refreshSangenBoardAuras(arg_player)
 	if not arg_player then return end
 	local fc = var_0_0.hasActiveSangenSummoning(arg_player)
-	local sids = { 12002, 12003, 12004 }
+	local sids = { 12008, 12009, 12010 }
 	for _, bc in ipairs(arg_player:getBoardCards()) do
 		if fc ~= nil and var_0_0.isTenpaiDragonMonster(bc) then
 			if not bc._sangen20467GrantedSids then
@@ -33372,5 +33387,269 @@ function var_0_0.executeKanna20654(arg_player, arg_card, arg_choiceVal, arg_mode
 	arg_player._castedSkillCounts[20654] = (arg_player._castedSkillCounts[20654] or 0) + 1
 	detachOneXyzMark(arg_player, arg_card)
 	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, 20654, mode, BattleData.CardStatusVal.p2h_show)
+	return true
+end
+
+-- =====================================================================
+-- Shin - chon sai (30619 / 20657..20658, keyword 307)
+-- =====================================================================
+
+function var_0_0.isShinCard(arg_card)
+	if not arg_card then return false end
+	if (arg_card.isKeyword and arg_card:isKeyword(307))
+		or (arg_card._info and arg_card._info._keyword == 307)
+		or arg_card._keyword == 307 then
+		return true
+	end
+	return false
+end
+
+local function canResolveShinChonSai20657(arg_player, arg_trapCard, arg_atkCard, arg_allowShown)
+	if not arg_player or not arg_trapCard or not arg_atkCard then
+		return false
+	end
+	local validStatus = (arg_trapCard._status == BattleData.CardStatus.cover)
+		or (arg_allowShown and arg_trapCard._status == BattleData.CardStatus.show)
+	if not validStatus then
+		return false
+	end
+	if not arg_atkCard._owner or arg_atkCard._owner == arg_trapCard._owner then
+		return false
+	end
+	if not var_0_0.isAlive(arg_atkCard) then
+		return false
+	end
+	local opp = arg_atkCard._owner
+	for _, bc in ipairs(opp:getBoardCards() or {}) do
+		if bc and var_0_0.isAlive(bc) and var_0_0.isAnyMonster(bc) and var_0_0.isShinCard(bc) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.canTriggerShinChonSai20657Cover(arg_player, arg_trapCard, arg_atkCard)
+	return canResolveShinChonSai20657(arg_player, arg_trapCard, arg_atkCard, false)
+end
+
+function var_0_0.executeShinChonSai20657(arg_player, arg_trapCard, arg_atkCard, arg_mode)
+	local pOwner = (arg_trapCard and arg_trapCard._owner) or arg_player
+	local opp = pOwner and pOwner._opponent
+	local atkCard = arg_atkCard or (opp and opp._actionCard)
+	if not canResolveShinChonSai20657(pOwner, arg_trapCard, atkCard, true) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.before_account_trap_when_attack
+	atkCard._attackNegatedBy20657 = true
+	if arg_trapCard._status ~= BattleData.CardStatus.grave and arg_trapCard._status ~= BattleData.CardStatus.leave then
+		pOwner:setCardStatus(arg_trapCard, BattleData.CardStatus.grave, arg_trapCard._id, 20657, mode, BattleData.CardStatusVal.x2gl_cost)
+	end
+	local shinPool = sangenCollectCands(pOwner, "P", function(c)
+		return var_0_0.isShinCard(c) and #pOwner:filterCanChangeToHandCards({ c }) > 0
+	end)
+	if #shinPool > 0 then
+		local rIdx = 1
+		if #shinPool > 1 and pOwner.getRandom then
+			rIdx = math.max(1, math.min(#shinPool, pOwner:getRandom(#shinPool) or 1))
+		end
+		local picked = shinPool[rIdx]
+		if picked then
+			pOwner:changeCardStatus(picked, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_draw, arg_trapCard, 20657, mode)
+		end
+	end
+	return true
+end
+
+function var_0_0.canShinChonSai20658Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	if arg_player._isSkillDisabled then
+		return false
+	end
+	if arg_card.canChangeToLeave and not arg_card:canChangeToLeave() then
+		return false
+	end
+	local opp = arg_player._opponent
+	if not opp then
+		return false
+	end
+	for _, bc in ipairs(opp:getBoardCards() or {}) do
+		if bc and var_0_0.isAlive(bc) and var_0_0.isAnyMonster(bc) and var_0_0.isShinCard(bc) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.hasShin20658OppoShield(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_card) or not var_0_0.isShinCard(arg_card) then
+		return false
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	if not owner or owner._shin20658ExpireSum == nil then
+		return false
+	end
+	return var_0_0.getBattleTurnSum(owner) <= owner._shin20658ExpireSum
+end
+
+function var_0_0.executeShinChonSai20658(arg_player, arg_card, arg_mode)
+	if not var_0_0.canShinChonSai20658Use(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_grave
+	local opp = arg_player._opponent
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.leave, arg_card._id, 20658, mode, BattleData.CardStatusVal.g2l_normal)
+	if opp then
+		opp._shin20658ExpireSum = var_0_0.getBattleTurnSum(arg_player) + 3
+		opp._isBoardDirty = true
+		var_0_0._lastAccount = nil
+		if opp.account then
+			opp:account()
+		end
+	end
+	return true
+end
+
+-- =====================================================================
+-- Ta than - 8 ball (12450 / 20659..20661)
+-- =====================================================================
+
+function var_0_0.isTaThan8BallCard(arg_card)
+	return arg_card ~= nil and (arg_card._infoId == 12450 or (arg_card.isInfoId and arg_card:isInfoId(12450)))
+end
+
+function var_0_0.isSummonBlockedByTaThan8Ball20659(arg_player)
+	if not arg_player then return false end
+	local opp = arg_player._opponent
+	local totalSummons = #(arg_player._normalSummonedCards or {}) + #(arg_player._specialSummonedCards or {})
+		+ #(opp and opp._normalSummonedCards or {}) + #(opp and opp._specialSummonedCards or {})
+	if totalSummons < 8 then
+		return false
+	end
+	for _, side in ipairs({ arg_player, opp }) do
+		if side and not side._isSkillDisabled and not side._isMonsterSkillDisabled then
+			for _, bc in ipairs(side:getBoardCards() or {}) do
+				if bc and var_0_0.isAlive(bc) and bc._status == BattleData.CardStatus.board
+					and (var_0_0.isTaThan8BallCard(bc) or (bc.hasSkillFast and bc:hasSkillFast(20659)))
+					and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.halo, 20659)) then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+function var_0_0.canTaThan8Ball20660Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20660] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20660) then
+		return false
+	end
+	local opp = arg_player._opponent
+	return #(arg_player:getBattleCards("P")) > 0 or (opp ~= nil and #(opp:getBattleCards("P")) > 0)
+end
+
+function var_0_0.executeTaThan8Ball20660(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canTaThan8Ball20660Use(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20660] = (arg_player._castedSkillCounts[20660] or 0) + 1
+	local opp = arg_player._opponent
+	for _, side in ipairs({ arg_player, opp }) do
+		if side then
+			local top8 = var_0_0.filterFirstCards(side:getBattleCards("P"), 8)
+			for _, pc in ipairs(top8) do
+				if pc and pc._status == BattleData.CardStatus.pile then
+					local dst = (pc.canChangeToGrave and not pc:canChangeToGrave()) and nil or BattleData.CardStatus.grave
+					if dst then
+						side:changeCardStatus(pc, BattleData.CardStatus.pile, BattleData.CardStatus.grave, BattleData.CardStatusVal.p2g_fast, arg_card, 20660, mode)
+					end
+				end
+			end
+		end
+	end
+	if not (var_0_0.isDuaHauBangDrawCapReached and var_0_0.isDuaHauBangDrawCapReached(arg_player)) then
+		local milledSet = {}
+		local actP = arg_player:getActionPlayer()
+		for _, item in ipairs((actP and actP._cardStatusToChange) or {}) do
+			if item and item._card and item._card._owner == arg_player then
+				milledSet[item._card._id] = true
+			end
+		end
+		local remaining = {}
+		for _, pc in ipairs(arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P"))) do
+			if not milledSet[pc._id] then
+				table.insert(remaining, pc)
+			end
+		end
+		local topDraw = remaining[1]
+		if topDraw then
+			arg_player:changeCardStatus(topDraw, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_draw, arg_card, 20660, mode)
+		end
+	end
+	return true
+end
+
+function var_0_0.getTaThan8Ball20661Cands(arg_player)
+	if not arg_player or not arg_player._opponent then
+		return {}
+	end
+	local opp = arg_player._opponent
+	local oppCards = opp:getBattleCards("BCSFG")
+	if #oppCards == 0 then
+		return {}
+	end
+	local out = {}
+	for _, pc in ipairs(arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P"))) do
+		if pc then
+			for _, oc in ipairs(oppCards) do
+				if oc and ((pc.isSameNameWith and pc:isSameNameWith(oc)) or (oc._infoId and pc:isInfoId(oc._infoId))) then
+					table.insert(out, pc)
+					break
+				end
+			end
+		end
+	end
+	return out
+end
+
+function var_0_0.canTaThan8Ball20661Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20661] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20661) then
+		return false
+	end
+	return #var_0_0.getTaThan8Ball20661Cands(arg_player) > 0
+end
+
+function var_0_0.executeTaThan8Ball20661(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canTaThan8Ball20661Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getTaThan8Ball20661Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20661] = (arg_player._castedSkillCounts[20661] or 0) + 1
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, 20661, mode, BattleData.CardStatusVal.p2h_show)
 	return true
 end

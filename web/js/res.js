@@ -266,6 +266,10 @@
 	}
 
 	var CUSTOM_ICON_REPLACEMENTS = {
+		'card_ico_12450_3': { path: 'res/new/thumb/card_ico_12450_3.png', w: 82, h: 82 },
+		'card_ico_12450': { path: 'res/new/thumb/card_ico_12450.png', w: 82, h: 82 },
+		'card_ico_30619_3': { path: 'res/new/thumb/card_ico_30619_3.png', w: 82, h: 82 },
+		'card_ico_30619': { path: 'res/new/thumb/card_ico_30619.png', w: 82, h: 82 },
 		'card_ico_12446_3': { path: 'res/new/thumb/card_ico_12446_3.png', w: 82, h: 82 },
 		'card_ico_12446': { path: 'res/new/thumb/card_ico_12446.png', w: 82, h: 82 },
 		'card_ico_12445_3': { path: 'res/new/thumb/card_ico_12445_3.png', w: 82, h: 82 },
@@ -1562,7 +1566,8 @@
 			{ key: 'res/jpg/lottery_230001.jpg', colour: 'res/jpg/lottery_230001.jpg', mask: 'res/jpg/lottery_230001_mask.png' },
 			{ key: 'res/jpg/lottery_231001.jpg', colour: 'res/jpg/lottery_231001.jpg', mask: 'res/jpg/lottery_231001_mask.png' },
 			{ key: 'res/jpg/lottery_232001.jpg', colour: 'res/jpg/lottery_232001.jpg', mask: 'res/jpg/lottery_232001_mask.png' },
-			{ key: 'res/jpg/lottery_233001.jpg', colour: 'res/jpg/lottery_233001.jpg', mask: 'res/jpg/lottery_233001_mask.png' }
+			{ key: 'res/jpg/lottery_233001.jpg', colour: 'res/jpg/lottery_233001.jpg', mask: 'res/jpg/lottery_233001_mask.png' },
+			{ key: 'res/jpg/lottery_234001.jpg', colour: 'res/jpg/lottery_234001.jpg', mask: 'res/jpg/lottery_234001_mask.png' }
 		];
 		var p1 = residentJpgs.map(function (path) {
 			return R.loadTexture(path).catch(function () {});
@@ -1618,7 +1623,7 @@
 		var priorityCards = [
 			'30383', '30598', '30599', '30600', '30601', '30602', '30603', '30604', '30605', '30606', '30607',
 			'40801', '40802', '40803', '40804', '40805', '40806', '40807', '40808', '40809', '40810',
-			'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443'
+			'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443', '30619', '12450'
 		];
 		priorityCards.forEach(function (id) {
 			['thumb_trap', 'thumb_magic', 'thumb_rare', 'thumb_monster'].forEach(function (type) {

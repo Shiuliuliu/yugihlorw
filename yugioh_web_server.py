@@ -538,7 +538,7 @@ def resolve_pack_cards(pkg_num, req_pool=None):
         prefix = (pkg_num // 1000) * 1000
         base_val = prefix + 10
         cards = SERVER_EXPANSION_CARDS_MAP.get(pkg_num) or SERVER_EXPANSION_CARDS_MAP.get(base_val) or []
-    elif 221001 <= pkg_num <= 233050:
+    elif 221001 <= pkg_num <= 234050:
         prefix = (pkg_num // 1000) * 1000
         base_val = prefix + 10
         cards = SERVER_FAIRY_HERO_CARDS_MAP.get(pkg_num) or SERVER_FAIRY_HERO_CARDS_MAP.get(base_val) or []
@@ -617,7 +617,7 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                     if cquality == 'GR':
                         curr_gr_pity = 0
                         char_name = user_acc.get('character_name', '') if user_acc else ''
-                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie"):
+                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie", "Giới hạn 1"):
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được {series_name} cấp GR [{cname}]!"
                         else:
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được Thần Khí {series_name} cấp GR [{cname}]!"
@@ -702,7 +702,7 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                     if cquality == 'GR':
                         curr_gr_pity = 0
                         char_name = user_acc.get('character_name', '') if user_acc else ''
-                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie"):
+                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie", "Giới hạn 1"):
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được {series_name} cấp GR [{cname}]!"
                         else:
                             announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được Thần Khí {series_name} cấp GR [{cname}]!"
@@ -2534,7 +2534,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 raw_card_pool = req.get('card_pool') or []
                 req_pool = [int(x) for x in raw_card_pool if str(x).isdigit()]
 
-                is_rare_or_extra = (101001 <= pkg_num <= 233050) or (pkg_num in SERVER_LIYA_CARDS_MAP) or (pkg_num in SERVER_EXTRA_CARDS_MAP) or (pkg_num in SERVER_EXPANSION_CARDS_MAP) or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
+                is_rare_or_extra = (101001 <= pkg_num <= 234050) or (pkg_num in SERVER_LIYA_CARDS_MAP) or (pkg_num in SERVER_EXTRA_CARDS_MAP) or (pkg_num in SERVER_EXPANSION_CARDS_MAP) or (pkg_num in SERVER_FAIRY_HERO_CARDS_MAP)
                 cost_val = int(req.get('cost_val', 0))
                 if cost_type == 'gold' or cost_val <= 0:
                     cost_val = compute_package_gold_cost(packs, is_rare_or_extra)
