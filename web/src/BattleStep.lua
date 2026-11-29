@@ -2517,7 +2517,7 @@ function var_0_0.deal(arg_27_0)
 							var_27_8
 						}) > 0 then
 							arg_27_0:changeCardStatus(var_27_7, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_deal_show)
-							arg_27_0:changeCardStatus(var_27_8, BattleData.CardStatus.pile, BattleData.CardStatus.hand)
+							arg_27_0:changeCardStatus(var_27_8, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_deal)
 						else
 							arg_27_0:changeCardStatus(var_27_7, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_deal)
 						end

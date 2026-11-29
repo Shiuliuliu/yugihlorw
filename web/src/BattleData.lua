@@ -142,6 +142,7 @@ var_0_0.CardStatusVal = {
 	e2x_fast = 1,
 	g2p_oppo = 261,
 	p2h_deal_show = 74,
+	p2h_draw = 76,
 	g2b_def_disable_posture = 116,
 	p2g_fast = 141,
 	p2b_attack_frozen = 92,

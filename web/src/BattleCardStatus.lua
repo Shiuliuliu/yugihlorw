@@ -246,7 +246,7 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 								end
 							end
 							if not alreadyQueued then
-								arg_1_0:changeCardStatus(pCard, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h, nguCard)
+								arg_1_0:changeCardStatus(pCard, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_draw, nguCard)
 								break
 							end
 						end
@@ -1277,8 +1277,15 @@ function var_0_0.addCardToHand(arg_14_0, arg_14_1)
 	arg_14_1._hikari20641Triggered = nil
 	arg_14_1._hikari20640DoneInHand = nil
 	local sv = arg_14_1._statusVal
-	local wasDrawn = (arg_14_1._drawnByDrawEffect == true)
-		or (sv ~= nil and (sv == BattleData.CardStatusVal.p2h_deal or sv == BattleData.CardStatusVal.p2h_deal_show))
+	local fromPile = (arg_14_1._sourceStatus == nil or arg_14_1._sourceStatus == BattleData.CardStatus.pile)
+	local wasDrawn = fromPile and (
+		(arg_14_1._drawnByDrawEffect == true)
+		or (arg_14_0._isTurnStartDealTransition == true)
+		or (sv ~= nil and (sv == BattleData.CardStatusVal.p2h_deal
+			or sv == BattleData.CardStatusVal.p2h_deal_show
+			or sv == BattleData.CardStatusVal.p2h_draw
+			or sv == BattleData.CardStatusVal.p2h_oppo))
+	)
 	arg_14_1._drawnByDrawEffect = nil
 	arg_14_1._status = BattleData.CardStatus.hand
 	arg_14_1._onHandRound = arg_14_0._round
@@ -1797,7 +1804,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 			arg_15_1._mark6896 = nil
 			arg_15_1._boardCount = arg_15_1._boardCount + 1
 
-			if arg_15_1:isV12() then
+			if arg_15_1:isV12() or arg_15_1:hasSkillFast(3232) then
 				arg_15_1._round3232 = arg_15_1._owner._round + Data._skillInfo[3232]._val[1] - 1
 			end
 

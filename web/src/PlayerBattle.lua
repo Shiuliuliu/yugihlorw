@@ -1837,7 +1837,7 @@ function var_0_0.account(arg_37_0)
 		local var_37_4 = var_37_0[iter_37_0]
 
 		if var_37_4._status == BattleData.CardStatus.board or var_37_4._status == BattleData.CardStatus.show or var_37_4._status == BattleData.CardStatus.field or next(var_37_4._underSkills) ~= nil then
-			if var_37_4:isV12() or var_37_4._infoId == 11710 and var_37_4._status ~= BattleData.CardStatus.board or var_37_4:hasCanCastMonsterSkillFast(13722) and var_37_4._status == BattleData.CardStatus.board and not var_37_4:hasChangeStatusUnderSkill({
+			if var_37_4:isV12() or var_37_4:hasSkillFast(6074) or var_37_4._infoId == 11710 and var_37_4._status ~= BattleData.CardStatus.board or var_37_4:hasCanCastMonsterSkillFast(13722) and var_37_4._status == BattleData.CardStatus.board and not var_37_4:hasChangeStatusUnderSkill({
 				BattleData.CardStatus.grave,
 				BattleData.CardStatus.leave,
 				BattleData.CardStatus.pile,
@@ -2369,7 +2369,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			local bonus = B.countHarpieMonstersBoardAndGrave(owner) * 500
 			arg_38_1._maxAtk = bonus
 			arg_38_1._atk = math.max(0, bonus + var_38_5)
-		elseif arg_38_1:isV12() then
+		elseif arg_38_1:isV12() or arg_38_1:hasSkillFast(6074) then
 			arg_38_1._atk = arg_38_1._hp
 		elseif arg_38_1:hasCanCastMonsterSkillFast(13722) then
 			arg_38_1._atk = arg_38_1._hp

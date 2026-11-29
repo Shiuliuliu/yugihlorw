@@ -32706,7 +32706,11 @@ function var_0_0.tryTriggerHikari20640OnDraw(arg_player, arg_card)
 	if owner ~= arg_player or arg_card._status ~= BattleData.CardStatus.hand then
 		return false
 	end
-	if (owner._round or 0) <= 0 or owner._macroStatus == BattleData.Status.initial_deal or owner._isInInitialDeal then
+	local maxRound = math.max(owner._round or 0, (owner._opponent and owner._opponent._round) or 0)
+	if maxRound <= 0 or owner._isInInitialDeal then
+		return false
+	end
+	if owner._macroStatus == BattleData.Status.initial_deal and (owner._round or 0) <= 0 and owner._stepStatus ~= BattleData.Status.wait_opponent then
 		return false
 	end
 	if arg_card._hikari20640DoneInHand or arg_card._isSkillDisabled then
@@ -32725,7 +32729,7 @@ function var_0_0.tryTriggerHikari20640OnDraw(arg_player, arg_card)
 	if #owner._handCards < Data.MAX_CARD_COUNT_IN_HAND then
 		local copyCands = {}
 		for _, pc in ipairs(owner._pileCards or {}) do
-			if pc and pc ~= arg_card and ((pc.isSameNameWith and pc:isSameNameWith(arg_card)) or pc._infoId == 12447) then
+			if pc and pc ~= arg_card and pc._status == BattleData.CardStatus.pile and ((pc.isSameNameWith and pc:isSameNameWith(arg_card)) or pc._infoId == 12447) then
 				table.insert(copyCands, pc)
 			end
 		end
@@ -33558,6 +33562,74 @@ function var_0_0.canTaThan8Ball20660Use(arg_player, arg_card)
 	return #(arg_player:getBattleCards("P")) > 0 or (opp ~= nil and #(opp:getBattleCards("P")) > 0)
 end
 
+local function fastBatchPileToGrave(arg_side, arg_cards, arg_triggerCard)
+	if not arg_side or not arg_cards or #arg_cards == 0 then
+		return 0
+	end
+	local banishing = arg_side:hasBattleCardsBySkillFast("B", 6046)
+		or (arg_side._opponent and not arg_side._opponent._isSkillDisabled and arg_side._opponent:hasBattleCardsBySkillFast("B", 6046))
+		or (arg_side._opponent and not arg_side._opponent._isSkillDisabled and arg_side._opponent:hasBattleCardsByCanCastMonsterSkillFast("B", 2707))
+	local movedCount = 0
+	local graveMoved = {}
+	for _, pc in ipairs(arg_cards) do
+		if pc and pc._status == BattleData.CardStatus.pile and (not pc.canChangeToGrave or pc:canChangeToGrave()) then
+			local toLeave = banishing or (not pc._isTroopCard and (not arg_side._isClient or arg_side._round ~= 0 or (arg_side._battleType ~= Data.BattleType.layout and arg_side._battleType ~= Data.BattleType.unittest)))
+			pc._sourceStatus = BattleData.CardStatus.pile
+			pc._destStatus = toLeave and BattleData.CardStatus.leave or BattleData.CardStatus.grave
+			pc._statusVal = BattleData.CardStatusVal.p2g_fast
+			pc._triggerCard = arg_triggerCard
+			arg_side:removeCardFromPile(pc)
+			if toLeave then
+				arg_side:addCardToLeave(pc)
+			else
+				arg_side:addCardToGrave(pc)
+			end
+			pc._destStatus = nil
+			movedCount = movedCount + 1
+			if pc._status == BattleData.CardStatus.grave then
+				table.insert(graveMoved, pc)
+			end
+		end
+	end
+	if movedCount > 0 then
+		local bUi = BATTLE_UI_INSTANCE or var_0_0._currentBattleUi or (lc and lc._runningScene and lc._runningScene._battleUi)
+		if bUi then
+			local sUi = (bUi._player == arg_side and bUi._playerUi) or (bUi._opponent == arg_side and bUi._opponentUi)
+			if sUi then
+				pcall(function()
+					for idx, mc in ipairs(graveMoved) do
+						local spr = sUi.getCardSprite and sUi:getCardSprite(mc)
+						if not spr and sUi.createCardSprite then
+							spr = sUi:createCardSprite(mc)
+							if spr and spr.getParent and spr:getParent() == nil and bUi.addChild then
+								bUi:addChild(spr)
+							end
+						end
+						if spr and sUi._pGraveCards then
+							table.insert(sUi._pGraveCards, spr)
+							if idx < #graveMoved then
+								if spr.updateActive then spr:updateActive(false) end
+								if spr.stopAllActions then spr:stopAllActions() end
+								if spr.setVisible then spr:setVisible(false) end
+								if sUi.resetCard then sUi:resetCard(spr) end
+								if spr.initDead then spr:initDead() end
+								if spr.setTag then spr:setTag(1) end
+							elseif sUi.addGraveCard then
+								if spr.updateActive then spr:updateActive(false) end
+								sUi:addGraveCard(spr)
+							end
+						end
+					end
+					if sUi.sendEvent and PlayerUi and PlayerUi.EventType and PlayerUi.EventType.update_card_pile_count then
+						sUi:sendEvent(PlayerUi.EventType.update_card_pile_count)
+					end
+				end)
+			end
+		end
+	end
+	return movedCount
+end
+
 function var_0_0.executeTaThan8Ball20660(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
 	if not var_0_0.canTaThan8Ball20660Use(arg_player, arg_card) then
 		return false
@@ -33568,35 +33640,19 @@ function var_0_0.executeTaThan8Ball20660(arg_player, arg_card, arg_choiceVal, ar
 	for _, side in ipairs({ arg_player, opp }) do
 		if side then
 			local top8 = var_0_0.filterFirstCards(side:getBattleCards("P"), 8)
-			for _, pc in ipairs(top8) do
-				if pc and pc._status == BattleData.CardStatus.pile then
-					local dst = (pc.canChangeToGrave and not pc:canChangeToGrave()) and nil or BattleData.CardStatus.grave
-					if dst then
-						side:changeCardStatus(pc, BattleData.CardStatus.pile, BattleData.CardStatus.grave, BattleData.CardStatusVal.p2g_fast, arg_card, 20660, mode)
-					end
-				end
-			end
+			fastBatchPileToGrave(side, top8, arg_card)
 		end
 	end
 	if not (var_0_0.isDuaHauBangDrawCapReached and var_0_0.isDuaHauBangDrawCapReached(arg_player)) then
-		local milledSet = {}
-		local actP = arg_player:getActionPlayer()
-		for _, item in ipairs((actP and actP._cardStatusToChange) or {}) do
-			if item and item._card and item._card._owner == arg_player then
-				milledSet[item._card._id] = true
-			end
-		end
-		local remaining = {}
-		for _, pc in ipairs(arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P"))) do
-			if not milledSet[pc._id] then
-				table.insert(remaining, pc)
-			end
-		end
+		local remaining = arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P"))
 		local topDraw = remaining[1]
 		if topDraw then
+			topDraw._drawnByDrawEffect = true
 			arg_player:changeCardStatus(topDraw, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_draw, arg_card, 20660, mode)
 		end
 	end
+	if arg_player.account then arg_player:account() end
+	if opp and opp.account then opp:account() end
 	return true
 end
 
