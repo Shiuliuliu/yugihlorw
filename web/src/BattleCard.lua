@@ -1246,6 +1246,7 @@ function var_0_0.hasShield(arg_39_0)
 		or (B.hasTuDoNam20502Shield and B.hasTuDoNam20502Shield(arg_39_0))
 		or (B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_39_0))
 		or (B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_39_0))
+		or (B.hasKirino20652Shield and B.hasKirino20652Shield(arg_39_0))
 		or (B.isTienNghichTrapProtectedByLyNguyen and B.isTienNghichTrapProtectedByLyNguyen(arg_39_0))) then
 		return true
 	end
@@ -1459,29 +1460,22 @@ function var_0_0.hasGiyuDefTaunt(arg_0)
 	return false
 end
 
-local function isPvz12002To12004ShieldType(arg_type)
-	return arg_type == BattleData.PositiveType.shieldMonster or arg_type == BattleData.PositiveType.shieldMagic or arg_type == BattleData.PositiveType.shieldTrap
-		or arg_type == BattleData.PositiveType.shieldExMonster or arg_type == BattleData.PositiveType.shieldExMagic or arg_type == BattleData.PositiveType.shieldExTrap
-		or arg_type == BattleData.PositiveType.shieldHaloMonster or arg_type == BattleData.PositiveType.shieldHaloMagic or arg_type == BattleData.PositiveType.shieldHaloTrap
-end
-
 function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
-	local isPvzMonShield = (arg_40_1 == BattleData.PositiveType.shieldMonster or arg_40_1 == BattleData.PositiveType.shieldExMonster or arg_40_1 == BattleData.PositiveType.shieldHaloMonster)
 	local isPvz12008Shield = (arg_40_1 == BattleData.PositiveType.shieldOppoMonster or arg_40_1 == BattleData.PositiveType.shieldHaloOppoMonster)
-	local skip12002To12004 = arg_40_0._pvzPierce12002To12004 and isPvz12002To12004ShieldType(arg_40_1)
-	if (arg_40_0._pvzPierce12002And12008 and (isPvzMonShield or isPvz12008Shield))
-		or (arg_40_0._pvzPierce12008 and isPvz12008Shield) then
+	if arg_40_0._pvzPierce12008 and isPvz12008Shield then
 		return false
 	end
-	local piercePvz12008 = arg_40_0._pvzPierce12002And12008 or arg_40_0._pvzPierce12008
+	local piercePvz12008 = arg_40_0._pvzPierce12008
 	local pierceTheEnd1017 = B and B.isAttackedByTheEnd1017Pierce and B.isAttackedByTheEnd1017Pierce(arg_40_0)
 	local isMonShield = (arg_40_1 == BattleData.PositiveType.shieldMonster)
-	if not skip12002To12004 and (arg_40_0:hasBuff(true, arg_40_1) or (not (pierceTheEnd1017 and isMonShield) and (arg_40_0:hasBuff(true, arg_40_1 - BattleData.PositiveType.shieldBegin + BattleData.PositiveType.shieldHaloBegin) or arg_40_0:hasBuff(true, arg_40_1 - BattleData.PositiveType.shieldBegin + BattleData.PositiveType.shieldExBegin)))) then
+	if (not (pierceTheEnd1017 and isPvz12008Shield) and arg_40_0:hasBuff(true, arg_40_1))
+		or arg_40_0:hasBuff(true, arg_40_1 - BattleData.PositiveType.shieldBegin + BattleData.PositiveType.shieldHaloBegin)
+		or arg_40_0:hasBuff(true, arg_40_1 - BattleData.PositiveType.shieldBegin + BattleData.PositiveType.shieldExBegin) then
 		return true
 	end
 
-	-- Gyomei Himejima (40784 / 20292): Quai "Demon slayer" nhan Tuong Chan Quai (12002 / shieldExMonster)
-	if not skip12002To12004 and not pierceTheEnd1017 and not arg_40_0._pvzPierce12002And12008 and (arg_40_1 == BattleData.PositiveType.shieldMonster or arg_40_1 == BattleData.PositiveType.shieldExMonster) and arg_40_0._status == BattleData.CardStatus.board and B.isDemonSlayerMonster(arg_40_0) and arg_40_0:hasDslGyomeiShield() then
+	-- Gyomei Himejima (40784 / 20292): Quai "Demon slayer" nhan Khiên Chắn Quái (12002 / shieldExMonster)
+	if (arg_40_1 == BattleData.PositiveType.shieldMonster or arg_40_1 == BattleData.PositiveType.shieldExMonster) and arg_40_0._status == BattleData.CardStatus.board and B.isDemonSlayerMonster(arg_40_0) and arg_40_0:hasDslGyomeiShield() then
 		return true
 	end
 
@@ -1489,31 +1483,31 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 		return true
 	end
 
-	if not arg_40_2 and not (pierceTheEnd1017 and isMonShield) and B and B.isTienNghichTrapProtectedByLyNguyen and B.isTienNghichTrapProtectedByLyNguyen(arg_40_0) then
-		if (not skip12002To12004 and (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap))
+	if not arg_40_2 and B and B.isTienNghichTrapProtectedByLyNguyen and B.isTienNghichTrapProtectedByLyNguyen(arg_40_0) then
+		if (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap)
 			or (arg_40_1 >= BattleData.PositiveType.shieldOppoMonster and arg_40_1 <= BattleData.PositiveType.shieldOppoTrap)
 			or (arg_40_1 >= BattleData.PositiveType.shieldHaloOppoMonster and arg_40_1 <= BattleData.PositiveType.shieldHaloOppoTrap) then
 			return true
 		end
 	end
 
-	if not arg_40_2 and not (pierceTheEnd1017 and (isMonShield or arg_40_1 == BattleData.PositiveType.shieldExMonster or arg_40_1 == BattleData.PositiveType.shieldOppoMonster)) and arg_40_0._status == BattleData.CardStatus.board then
+	if not arg_40_2 and arg_40_0._status == BattleData.CardStatus.board then
 		-- Labrynth Labyrinth (21173 / 20214): Quai Labrynth nhan Khien Chan Quai / Phep / Bay
-		if not skip12002To12004 and ((arg_40_0._info and arg_40_0._info._keyword == 308) or arg_40_0:isKeyword(308)) and arg_40_0:hasActiveLabrynthLabyrinth() then
+		if ((arg_40_0._info and arg_40_0._info._keyword == 308) or arg_40_0:isKeyword(308)) and arg_40_0:hasActiveLabrynthLabyrinth() then
 			if (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap) or (arg_40_1 >= BattleData.PositiveType.shieldExMonster and arg_40_1 <= BattleData.PositiveType.shieldExTrap) then
 				return true
 			end
 		end
 
 		-- Tong Bo Sat Quy Doi (21180 / 20261): Quai "Demon slayer" nhan 12008
-		if not piercePvz12008 and (arg_40_0:isMonster() or arg_40_0:isMonsterRare() or arg_40_0._type == Data.CardType.monster or arg_40_0._type == Data.CardType.rare) and ((arg_40_0._info and arg_40_0._info._keyword == 310) or arg_40_0:isKeyword(310)) and arg_40_0:hasActiveDemonSlayerField() then
+		if not piercePvz12008 and not pierceTheEnd1017 and (arg_40_0:isMonster() or arg_40_0:isMonsterRare() or arg_40_0._type == Data.CardType.monster or arg_40_0._type == Data.CardType.rare) and ((arg_40_0._info and arg_40_0._info._keyword == 310) or arg_40_0:isKeyword(310)) and arg_40_0:hasActiveDemonSlayerField() then
 			if arg_40_1 == BattleData.PositiveType.shieldMonster or arg_40_1 == BattleData.PositiveType.shieldExMonster then
 				return true
 			end
 		end
 
 		-- Zenitsu (12398 / 20265) & Hoi tho tap trung toan phan (30608 / 20268) & Erza Kim cuong giap (40800 / 20389) & Wendy (12424 / 20399, 20400) & Leo (12426 / 20417): Nhan 12002, 12003, 12004
-		if not skip12002To12004 and (arg_40_0:hasZenitsuDefShield() or arg_40_0:hasDslHoiThoBuff()
+		if arg_40_0:hasZenitsuDefShield() or arg_40_0:hasDslHoiThoBuff()
 			or (B and B.hasErzaKimCuong3043Aura and B.hasErzaKimCuong3043Aura(arg_40_0))
 			or (B and B.hasWendy3043Buff and B.hasWendy3043Buff(arg_40_0))
 			or (B and B.hasLeo124263043Aura and B.hasLeo124263043Aura(arg_40_0))
@@ -1522,15 +1516,16 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 			or (B and B.hasThanhThuy40810Shield and B.hasThanhThuy40810Shield(arg_40_0))
 			or (B and B.hasMaiHoa30615Shield and B.hasMaiHoa30615Shield(arg_40_0))
 			or (B and B.hasActiveThuThan14674Aura and B.hasActiveThuThan14674Aura(arg_40_0))
-			or (B and B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_40_0))) then
+			or (B and B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_40_0)) then
 			if (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap)
 				or (arg_40_1 >= BattleData.PositiveType.shieldExMonster and arg_40_1 <= BattleData.PositiveType.shieldExTrap) then
 				return true
 			end
 		end
 
-		if B and B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_40_0) then
-			if (not skip12002To12004 and (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap))
+		if B and ((B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_40_0))
+			or (B.hasKirino20652Shield and B.hasKirino20652Shield(arg_40_0))) then
+			if (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap)
 				or (arg_40_1 >= BattleData.PositiveType.shieldOppoMonster and arg_40_1 <= BattleData.PositiveType.shieldOppoTrap) then
 				return true
 			end
@@ -1553,7 +1548,7 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 		end
 
 		-- Giyu (12400 / 20275): Quai "Demon slayer" tren san phe ta nhan 12003, 12004 trong luot
-		if not skip12002To12004 and arg_40_0:hasDslGiyuShield() then
+		if arg_40_0:hasDslGiyuShield() then
 			if arg_40_1 == BattleData.PositiveType.shieldMagic or arg_40_1 == BattleData.PositiveType.shieldTrap
 				or arg_40_1 == BattleData.PositiveType.shieldExMagic or arg_40_1 == BattleData.PositiveType.shieldExTrap then
 				return true
@@ -1561,20 +1556,20 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 		end
 
 		local cid = arg_40_0._infoId
-		if cid == 40730 and not skip12002To12004 then
+		if cid == 40730 then
 			if arg_40_0._tsAwakened or (arg_40_0:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) == 0 then
 				return (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap) or (arg_40_1 >= BattleData.PositiveType.shieldExMonster and arg_40_1 <= BattleData.PositiveType.shieldExTrap)
 			end
 		elseif (cid == 40734 or cid == 40736) then
 			return (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap) or (arg_40_1 >= BattleData.PositiveType.shieldExMonster and arg_40_1 <= BattleData.PositiveType.shieldExTrap)
-		elseif not skip12002To12004 and (cid == 40737 or cid == 40739 or cid == 40745 or cid == 40753 or cid == 12327 or cid == 40731) then
+		elseif (cid == 40737 or cid == 40739 or cid == 40745 or cid == 40753 or cid == 12327 or cid == 40731) then
 			return (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap) or (arg_40_1 >= BattleData.PositiveType.shieldExMonster and arg_40_1 <= BattleData.PositiveType.shieldExTrap)
-		elseif cid == 40784 and not skip12002To12004 then
+		elseif cid == 40784 then
 			return arg_40_1 == BattleData.PositiveType.shieldMagic or arg_40_1 == BattleData.PositiveType.shieldTrap or arg_40_1 == BattleData.PositiveType.shieldExMagic or arg_40_1 == BattleData.PositiveType.shieldExTrap
-		elseif cid == 12326 and not skip12002To12004 then
+		elseif cid == 12326 then
 			if arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap then return true end
 			if B and B.hasVuongLam12326Grave9Shield and B.hasVuongLam12326Grave9Shield(arg_40_0) and arg_40_1 >= BattleData.PositiveType.shieldExMonster and arg_40_1 <= BattleData.PositiveType.shieldExTrap then return true end
-		elseif cid == 12315 and arg_40_0._owner and not skip12002To12004 then
+		elseif cid == 12315 and arg_40_0._owner then
 			local hasLequy = hasCard12314OnBoard(arg_40_0._owner) or (arg_40_0._owner._opponent and hasCard12314OnBoard(arg_40_0._owner._opponent))
 			if hasLequy then
 				return (arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap) or (arg_40_1 >= BattleData.PositiveType.shieldExMonster and arg_40_1 <= BattleData.PositiveType.shieldExTrap)
@@ -1586,21 +1581,20 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 end
 
 function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
-	local isPvzMonShield = (arg_41_1 == BattleData.PositiveType.shieldMonster or arg_41_1 == BattleData.PositiveType.shieldExMonster or arg_41_1 == BattleData.PositiveType.shieldHaloMonster)
 	local isPvz12008Shield = (arg_41_1 == BattleData.PositiveType.shieldOppoMonster or arg_41_1 == BattleData.PositiveType.shieldHaloOppoMonster)
-	local skip12002To12004 = arg_41_0._pvzPierce12002To12004 and isPvz12002To12004ShieldType(arg_41_1)
-	if (arg_41_0._pvzPierce12002And12008 and (isPvzMonShield or isPvz12008Shield)) or (arg_41_0._pvzPierce12008 and isPvz12008Shield) then
+	if arg_41_0._pvzPierce12008 and isPvz12008Shield then
 		return false
 	end
-	local piercePvz12008 = arg_41_0._pvzPierce12002And12008 or arg_41_0._pvzPierce12008
+	local piercePvz12008 = arg_41_0._pvzPierce12008
 	local pierceTheEnd1017 = B and B.isAttackedByTheEnd1017Pierce and B.isAttackedByTheEnd1017Pierce(arg_41_0)
 	local isMonShield = (arg_41_1 == BattleData.PositiveType.shieldMonster)
-	if not skip12002To12004 and not (pierceTheEnd1017 and isMonShield) and (arg_41_0:hasBuff(true, arg_41_1 - BattleData.PositiveType.shieldBegin + BattleData.PositiveType.shieldHaloBegin) or arg_41_0:hasBuff(true, arg_41_1 - BattleData.PositiveType.shieldBegin + BattleData.PositiveType.shieldExBegin)) then
+	if arg_41_0:hasBuff(true, arg_41_1 - BattleData.PositiveType.shieldBegin + BattleData.PositiveType.shieldHaloBegin)
+		or arg_41_0:hasBuff(true, arg_41_1 - BattleData.PositiveType.shieldBegin + BattleData.PositiveType.shieldExBegin) then
 		return true
 	end
 
-	-- Gyomei Himejima (40784 / 20292): Quai "Demon slayer" nhan Tuong Chan Quai (12002 / shieldExMonster)
-	if not skip12002To12004 and not pierceTheEnd1017 and (arg_41_1 == BattleData.PositiveType.shieldMonster or arg_41_1 == BattleData.PositiveType.shieldExMonster) and arg_41_0._status == BattleData.CardStatus.board and B.isDemonSlayerMonster(arg_41_0) and arg_41_0:hasDslGyomeiShield() then
+	-- Gyomei Himejima (40784 / 20292): Quai "Demon slayer" nhan Khien Chan Quai (12002 / shieldExMonster)
+	if (arg_41_1 == BattleData.PositiveType.shieldMonster or arg_41_1 == BattleData.PositiveType.shieldExMonster) and arg_41_0._status == BattleData.CardStatus.board and B.isDemonSlayerMonster(arg_41_0) and arg_41_0:hasDslGyomeiShield() then
 		return true
 	end
 
@@ -1608,28 +1602,28 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 		return true
 	end
 
-	if not arg_41_2 and not (pierceTheEnd1017 and isMonShield) and B and B.isTienNghichTrapProtectedByLyNguyen and B.isTienNghichTrapProtectedByLyNguyen(arg_41_0) then
-		if (not skip12002To12004 and (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap))
+	if not arg_41_2 and B and B.isTienNghichTrapProtectedByLyNguyen and B.isTienNghichTrapProtectedByLyNguyen(arg_41_0) then
+		if (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap)
 			or (arg_41_1 >= BattleData.PositiveType.shieldOppoMonster and arg_41_1 <= BattleData.PositiveType.shieldOppoTrap)
 			or (arg_41_1 >= BattleData.PositiveType.shieldHaloOppoMonster and arg_41_1 <= BattleData.PositiveType.shieldHaloOppoTrap) then
 			return true
 		end
 	end
 
-	if not arg_41_2 and not (pierceTheEnd1017 and (isMonShield or arg_41_1 == BattleData.PositiveType.shieldExMonster or arg_41_1 == BattleData.PositiveType.shieldOppoMonster)) and arg_41_0._status == BattleData.CardStatus.board then
-		if not skip12002To12004 and ((arg_41_0._info and arg_41_0._info._keyword == 308) or arg_41_0:isKeyword(308)) and arg_41_0:hasActiveLabrynthLabyrinth() then
+	if not arg_41_2 and arg_41_0._status == BattleData.CardStatus.board then
+		if ((arg_41_0._info and arg_41_0._info._keyword == 308) or arg_41_0:isKeyword(308)) and arg_41_0:hasActiveLabrynthLabyrinth() then
 			if (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap) or (arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap) then
 				return true
 			end
 		end
 
-		if not piercePvz12008 and (arg_41_0:isMonster() or arg_41_0:isMonsterRare() or arg_41_0._type == Data.CardType.monster or arg_41_0._type == Data.CardType.rare) and ((arg_41_0._info and arg_41_0._info._keyword == 310) or arg_41_0:isKeyword(310)) and arg_41_0:hasActiveDemonSlayerField() then
+		if not piercePvz12008 and not pierceTheEnd1017 and (arg_41_0:isMonster() or arg_41_0:isMonsterRare() or arg_41_0._type == Data.CardType.monster or arg_41_0._type == Data.CardType.rare) and ((arg_41_0._info and arg_41_0._info._keyword == 310) or arg_41_0:isKeyword(310)) and arg_41_0:hasActiveDemonSlayerField() then
 			if arg_41_1 == BattleData.PositiveType.shieldMonster or arg_41_1 == BattleData.PositiveType.shieldExMonster then
 				return true
 			end
 		end
 
-		if not skip12002To12004 and (arg_41_0:hasZenitsuDefShield() or arg_41_0:hasDslHoiThoBuff()
+		if arg_41_0:hasZenitsuDefShield() or arg_41_0:hasDslHoiThoBuff()
 			or (B and B.hasErzaKimCuong3043Aura and B.hasErzaKimCuong3043Aura(arg_41_0))
 			or (B and B.hasWendy3043Buff and B.hasWendy3043Buff(arg_41_0))
 			or (B and B.hasLeo124263043Aura and B.hasLeo124263043Aura(arg_41_0))
@@ -1638,21 +1632,22 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 			or (B and B.hasThanhThuy40810Shield and B.hasThanhThuy40810Shield(arg_41_0))
 			or (B and B.hasMaiHoa30615Shield and B.hasMaiHoa30615Shield(arg_41_0))
 			or (B and B.hasActiveThuThan14674Aura and B.hasActiveThuThan14674Aura(arg_41_0))
-			or (B and B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_41_0))) then
+			or (B and B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_41_0)) then
 			if (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap)
 				or (arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap) then
 				return true
 			end
 		end
 
-		if B and B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_41_0) then
-			if (not skip12002To12004 and (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap))
+		if B and ((B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_41_0))
+			or (B.hasKirino20652Shield and B.hasKirino20652Shield(arg_41_0))) then
+			if (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap)
 				or (arg_41_1 >= BattleData.PositiveType.shieldOppoMonster and arg_41_1 <= BattleData.PositiveType.shieldOppoTrap) then
 				return true
 			end
 		end
 
-		if not skip12002To12004 and arg_41_0:hasDslGiyuShield() then
+		if arg_41_0:hasDslGiyuShield() then
 			if arg_41_1 == BattleData.PositiveType.shieldMagic or arg_41_1 == BattleData.PositiveType.shieldTrap
 				or arg_41_1 == BattleData.PositiveType.shieldExMagic or arg_41_1 == BattleData.PositiveType.shieldExTrap then
 				return true
@@ -1660,22 +1655,22 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 		end
 
 		local cid = arg_41_0._infoId
-		if cid == 40730 and not skip12002To12004 then
+		if cid == 40730 then
 			if arg_41_0._tsAwakened or (arg_41_0:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) == 0 then
 				return (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap) or (arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap)
 			end
 		elseif (cid == 40734 or cid == 40736) then
 			return (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap) or (arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap)
-		elseif not skip12002To12004 and (cid == 40737 or cid == 40739 or cid == 40745 or cid == 40753 or cid == 12327 or cid == 40731) then
+		elseif (cid == 40737 or cid == 40739 or cid == 40745 or cid == 40753 or cid == 12327 or cid == 40731) then
 			return (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap) or (arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap)
-		elseif cid == 40784 and not skip12002To12004 then
+		elseif cid == 40784 then
 			return arg_41_1 == BattleData.PositiveType.shieldMagic or arg_41_1 == BattleData.PositiveType.shieldTrap or arg_41_1 == BattleData.PositiveType.shieldExMagic or arg_41_1 == BattleData.PositiveType.shieldExTrap
 		elseif (cid == 40787 or arg_41_0:hasSkillFast(20309)) and arg_41_0._status == BattleData.CardStatus.board and arg_41_0:canCastMonsterSkill() and (arg_41_0:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) > 0 then
 			return arg_41_1 == BattleData.PositiveType.shieldAttack or arg_41_1 == BattleData.PositiveType.shieldExAttack
-		elseif cid == 12326 and not skip12002To12004 then
+		elseif cid == 12326 then
 			if arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap then return true end
 			if B and B.hasVuongLam12326Grave9Shield and B.hasVuongLam12326Grave9Shield(arg_41_0) and arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap then return true end
-		elseif cid == 12315 and arg_41_0._owner and not skip12002To12004 then
+		elseif cid == 12315 and arg_41_0._owner then
 			local hasLequy = hasCard12314OnBoard(arg_41_0._owner) or (arg_41_0._owner._opponent and hasCard12314OnBoard(arg_41_0._owner._opponent))
 			if hasLequy then
 				return (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap) or (arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap)
@@ -4089,6 +4084,15 @@ function var_0_0.getSkillsByMode(arg_118_0, arg_118_1, arg_118_2)
 				table.insert(var_118_0, var_ct_s[iter_ct])
 			end
 		end
+		if arg_118_1 == Data.SkillMode.under_attack_damage and arg_118_0:isKeyword(316) and not arg_118_0._owner._isSkillDisabled then
+			local var_ba_c, var_ba_s = arg_118_0._owner:getBattleCardsBySkills("G", {
+				20647
+			}, Data.CARD_MAX_LEVEL, arg_118_0)
+
+			for iter_ba = 1, #var_ba_s do
+				table.insert(var_118_0, var_ba_s[iter_ba])
+			end
+		end
 
 		if (arg_118_1 == Data.SkillMode.under_attack_damage or arg_118_1 == Data.SkillMode.under_spell_damage) and arg_118_0:isKeyword(Data._skillInfo[6825]._refCards[1]) then
 			local var_118_75, var_118_76 = arg_118_0._owner:getBattleCardsBySkills("H", {
@@ -6332,7 +6336,7 @@ function var_0_0.hasSkills(arg_126_0, arg_126_1, arg_126_2)
 end
 
 function var_0_0.hasSkillFast(arg_127_0, arg_127_1)
-	if arg_127_0._negatedByDuaHauBang20611 and (arg_127_1 == 12002 or arg_127_1 == 12003 or arg_127_1 == 12004 or arg_127_1 == 12008 or arg_127_1 == 12009 or arg_127_1 == 12010) then
+	if arg_127_0._negatedByDuaHauBang20611 and (arg_127_1 == 12008 or arg_127_1 == 12009 or arg_127_1 == 12010) then
 		return false
 	end
 	if arg_127_0._skills then
@@ -6462,9 +6466,6 @@ function var_0_0.hasSkillFast(arg_127_0, arg_127_1)
 		return true
 	end
 
-	if arg_127_0._pvzPierce12002To12004 and (arg_127_1 == 12002 or arg_127_1 == 12003 or arg_127_1 == 12004) then
-		return false
-	end
 	if (arg_127_1 == 12002 or arg_127_1 == 12003 or arg_127_1 == 12004) and arg_127_0._duaHauBang12002Granted then
 		return true
 	end
@@ -6545,7 +6546,7 @@ function var_0_0.hasSkillFast(arg_127_0, arg_127_1)
 		return true
 	end
 
-	if (arg_127_1 == 12008 or arg_127_1 == 12009 or arg_127_1 == 12010) and B and ((B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_127_0)) or (B.isTienNghichTrapProtectedByLyNguyen and B.isTienNghichTrapProtectedByLyNguyen(arg_127_0))) then
+	if (arg_127_1 == 12008 or arg_127_1 == 12009 or arg_127_1 == 12010) and B and ((B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_127_0)) or (B.hasKirino20652Shield and B.hasKirino20652Shield(arg_127_0)) or (B.isTienNghichTrapProtectedByLyNguyen and B.isTienNghichTrapProtectedByLyNguyen(arg_127_0))) then
 		return true
 	end
 
@@ -7560,20 +7561,14 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 
 	local sid1 = arg_158_1._sid
 	if (sid1 == 20337 or sid1 == 20340 or sid1 == 20343 or sid1 == 20351)
-		and (arg_158_3 == 12002 or arg_158_3 == 12006 or arg_158_3 == 12007 or arg_158_3 == 12008) then
+		and (arg_158_3 == 12006 or arg_158_3 == 12007 or arg_158_3 == 12008) then
 		return false
 	end
-	if sid1 == 20098 and (arg_158_3 == 12002 or arg_158_3 == 12007 or arg_158_3 == 12008) then
+	if sid1 == 20098 and (arg_158_3 == 12007 or arg_158_3 == 12008) then
 		return false
 	end
 	if (sid1 == 20338 or sid1 == 20341 or sid1 == 20344 or sid1 == 20349 or sid1 == 20350 or sid1 == 20376 or sid1 == 20377 or sid1 == 20505 or sid1 == 20506 or sid1 == 20507 or sid1 == 14689 or sid1 == 14709 or sid1 == 20532 or sid1 == 14723 or sid1 == 20538 or sid1 == 20541 or sid1 == 14816 or sid1 == 20557 or sid1 == 20566 or sid1 == 20567 or sid1 == 20575 or sid1 == 20578 or sid1 == 20588 or sid1 == 20600 or sid1 == 20601 or sid1 == 20602 or sid1 == 20605 or sid1 == 20612 or sid1 == 20624 or sid1 == 20636 or sid1 == 20639)
-		and (arg_158_3 == 12002 or arg_158_3 == 12008) then
-		return false
-	end
-	if sid1 == 20611 and (arg_158_3 == 12002 or arg_158_3 == 12003 or arg_158_3 == 12004) then
-		return false
-	end
-	if sid1 == 20547 and arg_158_3 == 12002 then
+		and arg_158_3 == 12008 then
 		return false
 	end
 	if sid1 == 20509 or sid1 == 20511 or sid1 == 20514 or sid1 == 20515 then
@@ -7582,7 +7577,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 	if (sid1 == 20521 or sid1 == 20614 or sid1 == 20626) and arg_158_3 == 12008 then
 		return false
 	end
-	if sid1 == 20191 and (arg_158_3 == 12002 or arg_158_3 == 11002) then
+	if sid1 == 20191 and arg_158_3 == 11002 then
 		return false
 	end
 

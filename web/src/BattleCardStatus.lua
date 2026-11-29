@@ -637,6 +637,9 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if B and B.isLiqiCard and B.isLiqiCard(arg_6_1) and B.refreshLiqiBoardAuras then
 		B.refreshLiqiBoardAuras(arg_6_0)
 	end
+	if B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_6_1) and B.refreshBlueArchiveBoardAuras then
+		B.refreshBlueArchiveBoardAuras(arg_6_0)
+	end
 
 	if B.isShinMonster(arg_6_1) then
 		for _, p in ipairs({ arg_6_0, arg_6_0._opponent }) do
@@ -1171,6 +1174,9 @@ function var_0_0.addCardToRare(arg_12_0, arg_12_1)
 
 	lc.clearTable(arg_12_1._saved)
 	arg_12_1:setDieStat()
+	if arg_12_1._sourceStatus == BattleData.CardStatus.grave and B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_12_1) and B.refreshBlueArchiveBoardAuras then
+		B.refreshBlueArchiveBoardAuras(arg_12_0)
+	end
 end
 
 function var_0_0.addCardToPile(arg_13_0, arg_13_1)
@@ -1225,6 +1231,9 @@ function var_0_0.addCardToPile(arg_13_0, arg_13_1)
 		if B and B.tryTriggerMayCatCo20600OnAllyBattleDestroy then
 			B.tryTriggerMayCatCo20600OnAllyBattleDestroy(arg_13_1)
 		end
+	end
+	if arg_13_1._sourceStatus == BattleData.CardStatus.grave and B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_13_1) and B.refreshBlueArchiveBoardAuras then
+		B.refreshBlueArchiveBoardAuras(arg_13_0)
 	end
 end
 
@@ -1282,6 +1291,9 @@ function var_0_0.addCardToHand(arg_14_0, arg_14_1)
 	end
 	if wasDrawn and B and B.tryTriggerHikari20640OnDraw then
 		B.tryTriggerHikari20640OnDraw(arg_14_0, arg_14_1)
+	end
+	if arg_14_1._sourceStatus == BattleData.CardStatus.grave and B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_14_1) and B.refreshBlueArchiveBoardAuras then
+		B.refreshBlueArchiveBoardAuras(arg_14_0)
 	end
 end
 
@@ -2642,6 +2654,14 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B and B.isLiqiCard and B.isLiqiCard(arg_15_1) and B.refreshLiqiBoardAuras then
 		B.refreshLiqiBoardAuras(arg_15_0)
 	end
+	if B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_15_1) then
+		if (arg_15_1._infoId == 40822 or (arg_15_1.isInfoId and arg_15_1:isInfoId(40822)) or arg_15_1:hasSkillFast(20656)) and arg_15_1:canCastMonsterSkill(Data.SkillMode.bcs2_, 20656) then
+			arg_15_0:incShield(arg_15_1, { 11002 }, false, false, arg_15_1._id, 20656, Data.SkillMode.using)
+		end
+		if B.refreshBlueArchiveBoardAuras then
+			B.refreshBlueArchiveBoardAuras(arg_15_0)
+		end
+	end
 	if B and B.isThuThan12320Card and B.isThuThan12320Card(arg_15_1) then
 		arg_15_0:incShield(arg_15_1, { 12007 }, false, false, arg_15_1._id, 12007, Data.SkillMode.using)
 		if B.tryThuThan12320Fetch30592 then
@@ -2907,7 +2927,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 		if oppo then
 			local cands = {}
 			for _, m in ipairs(oppo:getBoardCards()) do
-				if m and B.isAlive(m) and B.isAnyMonster(m) then
+				if m and B.isAlive(m) and B.isAnyMonster(m) and B.canDestroyMonsterBypass12002And12008(m) then
 					table.insert(cands, m)
 				end
 			end
@@ -3022,13 +3042,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				for i = 1, Data.MAX_CARD_COUNT_ON_BOARD do
 					local c = oppo._boardCards[i]
 					if c and c ~= arg_15_1 and (c:isMonster() or c:isMonsterRare()) then
-						if getCardAtkVal(c) <= 2000 then
-							pcall(function()
-								if c.removeShieldInType then
-									c:removeShieldInType(BattleData.ShieldType.shieldMonster)
-									c:removeShieldInType(BattleData.ShieldType.shieldAll)
-								end
-							end)
+						if getCardAtkVal(c) <= 2000 and not (B and B.hasMonster12002Shield and B.hasMonster12002Shield(c)) then
 							oppo:changeCardStatus(c, BattleData.CardStatus.board, BattleData.CardStatus.leave, nil, nil)
 						end
 					end
@@ -3294,6 +3308,9 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.refreshVuongLam12326Auras then
 		B.refreshVuongLam12326Auras(arg_16_0)
 	end
+	if B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_16_1) and B.refreshBlueArchiveBoardAuras then
+		B.refreshBlueArchiveBoardAuras(arg_16_0)
+	end
 end
 
 function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
@@ -3350,6 +3367,9 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	end
 	if B and B.refreshDonThien20534Auras then
 		B.refreshDonThien20534Auras(arg_17_0)
+	end
+	if arg_17_1._sourceStatus == BattleData.CardStatus.grave and B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_17_1) and B.refreshBlueArchiveBoardAuras then
+		B.refreshBlueArchiveBoardAuras(arg_17_0)
 	end
 end
 
