@@ -16145,6 +16145,7 @@ function var_0_0.drawCards(arg_315_0, arg_315_1, arg_315_2, arg_315_3, arg_315_4
 	end
 
 	for iter_315_0 = 1, #var_315_1 do
+		var_315_1[iter_315_0]._drawnByDrawEffect = true
 		arg_315_0:setCardStatus(var_315_1[iter_315_0], BattleData.CardStatus.hand, arg_315_2, arg_315_3, arg_315_4, arg_315_5)
 
 		var_315_0 = true
@@ -18570,6 +18571,10 @@ function var_0_0.clearExpiredFairyTailTurnBuffs(arg_player)
 	local curTurnId = var_0_0.getBattleTurnId(arg_player)
 	for _, pl in ipairs({ arg_player, arg_player._opponent }) do
 		if pl then
+			if pl._liqi20645ExpireSum ~= nil and curSum > pl._liqi20645ExpireSum then
+				pl._liqi20645ExpireSum = nil
+				var_0_0.refreshLiqiBoardAuras(pl)
+			end
 			for _, bc in ipairs(pl:getBoardCards()) do
 				if bc then
 					local changed = false
@@ -32609,5 +32614,360 @@ function var_0_0.executeAcnologia20639(arg_player, arg_card, arg_choiceVal, arg_
 	arg_card._saved._bypassLink = true
 	arg_card._saved._pos = emptyPos
 	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20639, mode, nil)
+	return true
+end
+
+-- =====================================================================
+-- Blue Archive (316) - Tachibana Hikari (12447: 20640..20641)
+-- & Binh Nguyen Vo Tan (21204: 20642..20645, liqi = 303)
+-- =====================================================================
+
+function var_0_0.isBlueArchiveCard(arg_card)
+	return arg_card ~= nil and ((arg_card._info and arg_card._info._keyword == 316) or (arg_card.isKeyword and arg_card:isKeyword(316)))
+end
+
+function var_0_0.isTachibanaHikariCard(arg_card)
+	return arg_card ~= nil and (arg_card._infoId == 12447 or (arg_card.isInfoId and arg_card:isInfoId(12447)))
+end
+
+function var_0_0.isLiqiCard(arg_card)
+	return arg_card ~= nil and ((arg_card._info and arg_card._info._keyword == 303) or (arg_card.isKeyword and arg_card:isKeyword(303)))
+end
+
+function var_0_0.filterLiqiMonsters(arg_cards)
+	local out = {}
+	for _, c in ipairs(arg_cards or {}) do
+		if c and var_0_0.isAnyMonster(c) and var_0_0.isLiqiCard(c) then
+			table.insert(out, c)
+		end
+	end
+	return out
+end
+
+function var_0_0.isBinNguyen21204Card(arg_card)
+	return arg_card ~= nil and (arg_card._infoId == 21204 or (arg_card.isInfoId and arg_card:isInfoId(21204)))
+end
+
+function var_0_0.tryTriggerHikari20640OnDraw(arg_player, arg_card)
+	if not arg_player or not var_0_0.isTachibanaHikariCard(arg_card) then
+		return false
+	end
+	local owner = arg_card._owner or arg_player
+	if owner ~= arg_player or arg_card._status ~= BattleData.CardStatus.hand then
+		return false
+	end
+	if (owner._round or 0) <= 0 or owner._macroStatus == BattleData.Status.initial_deal or owner._isInInitialDeal then
+		return false
+	end
+	if arg_card._hikari20640DoneInHand or arg_card._isSkillDisabled then
+		return false
+	end
+	if owner._isSkillDisabled or owner._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode._2h, 20640) then
+		return false
+	end
+
+	arg_card._hikari20640DoneInHand = true
+
+	-- Take 1 same-name copy from Deck to Hand (non-draw statusVal p2h_show so searched copy does not recurse)
+	if #owner._handCards < Data.MAX_CARD_COUNT_IN_HAND then
+		local copyCands = {}
+		for _, pc in ipairs(owner._pileCards or {}) do
+			if pc and pc ~= arg_card and ((pc.isSameNameWith and pc:isSameNameWith(arg_card)) or pc._infoId == 12447) then
+				table.insert(copyCands, pc)
+			end
+		end
+		copyCands = owner:filterCanChangeToHandCards(copyCands)
+		if #copyCands > 0 then
+			local pickedCopy = owner:randomOne(copyCands)
+			if pickedCopy then
+				flushSetCardStatus(owner, pickedCopy, BattleData.CardStatus.hand, arg_card._id, 20640, Data.SkillMode._2h, BattleData.CardStatusVal.p2h_show)
+			end
+		end
+	end
+
+	-- Then Special Summon self from Hand to Board
+	if arg_card._status == BattleData.CardStatus.hand
+		and not owner._isSummonDisabled and not owner._isSpecialSummonDisabled
+		and (not owner.canSpecialSummon or owner:canSpecialSummon(arg_card))
+		and #owner:filterCanChangeToBoardCards({ arg_card }) > 0 then
+		local emptyPos = owner:getEmptyBoardPos(arg_card)
+		if emptyPos ~= nil then
+			arg_card._saved = arg_card._saved or {}
+			arg_card._saved._pos = emptyPos
+			flushSetCardStatus(owner, arg_card, BattleData.CardStatus.board, arg_card._id, 20640, Data.SkillMode._2h, nil)
+		end
+	end
+	return true
+end
+
+function var_0_0.tryTriggerHikari20641OnOppoEffectDestroy(arg_card)
+	if not arg_card or arg_card._hikari20641Triggered or not var_0_0.isTachibanaHikariCard(arg_card) then
+		return false
+	end
+	local fromStatus = arg_card._dieFromStatus or arg_card._sourceStatus
+	local dstStatus = arg_card._destStatus or arg_card._status
+	if fromStatus ~= BattleData.CardStatus.board and fromStatus ~= BattleData.CardStatus.cover and fromStatus ~= BattleData.CardStatus.hand then
+		return false
+	end
+	if dstStatus ~= BattleData.CardStatus.grave and dstStatus ~= BattleData.CardStatus.leave then
+		return false
+	end
+	local sv = arg_card._statusVal
+	local isCostOrSac = (arg_card.isStatusValSacrifice and arg_card:isStatusValSacrifice())
+		or (arg_card.isStatusValCost and arg_card:isStatusValCost())
+		or (arg_card.isStatusValLeaveTemp and arg_card:isStatusValLeaveTemp())
+		or (sv ~= nil and (
+			sv == BattleData.CardStatusVal.b2g_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_oppo_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_sync_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_link_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_summon_sacrifice
+			or sv == BattleData.CardStatusVal.x2gl_cost
+			or sv == BattleData.CardStatusVal.x2gl_oppo_cost
+			or sv == BattleData.CardStatusVal.b2g_kill_by_attack
+		))
+	if isCostOrSac or arg_card._dieByAttack then
+		return false
+	end
+	local owner = arg_card._originOwner or arg_card._owner
+	local oppo = owner and owner._opponent
+	if not owner or not oppo or owner._isSkillDisabled or owner._isMonsterSkillDisabled or arg_card._isSkillDisabled then
+		return false
+	end
+	if arg_card._isCardSkillDisabledInRound or (arg_card.hasBuff and (arg_card:hasBuff(false, BattleData.NegativeType.boardMonsterSkillFrozen) or arg_card:hasBuff(false, BattleData.NegativeType.skillFrozenHalo))) then
+		return false
+	end
+	local byOppo = arg_card._dieByOppo
+		or (sv == BattleData.CardStatusVal.x2g_oppo)
+		or (sv == BattleData.CardStatusVal.x2l_temp_oppo)
+		or (sv == BattleData.CardStatusVal.g2l_oppo)
+		or (arg_card._triggerCard ~= nil and arg_card._triggerCard._owner == oppo)
+		or (arg_card._dieByCard ~= nil and arg_card._dieByCard._owner == oppo)
+	if not byOppo and owner.getActionPlayer then
+		local actP = owner:getActionPlayer()
+		if actP == oppo and arg_card._triggerCard == nil then
+			byOppo = true
+		end
+	end
+	if not byOppo then
+		return false
+	end
+
+	arg_card._hikari20641Triggered = true
+
+	if #owner._handCards >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	local baDeck = {}
+	for _, pc in ipairs(owner._pileCards or {}) do
+		if pc and var_0_0.isBlueArchiveCard(pc) then
+			table.insert(baDeck, pc)
+		end
+	end
+	local cands = owner:filterCanChangeToHandCards(baDeck)
+	if #cands > 0 then
+		local picked = owner:randomOne(cands)
+		if picked then
+			picked._drawnByDrawEffect = true
+			flushSetCardStatus(owner, picked, BattleData.CardStatus.hand, arg_card._id, 20641, Data.SkillMode.once, BattleData.CardStatusVal.p2h_draw)
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.hasActiveBinNguyen21204(arg_player)
+	if not arg_player then
+		return nil
+	end
+	local fc = arg_player._fieldCard
+	if not fc or fc._status ~= BattleData.CardStatus.field or not var_0_0.isBinNguyen21204Card(fc) then
+		return nil
+	end
+	if arg_player._isSkillDisabled or fc._isSkillDisabled or fc._mark2481 or fc._mark9617 or (arg_player.isMagicDisabled and arg_player:isMagicDisabled(fc)) then
+		return nil
+	end
+	return fc
+end
+
+function var_0_0.getBinNguyen21204StatBonus(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_card) or not var_0_0.isLiqiCard(arg_card) then
+		return 0, 0
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	if owner and var_0_0.hasActiveBinNguyen21204(owner) then
+		return 500, 500
+	end
+	return 0, 0
+end
+
+function var_0_0.hasBinNguyen20643Shield(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_card) or not var_0_0.isLiqiCard(arg_card) then
+		return false
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	return owner ~= nil and var_0_0.hasActiveBinNguyen21204(owner) ~= nil
+end
+
+function var_0_0.hasBinNguyen20645Shield(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_card) or not var_0_0.isLiqiCard(arg_card) then
+		return false
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	if not owner or owner._liqi20645ExpireSum == nil then
+		return false
+	end
+	return var_0_0.getBattleTurnSum(owner) <= owner._liqi20645ExpireSum
+end
+
+function var_0_0.refreshLiqiBoardAuras(arg_player)
+	if not arg_player or arg_player._inLiqiAuraRefresh then
+		return
+	end
+	arg_player._inLiqiAuraRefresh = true
+	arg_player._isBoardDirty = true
+	var_0_0._lastAccount = nil
+	local changed = false
+	for _, bc in ipairs(arg_player:getBoardCards() or {}) do
+		if bc and var_0_0.isLiqiCard(bc) then
+			bc._needAccount = true
+			changed = true
+		end
+	end
+	if changed and arg_player.account then
+		arg_player:account()
+	end
+	arg_player._inLiqiAuraRefresh = nil
+end
+
+function var_0_0.getBinNguyen20642Cands(arg_player, arg_card)
+	if not arg_player then
+		return {}
+	end
+	return sangenCollectCands(arg_player, "P", function(c)
+		if not var_0_0.isLiqiCard(c) then
+			return false
+		end
+		if c._infoId == 21204 or (arg_card and c.isSameNameWith and c:isSameNameWith(arg_card)) then
+			return false
+		end
+		return #arg_player:filterCanChangeToHandCards({ c }) > 0
+	end)
+end
+
+function var_0_0.canBinNguyen20642Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.field then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_card._isSkillDisabled or (arg_player.isMagicDisabled and arg_player:isMagicDisabled(arg_card)) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20642] or 0) > 0 then
+		return false
+	end
+	if #arg_player._handCards >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	return #var_0_0.getBinNguyen20642Cands(arg_player, arg_card) > 0
+end
+
+function var_0_0.executeBinNguyen20642(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canBinNguyen20642Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getBinNguyen20642Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20642] = (arg_player._castedSkillCounts[20642] or 0) + 1
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, 20642, mode, BattleData.CardStatusVal.p2h_show)
+	return true
+end
+
+function var_0_0.canBinNguyen20645Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	if arg_card.canChangeToLeave and not arg_card:canChangeToLeave() then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_card._isSkillDisabled or (arg_player.isMagicDisabled and arg_player:isMagicDisabled(arg_card)) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20645] or 0) > 0 then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards() or {}) do
+		if bc and var_0_0.isAlive(bc) and var_0_0.isLiqiCard(bc) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.executeBinNguyen20645(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canBinNguyen20645Use(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_grave
+	arg_player._castedSkillCounts[20645] = (arg_player._castedSkillCounts[20645] or 0) + 1
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.leave, arg_card._id, 20645, mode, nil)
+	arg_player._liqi20645ExpireSum = var_0_0.getBattleTurnSum(arg_player) + 1
+	var_0_0.refreshLiqiBoardAuras(arg_player)
+	return true
+end
+
+local LIQI_20644_DESTROY_SIDS = {
+	[20319] = true, [20332] = true, [20338] = true, [20341] = true, [20344] = true,
+	[20421] = true, [20491] = true, [20509] = true, [20520] = true, [20521] = true,
+	[20522] = true, [20530] = true, [20554] = true, [20566] = true, [20588] = true,
+	[20612] = true, [20624] = true
+}
+
+function var_0_0.trySubstituteBinNguyen20644Destroy(arg_player, arg_card, arg_destStatus, arg_triggerId, arg_sid, arg_mode, arg_statusVal)
+	if not arg_card or not var_0_0.isBinNguyen21204Card(arg_card) then
+		return false
+	end
+	if arg_card._status ~= BattleData.CardStatus.field then
+		return false
+	end
+	if arg_destStatus ~= BattleData.CardStatus.grave and arg_destStatus ~= BattleData.CardStatus.leave then
+		return false
+	end
+	if arg_sid == 20644 or arg_card._liqi20644ReplacedThisStep then
+		return false
+	end
+	if arg_statusVal ~= nil and (
+		arg_statusVal == BattleData.CardStatusVal.d2g_replace
+		or arg_statusVal == BattleData.CardStatusVal.x2gl_cost
+		or arg_statusVal == BattleData.CardStatusVal.x2gl_oppo_cost
+	) then
+		return false
+	end
+	if arg_card.isStatusValCost and arg_card:isStatusValCost() then
+		return false
+	end
+	local owner = arg_card._owner or arg_player
+	if not owner or owner._isSkillDisabled or arg_card._isSkillDisabled or (owner.isMagicDisabled and owner:isMagicDisabled(arg_card)) then
+		return false
+	end
+	local isDestroyEff = (arg_sid ~= nil and LIQI_20644_DESTROY_SIDS[arg_sid] == true)
+	if not isDestroyEff then
+		return false
+	end
+	local gyLiqi = var_0_0.filterLiqiMonsters(owner:getBattleCardsByType("G", Data.CardType.monster))
+	if #gyLiqi == 0 then
+		return false
+	end
+	local picked = owner:randomOne(gyLiqi)
+	if not picked then
+		return false
+	end
+	flushSetCardStatus(owner, picked, BattleData.CardStatus.leave, arg_card._id, 20644, Data.SkillMode.under_spell_damage, nil)
 	return true
 end

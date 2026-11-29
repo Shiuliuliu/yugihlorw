@@ -5213,6 +5213,12 @@ end
 
 function var_0_0.accountSpell(arg_61_0)
 	if arg_61_0._normalStatus ~= BattleData.Status.account_spell then
+		if arg_61_0._fieldCard then
+			arg_61_0._fieldCard._liqi20644ReplacedThisStep = nil
+		end
+		if arg_61_0._opponent and arg_61_0._opponent._fieldCard then
+			arg_61_0._opponent._fieldCard._liqi20644ReplacedThisStep = nil
+		end
 		B._lastAccount = BattleData.Status.account_spell
 		arg_61_0._normalStatus = BattleData.Status.account_spell
 		arg_61_0._haloDone = true

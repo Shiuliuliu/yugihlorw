@@ -29,6 +29,7 @@ _SPECIAL_FIXED_BY_SHOP = {
         28: (12443, 50000, 3),
         29: (12444, 50000, 3),
         30: (12445, 50000, 3),
+        31: (12447, 25000, 3),
     },
     'diamond': {
         546: (12330, 7000, 3),
@@ -390,7 +391,7 @@ FAIRY_HERO_SERIES_DEFS = (
         'alias_ids': (7,),
         'series_name': 'Liên Quân',
         'gr_pool': (40781, 12394),
-        'ur_pool': (12382, 12383, 12384, 12385, 12386, 12387, 12388, 12393, 40782, 21174, 21175, 30606),
+        'ur_pool': (12382, 12383, 12384, 12385, 12386, 12387, 12388, 12393, 40782, 21174, 21175, 21204, 30606),
         'sr_pool': (),
     },
     {
@@ -582,6 +583,9 @@ def supplement_cards_map_from_lua(base_dir, cards_map, cards_by_quality, sr_and_
     """Fill any Fairy Hero or pack card IDs missing from DB using Lua card definitions."""
     pool_qualities = _get_fairy_hero_card_qualities()
     target_ids = set(pool_qualities.keys())
+    for shop_items in _SPECIAL_FIXED_BY_SHOP.values():
+        for cid, _, _ in shop_items.values():
+            target_ids.add(int(cid))
     if extra_ids:
         target_ids.update(int(x) for x in extra_ids)
     missing = [cid for cid in target_ids if cid not in cards_map]

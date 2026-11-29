@@ -200,7 +200,7 @@ var_0_0.CardKeyword = {
 	minecraft = 304,
 	dragonball = 306,
 	shin = 307, labrynth = 308, pvz = 309, demonSlayer = 310, onepiece = 311, fairytail = 312,
-	sangen = 313, tenpaiDragon = 314, boCaoVuon = 315
+	sangen = 313, tenpaiDragon = 314, boCaoVuon = 315, blueArchive = 316
 }
 var_0_0.CardActivateType = {
 	material = 2,
@@ -1981,11 +1981,11 @@ function var_0_0.getSkillType(arg_13_0)
 		return var_0_0.SkillType.trapSpell
 	end
 
-	if arg_13_0 == 20269 or arg_13_0 == 20270 or arg_13_0 == 20293 or arg_13_0 == 20294 or arg_13_0 == 20329 or arg_13_0 == 20346 or arg_13_0 == 20347 or (arg_13_0 >= 20352 and arg_13_0 <= 20357) or arg_13_0 == 20412 or arg_13_0 == 20414 or (arg_13_0 >= 20421 and arg_13_0 <= 20424) or arg_13_0 == 20433 or arg_13_0 == 20445 or arg_13_0 == 20447 or arg_13_0 == 20448 or (arg_13_0 >= 20461 and arg_13_0 <= 20466) or (arg_13_0 >= 20468 and arg_13_0 <= 20471) or (arg_13_0 >= 20512 and arg_13_0 <= 20515) or arg_13_0 == 20562 or arg_13_0 == 20563 or arg_13_0 == 20565 then
+	if arg_13_0 == 20269 or arg_13_0 == 20270 or arg_13_0 == 20293 or arg_13_0 == 20294 or arg_13_0 == 20329 or arg_13_0 == 20346 or arg_13_0 == 20347 or (arg_13_0 >= 20352 and arg_13_0 <= 20357) or arg_13_0 == 20412 or arg_13_0 == 20414 or (arg_13_0 >= 20421 and arg_13_0 <= 20424) or arg_13_0 == 20433 or arg_13_0 == 20445 or arg_13_0 == 20447 or arg_13_0 == 20448 or (arg_13_0 >= 20461 and arg_13_0 <= 20466) or (arg_13_0 >= 20468 and arg_13_0 <= 20471) or (arg_13_0 >= 20512 and arg_13_0 <= 20515) or arg_13_0 == 20562 or arg_13_0 == 20563 or arg_13_0 == 20565 or arg_13_0 == 20642 or arg_13_0 == 20645 then
 		return var_0_0.SkillType.magicSpell
 	end
 
-	if arg_13_0 == 20413 or arg_13_0 == 20446 or arg_13_0 == 20449 or arg_13_0 == 20467 or arg_13_0 == 20561 or arg_13_0 == 20564 then
+	if arg_13_0 == 20413 or arg_13_0 == 20446 or arg_13_0 == 20449 or arg_13_0 == 20467 or arg_13_0 == 20561 or arg_13_0 == 20564 or arg_13_0 == 20643 or arg_13_0 == 20644 then
 		return var_0_0.SkillType.magicHalo
 	end
 
@@ -2005,7 +2005,7 @@ function var_0_0.getSkillType(arg_13_0)
 		return var_0_0.SkillType.attack
 	end
 
-	if arg_13_0 == 20524 or arg_13_0 == 20527 or arg_13_0 == 20529 or arg_13_0 == 20530 or arg_13_0 == 20531 or arg_13_0 == 20532 or arg_13_0 == 20533 or arg_13_0 == 20535 or (arg_13_0 >= 20538 and arg_13_0 <= 20541) or arg_13_0 == 20543 or arg_13_0 == 20544 or arg_13_0 == 20545 or arg_13_0 == 20549 or arg_13_0 == 20550 or arg_13_0 == 20551 or arg_13_0 == 20552 or arg_13_0 == 20553 or arg_13_0 == 20556 or arg_13_0 == 20559 or arg_13_0 == 20560 or arg_13_0 == 20566 or arg_13_0 == 20569 or arg_13_0 == 20570 or arg_13_0 == 20571 or arg_13_0 == 20576 or arg_13_0 == 20577 or arg_13_0 == 20578 or arg_13_0 == 20579 or arg_13_0 == 20587 or arg_13_0 == 20590 or arg_13_0 == 20606 or arg_13_0 == 20609 or arg_13_0 == 20610 or arg_13_0 == 20611 or arg_13_0 == 20612 or arg_13_0 == 20614 or arg_13_0 == 20615 or arg_13_0 == 20619 or arg_13_0 == 20620 or arg_13_0 == 20622 or arg_13_0 == 20623 or (arg_13_0 >= 20625 and arg_13_0 <= 20632) or (arg_13_0 >= 20635 and arg_13_0 <= 20637) or arg_13_0 == 20639 then
+	if arg_13_0 == 20524 or arg_13_0 == 20527 or arg_13_0 == 20529 or arg_13_0 == 20530 or arg_13_0 == 20531 or arg_13_0 == 20532 or arg_13_0 == 20533 or arg_13_0 == 20535 or (arg_13_0 >= 20538 and arg_13_0 <= 20541) or arg_13_0 == 20543 or arg_13_0 == 20544 or arg_13_0 == 20545 or arg_13_0 == 20549 or arg_13_0 == 20550 or arg_13_0 == 20551 or arg_13_0 == 20552 or arg_13_0 == 20553 or arg_13_0 == 20556 or arg_13_0 == 20559 or arg_13_0 == 20560 or arg_13_0 == 20566 or arg_13_0 == 20569 or arg_13_0 == 20570 or arg_13_0 == 20571 or arg_13_0 == 20576 or arg_13_0 == 20577 or arg_13_0 == 20578 or arg_13_0 == 20579 or arg_13_0 == 20587 or arg_13_0 == 20590 or arg_13_0 == 20606 or arg_13_0 == 20609 or arg_13_0 == 20610 or arg_13_0 == 20611 or arg_13_0 == 20612 or arg_13_0 == 20614 or arg_13_0 == 20615 or arg_13_0 == 20619 or arg_13_0 == 20620 or arg_13_0 == 20622 or arg_13_0 == 20623 or (arg_13_0 >= 20625 and arg_13_0 <= 20632) or (arg_13_0 >= 20635 and arg_13_0 <= 20637) or arg_13_0 == 20639 or arg_13_0 == 20640 or arg_13_0 == 20641 then
 		return var_0_0.SkillType.monsterSpell
 	end
 

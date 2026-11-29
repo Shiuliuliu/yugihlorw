@@ -284,6 +284,7 @@ function var_0_0.dealCard(arg_6_0, arg_6_1, arg_6_2, arg_6_3, arg_6_4)
 
 		local var_6_2 = arg_6_0._pileCards[iter_6_0]
 
+		var_6_2._drawnByDrawEffect = true
 		arg_6_0:setCardStatus(var_6_2, BattleData.CardStatus.hand, arg_6_2, arg_6_3, arg_6_4)
 
 		var_6_1 = var_6_1 + 1
@@ -402,6 +403,11 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 			_statusVal = arg_7_6,
 			_futureSourceStatus = arg_7_7
 		})
+		return
+	end
+
+	-- Binh nguyen vo tan (21204 / 20644): tuong tu 7717 nhung thay tu khoa "liqi"
+	if B and B.trySubstituteBinNguyen20644Destroy and B.trySubstituteBinNguyen20644Destroy(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_7_5, arg_7_6) then
 		return
 	end
 
@@ -2295,7 +2301,8 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				local lnDefBonus = (B.getLyNguyen20527AtkDefBonus and not (arg_38_1.isLink and arg_38_1:isLink())) and B.getLyNguyen20527AtkDefBonus(arg_38_1) or 0
 				arg_38_1._lynguyen20527DefBonus = lnDefBonus
 				local svDefBonus = B.getSanVuon21202StatBonus and select(2, B.getSanVuon21202StatBonus(arg_38_1)) or 0
-				local totalFtDef = (ftDefBonus or 0) + (emblemDef or 0) + (daiHoiDef or 0) + (mhDefBonus or 0) + (lnDefBonus or 0) + (svDefBonus or 0)
+				local bnDefBonus = B.getBinNguyen21204StatBonus and select(2, B.getBinNguyen21204StatBonus(arg_38_1)) or 0
+				local totalFtDef = (ftDefBonus or 0) + (emblemDef or 0) + (daiHoiDef or 0) + (mhDefBonus or 0) + (lnDefBonus or 0) + (svDefBonus or 0) + (bnDefBonus or 0)
 				if totalFtDef > 0 then
 					arg_38_1._hp = (arg_38_1._hp or 0) + totalFtDef
 				end
@@ -2695,7 +2702,8 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			local acnoAtk = B.getAcnologia20451DragonAtkBonus and B.getAcnologia20451DragonAtkBonus(arg_38_1) or 0
 			local irene20458Atk = B.getSageIrene20458TurnAtkBonus and B.getSageIrene20458TurnAtkBonus(arg_38_1) or 0
 			local svAtk = B.getSanVuon21202StatBonus and select(1, B.getSanVuon21202StatBonus(arg_38_1)) or 0
-			local totalFtAtk = juviaBonus + ftFieldAtk + leoAtk + aquaAtk + emblemAtk + soranoAtk + daiHoiAtk + acnoAtk + irene20458Atk + svAtk
+			local bnAtk = B.getBinNguyen21204StatBonus and select(1, B.getBinNguyen21204StatBonus(arg_38_1)) or 0
+			local totalFtAtk = juviaBonus + ftFieldAtk + leoAtk + aquaAtk + emblemAtk + soranoAtk + daiHoiAtk + acnoAtk + irene20458Atk + svAtk + bnAtk
 			if totalFtAtk > 0 then
 				arg_38_1._atk = (arg_38_1._atk or 0) + totalFtAtk
 			end
@@ -2717,6 +2725,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			local hasTn12002 = (B.hasActiveThuThan14674Aura and B.hasActiveThuThan14674Aura(arg_38_1))
 				or (B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_38_1))
 				or (B.hasTuDoNam20502Shield and B.hasTuDoNam20502Shield(arg_38_1))
+				or (B.hasBinNguyen20645Shield and B.hasBinNguyen20645Shield(arg_38_1))
 			if hasTn12002 then
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldExMonster] = true
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldExMagic] = true
@@ -2725,7 +2734,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			elseif arg_38_1._tn12002Applied then
 				arg_38_1._tn12002Applied = nil
 				local function hasOtherShieldEx(pt, innateId)
-					if arg_38_1:hasSkillFast(innateId) or arg_38_1._dslShieldExApplied or arg_38_1._vl12326Grave9ShieldApplied then
+					if arg_38_1:hasSkillFast(innateId) or arg_38_1._dslShieldExApplied or arg_38_1._vl12326Grave9ShieldApplied or (arg_38_1.hasBuff and arg_38_1:hasBuff(true, pt)) then
 						return true
 					end
 					if arg_38_1._underSkills then
@@ -2742,6 +2751,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				if not hasOtherShieldEx(BattleData.PositiveType.shieldExTrap, 12004) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldExTrap] = nil end
 			end
 			local hasLnOppo = (B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_38_1))
+				or (B.hasBinNguyen20643Shield and B.hasBinNguyen20643Shield(arg_38_1))
 			if hasLnOppo then
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = true
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
@@ -2749,9 +2759,9 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				arg_38_1._lnOppoShieldApplied = true
 			elseif arg_38_1._lnOppoShieldApplied then
 				arg_38_1._lnOppoShieldApplied = nil
-				if not arg_38_1:hasSkillFast(12008) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = nil end
-				if not arg_38_1:hasSkillFast(12009) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = nil end
-				if not arg_38_1:hasSkillFast(12010) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = nil end
+				if not arg_38_1:hasSkillFast(12008) and not (arg_38_1.hasBuff and arg_38_1:hasBuff(true, BattleData.PositiveType.shieldOppoMonster)) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = nil end
+				if not arg_38_1:hasSkillFast(12009) and not (arg_38_1.hasBuff and arg_38_1:hasBuff(true, BattleData.PositiveType.shieldOppoMagic)) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = nil end
+				if not arg_38_1:hasSkillFast(12010) and not (arg_38_1.hasBuff and arg_38_1:hasBuff(true, BattleData.PositiveType.shieldOppoTrap)) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = nil end
 			end
 		end
 

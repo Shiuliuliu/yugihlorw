@@ -1752,6 +1752,12 @@ function var_0_0.getNameByInfoId(arg_77_0)
 		if arg_77_0 % 1000 == 314 or arg_77_0 == 314 then
 			return "Tenpai Dragon"
 		end
+		if arg_77_0 % 1000 == 315 or arg_77_0 == 315 then
+			return "bồ cào vườn"
+		end
+		if arg_77_0 % 1000 == 316 or arg_77_0 == 316 then
+			return "Blue Archive"
+		end
 		return Str(STR.CARD_KEYWORD_BEGIN + arg_77_0 % 1000)
 	elseif cardType == Data.CardType.flag then
 		return Str(STR.MONSTER_FLAG_BEGIN + arg_77_0 % 1000)

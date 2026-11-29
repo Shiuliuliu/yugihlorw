@@ -634,6 +634,9 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if B and B.isPvzMonster and B.isPvzMonster(arg_6_1) and B.refreshPvzBoardAuras then
 		B.refreshPvzBoardAuras(arg_6_0)
 	end
+	if B and B.isLiqiCard and B.isLiqiCard(arg_6_1) and B.refreshLiqiBoardAuras then
+		B.refreshLiqiBoardAuras(arg_6_0)
+	end
 
 	if B.isShinMonster(arg_6_1) then
 		for _, p in ipairs({ arg_6_0, arg_6_0._opponent }) do
@@ -1152,6 +1155,11 @@ function var_0_0.removeCardFromField(arg_11_0, arg_11_1)
 		if B.refreshPvzBoardAuras then
 			B.refreshPvzBoardAuras(arg_11_0)
 		end
+	elseif B and B.isBinNguyen21204Card and B.isBinNguyen21204Card(arg_11_1) then
+		arg_11_1._liqi20644ReplacedThisStep = nil
+		if B.refreshLiqiBoardAuras then
+			B.refreshLiqiBoardAuras(arg_11_0)
+		end
 	end
 end
 
@@ -1207,6 +1215,8 @@ function var_0_0.addCardToPile(arg_13_0, arg_13_1)
 	end
 
 	arg_13_1._status = BattleData.CardStatus.pile
+	arg_13_1._hikari20640DoneInHand = nil
+	arg_13_1._hikari20641Triggered = nil
 
 	lc.clearTable(arg_13_1._saved)
 
@@ -1255,6 +1265,12 @@ function var_0_0.addCardToHand(arg_14_0, arg_14_1)
 
 	arg_14_1._mark5249 = nil
 	arg_14_1._creeper20546Triggered = nil
+	arg_14_1._hikari20641Triggered = nil
+	arg_14_1._hikari20640DoneInHand = nil
+	local sv = arg_14_1._statusVal
+	local wasDrawn = (arg_14_1._drawnByDrawEffect == true)
+		or (sv ~= nil and (sv == BattleData.CardStatusVal.p2h_deal or sv == BattleData.CardStatusVal.p2h_deal_show))
+	arg_14_1._drawnByDrawEffect = nil
 	arg_14_1._status = BattleData.CardStatus.hand
 	arg_14_1._onHandRound = arg_14_0._round
 	arg_14_1._onHandCard = arg_14_1._triggerCard
@@ -1263,6 +1279,9 @@ function var_0_0.addCardToHand(arg_14_0, arg_14_1)
 
 	if B and B.refreshPtbd20621Auras then
 		B.refreshPtbd20621Auras(arg_14_0)
+	end
+	if wasDrawn and B and B.tryTriggerHikari20640OnDraw then
+		B.tryTriggerHikari20640OnDraw(arg_14_0, arg_14_1)
 	end
 end
 
@@ -2618,6 +2637,11 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.isTienNghichMonster and B.isTienNghichMonster(arg_15_1) and B.refreshMaiHoaBoardAuras then
 		B.refreshMaiHoaBoardAuras(arg_15_0)
 	end
+	arg_15_1._hikari20640DoneInHand = nil
+	arg_15_1._hikari20641Triggered = nil
+	if B and B.isLiqiCard and B.isLiqiCard(arg_15_1) and B.refreshLiqiBoardAuras then
+		B.refreshLiqiBoardAuras(arg_15_0)
+	end
 	if B and B.isThuThan12320Card and B.isThuThan12320Card(arg_15_1) then
 		arg_15_0:incShield(arg_15_1, { 12007 }, false, false, arg_15_1._id, 12007, Data.SkillMode.using)
 		if B.tryThuThan12320Fetch30592 then
@@ -3245,8 +3269,12 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.tryTriggerEmblem20427OnDestroy then
 		B.tryTriggerEmblem20427OnDestroy(arg_16_1)
 	end
+	arg_16_1._hikari20640DoneInHand = nil
 	if B and B.tryTriggerNamDen20586OnOppoDestroy then
 		B.tryTriggerNamDen20586OnOppoDestroy(arg_16_1)
+	end
+	if B and B.tryTriggerHikari20641OnOppoEffectDestroy then
+		B.tryTriggerHikari20641OnOppoEffectDestroy(arg_16_1)
 	end
 	if B and B.tryTriggerOtCay20591OnDestroy then
 		B.tryTriggerOtCay20591OnDestroy(arg_16_1)
@@ -3304,8 +3332,12 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	if B and B.tryTriggerEmblem20427OnDestroy then
 		B.tryTriggerEmblem20427OnDestroy(arg_17_1)
 	end
+	arg_17_1._hikari20640DoneInHand = nil
 	if B and B.tryTriggerNamDen20586OnOppoDestroy then
 		B.tryTriggerNamDen20586OnOppoDestroy(arg_17_1)
+	end
+	if B and B.tryTriggerHikari20641OnOppoEffectDestroy then
+		B.tryTriggerHikari20641OnOppoEffectDestroy(arg_17_1)
 	end
 	if B and B.tryTriggerOtCay20591OnDestroy then
 		B.tryTriggerOtCay20591OnDestroy(arg_17_1)
@@ -3463,6 +3495,10 @@ function var_0_0.addCardToField(arg_20_0, arg_20_1)
 		end
 		if B.refreshPvzBoardAuras then
 			B.refreshPvzBoardAuras(arg_20_0)
+		end
+	elseif B and B.isBinNguyen21204Card and B.isBinNguyen21204Card(arg_20_1) then
+		if B.refreshLiqiBoardAuras then
+			B.refreshLiqiBoardAuras(arg_20_0)
 		end
 	end
 end
