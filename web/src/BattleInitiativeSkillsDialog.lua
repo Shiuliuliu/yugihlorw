@@ -500,6 +500,7 @@ function var_0_0.createItem(arg_9_0, arg_9_1, arg_9_2)
 			[20636] = "Thao Túng Ý Chí - Macro",
 			[20637] = "Thu Hồi Quỷ Thư",
 			[20639] = "Long Thôn Diệt Thế",
+			[20640] = "Đón Tàu Xuất Phát",
 			[20658] = "Kĩ Năng Mộ - Shin Chọn Sai",
 			[20660] = "Nghiền Bộ Bài (8 Ball)",
 			[20661] = "Tìm Kiếm Đồng Danh (8 Ball)",

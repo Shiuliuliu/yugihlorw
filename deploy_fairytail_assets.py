@@ -236,6 +236,20 @@ CARDS = [
         "manifest_lcres_groups": ["thumb_monster", "thumb_rare"],
         "src": os.path.join(RES_DIR, "new", "thumb", "ft", "miraj.png"),
     },
+    {
+        "id": 40823,
+        "thumb_dirs": ["thumb_monster", "thumb_rare", "thumb_magic", "thumb_trap"],
+        "manifest_thumb_groups": ["thumb_monster", "thumb_rare"],
+        "manifest_lcres_groups": ["thumb_monster", "thumb_rare"],
+        "src": os.path.join(RES_DIR, "new", "thumb", "ft", "sl.png"),
+    },
+    {
+        "id": 40824,
+        "thumb_dirs": ["thumb_monster", "thumb_rare", "thumb_magic", "thumb_trap"],
+        "manifest_thumb_groups": ["thumb_monster", "thumb_rare"],
+        "manifest_lcres_groups": ["thumb_monster", "thumb_rare"],
+        "src": os.path.join(RES_DIR, "new", "thumb", "ft", "mj-se.png"),
+    },
 ]
 
 

@@ -57453,7 +57453,7 @@ Steve cưỡi rồng ender
 <Steve - armor> + <Ender Dragon> + 2 quái có từ khóa "minecraft"
 Steve cưỡi rồng ender
 Phong Tỏa Thêm
-Khi lá bài này còn trên sân, mỗi lượt 1 lần khi đối phương triệu hồi quái vật từ bộ bài thêm lên sân: phá hủy quái vật đó (đưa thẳng xuống mộ, bỏ qua Khiên Chắn).
+Khi lá bài này còn trên sân, mỗi lượt 1 lần khi đối phương triệu hồi quái vật từ bộ bài thêm lên sân: phá hủy quái vật đó (đưa thẳng xuống mộ, bỏ qua Khiên Chắn Quái và Tường Chắn Quái).
 Uy Áp Thần Long
 Khi lá bài này còn trên sân: Quái đối phương không thể tăng ATK bằng bất kì cách nào.
 piglin-rider
@@ -57814,9 +57814,9 @@ Kỹ năng mộ chủ động: Mỗi lượt chỉ 1 lần. Loại bỏ lá này
 Khi được triệu hồi: đưa quái đối phương có tấn công cao nhất về tay chủ (xuyên "Khiên quái thú"), sau đó lấy 1 bài phép "Thiên Không Hoàng" từ mộ vào tay.
 Khi được triệu hồi: vô hiệu kỹ năng của mọi quái đối phương có tấn công từ 2500 trở lên trong lượt quái thú này vừa vào sân (xuyên "Khiên quái thú").
 Khi được triệu hồi: phá hủy 1 lá bài trên sân đối phương và 1 quái "Thiên Không Hoàng" khác phe ta (xuyên "Khiên quái thú", "Khiên Chắn Phá Hủy", "Khiên Chắn Hiệu Quả").
-Khi được triệu hồi: phá hủy tối đa 2 lá bài trên sân đối phương (ưu tiên quái có tấn công cao nhất; xuyên "Khiên quái thú", "Khiên Chắn Phá Hủy", "Khiên Chắn Hiệu Quả").
+Khi được triệu hồi: phá hủy tối đa 2 lá bài trên sân đối phương (ưu tiên quái có tấn công cao nhất; xuyên "Khiên Chắn Quái", "Khiên Chắn Phép", "Khiên Chắn Bẫy", "Tường Chắn Quái", "Khiên Chắn Phá Hủy", "Khiên Chắn Hiệu Quả").
 Khi được triệu hồi: lá này nhận "Khiên ma thuật", "Tường Chắn Bẫy" và "Khiên Chắn Phá Hủy" (đã xóa Khiên chiến đấu).
-Chủ động: Mỗi lượt chỉ 1 lần. Phá hủy quái đối phương có tấn công cao nhất, sau đó đối phương chịu sát thương bằng tấn công của quái đó (xuyên "Khiên quái thú", "Khiên Chắn Phá Hủy", "Khiên Chắn Hiệu Quả").
+Chủ động: Mỗi lượt chỉ 1 lần. Phá hủy quái đối phương có tấn công cao nhất, sau đó đối phương chịu sát thương bằng tấn công của quái đó (xuyên "Khiên Chắn Quái", "Tường Chắn Quái", "Khiên Chắn Phá Hủy", "Khiên Chắn Hiệu Quả").
 Khi bị phá hủy: triệu hồi đặc biệt 1 quái Link "Thiên Không Hoàng" khác "S.P.E.C.T.R.A." có tấn công cao nhất từ bộ bài phụ.
 Phép tìm quân của Thiên Không Hoàng. Mỗi lượt chỉ phát động tối đa 7 lá phép "Thiên Không Hoàng".
 Phép môi trường: tăng sức cả đội, tìm quân, hồi LP. Mỗi lượt chỉ phát động tối đa 7 lá phép "Thiên Không Hoàng".
@@ -57886,7 +57886,7 @@ Goku ultra instinct
 Bản Năng Vô Cực - Hủy Diệt Toàn Diện
 Khi lên sân: Đưa tất cả bài trên tay và trong bộ bài thêm của đối thủ vào mộ.
 Bản Năng Vô Cực - Phong Khóa Vực
-Khi lên sân: Ngoại trừ quái thú có ATK cao nhất trên sân đối phương, phá hủy tất cả quái thú trên sân 2 bên (xuyên qua Khiên Quái Vật và Tường Chắn Quái), sau đó khóa 4 ô quái thú của mỗi bên (để lại 1v1).
+Khi lên sân: Ngoại trừ quái thú có ATK cao nhất trên sân đối phương, phá hủy tất cả quái thú trên sân 2 bên (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), sau đó khóa 4 ô quái thú của mỗi bên (để lại 1v1).
 Điều ước rồng thần trái đất
 
 Điều ước rồng thần trái đất
@@ -57932,7 +57932,7 @@ Kĩ năng chủ động bộ bài phụ: Khi đối phương có quái ATK >= 40
 Kiêu Hãnh Saiyan
 Nếu chỉ có duy nhất lá bài này trên sân phe ta, nhận 1000 ATK cho mỗi quái thú trên sân đối phương.
 Final Explosion
-Kĩ năng chủ động: Loại bỏ bản thân khỏi trận đấu, loại bỏ tất cả bài trên sân đối thủ (xuyên qua Khiên Chắn Quái, Tường Chắn Quái và Khiên Chắn Hiệu Quả).
+Kĩ năng chủ động: Loại bỏ bản thân khỏi trận đấu, loại bỏ tất cả bài trên sân đối thủ (xuyên qua Khiên Chắn Quái, Khiên Chắn Phép, Khiên Chắn Bẫy, Tường Chắn Quái và Khiên Chắn Hiệu Quả).
 Bản Lĩnh Bất Khuất
 Khi bị phá hủy trong chiến đấu: Triệu hồi đặc biệt 1 Token Vegeta (ATK 0 / DEF 2500) lên sân trong thế thủ.
 Gogeta - SSJ Blue
@@ -58253,7 +58253,7 @@ Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 2 lá Bẫy từ b�
 Lệnh Triệu Tập Hoàng Gia
 Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 lá quái vật có từ khóa “Labrynth” từ bộ bài phe ta vào tay.
 Hủy Diệt Triệu Hồi Phụ
-Khi phe ta có từ 3 lá bài trở xuống trong bộ bài thêm, Mỗi lượt chỉ 1 lần. Khi đối thủ Triệu Hồi Đặc Biệt Quái từ bộ bài phụ: phá hủy quái đối thủ vừa triệu hồi (bỏ qua "Khiên Chắn Quái").
+Khi phe ta có từ 3 lá bài trở xuống trong bộ bài thêm, mỗi lượt chỉ 1 lần. Khi đối thủ Triệu Hồi Đặc Biệt Quái từ bộ bài phụ: phá hủy quái đối thủ vừa triệu hồi (bỏ qua "Khiên Chắn Quái").
 Lời Nguyền Bạch Ngân
 Khi rời sân trong lượt của đối thủ. Tất cả Quái Vật của đối thủ không thể tấn công và không thể sử dụng bài trên tay.
 Hồi Sinh Từ Vực Thẳm
@@ -58738,27 +58738,27 @@ Kaido
 Bất Bại Tứ Hoàng
 Không thể triệu hồi thường, cần hiến tế 3 quái có từ khóa "one piece" trên sân để triệu hồi đặc biệt.
 Khát Vọng Bại Trận III
-Nếu phe ta chịu thiệt hại chiến đấu quá 3000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Quái và Tường Chắn Quái).
+Nếu phe ta chịu thiệt hại chiến đấu quá 3000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Chắn Quái và Tường Chắn Quái).
 Lôi Minh Bát Quái
-Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Quái và Tường Chắn Quái).
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).
 Thức Tỉnh Bán Long
 Kĩ năng chủ động: Hy sinh lá bài này và 1 quái "one piece" trên tay, triệu hồi đặc biệt <Kaido bán long> từ bộ bài phụ lên sân.
 Kaido bán long
 Kaido bán long
 [Thú Chiến Binh / Dung Hợp / Hiệu Ứng]
 Khát Vọng Bại Trận II
-Nếu phe ta chịu thiệt hại chiến đấu quá 2000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Quái và Tường Chắn Quái).
+Nếu phe ta chịu thiệt hại chiến đấu quá 2000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Chắn Quái và Tường Chắn Quái).
 Hàng Ma Tam Thế
-Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Quái và Tường Chắn Quái).
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).
 Hóa Thân Thanh Long
 Kĩ năng chủ động: Hy sinh lá bài này và 1 quái "one piece" trên tay, triệu hồi đặc biệt <Kaido hóa long> từ bộ bài phụ lên sân.
 Kaido hóa long
 Kaido hóa long
 [Rồng / Dung Hợp / Hiệu Ứng]
 Khát Vọng Bại Trận I
-Nếu phe ta chịu thiệt hại chiến đấu quá 1000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Quái và Tường Chắn Quái).
+Nếu phe ta chịu thiệt hại chiến đấu quá 1000 LP trong 1 lượt, lá bài này sẽ bị loại bỏ (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Chắn Quái và Tường Chắn Quái).
 Hỏa Long Đại Cự
-Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Quái và Tường Chắn Quái), bản thân tăng 1000 ATK.
+Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), bản thân tăng 1000 ATK.
 Nhiệt Tức Quét Sạch
 Khi lên sân, đưa tất cả bài phép/bẫy trên sân đối phương vào mộ.
 Đình chiến và rượu
@@ -58773,11 +58773,11 @@ Shank
 Chấm Dứt Chiến Tranh
 1 lần duy nhất trong trận, khi lá bài này được triệu hồi lên sân: Hai bên đều nhận được Tường Chắn Sinh Mệnh cho đến khi kết thúc lượt kế của mỗi bên.
 Bá Vương Khí Thức Tỉnh
-Kĩ năng chủ động: 1 lượt 1 lần, chọn vô hiệu hiệu ứng của 1 quái trên sân đối phương (xuyên qua Khiên Quái và Tường Chắn Quái).
+Kĩ năng chủ động: 1 lượt 1 lần, chọn vô hiệu hiệu ứng của 1 quái trên sân đối phương (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).
 Uy Áp Tứ Hoàng
-Khi lá bài này trên sân, tất cả quái thú trên sân đối phương có ATK thấp hơn 4000 sẽ bị mất hiệu quả và không thể tấn công (xuyên qua Khiên Quái và Tường Chắn Quái).
+Khi lá bài này trên sân, tất cả quái thú trên sân đối phương có ATK thấp hơn 4000 sẽ bị mất hiệu quả và không thể tấn công (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).
 Thần Tị Nhất Kích
-Khi lá bài này bị phá hủy, phá hủy quái có tấn công cao nhất trên sân đối phương (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Quái và Tường Chắn Quái).
+Khi lá bài này bị phá hủy, phá hủy quái có tấn công cao nhất trên sân đối phương (xuyên qua Khiên Chắn Phá Hủy, Miễn Nhiễm Phá Hủy, Khiên Chắn Quái và Tường Chắn Quái).
 Quán rượu của Makino
 Quán rượu của Makino
 Quán Rượu Đông Khách
@@ -58844,9 +58844,9 @@ Edward Newgate
 Edward Newgate
 [Chiến Binh / Dung Hợp / Hiệu Ứng / GR]\nNguyên liệu: Quái có từ khóa "one piece" x 5.
 Chấn Động Biển Cả
-Khi lá bài này lên sân, phá hủy tối đa 2 quái có ATK thấp nhất trên sân đối phương (xuyên qua Khiên Quái và Tường Chắn Quái), sau đó 2 ô trên sân đối phương không thể triệu hồi quái trong 2 lượt của đối phương.
+Khi lá bài này lên sân, phá hủy tối đa 2 quái có ATK thấp nhất trên sân đối phương (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), sau đó 2 ô trên sân đối phương không thể triệu hồi quái trong 2 lượt của đối phương.
 Địa Chấn Toàn Cầu
-Kĩ năng chủ động: 1 lượt 1 lần, tất cả quái trên sân 2 bên ngoại trừ lá bài này bị giảm 1000 ATK; nếu quái vốn có ATK từ 1000 trở xuống sẽ bị phá hủy (xuyên qua Khiên Quái và Tường Chắn Quái), mỗi quái bị phá hủy khiến đối phương chịu 1000 thiệt hại.
+Kĩ năng chủ động: 1 lượt 1 lần, tất cả quái trên sân 2 bên ngoại trừ lá bài này bị giảm 1000 ATK; nếu quái vốn có ATK từ 1000 trở xuống sẽ bị phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), mỗi quái bị phá hủy khiến đối phương chịu 1000 thiệt hại.
 Ý Chí Râu Trắng
 Khi lá bài này bị phá hủy trong chiến đấu, phe ta nhận hiệu ứng Tường Chắn Sinh Mệnh trong 1 lượt.
 Natsu Dragneel
@@ -59009,7 +59009,7 @@ Khi lá bài này bị phá hủy trong chiến đấu hoặc hiệu ứng của
 Thập bát chiến thần - Yakuma
 Thập bát chiến thần - Yakuma
 Thập Bát Chiến Thần - Yakuma
-Chỉ có thể kích hoạt khi <Minerva Orland> trên sân phe ta chưa hành động. Tiêu diệt toàn bộ quái thú trên sân đối phương (vượt qua Khiên Quái và Tường Chắn Quái), sau đó toàn bộ quái thú trên sân phe ta không thể tấn công trong lượt này. Hiệu quả này không thể ngăn chặn.
+Chỉ có thể kích hoạt khi <Minerva Orland> trên sân phe ta chưa hành động. Tiêu diệt toàn bộ quái thú trên sân đối phương (vượt qua Khiên Chắn Quái và Tường Chắn Quái), sau đó toàn bộ quái thú trên sân phe ta không thể tấn công trong lượt này. Hiệu quả này không thể ngăn chặn.
 Mèo Happy
 Mèo Happy
 Bạn Đồng Hành Lửa Đỏ
@@ -59172,9 +59172,9 @@ Kỹ năng Mộ chủ động: Khi có từ 3 đòn tấn công trở lên đư�
 Uy Áp Tuyệt Đối
 Khi tấn công: Quái thú trên sân, tay hoặc Mộ của đối thủ không thể kích hoạt hiệu ứng quái thú, và đối thủ không thể kích hoạt hiệu ứng Phép Thuật hoặc Bẫy trên sân.
 Chấn Động Cưỡng Bức
-Chủ động: Chuyển tất cả quái thú ở thế thủ trên sân đối thủ sang thế công (xuyên Khiên, Tường và Rào Chắn).
+Chủ động: Chuyển tất cả quái thú ở thế thủ trên sân đối thủ sang thế công (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).
 Thiên Hỏa Phán Quyết
-Chủ động: Mỗi lượt chỉ 1 lần. Chọn và phá hủy 1 quái thú trên sân đối thủ (xuyên Khiên, Tường và Rào Chắn), sau đó tăng ATK bằng sức tấn công gốc của lá bị phá hủy đó.
+Chủ động: Mỗi lượt chỉ 1 lần. Chọn và phá hủy 1 quái thú trên sân đối thủ (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), sau đó tăng ATK bằng sức tấn công gốc của lá bị phá hủy đó.
 Thu Hồn Tam Đao
 Kỹ năng kích hoạt: Mỗi lượt chỉ 1 lần. Khi có từ 3 đòn tấn công trở lên được tuyên bố trong lượt này có thể kích hoạt: chọn tối đa 2 lá bài trong Mộ đối thủ đưa vào Mộ phe ta.
 Kết Giới Hộ Mệnh

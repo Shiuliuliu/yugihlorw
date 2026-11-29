@@ -461,16 +461,27 @@ function var_0_0.createPackage(arg_21_0, arg_21_1, arg_21_2)
 end
 
 function var_0_0.addPackageLine(arg_22_0, arg_22_1, arg_22_2, arg_22_3)
-	local var_22_0 = ClientView.createTTF(Str(arg_22_1._nameSid), ClientView.FontSize.M2, ClientView.COLOR_TEXT_ORANGE)
+	local pkgName = arg_22_1._customTitle or (ClientData.getPackTitle and ClientData.getPackTitle(arg_22_1._value))
+	if not pkgName or pkgName == "" then
+		pkgName = Str(arg_22_1._nameSid)
+	end
+	local var_22_0 = ClientView.createTTF(pkgName, ClientView.FontSize.M2, ClientView.COLOR_TEXT_ORANGE)
 
 	lc.addChildToPos(arg_22_2, var_22_0, cc.p(lc.w(var_22_0) / 2 + 10, arg_22_3))
+
+	if arg_22_1._noJump then
+		return
+	end
 
 	local var_22_1 = ClientView.createScale9ShaderButton("img_btn_1_s", function(arg_23_0)
 		arg_22_0:hide()
 
-		if lc._runningScene._sceneId ~= ClientData.SceneId.tavern then
+		local curScene = lc._runningScene and (lc._runningScene._layer or lc._runningScene)
+		if not curScene or curScene._sceneId ~= ClientData.SceneId.tavern then
 			ClientView.popScene(true)
-			lc.pushScene(require("TavernScene").create(arg_22_1._value))
+			lc.pushScene(require("TavernScene").create(arg_22_1._value, arg_22_1._shopTab, arg_22_1._shopCardId))
+		elseif curScene.focusPackageOrTab then
+			curScene:focusPackageOrTab(arg_22_1._value, arg_22_1._shopTab, arg_22_1._shopCardId)
 		end
 	end, ClientView.CRECT_BUTTON_S, 100)
 

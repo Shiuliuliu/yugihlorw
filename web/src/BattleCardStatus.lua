@@ -1221,7 +1221,6 @@ function var_0_0.addCardToPile(arg_13_0, arg_13_1)
 	end
 
 	arg_13_1._status = BattleData.CardStatus.pile
-	arg_13_1._hikari20640DoneInHand = nil
 	arg_13_1._hikari20641Triggered = nil
 
 	lc.clearTable(arg_13_1._saved)
@@ -1275,17 +1274,6 @@ function var_0_0.addCardToHand(arg_14_0, arg_14_1)
 	arg_14_1._mark5249 = nil
 	arg_14_1._creeper20546Triggered = nil
 	arg_14_1._hikari20641Triggered = nil
-	arg_14_1._hikari20640DoneInHand = nil
-	local sv = arg_14_1._statusVal
-	local fromPile = (arg_14_1._sourceStatus == nil or arg_14_1._sourceStatus == BattleData.CardStatus.pile)
-	local wasDrawn = fromPile and (
-		(arg_14_1._drawnByDrawEffect == true)
-		or (arg_14_0._isTurnStartDealTransition == true)
-		or (sv ~= nil and (sv == BattleData.CardStatusVal.p2h_deal
-			or sv == BattleData.CardStatusVal.p2h_deal_show
-			or sv == BattleData.CardStatusVal.p2h_draw
-			or sv == BattleData.CardStatusVal.p2h_oppo))
-	)
 	arg_14_1._drawnByDrawEffect = nil
 	arg_14_1._status = BattleData.CardStatus.hand
 	arg_14_1._onHandRound = arg_14_0._round
@@ -1295,9 +1283,6 @@ function var_0_0.addCardToHand(arg_14_0, arg_14_1)
 
 	if B and B.refreshPtbd20621Auras then
 		B.refreshPtbd20621Auras(arg_14_0)
-	end
-	if wasDrawn and B and B.tryTriggerHikari20640OnDraw then
-		B.tryTriggerHikari20640OnDraw(arg_14_0, arg_14_1)
 	end
 	if arg_14_1._sourceStatus == BattleData.CardStatus.grave and B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_14_1) and B.refreshBlueArchiveBoardAuras then
 		B.refreshBlueArchiveBoardAuras(arg_14_0)
@@ -2656,7 +2641,6 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.isTienNghichMonster and B.isTienNghichMonster(arg_15_1) and B.refreshMaiHoaBoardAuras then
 		B.refreshMaiHoaBoardAuras(arg_15_0)
 	end
-	arg_15_1._hikari20640DoneInHand = nil
 	arg_15_1._hikari20641Triggered = nil
 	if B and B.isLiqiCard and B.isLiqiCard(arg_15_1) and B.refreshLiqiBoardAuras then
 		B.refreshLiqiBoardAuras(arg_15_0)
@@ -2840,7 +2824,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				if pOwner._boardCards then
 					for i = 1, Data.MAX_CARD_COUNT_ON_BOARD + 1 do
 						local c = pOwner._boardCards[i]
-						if c and c ~= arg_15_1 and c._status == BattleData.CardStatus.board and (c:isMonster() or c:isMonsterRare()) and B.canDestroyMonsterBypass12002And12008(c) then
+						if c and c ~= arg_15_1 and c._status == BattleData.CardStatus.board and (c:isMonster() or c:isMonsterRare()) and B.canDestroyMonsterBypass12002And12008(c, arg_15_1) then
 							table.insert(destroyOwn, c)
 						end
 					end
@@ -2850,19 +2834,19 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				if oppo._boardCards then
 					for i = 1, Data.MAX_CARD_COUNT_ON_BOARD + 1 do
 						local c = oppo._boardCards[i]
-						if c and c ~= arg_15_1 and c ~= oppKeep and c._status == BattleData.CardStatus.board and (c:isMonster() or c:isMonsterRare()) and B.canDestroyMonsterBypass12002And12008(c) then
+						if c and c ~= arg_15_1 and c ~= oppKeep and c._status == BattleData.CardStatus.board and (c:isMonster() or c:isMonsterRare()) and B.canDestroyMonsterBypass12002And12008(c, arg_15_1) then
 							table.insert(destroyOppo, c)
 						end
 					end
 				end
 
 				for _, c in ipairs(destroyOwn) do
-					if c._status == BattleData.CardStatus.board and B.canDestroyMonsterBypass12002And12008(c) then
+					if c._status == BattleData.CardStatus.board and B.canDestroyMonsterBypass12002And12008(c, arg_15_1) then
 						pOwner:changeCardStatus(c, BattleData.CardStatus.board, BattleData.CardStatus.grave, BattleData.CardStatusVal.b2g_skill, arg_15_1)
 					end
 				end
 				for _, c in ipairs(destroyOppo) do
-					if c._status == BattleData.CardStatus.board and B.canDestroyMonsterBypass12002And12008(c) then
+					if c._status == BattleData.CardStatus.board and B.canDestroyMonsterBypass12002And12008(c, arg_15_1) then
 						oppo:changeCardStatus(c, BattleData.CardStatus.board, BattleData.CardStatus.grave, BattleData.CardStatusVal.b2g_skill, arg_15_1)
 					end
 				end
@@ -2934,7 +2918,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 		if oppo then
 			local cands = {}
 			for _, m in ipairs(oppo:getBoardCards()) do
-				if m and B.isAlive(m) and B.isAnyMonster(m) and B.canDestroyMonsterBypass12002And12008(m) then
+				if m and B.isAlive(m) and B.isAnyMonster(m) and B.canDestroyMonsterBypass12002And12008(m, arg_15_1) then
 					table.insert(cands, m)
 				end
 			end
@@ -3290,7 +3274,6 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.tryTriggerEmblem20427OnDestroy then
 		B.tryTriggerEmblem20427OnDestroy(arg_16_1)
 	end
-	arg_16_1._hikari20640DoneInHand = nil
 	if B and B.tryTriggerNamDen20586OnOppoDestroy then
 		B.tryTriggerNamDen20586OnOppoDestroy(arg_16_1)
 	end
@@ -3356,7 +3339,6 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	if B and B.tryTriggerEmblem20427OnDestroy then
 		B.tryTriggerEmblem20427OnDestroy(arg_17_1)
 	end
-	arg_17_1._hikari20640DoneInHand = nil
 	if B and B.tryTriggerNamDen20586OnOppoDestroy then
 		B.tryTriggerNamDen20586OnOppoDestroy(arg_17_1)
 	end

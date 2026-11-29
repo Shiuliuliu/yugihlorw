@@ -594,6 +594,9 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 	if B and B.trySubstituteVuongLam14710Destroy and B.trySubstituteVuongLam14710Destroy(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_7_5, arg_7_6) then
 		return
 	end
+	if B and B.trySubstituteMirajane20665Destroy and B.trySubstituteMirajane20665Destroy(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_7_5, arg_7_6) then
+		return
+	end
 	if (arg_7_1:hasSkillFast(14680) or arg_7_1:isInfoId(40727)) and arg_7_1:canCastMonsterSkill() and arg_7_1._status == BattleData.CardStatus.board and arg_7_2 == BattleData.CardStatus.grave and (arg_7_6 == BattleData.CardStatusVal.b2g_kill_by_attack or arg_7_4 == Data.ATTACKING_SKILL_ID) then
 		return
 	end
@@ -704,7 +707,7 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 		local caster = (arg_7_0.getCardById and arg_7_0:getCardById(arg_7_3)) or arg_7_0._actionCard
 		local isFromOppo = (oppo and (arg_7_0 == oppo or oppo._macroStatus == BattleData.Status.use)) or (caster and caster._owner ~= owner)
 
-		if isAwakened then
+		if isAwakened and arg_7_4 ~= 20098 then
 			if arg_7_2 ~= BattleData.CardStatus.board and not isBattleKill then
 				if isFromOppo or arg_7_6 == BattleData.CardStatusVal.b2g_oppo_sacrifice or arg_7_6 == BattleData.CardStatusVal.b2b_oppo_forever or arg_7_6 == BattleData.CardStatusVal.b2h_oppo or arg_7_6 == BattleData.CardStatusVal.x2gl_oppo_cost or arg_7_6 == BattleData.CardStatusVal.x2l_temp_oppo then
 					return
@@ -860,16 +863,26 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 			if isExtra then
 				for _, sdCard in ipairs(opp:getBoardCards()) do
 					if sdCard and (sdCard._infoId == 40753 or sdCard:hasSkillFast(14827)) and not sdCard._owner._isMonsterSkillDisabled then
+						local isSteveGr = (B and B.isGrCard and B.isGrCard(sdCard))
 						local has12002Prot = (B and B.hasMonster12002Shield and B.hasMonster12002Shield(arg_7_1))
 							or (arg_7_1._info and B.tableContain(arg_7_1._info._skillId, 12002))
 							or (arg_7_1:hasBuff(true, BattleData.PositiveType.shieldMonster))
-						if sdCard._steveDestroyTurn ~= turnId and not has12002Prot then
+						if sdCard._steveDestroyTurn ~= turnId and (isSteveGr or not has12002Prot) then
 							sdCard._steveDestroyTurn = turnId
 							pcall(function()
 								if arg_7_1.removeShieldInType and BattleData.PositiveType then
 									arg_7_1:removeShieldInType(BattleData.PositiveType.shieldOppoMonster)
+									if isSteveGr then
+										arg_7_1:removeShieldInType(BattleData.PositiveType.shieldMonster)
+										arg_7_1:removeShieldInType(BattleData.PositiveType.shieldExMonster)
+									end
 								end
 								if arg_7_1.removeUnderSkillsById then
+									if isSteveGr then
+										arg_7_1:removeUnderSkillsById(12002)
+										arg_7_1:removeUnderSkillsById(12003)
+										arg_7_1:removeUnderSkillsById(12004)
+									end
 									arg_7_1:removeUnderSkillsById(12008)
 									arg_7_1:removeUnderSkillsById(12009)
 									arg_7_1:removeUnderSkillsById(12010)
@@ -2727,6 +2740,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				or (B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_38_1))
 				or (B.hasTuDoNam20502Shield and B.hasTuDoNam20502Shield(arg_38_1))
 				or (B.hasBinNguyen20645Shield and B.hasBinNguyen20645Shield(arg_38_1))
+				or (B.hasMirajane40823Shield and B.hasMirajane40823Shield(arg_38_1))
 			if hasTn12002 then
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldExMonster] = true
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldExMagic] = true
@@ -3437,17 +3451,19 @@ function var_0_0.isHaloUnderSkillDisabledByShield(arg_51_0, arg_51_1, arg_51_2)
 	end
 
 	if var_51_0._type == Data.CardType.monster or var_51_0._type == Data.CardType.rare then
-		local isPierce12008 = (arg_51_2._sid == 20098 or arg_51_2._sid == 14689 or arg_51_2._sid == 14709 or arg_51_2._sid == 20505 or arg_51_2._sid == 20506 or arg_51_2._sid == 20507 or arg_51_2._sid == 20532 or arg_51_2._sid == 14723 or arg_51_2._sid == 20538 or arg_51_2._sid == 20541 or arg_51_2._sid == 14816 or arg_51_2._sid == 20557 or arg_51_2._sid == 20566 or arg_51_2._sid == 20567 or arg_51_2._sid == 20575 or arg_51_2._sid == 20578 or arg_51_2._sid == 20580 or arg_51_2._sid == 20583 or arg_51_2._sid == 20584 or arg_51_2._sid == 20586 or arg_51_2._sid == 20587 or arg_51_2._sid == 20588 or arg_51_2._sid == 20600 or arg_51_2._sid == 20601 or arg_51_2._sid == 20602 or arg_51_2._sid == 20605 or arg_51_2._sid == 20612 or arg_51_2._sid == 20624 or arg_51_2._sid == 20636 or arg_51_2._sid == 20639)
-		if isFromOppo and arg_51_1:hasBuff(true, BattleData.PositiveType.shieldMonster) then
+		local isPierce12008 = (arg_51_2._sid == 20098 or arg_51_2._sid == 14689 or arg_51_2._sid == 14709 or arg_51_2._sid == 20505 or arg_51_2._sid == 20506 or arg_51_2._sid == 20507 or arg_51_2._sid == 20532 or arg_51_2._sid == 14723 or arg_51_2._sid == 20538 or arg_51_2._sid == 20541 or arg_51_2._sid == 14816 or arg_51_2._sid == 20557 or arg_51_2._sid == 20566 or arg_51_2._sid == 20567 or arg_51_2._sid == 20575 or arg_51_2._sid == 20578 or arg_51_2._sid == 20580 or arg_51_2._sid == 20583 or arg_51_2._sid == 20584 or arg_51_2._sid == 20586 or arg_51_2._sid == 20587 or arg_51_2._sid == 20588 or arg_51_2._sid == 20600 or arg_51_2._sid == 20601 or arg_51_2._sid == 20602 or arg_51_2._sid == 20605 or arg_51_2._sid == 20612 or arg_51_2._sid == 20624 or arg_51_2._sid == 20636 or arg_51_2._sid == 20639 or arg_51_2._sid == 20664)
+		local gh = (type(B) == "table" and B) or BattleHelper
+		local isGrPierce12002 = gh and gh.isGrCard and gh.isGrCard(var_51_0) and (isPierce12008 or arg_51_2._sid == 14827 or arg_51_2._sid == 20071 or arg_51_2._sid == 20073 or arg_51_2._sid == 20085 or arg_51_2._sid == 20191 or arg_51_2._sid == 20337 or arg_51_2._sid == 20338 or arg_51_2._sid == 20340 or arg_51_2._sid == 20341 or arg_51_2._sid == 20343 or arg_51_2._sid == 20344 or arg_51_2._sid == 20349 or arg_51_2._sid == 20350 or arg_51_2._sid == 20351 or arg_51_2._sid == 20376 or arg_51_2._sid == 20377 or arg_51_2._sid == 20493 or arg_51_2._sid == 20494 or arg_51_2._sid == 20621 or arg_51_2._sid == 20626)
+		if isFromOppo and not isGrPierce12002 and arg_51_1:hasBuff(true, BattleData.PositiveType.shieldMonster) then
 			return true
 		end
 
 		if isFromOppo then
-			if arg_51_1:hasBuff(true, BattleData.PositiveType.shieldExMonster) or arg_51_1:hasBuff(true, BattleData.PositiveType.shieldHaloMonster) then
+			if not isGrPierce12002 and (arg_51_1:hasBuff(true, BattleData.PositiveType.shieldExMonster) or arg_51_1:hasBuff(true, BattleData.PositiveType.shieldHaloMonster)) then
 				return true
 			end
 
-			if (isThacSamAwakened or (not isPierce12008 and Data._skillInfo[arg_51_2._sid]._isIgnoreDefend ~= 7 and Data._skillInfo[arg_51_2._sid]._isIgnoreDefend ~= 8)) and (arg_51_1:hasBuff(true, BattleData.PositiveType.shieldOppoMonster) or arg_51_1:hasBuff(true, BattleData.PositiveType.shieldHaloOppoMonster)) then
+			if ((isThacSamAwakened and not (isGrPierce12002 and arg_51_2._sid == 20098)) or (not isPierce12008 and not isGrPierce12002 and Data._skillInfo[arg_51_2._sid]._isIgnoreDefend ~= 7 and Data._skillInfo[arg_51_2._sid]._isIgnoreDefend ~= 8)) and (arg_51_1:hasBuff(true, BattleData.PositiveType.shieldOppoMonster) or arg_51_1:hasBuff(true, BattleData.PositiveType.shieldHaloOppoMonster)) then
 				return true
 			end
 		end
