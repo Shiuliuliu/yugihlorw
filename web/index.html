@@ -11,7 +11,7 @@
 
 	<meta charset="utf-8">
 
-	<script>window.JDZC_CONFIG = { version: '20261130v012500' };</script>
+	<script>window.JDZC_CONFIG = { version: '20261130v020000' };</script>
 
 	<title>Yugihlor - Trading "Nạp" Game</title>
 
@@ -560,7 +560,7 @@
 
 	<script>
 
-	window.JDZC_ASSET_VERSION = '20261129v234500';
+	window.JDZC_ASSET_VERSION = '20261130v020000';
 
 	document.ccConfig = {
 
@@ -1513,8 +1513,8 @@
 			if (typeof navigator === 'undefined') return false;
 			var ua = navigator.userAgent || '';
 			var plat = navigator.platform || '';
-			if (/iPad|iPhone|iPod/.test(ua)) return true;
-			if (/Mac/i.test(plat + ' ' + ua) && navigator.maxTouchPoints > 1) return true;
+			if (/iPad|iPhone|iPod/.test(ua) || /iPad|iPhone|iPod/.test(plat)) return true;
+			if (/Mac/i.test(plat + ' ' + ua) && (navigator.maxTouchPoints > 1 || 'ontouchstart' in window)) return true;
 			return false;
 		};
 
@@ -1550,35 +1550,81 @@
 			var isIOS = window.__jdzcIsIOS();
 			var nativeDpr = Math.min(3.0, Math.max(2.0, window.devicePixelRatio || 2.0));
 			var map = {
-				1: (isIOS ? Math.min(nativeDpr, 1.5) : 1.0),
+				1: (isIOS ? Math.min(nativeDpr, 2.0) : 1.0),
 				2: (isIOS ? (nativeDpr >= 3 ? 2.5 : nativeDpr) : 1.5),
 				3: (isIOS ? nativeDpr : 2.0)
 			};
 			return map[quality] !== undefined ? map[quality] : (isIOS ? nativeDpr : 1.5);
 		};
 
+		function refreshSceneLabelsForDpr(node, oldDpr) {
+			if (!node) return;
+			if (window.cc && cc.LabelTTF && node instanceof cc.LabelTTF && node._renderCmd) {
+				try {
+					var curDpr = cc.view.getDevicePixelRatio() || 1;
+					var sx = (node._scaleX != null ? node._scaleX : (1 / oldDpr)) * oldDpr;
+					var sy = (node._scaleY != null ? node._scaleY : (1 / oldDpr)) * oldDpr;
+					node._renderCmd._setFontStyle(node._fontName, node._fontSize, node._fontStyle, node._fontWeight);
+					node._renderCmd._updateTexture();
+					if (typeof node.setScale === 'function') {
+						node.setScale(sx, sy);
+					} else {
+						node._scaleX = sx / curDpr;
+						node._scaleY = sy / curDpr;
+						node._renderCmd.setDirtyFlag(cc.Node._dirtyFlags.transformDirty);
+					}
+				} catch (e) {}
+			}
+			var children = node._children || (node.getChildren ? node.getChildren() : null);
+			if (children && children.length) {
+				for (var i = 0; i < children.length; i++) {
+					refreshSceneLabelsForDpr(children[i], oldDpr);
+				}
+			}
+		}
+
+		window.jdzcApi.syncDisplayMetrics = function () {
+			if (!window.cc || !cc.view) return;
+			var oldDpr = cc.view.getDevicePixelRatio() || 1;
+			var quality = window.jdzcApi.getGraphicQuality();
+			var targetDpr = window.jdzcApi.resolveDpr(quality);
+			cc.view._customDpr = targetDpr;
+			cc.view._forceResizeOnce = true;
+			if (typeof cc.view._resizeEvent === 'function') {
+				cc.view._resizeEvent();
+			} else {
+				window.dispatchEvent(new Event('resize'));
+			}
+			var newDpr = cc.view.getDevicePixelRatio() || targetDpr;
+			if (Math.abs(newDpr - oldDpr) > 0.01 && cc.director) {
+				var scenes = (cc.director._scenesStack && cc.director._scenesStack.length)
+					? cc.director._scenesStack.slice() : [];
+				var running = cc.director.getRunningScene && cc.director.getRunningScene();
+				if (running && scenes.indexOf(running) < 0) scenes.push(running);
+				for (var s = 0; s < scenes.length; s++) {
+					refreshSceneLabelsForDpr(scenes[s], oldDpr);
+				}
+			}
+		};
+
 		window.jdzcApi.setGraphicQuality = function (quality) {
 			quality = parseInt(quality, 10) || 3;
 			try {
 				localStorage.setItem('game_graphic_quality', String(quality));
+				localStorage.setItem('game_graphic_quality_v2', String(quality));
 			} catch (e) {}
-			var targetDpr = window.jdzcApi.resolveDpr(quality);
-			if (window.cc && cc.view) {
-				cc.view._customDpr = targetDpr;
-				cc.view._forceResizeOnce = true;
-				if (typeof cc.view._resizeEvent === 'function') {
-					cc.view._resizeEvent();
-				} else {
-					window.dispatchEvent(new Event('resize'));
-				}
-			}
+			window.jdzcApi.syncDisplayMetrics();
 			return quality;
 		};
 
 		window.jdzcApi.getGraphicQuality = function () {
 			try {
-				var v = localStorage.getItem('game_graphic_quality');
-				if (v !== null) return parseInt(v, 10);
+				var v2 = localStorage.getItem('game_graphic_quality_v2');
+				if (v2 !== null) return parseInt(v2, 10) || 3;
+				if (!window.__jdzcIsIOS()) {
+					var v = localStorage.getItem('game_graphic_quality');
+					if (v !== null) return parseInt(v, 10) || 3;
+				}
 			} catch (e) {}
 			return 3;
 		};
@@ -2582,14 +2628,14 @@
 
 	</script>
 
-	<script src="vendor/pako.min.js?v=20261123v163000"></script>
-	<script src="dist/lua51.js?v=20261123v163000"></script>
+	<script src="vendor/pako.min.js?v=20261130v020000"></script>
+	<script src="dist/lua51.js?v=20261130v020000"></script>
 
-	<script src="js/lua.js?v=20261123v163000"></script>
+	<script src="js/lua.js?v=20261130v020000"></script>
 
-	<script src="vendor/CCBoot.js?v=20261125v022000"></script>
+	<script src="vendor/CCBoot.js?v=20261130v020000"></script>
 
-	<script src="js/boot.js?v=20261125v022000"></script>
+	<script src="js/boot.js?v=20261130v020000"></script>
 
 
 

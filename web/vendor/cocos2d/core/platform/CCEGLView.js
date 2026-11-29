@@ -947,7 +947,9 @@ cc.ContainerStrategy = cc.Class.extend(/** @lends cc.ContainerStrategy# */{
             devicePixelRatio = view._devicePixelRatio = view._customDpr;
         } else if (view.isRetinaEnabled()) {
             var dpr = window.devicePixelRatio || 1;
-            var isIOS = (typeof navigator !== 'undefined') && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+            var isIOS = (typeof window.__jdzcIsIOS === 'function')
+                ? window.__jdzcIsIOS()
+                : ((typeof navigator !== 'undefined') && (/iPad|iPhone|iPod/.test((navigator.userAgent || '') + ' ' + (navigator.platform || '')) || (/Mac/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) && (navigator.maxTouchPoints > 1 || 'ontouchstart' in window))));
             var maxDpr = isIOS ? 3.0 : 2.5;
             devicePixelRatio = view._devicePixelRatio = Math.min(maxDpr, Math.max(1, dpr));
         }

@@ -431,7 +431,9 @@ function var_0_0.onSelectQuality(arg_self, quality)
 		btn._label:setColor(isSel and lc.Color3B.green or lc.Color3B.white)
 	end
 
-	local names = { [1] = "Nhanh (1.0x)", [2] = "Đẹp (1.5x)", [3] = "Tuyệt sắc (2.0x Retina)" }
+	local names = JDZC_IS_IOS
+		and { [1] = "Nhanh (2.0x Retina)", [2] = "Đẹp (2.5x Retina)", [3] = "Tuyệt sắc (Native Retina)" }
+		or { [1] = "Nhanh (1.0x)", [2] = "Đẹp (1.5x)", [3] = "Tuyệt sắc (2.0x Retina)" }
 	ToastManager.push("Đã chọn chất lượng hình ảnh: " .. (names[quality] or "Tuyệt sắc"))
 end
 

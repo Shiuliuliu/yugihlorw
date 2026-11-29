@@ -61,6 +61,9 @@
 					try { el.parentNode.removeChild(el); } catch (e) {}
 				}
 			}
+			if (global.jdzcApi && global.jdzcApi.syncDisplayMetrics) {
+				global.jdzcApi.syncDisplayMetrics();
+			}
 			if (!isIOS && global.jdzcPreloadCommonBattleEffects) {
 				setTimeout(global.jdzcPreloadCommonBattleEffects, 2000);
 			}
@@ -380,8 +383,14 @@
 		} else if (isIOS) {
 			cc.view._customDpr = Math.min(3.0, Math.max(2.0, global.devicePixelRatio || 2.0));
 		}
-		cc.view.adjustViewPort(true);
+		/* web/index.html already defines the authoritative viewport meta (including
+		 * viewport-fit=cover for IPA/WKWebView). Disable Cocos's duplicate meta injection. */
+		cc.view.adjustViewPort(false);
 		cc.view.enableRetina(true);
+		var frameSize = cc.view.getFrameSize ? cc.view.getFrameSize() : null;
+		if (frameSize && frameSize.width > 0 && frameSize.height > 0) {
+			DESIGN_W = Math.round(DESIGN_H * frameSize.width / frameSize.height);
+		}
 		/* Match the native Director: a fixed logical height with the width
 		 * expanded to the browser aspect ratio. Fixed height in portrait too
 		 * -- SHOW_ALL would frame a 1024-wide surface and leave black bars
@@ -425,11 +434,22 @@
 		/* Entering fullscreen and rotating both change the frame, and mobile
 		 * browsers report the old one for a beat -- so re-run the resize once
 		 * it has settled. cocos binds its own handler to the same events. */
-		['fullscreenchange', 'webkitfullscreenchange', 'orientationchange'].forEach(function (name) {
-			document.addEventListener(name, function () {
-				setTimeout(function () { cc.view._resizeEvent(); }, 300);
-			});
+		function scheduleDisplaySync() {
+			setTimeout(function () {
+				if (global.jdzcApi && global.jdzcApi.syncDisplayMetrics) {
+					global.jdzcApi.syncDisplayMetrics();
+				} else if (cc.view && cc.view._resizeEvent) {
+					cc.view._resizeEvent();
+				}
+			}, 300);
+		}
+		['fullscreenchange', 'webkitfullscreenchange', 'orientationchange', 'pageshow'].forEach(function (name) {
+			document.addEventListener(name, scheduleDisplaySync);
+			global.addEventListener(name, scheduleDisplaySync);
 		});
+		if (global.visualViewport && global.visualViewport.addEventListener) {
+			global.visualViewport.addEventListener('resize', scheduleDisplaySync);
+		}
 		document.addEventListener('touchend', function onFirstTap() {
 			document.removeEventListener('touchend', onFirstTap);
 			enterFullscreen();
