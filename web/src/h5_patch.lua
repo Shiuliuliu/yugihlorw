@@ -3400,7 +3400,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_descSid = 58886, _effectVal = { 0 }, _targetType = 0, _id = 20389, _isIgnoreDefend = 0,
 					_modes = { 1 }, _nameSid = 58885, _needExtraGem = 0, _needNoGem = 0,
 					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 312 },
-					_refSkills = { 3043 }, _removeMode = { 0 }, _val = { 1 }
+					_refSkills = { 12008, 12009, 12010 }, _removeMode = { 0 }, _val = { 1 }
 				}
 				Data._skillInfo[20390] = {
 					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
@@ -13013,7 +13013,7 @@ function patchClientData()
 		[58883] = "Erza Scarlet - Kim Cương Giáp",
 		[58884] = "[Chiến Binh / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Erza Scarlet>.",
 		[58885] = "Kim Cương Thủ Hộ",
-		[58886] = "Khi lá bài này trên sân, tất cả quái có từ khóa \"Fairy Tail\" nhận Nguyên Tố Tương Tác.",
+		[58886] = "Khi lá bài này trên sân, tất cả quái có từ khóa \"Fairy Tail\" nhận Tường Chắn (12008, 12009, 12010).",
 		[58887] = "Erza Scarlet - Hồng Liên Giáp",
 		[58888] = "Erza Scarlet - Hồng Liên Giáp",
 		[58889] = "[Chiến Binh / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Erza Scarlet>.",

@@ -1509,10 +1509,11 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 	end
 
 	if not arg_40_2 and not (pierceTheEnd1017 and (isMonShield or arg_40_1 == BattleData.PositiveType.shieldExMonster or arg_40_1 == BattleData.PositiveType.shieldOppoMonster or arg_40_1 == BattleData.PositiveType.shieldHaloOppoMonster)) and arg_40_0._status == BattleData.CardStatus.board then
-		-- Labrynth Labyrinth (21173 / 20214) & Sangen Summoning (21196 / 20467): nhan 12008, 12009, 12010
+		-- Labrynth Labyrinth (21173 / 20214) & Sangen Summoning (21196 / 20467) & Erza Kim cuong giap (40800 / 20389): nhan 12008, 12009, 12010
 		if not (piercePvz12008 and isMonShield) and not (pierceTheEnd1017 and isMonShield)
 			and (((((arg_40_0._info and arg_40_0._info._keyword == 308) or arg_40_0:isKeyword(308)) and (arg_40_0:isMonster() or arg_40_0:isMonsterRare()) and arg_40_0:hasActiveLabrynthLabyrinth()))
-			or (B and B.hasActiveSangenSummoning12008To12010 and B.hasActiveSangenSummoning12008To12010(arg_40_0))) then
+			or (B and B.hasActiveSangenSummoning12008To12010 and B.hasActiveSangenSummoning12008To12010(arg_40_0))
+			or (B and B.hasErzaKimCuong3043Aura and B.hasErzaKimCuong3043Aura(arg_40_0))) then
 			if (not arg_40_2 and arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap)
 				or (arg_40_1 >= BattleData.PositiveType.shieldOppoMonster and arg_40_1 <= BattleData.PositiveType.shieldOppoTrap)
 				or (arg_40_1 >= BattleData.PositiveType.shieldHaloOppoMonster and arg_40_1 <= BattleData.PositiveType.shieldHaloOppoTrap) then
@@ -1527,9 +1528,8 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 			end
 		end
 
-		-- Zenitsu (12398 / 20265) & Hoi tho tap trung toan phan (30608 / 20268) & Erza Kim cuong giap (40800 / 20389) & Wendy (12424 / 20399, 20400) & Leo (12426 / 20417): Nhan 12002, 12003, 12004
+		-- Zenitsu (12398 / 20265) & Hoi tho tap trung toan phan (30608 / 20268) & Wendy (12424 / 20399, 20400) & Leo (12426 / 20417): Nhan 12002, 12003, 12004
 		if arg_40_0:hasZenitsuDefShield() or arg_40_0:hasDslHoiThoBuff()
-			or (B and B.hasErzaKimCuong3043Aura and B.hasErzaKimCuong3043Aura(arg_40_0))
 			or (B and B.hasWendy3043Buff and B.hasWendy3043Buff(arg_40_0))
 			or (B and B.hasLeo124263043Aura and B.hasLeo124263043Aura(arg_40_0))
 			or (B and B.hasShin20658OppoShield and B.hasShin20658OppoShield(arg_40_0))
@@ -1643,7 +1643,8 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 	if not arg_41_2 and not (pierceTheEnd1017 and (isMonShield or arg_41_1 == BattleData.PositiveType.shieldExMonster or arg_41_1 == BattleData.PositiveType.shieldOppoMonster or arg_41_1 == BattleData.PositiveType.shieldHaloOppoMonster)) and arg_41_0._status == BattleData.CardStatus.board then
 		if not (piercePvz12008 and isMonShield) and not (pierceTheEnd1017 and isMonShield)
 			and (((((arg_41_0._info and arg_41_0._info._keyword == 308) or arg_41_0:isKeyword(308)) and (arg_41_0:isMonster() or arg_41_0:isMonsterRare()) and arg_41_0:hasActiveLabrynthLabyrinth()))
-			or (B and B.hasActiveSangenSummoning12008To12010 and B.hasActiveSangenSummoning12008To12010(arg_41_0))) then
+			or (B and B.hasActiveSangenSummoning12008To12010 and B.hasActiveSangenSummoning12008To12010(arg_41_0))
+			or (B and B.hasErzaKimCuong3043Aura and B.hasErzaKimCuong3043Aura(arg_41_0))) then
 			if (not arg_41_2 and arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap)
 				or (arg_41_1 >= BattleData.PositiveType.shieldOppoMonster and arg_41_1 <= BattleData.PositiveType.shieldOppoTrap)
 				or (arg_41_1 >= BattleData.PositiveType.shieldHaloOppoMonster and arg_41_1 <= BattleData.PositiveType.shieldHaloOppoTrap) then
@@ -1658,7 +1659,6 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 		end
 
 		if arg_41_0:hasZenitsuDefShield() or arg_41_0:hasDslHoiThoBuff()
-			or (B and B.hasErzaKimCuong3043Aura and B.hasErzaKimCuong3043Aura(arg_41_0))
 			or (B and B.hasWendy3043Buff and B.hasWendy3043Buff(arg_41_0))
 			or (B and B.hasLeo124263043Aura and B.hasLeo124263043Aura(arg_41_0))
 			or (B and B.hasShin20658OppoShield and B.hasShin20658OppoShield(arg_41_0))
@@ -6446,7 +6446,6 @@ function var_0_0.hasSkillFast(arg_127_0, arg_127_1)
 	end
 
 	-- Lauriel - Phuc mong phon hoa (12394): khi o tren san, tat ca quai co tu khoa "liqi" (303) nhan 3043 Nguyen To Tuong Tac (12002, 12003, 12004)
-	-- Erza Scarlet - Kim cuong giap (40800 / 20389): khi o tren san, tat ca quai co tu khoa "Fairy Tail" (312) nhan 3043 Nguyen To Tuong Tac (12002, 12003, 12004)
 	if (arg_127_1 == 3043 or arg_127_1 == 12002 or arg_127_1 == 12003 or arg_127_1 == 12004) and arg_127_0._status == BattleData.CardStatus.board then
 		local owner = arg_127_0._owner
 		if owner then
@@ -6457,7 +6456,7 @@ function var_0_0.hasSkillFast(arg_127_0, arg_127_1)
 				return true
 			end
 		end
-		if B and ((B.hasErzaKimCuong3043Aura and B.hasErzaKimCuong3043Aura(arg_127_0)) or (B.hasWendy3043Buff and B.hasWendy3043Buff(arg_127_0)) or (B.hasLeo124263043Aura and B.hasLeo124263043Aura(arg_127_0)) or (B.hasTuDoNam20502Shield and B.hasTuDoNam20502Shield(arg_127_0)) or (B.hasThanhThuy40810Shield and B.hasThanhThuy40810Shield(arg_127_0)) or (B.hasMaiHoa30615Shield and B.hasMaiHoa30615Shield(arg_127_0)) or (B.hasActiveThuThan14674Aura and B.hasActiveThuThan14674Aura(arg_127_0)) or (B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_127_0))) then
+		if B and ((B.hasWendy3043Buff and B.hasWendy3043Buff(arg_127_0)) or (B.hasLeo124263043Aura and B.hasLeo124263043Aura(arg_127_0)) or (B.hasTuDoNam20502Shield and B.hasTuDoNam20502Shield(arg_127_0)) or (B.hasThanhThuy40810Shield and B.hasThanhThuy40810Shield(arg_127_0)) or (B.hasMaiHoa30615Shield and B.hasMaiHoa30615Shield(arg_127_0)) or (B.hasActiveThuThan14674Aura and B.hasActiveThuThan14674Aura(arg_127_0)) or (B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_127_0))) then
 			return true
 		end
 	end
@@ -6466,9 +6465,10 @@ function var_0_0.hasSkillFast(arg_127_0, arg_127_1)
 		and B and B.hasShin20658OppoShield and B.hasShin20658OppoShield(arg_127_0) then
 		return true
 	end
-	-- Labrynth Labyrinth (21173 / 20214) & Sangen Summoning (21196 / 20467): nhan 12008, 12009, 12010
+	-- Labrynth Labyrinth (21173 / 20214) & Sangen Summoning (21196 / 20467) & Erza Kim cuong giap (40800 / 20389): nhan 12008, 12009, 12010
 	if (arg_127_1 == 12008 or arg_127_1 == 12009 or arg_127_1 == 12010) and arg_127_0._status == BattleData.CardStatus.board and (arg_127_0:isMonster() or arg_127_0:isMonsterRare()) then
 		if (B and B.hasActiveSangenSummoning12008To12010 and B.hasActiveSangenSummoning12008To12010(arg_127_0))
+			or (B and B.hasErzaKimCuong3043Aura and B.hasErzaKimCuong3043Aura(arg_127_0))
 			or (((arg_127_0._info and arg_127_0._info._keyword == 308) or arg_127_0:isKeyword(308)) and arg_127_0:hasActiveLabrynthLabyrinth()) then
 			return true
 		end
