@@ -308,13 +308,15 @@ function var_0_0.updateCardList(arg_13_0, arg_13_1)
 
 	var_13_28:bindData(var_13_0, function(arg_15_0, arg_15_1)
 		arg_13_0:setOrCreateItem(arg_15_0, arg_15_1)
-	end, #var_13_0, 1)
+	end, math.min(8, #var_13_0), 1)
 
 	for iter_13_5 = 1, var_13_28._cacheCount do
 		local var_13_29 = var_13_0[iter_13_5]
-		local var_13_30 = arg_13_0:setOrCreateItem(nil, var_13_29)
+		if var_13_29 ~= nil then
+			local var_13_30 = arg_13_0:setOrCreateItem(nil, var_13_29)
 
-		var_13_28:pushBackCustomItem(var_13_30)
+			var_13_28:pushBackCustomItem(var_13_30)
+		end
 	end
 
 	var_13_28:jumpToTop()
@@ -326,6 +328,9 @@ function var_0_0.setOrCreateItem(arg_16_0, arg_16_1, arg_16_2)
 	end
 
 	arg_16_1:removeAllChildren()
+	if arg_16_2 == nil then
+		return arg_16_1
+	end
 
 	if type(arg_16_2) == "number" then
 		local var_16_0 = {

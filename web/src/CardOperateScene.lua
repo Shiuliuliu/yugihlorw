@@ -92,6 +92,9 @@ end
 function var_0_0.onCleanup(arg_6_0)
 	var_0_0.super.onCleanup(arg_6_0)
 	arg_6_0:releaseToopList()
+	if TextureManager and TextureManager.clearPins then
+		TextureManager.clearPins()
+	end
 
 	var_0_4._operateType = var_0_4.OperateType.na
 end
@@ -248,8 +251,18 @@ function var_0_0.updateTroopList(arg_17_0)
 	local var_17_1 = {}
 
 	arg_17_0:releaseToopList()
+	if TextureManager and TextureManager.clearPins then
+		TextureManager.clearPins()
+	end
 
 	for iter_17_0, iter_17_1 in ipairs(var_17_0) do
+		if TextureManager and TextureManager.pinTexture and ClientView and ClientView.getCardImageName then
+			local skinId = P._playerCard and P._playerCard:getSkinId(iter_17_1._infoId) or 0
+			local texKey = ClientView.getCardImageName(iter_17_1._infoId, skinId)
+			if texKey then
+				TextureManager.pinTexture(texKey)
+			end
+		end
 		local var_17_2 = ccui.Layout:create()
 
 		var_17_2:retain()

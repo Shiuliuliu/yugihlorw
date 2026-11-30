@@ -1538,9 +1538,18 @@
 		if (R.inflight[path] || R.inflight[rawName]) {
 			return;
 		}
+		var entries = R.entriesOf(path) || R.entriesOf(rawName);
+		// Never evict a container whose texture is still actively used on screen (e.g., deck cards while paging)
+		if (entries && Array.isArray(entries) && window.cc && cc.textureCache && global.jdzcIsTextureUnused) {
+			for (var ei = 0; ei < entries.length; ei++) {
+				var activeTex = cc.textureCache.getTextureForKey(entries[ei]);
+				if (activeTex && !global.jdzcIsTextureUnused(activeTex)) {
+					return;
+				}
+			}
+		}
 		delete R.loaded[path];
 		delete R.loaded[rawName];
-		var entries = R.entriesOf(path) || R.entriesOf(rawName);
 		if (entries && Array.isArray(entries)) {
 			entries.forEach(function (entry) {
 				if (R.pending && R.pending[entry] && R.pending[entry].length) {

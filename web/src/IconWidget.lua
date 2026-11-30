@@ -473,6 +473,9 @@ end
 
 function var_0_0.setSpriteDisplay(arg_15_0, arg_15_1, arg_15_2, arg_15_3)
 	if arg_15_2 then
+		if lc and lc.FrameCache and lc.FrameCache:getSpriteFrame(arg_15_2) == nil and string.sub(arg_15_2, 1, 18) == "card_icon_quality_" then
+			arg_15_2 = "card_icon_quality_05"
+		end
 		arg_15_1:setSpriteFrame(arg_15_2)
 	end
 

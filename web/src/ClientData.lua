@@ -8091,7 +8091,10 @@ function var_0_0.getIconName(arg_501_0, arg_501_1)
 			local var_501_9 = arg_501_0 % Data.INFO_ID_FRAGMENT_SIZE_LARGE
 			local var_501_10 = Data.getInfo(var_501_9)
 
-			var_501_1 = "card_icon_quality_0" .. var_501_10._quality
+			var_501_1 = "card_icon_quality_0" .. (var_501_10._quality or 1)
+			if lc.FrameCache:getSpriteFrame(var_501_1) == nil then
+				var_501_1 = "card_icon_quality_05"
+			end
 			var_501_2 = ClientView.getCardShader(var_501_9)
 			var_501_0 = ClientView.getCardIconName(var_501_9)
 		elseif var_501_5 == Data.CardType.item_skill then
@@ -8099,7 +8102,10 @@ function var_0_0.getIconName(arg_501_0, arg_501_1)
 		elseif var_501_5 >= Data.CardType.monster and var_501_5 <= Data.CardType.rare then
 			local var_501_11 = P._playerCard:convert2CardId(arg_501_0)
 
-			var_501_1 = "card_icon_quality_0" .. var_501_4._quality
+			var_501_1 = "card_icon_quality_0" .. (var_501_4._quality or 1)
+			if lc.FrameCache:getSpriteFrame(var_501_1) == nil then
+				var_501_1 = "card_icon_quality_05"
+			end
 			var_501_2 = ClientView.getCardShader(var_501_11)
 			var_501_0 = ClientView.getCardIconName(var_501_11)
 		end

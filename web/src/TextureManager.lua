@@ -1,16 +1,32 @@
 local var_0_0 = {}
-local var_0_1 = (JDZC_IS_IOS or JDZC_IS_MOBILE) and 80 or 300
+local var_0_1 = (JDZC_IS_IOS or JDZC_IS_MOBILE) and 180 or 450
 
 function var_0_0.init()
 	if JDZC_IS_IOS or JDZC_IS_MOBILE then
-		var_0_1 = 80
+		var_0_1 = 180
 	else
-		var_0_1 = 300
+		var_0_1 = 450
 	end
 	var_0_0._textures = {}
 	var_0_0._containerPaths = {}
+	var_0_0._pinned = {}
 	var_0_0._count = 0
 	var_0_0._tick = 0
+end
+
+function var_0_0.pinTexture(arg_key)
+	if not arg_key then return end
+	var_0_0._pinned = var_0_0._pinned or {}
+	var_0_0._pinned[arg_key] = true
+end
+
+function var_0_0.unpinTexture(arg_key)
+	if not arg_key or not var_0_0._pinned then return end
+	var_0_0._pinned[arg_key] = nil
+end
+
+function var_0_0.clearPins()
+	var_0_0._pinned = {}
 end
 
 function var_0_0.clear()
@@ -58,7 +74,7 @@ function var_0_0.unloadOldestTexture()
 	local var_4_1
 
 	for iter_4_0, iter_4_1 in pairs(var_0_0._textures) do
-		if iter_4_1 < var_4_0 then
+		if (not var_0_0._pinned or not var_0_0._pinned[iter_4_0]) and iter_4_1 < var_4_0 then
 			var_4_0 = iter_4_1
 			var_4_1 = iter_4_0
 		end
