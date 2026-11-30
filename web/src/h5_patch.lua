@@ -6199,12 +6199,12 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3851, 12002, 20479, 20488, 20489, 20490, 20491, 20492, 20478 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 }, { 3314 } }
 			}
 			Data._rareInfo[40808] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59135, _category = 2,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59135, _category = 2,
 				_cost = 0, _descSid = 59136, _guideSid = 0, _hp = { 3000 }, _id = 40808, _isHide = 0,
 				_joinComponent = { 5008, 6008 }, _joinResult = { 0 }, _keyword = 314, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59134, _nature = 4, _option = 514, _originId = 0, _packageId = { 0 },
-				_picId = 0, _py = "sangenpaitranscendentdragon", _quality = 5, _recruitable = 1,
+				_picId = 0, _py = "sangenpaitranscendentdragon", _quality = 6, _recruitable = 1,
 				_skillId = { 3851, 12002, 12003, 12004, 20479, 20488, 20493, 20494, 20495, 20496, 20492, 20497 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 }, { 3314 } }
 			}
 			Data._rareInfo[40809] = {
