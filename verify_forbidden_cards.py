@@ -12,9 +12,11 @@ forbidden_cids = {
     20233,                              # Cú Đấm Thần Thánh
     20236,                              # Trao Đổi Linh Hồn
     11753,                              # Token Link
+    40805,                              # Long Vương - Acnologia (Limited - Không mở bán)
+    40806,                              # Hắc Pháp Sư - Zeref (Limited - Không mở bán)
 }
 
-files = ['char_cards_map.json', 'liya_cards_map.json', 'extra_cards_map.json', 'expansion_cards_map.json']
+files = ['char_cards_map.json', 'liya_cards_map.json', 'extra_cards_map.json', 'expansion_cards_map.json', 'fairy_hero_cards_map.json']
 violations = []
 for fn in files:
     with open(fn, 'r', encoding='utf-8') as f:
@@ -23,6 +25,13 @@ for fn in files:
         for cid in cids:
             if cid in forbidden_cids:
                 violations.append((fn, k, cid))
+
+import shop_catalog_helper
+for sdef in shop_catalog_helper.FAIRY_HERO_SERIES_DEFS:
+    for pool_name in ('gr_pool', 'ur_pool', 'sr_pool'):
+        for cid in sdef.get(pool_name, ()):
+            if cid in forbidden_cids:
+                violations.append(('shop_catalog_helper.FAIRY_HERO_SERIES_DEFS', sdef['series_name'], pool_name, cid))
 
 with open('pack_quality_distribution.json', 'r', encoding='utf-8') as f:
     qmap = json.load(f)

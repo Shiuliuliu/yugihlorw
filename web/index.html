@@ -11,7 +11,7 @@
 
 	<meta charset="utf-8">
 
-	<script>window.JDZC_CONFIG = { version: '20261130v020000' };</script>
+	<script>window.JDZC_CONFIG = { version: '20261130v212200' };</script>
 
 	<title>Yugihlor - Trading "Nạp" Game</title>
 
@@ -560,7 +560,7 @@
 
 	<script>
 
-	window.JDZC_ASSET_VERSION = '20261130v020000';
+	window.JDZC_ASSET_VERSION = '20261130v212200';
 
 	document.ccConfig = {
 
@@ -1620,13 +1620,13 @@
 		window.jdzcApi.getGraphicQuality = function () {
 			try {
 				var v2 = localStorage.getItem('game_graphic_quality_v2');
-				if (v2 !== null) return parseInt(v2, 10) || 3;
+				if (v2 !== null) return parseInt(v2, 10) || 2;
 				if (!window.__jdzcIsIOS()) {
 					var v = localStorage.getItem('game_graphic_quality');
 					if (v !== null) return parseInt(v, 10) || 3;
 				}
 			} catch (e) {}
-			return 3;
+			return window.__jdzcIsIOS() ? 2 : 3;
 		};
 
 		window.jdzcApi.toggleDisplayFps = function (show) {
@@ -2628,14 +2628,14 @@
 
 	</script>
 
-	<script src="vendor/pako.min.js?v=20261130v020000"></script>
-	<script src="dist/lua51.js?v=20261130v020000"></script>
+	<script src="vendor/pako.min.js?v=20261130v212200"></script>
+	<script src="dist/lua51.js?v=20261130v212200"></script>
 
-	<script src="js/lua.js?v=20261130v020000"></script>
+	<script src="js/lua.js?v=20261130v212200"></script>
 
-	<script src="vendor/CCBoot.js?v=20261130v020000"></script>
+	<script src="vendor/CCBoot.js?v=20261130v212200"></script>
 
-	<script src="js/boot.js?v=20261130v020000"></script>
+	<script src="js/boot.js?v=20261130v212200"></script>
 
 
 

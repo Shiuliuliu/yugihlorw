@@ -524,7 +524,7 @@ local function patchData()
 					_atk = { 1800 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57299,
 					_category = 6,
 					_cost = 0,
@@ -591,9 +591,10 @@ local function patchData()
 			end
 			if Data._rareInfo and Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
-				Data._rareInfo[40731]._link = { 1, 2, 3, 4, 6 }
+				Data._rareInfo[40731]._link = { 1, 2, 3, 7 }
+				Data._rareInfo[40731]._linkCandidate = "K==303"
 				Data._rareInfo[40731]._linkCount = "#>=2"
-				Data._rareInfo[40731]._skillId = { 14727, 9032, 9504, 9505 }
+				Data._rareInfo[40731]._skillId = { 14727, 9032, 9504, 9505, 20673, 20674 }
 			end
 			if Data._skillInfo and not Data._skillInfo[14787] then
 				Data._skillInfo[14787] = { _against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 }, _descSid = 57307, _effectVal = { 0 }, _id = 14787, _isIgnoreDefend = 1, _modes = { 1 }, _nameSid = 57306, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 1, _quality = 1, _refCards = { 0 }, _refSkills = { 0 }, _removeMode = { 0 }, _targetType = 0, _val = { 1000 } }
@@ -607,7 +608,7 @@ local function patchData()
 					_atk = { 0 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57305,
 					_category = 6,
 					_cost = 0,
@@ -681,7 +682,7 @@ local function patchData()
 					_atk = { 2900 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57310,
 					_category = 6,
 					_cost = 0,
@@ -726,7 +727,7 @@ local function patchData()
 					_atk = { 1200 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57321,
 					_category = 17,
 					_cost = 0,
@@ -767,7 +768,7 @@ local function patchData()
 					_atk = { 1600 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57326,
 					_category = 17,
 					_cost = 0,
@@ -807,7 +808,7 @@ local function patchData()
 					_atk = { 800 },
 					_attackEffect = 2,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57843,
 					_category = 6,
 					_cost = 0,
@@ -840,7 +841,7 @@ local function patchData()
 					_atk = { 2500 },
 					_attackEffect = 2,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57848,
 					_category = 6,
 					_cost = 0,
@@ -873,7 +874,7 @@ local function patchData()
 					_atk = { 2800 },
 					_attackEffect = 2,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57851,
 					_category = 6,
 					_cost = 0,
@@ -911,37 +912,37 @@ local function patchData()
 			-- Goku - SSJ 2 (40768)
 			if Data._rareInfo and not Data._rareInfo[40768] then
 				Data._rareInfo[40768] = {
-					_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57854, _category = 6, _cost = 0, _descSid = 57853, _guideSid = 0, _hp = { 2800 }, _id = 40768, _isHide = 0, _joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57852, _nature = 3, _option = 6, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussj2", _quality = 4, _recruitable = 1, _skillId = { 2797, 6578, 1013, 20366 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
+					_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57854, _category = 6, _cost = 0, _descSid = 57853, _guideSid = 0, _hp = { 2800 }, _id = 40768, _isHide = 0, _joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57852, _nature = 3, _option = 6, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussj2", _quality = 4, _recruitable = 1, _skillId = { 2797, 6578, 1013, 20366 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 				}
 			end
 			-- Goku - SSJ 3 (40769)
 			if Data._rareInfo and not Data._rareInfo[40769] then
 				Data._rareInfo[40769] = {
-					_atk = { 3500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57857, _category = 6, _cost = 0, _descSid = 57856, _guideSid = 0, _hp = { 2800 }, _id = 40769, _isHide = 0, _joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57855, _nature = 3, _option = 6, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussj3", _quality = 4, _recruitable = 1, _skillId = { 3043, 20076, 20077, 20367 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
+					_atk = { 3500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57857, _category = 6, _cost = 0, _descSid = 57856, _guideSid = 0, _hp = { 2800 }, _id = 40769, _isHide = 0, _joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57855, _nature = 3, _option = 6, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussj3", _quality = 4, _recruitable = 1, _skillId = { 3043, 20076, 20077, 20367 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 				}
 			end
 			-- Goku - SSJ 4 (40770)
 			if Data._rareInfo and not Data._rareInfo[40770] then
 				Data._rareInfo[40770] = {
-					_atk = { 3500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57864, _category = 6, _cost = 0, _descSid = 57863, _guideSid = 0, _hp = { 2800 }, _id = 40770, _isHide = 0, _joinComponent = { 12359, 3306, 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57862, _nature = 3, _option = 4, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussj4", _quality = 4, _recruitable = 1, _skillId = { 13850, 3043, 20078 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
+					_atk = { 3500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57864, _category = 6, _cost = 0, _descSid = 57863, _guideSid = 0, _hp = { 2800 }, _id = 40770, _isHide = 0, _joinComponent = { 12359, 3306, 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57862, _nature = 3, _option = 4, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussj4", _quality = 4, _recruitable = 1, _skillId = { 13850, 3043, 20078 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 				}
 			end
 			-- Goku - SSJ God (40771)
 			if Data._rareInfo and not Data._rareInfo[40771] then
 				Data._rareInfo[40771] = {
-					_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57869, _category = 6, _cost = 0, _descSid = 57868, _guideSid = 0, _hp = { 4000 }, _id = 40771, _isHide = 0, _joinComponent = { 12359, 3306, 3306, 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57867, _nature = 3, _option = 4, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussjgod", _quality = 4, _recruitable = 1, _skillId = { 13850, 3043, 20079, 20080, 20081 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
+					_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57869, _category = 6, _cost = 0, _descSid = 57868, _guideSid = 0, _hp = { 4000 }, _id = 40771, _isHide = 0, _joinComponent = { 12359, 3306, 3306, 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57867, _nature = 3, _option = 4, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussjgod", _quality = 4, _recruitable = 1, _skillId = { 13850, 3043, 20079, 20080, 20081 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 				}
 			end
 			-- Goku - SSJ Blue (40772)
 			if Data._rareInfo and not Data._rareInfo[40772] then
 				Data._rareInfo[40772] = {
-					_atk = { 4500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57878, _category = 6, _cost = 0, _descSid = 57877, _guideSid = 0, _hp = { 4500 }, _id = 40772, _isHide = 0, _joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57876, _nature = 3, _option = 6, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussjblue", _quality = 4, _recruitable = 1, _skillId = { 3043, 20082, 20083, 20368 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
+					_atk = { 4500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57878, _category = 6, _cost = 0, _descSid = 57877, _guideSid = 0, _hp = { 4500 }, _id = 40772, _isHide = 0, _joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57876, _nature = 3, _option = 6, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokussjblue", _quality = 4, _recruitable = 1, _skillId = { 3043, 20082, 20083, 20368 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 				}
 			end
 			-- Goku ultra instinct (40773)
 			if Data._rareInfo and not Data._rareInfo[40773] then
 				Data._rareInfo[40773] = {
-					_atk = { 5000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57885, _category = 6, _cost = 0, _descSid = 57884, _guideSid = 0, _hp = { 5000 }, _id = 40773, _isHide = 0, _joinComponent = { 40767, 40768, 40769, 40771, 40772 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57883, _nature = 3, _option = 6, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokuultrainstinct", _quality = 5, _recruitable = 1, _skillId = { 13850, 3043, 20084, 20085, 1004 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
+					_atk = { 5000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57885, _category = 6, _cost = 0, _descSid = 57884, _guideSid = 0, _hp = { 5000 }, _id = 40773, _isHide = 0, _joinComponent = { 40767, 40768, 40769, 40771, 40772 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57883, _nature = 3, _option = 6, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gokuultrainstinct", _quality = 5, _recruitable = 1, _skillId = { 13850, 3043, 20084, 20085, 1004 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
 				}
 			end
 			if Data._skillInfo and Data._skillInfo[14172] then
@@ -983,7 +984,7 @@ local function patchData()
 			-- 12360: dende
 			if Data._monsterInfo and not Data._monsterInfo[12360] then
 				Data._monsterInfo[12360] = {
-					_atk = { 500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57902, _category = 5, _cost = 0, _descSid = 57901, _guideSid = 0, _hp = { 1500 }, _id = 12360, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 57900, _nature = 3, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "dende", _quality = 4, _recruitable = 1, _skillId = { 20088, 20089 }, _skin = { 0 }, _star = 3
+					_atk = { 500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 57902, _category = 5, _cost = 0, _descSid = 57901, _guideSid = 0, _hp = { 1500 }, _id = 12360, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 57900, _nature = 3, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "dende", _quality = 4, _recruitable = 1, _skillId = { 20088, 20089 }, _skin = { 0 }, _star = 3
 				}
 			end
 			-- 21167: Rada dò ngọc
@@ -995,13 +996,13 @@ local function patchData()
 			-- 40774: Bà hạt mít
 			if Data._rareInfo and not Data._rareInfo[40774] then
 				Data._rareInfo[40774] = {
-					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57914, _category = 7, _cost = 0, _descSid = 57913, _guideSid = 0, _hp = { 0 }, _id = 40774, _isHide = 0, _joinComponent = { 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 1 }, _linkAllCandidates = "0.0", _linkCandidate = "K==306", _linkCount = "#==1", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57912, _nature = 1, _option = 8194, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "bahatmit", _quality = 4, _recruitable = 1, _skillId = { 20091, 2002 }, _skin = { 0 }, _star = 1
+					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57914, _category = 7, _cost = 0, _descSid = 57913, _guideSid = 0, _hp = { 0 }, _id = 40774, _isHide = 0, _joinComponent = { 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 1 }, _linkAllCandidates = "0.0", _linkCandidate = "K==306", _linkCount = "#==1", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57912, _nature = 1, _option = 8194, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "bahatmit", _quality = 4, _recruitable = 1, _skillId = { 20091, 2002 }, _skin = { 0 }, _star = 1
 				}
 			end
 			-- 40775: Ghost-Usher
 			if Data._rareInfo and not Data._rareInfo[40775] then
 				Data._rareInfo[40775] = {
-					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57919, _category = 5, _cost = 0, _descSid = 57918, _guideSid = 0, _hp = { 1200 }, _id = 40775, _isHide = 0, _joinComponent = { 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57917, _nature = 2, _option = 514, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "ghostusher", _quality = 3, _recruitable = 1, _skillId = { 20092 }, _skin = { 0 }, _star = 2
+					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57919, _category = 5, _cost = 0, _descSid = 57918, _guideSid = 0, _hp = { 1200 }, _id = 40775, _isHide = 0, _joinComponent = { 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57917, _nature = 2, _option = 514, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "ghostusher", _quality = 3, _recruitable = 1, _skillId = { 20092 }, _skin = { 0 }, _star = 2
 				}
 			end
 			-- Skills 20086..20092
@@ -1032,67 +1033,67 @@ local function patchData()
 			-- Dragon Ball Batch 4, 5, 6 Cards & Skills + 12366
 			if Data._monsterInfo then
 				Data._monsterInfo[12361] = {
-					_atk = { 200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58025, _category = 5, _cost = 0, _descSid = 58024, _guideSid = 0, _hp = { 500 }, _id = 12361, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 58023, _nature = 6, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "puar", _quality = 3, _recruitable = 1, _skillId = { 20093 }, _skin = { 0 }, _star = 1
+					_atk = { 200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58025, _category = 5, _cost = 0, _descSid = 58024, _guideSid = 0, _hp = { 500 }, _id = 12361, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 58023, _nature = 6, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "puar", _quality = 3, _recruitable = 1, _skillId = { 20093 }, _skin = { 0 }, _star = 1
 				}
 				Data._monsterInfo[12362] = {
-					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58030, _category = 6, _cost = 0, _descSid = 58029, _guideSid = 0, _hp = { 2500 }, _id = 12362, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 58028, _nature = 3, _option = 262144, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "tokenvegeta", _quality = 1, _recruitable = 1, _skillId = { 0 }, _skin = { 0 }, _star = 1
+					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58030, _category = 6, _cost = 0, _descSid = 58029, _guideSid = 0, _hp = { 2500 }, _id = 12362, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 58028, _nature = 3, _option = 262144, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "tokenvegeta", _quality = 1, _recruitable = 1, _skillId = { 0 }, _skin = { 0 }, _star = 1
 				}
 				Data._monsterInfo[12363] = {
-					_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57999, _category = 6, _cost = 0, _descSid = 57998, _guideSid = 0, _hp = { 1000 }, _id = 12363, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 57997, _nature = 3, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gohangreatsaiyaman", _quality = 4, _recruitable = 1, _skillId = { 20110, 20111 }, _skin = { 0 }, _star = 6
+					_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 57999, _category = 6, _cost = 0, _descSid = 57998, _guideSid = 0, _hp = { 1000 }, _id = 12363, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 57997, _nature = 3, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gohangreatsaiyaman", _quality = 4, _recruitable = 1, _skillId = { 20110, 20111 }, _skin = { 0 }, _star = 6
 				}
 				Data._monsterInfo[12364] = {
-					_atk = { 100 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58006, _category = 2, _cost = 0, _descSid = 58005, _guideSid = 0, _hp = { 800 }, _id = 12364, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 58004, _nature = 1, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "bulma", _quality = 4, _recruitable = 1, _skillId = { 20112, 20113 }, _skin = { 0 }, _star = 2
+					_atk = { 100 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58006, _category = 2, _cost = 0, _descSid = 58005, _guideSid = 0, _hp = { 800 }, _id = 12364, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 58004, _nature = 1, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "bulma", _quality = 4, _recruitable = 1, _skillId = { 20112, 20113 }, _skin = { 0 }, _star = 2
 				}
 				Data._monsterInfo[12365] = {
-					_atk = { 2400 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58013, _category = 6, _cost = 0, _descSid = 58012, _guideSid = 0, _hp = { 2000 }, _id = 12365, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 58011, _nature = 3, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "picolo", _quality = 4, _recruitable = 1, _skillId = { 20114, 20115 }, _skin = { 0 }, _star = 7
+					_atk = { 2400 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58013, _category = 6, _cost = 0, _descSid = 58012, _guideSid = 0, _hp = { 2000 }, _id = 12365, _isHide = 0, _joinResult = { 0 }, _keyword = 306, _maxCount = 3, _nameSid = 58011, _nature = 3, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "picolo", _quality = 4, _recruitable = 1, _skillId = { 20114, 20115 }, _skin = { 0 }, _star = 7
 				}
 				Data._monsterInfo[12366] = {
-					_atk = { 500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58020, _category = 15, _cost = 0, _descSid = 58019, _guideSid = 0, _hp = { 500 }, _id = 12366, _isHide = 0, _joinResult = { 0 }, _keyword = 97, _maxCount = 3, _nameSid = 58018, _nature = 1, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "dinhhinhphuonghuong", _quality = 4, _recruitable = 1, _skillId = { 20116 }, _skin = { 0 }, _star = 5
+					_atk = { 500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58020, _category = 15, _cost = 0, _descSid = 58019, _guideSid = 0, _hp = { 500 }, _id = 12366, _isHide = 0, _joinResult = { 0 }, _keyword = 97, _maxCount = 3, _nameSid = 58018, _nature = 1, _option = 2, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "dinhhinhphuonghuong", _quality = 4, _recruitable = 1, _skillId = { 20116 }, _skin = { 0 }, _star = 5
 				}
 				Data._monsterInfo[12367] = {
-					_atk = { 200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58072, _category = 6, _cost = 0, _descSid = 58071, _guideSid = 0, _hp = { 500 }, _id = 12367, _isHide = 0, _joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58070, _nature = 5, _option = 130, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "shindiboi", _quality = 4, _recruitable = 1, _skillId = { 20121, 20122 }, _skin = { 0 }, _star = 2
+					_atk = { 200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58072, _category = 6, _cost = 0, _descSid = 58071, _guideSid = 0, _hp = { 500 }, _id = 12367, _isHide = 0, _joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58070, _nature = 5, _option = 130, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "shindiboi", _quality = 4, _recruitable = 1, _skillId = { 20121, 20122 }, _skin = { 0 }, _star = 2
 				}
 				Data._monsterInfo[12368] = {
-					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58079, _category = 6, _cost = 0, _descSid = 58078, _guideSid = 0, _hp = { 100 }, _id = 12368, _isHide = 0, _joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58077, _nature = 1, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinbuonngu", _quality = 4, _recruitable = 1, _skillId = { 20123, 20124, 20125, 20126 }, _skin = { 0 }, _star = 2
+					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58079, _category = 6, _cost = 0, _descSid = 58078, _guideSid = 0, _hp = { 100 }, _id = 12368, _isHide = 0, _joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58077, _nature = 1, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinbuonngu", _quality = 4, _recruitable = 1, _skillId = { 20123, 20124, 20125, 20126 }, _skin = { 0 }, _star = 2
 				}
 				Data._monsterInfo[12369] = {
-					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58090, _category = 6, _cost = 0, _descSid = 58089, _guideSid = 0, _hp = { 300 }, _id = 12369, _isHide = 0, _joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58088, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinngaingung", _quality = 4, _recruitable = 1, _skillId = { 20127, 20128, 20129, 20130 }, _skin = { 0 }, _star = 2
+					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58090, _category = 6, _cost = 0, _descSid = 58089, _guideSid = 0, _hp = { 300 }, _id = 12369, _isHide = 0, _joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58088, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinngaingung", _quality = 4, _recruitable = 1, _skillId = { 20127, 20128, 20129, 20130 }, _skin = { 0 }, _star = 2
 				}
 				Data._monsterInfo[12370] = {
-					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58101, _category = 6, _cost = 0, _descSid = 58100, _guideSid = 0, _hp = { 500 }, _id = 12370, _isHide = 0, _joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58099, _nature = 3, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinanva", _quality = 4, _recruitable = 1, _skillId = { 20131, 20132, 20133, 20134 }, _skin = { 0 }, _star = 2
+					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58101, _category = 6, _cost = 0, _descSid = 58100, _guideSid = 0, _hp = { 500 }, _id = 12370, _isHide = 0, _joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58099, _nature = 3, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinanva", _quality = 4, _recruitable = 1, _skillId = { 20131, 20132, 20133, 20134 }, _skin = { 0 }, _star = 2
 				}
 				Data._monsterInfo[12371] = {
-					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58112, _category = 4, _cost = 0, _descSid = 58111, _guideSid = 0, _hp = { 0 }, _id = 12371, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58110, _nature = 2, _option = 130, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labrynthcooclock", _quality = 4, _recruitable = 1, _skillId = { 20135, 20136 }, _skin = { 0 }, _star = 1, _syncComponent = { { 0 } }
+					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58112, _category = 4, _cost = 0, _descSid = 58111, _guideSid = 0, _hp = { 0 }, _id = 12371, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58110, _nature = 2, _option = 130, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labrynthcooclock", _quality = 4, _recruitable = 1, _skillId = { 20135, 20136 }, _skin = { 0 }, _star = 1, _syncComponent = { { 0 } }
 				}
 				Data._monsterInfo[12372] = {
-					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58119, _category = 4, _cost = 0, _descSid = 58118, _guideSid = 0, _hp = { 2000 }, _id = 12372, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58117, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labrynthstovietorbie", _quality = 4, _recruitable = 1, _skillId = { 20137, 20138, 20139 }, _skin = { 0 }, _star = 2
+					_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58119, _category = 4, _cost = 0, _descSid = 58118, _guideSid = 0, _hp = { 2000 }, _id = 12372, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58117, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labrynthstovietorbie", _quality = 4, _recruitable = 1, _skillId = { 20137, 20138, 20139 }, _skin = { 0 }, _star = 2
 				}
 				Data._monsterInfo[12373] = {
-					_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58128, _category = 4, _cost = 0, _descSid = 58127, _guideSid = 0, _hp = { 0 }, _id = 12373, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58126, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labrynthchandraglier", _quality = 4, _recruitable = 1, _skillId = { 20140, 20141, 20142 }, _skin = { 0 }, _star = 3
+					_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58128, _category = 4, _cost = 0, _descSid = 58127, _guideSid = 0, _hp = { 0 }, _id = 12373, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58126, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labrynthchandraglier", _quality = 4, _recruitable = 1, _skillId = { 20140, 20141, 20142 }, _skin = { 0 }, _star = 3
 				}
 				Data._monsterInfo[12374] = {
-					_atk = { 1600 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58137, _category = 4, _cost = 0, _descSid = 58136, _guideSid = 0, _hp = { 2100 }, _id = 12374, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58135, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "ariannathelabrynthservant", _quality = 4, _recruitable = 1, _skillId = { 20143, 20144, 20145 }, _skin = { 0 }, _star = 4
+					_atk = { 1600 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58137, _category = 4, _cost = 0, _descSid = 58136, _guideSid = 0, _hp = { 2100 }, _id = 12374, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58135, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "ariannathelabrynthservant", _quality = 4, _recruitable = 1, _skillId = { 20143, 20144, 20145 }, _skin = { 0 }, _star = 4
 				}
 				Data._monsterInfo[12375] = {
-					_atk = { 1800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58146, _category = 4, _cost = 0, _descSid = 58145, _guideSid = 0, _hp = { 1100 }, _id = 12375, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58144, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "arianethelabrynthservant", _quality = 4, _recruitable = 1, _skillId = { 20146, 20147, 20148 }, _skin = { 0 }, _star = 4
+					_atk = { 1800 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58146, _category = 4, _cost = 0, _descSid = 58145, _guideSid = 0, _hp = { 1100 }, _id = 12375, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58144, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "arianethelabrynthservant", _quality = 4, _recruitable = 1, _skillId = { 20146, 20147, 20148 }, _skin = { 0 }, _star = 4
 				}
 				Data._monsterInfo[12376] = {
-					_atk = { 2300 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58155, _category = 6, _cost = 0, _descSid = 58154, _guideSid = 0, _hp = { 1500 }, _id = 12376, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58153, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labrynthknight", _quality = 4, _recruitable = 1, _skillId = { 20149, 20150, 20151, 20152, 20153, 20154 }, _skin = { 0 }, _star = 5
+					_atk = { 2300 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58155, _category = 6, _cost = 0, _descSid = 58154, _guideSid = 0, _hp = { 1500 }, _id = 12376, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58153, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labrynthknight", _quality = 4, _recruitable = 1, _skillId = { 20149, 20150, 20151, 20152, 20153, 20154 }, _skin = { 0 }, _star = 5
 				}
 				Data._monsterInfo[12377] = {
-					_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58170, _category = 4, _cost = 0, _descSid = 58169, _guideSid = 0, _hp = { 2500 }, _id = 12377, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58168, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "ariasthelabrynthbutler", _quality = 4, _recruitable = 1, _skillId = { 20155, 20156, 20157, 20158 }, _skin = { 0 }, _star = 6
+					_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58170, _category = 4, _cost = 0, _descSid = 58169, _guideSid = 0, _hp = { 2500 }, _id = 12377, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58168, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "ariasthelabrynthbutler", _quality = 4, _recruitable = 1, _skillId = { 20155, 20156, 20157, 20158 }, _skin = { 0 }, _star = 6
 				}
 				Data._monsterInfo[12378] = {
-					_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58181, _category = 4, _cost = 0, _descSid = 58180, _guideSid = 0, _hp = { 2800 }, _id = 12378, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58179, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labryntharchfiend", _quality = 4, _recruitable = 1, _skillId = { 20159, 20160, 20161, 20162, 20163, 20164, 20165 }, _skin = { 0 }, _star = 7
+					_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58181, _category = 4, _cost = 0, _descSid = 58180, _guideSid = 0, _hp = { 2800 }, _id = 12378, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58179, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "labryntharchfiend", _quality = 4, _recruitable = 1, _skillId = { 20159, 20160, 20161, 20162, 20163, 20164, 20165 }, _skin = { 0 }, _star = 7
 				}
 				Data._monsterInfo[12379] = {
-					_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58198, _category = 4, _cost = 0, _descSid = 58197, _guideSid = 0, _hp = { 2900 }, _id = 12379, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58196, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "ladylabrynthofthesilvercastle", _quality = 4, _recruitable = 1, _skillId = { 20166, 20167, 20168, 20169, 20170, 20171, 20172, 20173, 20174, 20175, 6018 }, _skin = { 0 }, _star = 8
+					_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58198, _category = 4, _cost = 0, _descSid = 58197, _guideSid = 0, _hp = { 2900 }, _id = 12379, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58196, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "ladylabrynthofthesilvercastle", _quality = 4, _recruitable = 1, _skillId = { 20166, 20167, 20168, 20169, 20170, 20171, 20172, 20173, 20174, 20175, 6018 }, _skin = { 0 }, _star = 8
 				}
 				Data._monsterInfo[12380] = {
-					_atk = { 2900 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58221, _category = 4, _cost = 0, _descSid = 58220, _guideSid = 0, _hp = { 1900 }, _id = 12380, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58219, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "lovelylabrynthofthesilvercastle", _quality = 4, _recruitable = 1, _skillId = { 20176, 20177, 20178, 20179, 20180, 20181, 20182, 20183, 20184 }, _skin = { 0 }, _star = 8
+					_atk = { 2900 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58221, _category = 4, _cost = 0, _descSid = 58220, _guideSid = 0, _hp = { 1900 }, _id = 12380, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58219, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "lovelylabrynthofthesilvercastle", _quality = 4, _recruitable = 1, _skillId = { 20176, 20177, 20178, 20179, 20180, 20181, 20182, 20183, 20184 }, _skin = { 0 }, _star = 8
 				}
 				Data._monsterInfo[12381] = {
-					_atk = { 3500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58242, _category = 4, _cost = 0, _descSid = 58241, _guideSid = 0, _hp = { 3000 }, _id = 12381, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58240, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "princesslabrynthofthesilvercastle", _quality = 5, _recruitable = 1, _skillId = { 20185, 20186, 20187, 20188, 20189, 20190, 20191, 20193, 6018 }, _skin = { 0 }, _star = 8
+					_atk = { 3500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58242, _category = 4, _cost = 0, _descSid = 58241, _guideSid = 0, _hp = { 3000 }, _id = 12381, _isHide = 0, _joinResult = { 0 }, _keyword = 308, _maxCount = 3, _nameSid = 58240, _nature = 2, _option = 2, _originId = 0, _packageId = { 0 }, _picId = 0, _py = "princesslabrynthofthesilvercastle", _quality = 5, _recruitable = 1, _skillId = { 20185, 20186, 20187, 20188, 20189, 20190, 20191, 20193, 6018 }, _skin = { 0 }, _star = 8
 				}
 			end
 			if Data._magicInfo then
@@ -1111,19 +1112,19 @@ local function patchData()
 			end
 			if Data._rareInfo then
 				Data._rareInfo[40776] = {
-					_atk = { 4900 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57928, _category = 6, _cost = 0, _descSid = 57929, _guideSid = 0, _hp = { 0 }, _id = 40776, _isHide = 0, _joinComponent = { 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 1, 2, 3, 7, 8 }, _linkAllCandidates = "0.0", _linkCandidate = "K==306", _linkCount = "#>=1", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57928, _nature = 3, _option = 8194, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "vegetassjblue2", _quality = 5, _recruitable = 1, _skillId = { 3043, 20096, 20097, 20098, 20099 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+					_atk = { 4900 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57928, _category = 6, _cost = 0, _descSid = 57929, _guideSid = 0, _hp = { 0 }, _id = 40776, _isHide = 0, _joinComponent = { 3306 }, _joinResult = { 0 }, _keyword = 306, _link = { 1, 2, 3, 7, 8 }, _linkAllCandidates = "0.0", _linkCandidate = "K==306", _linkCount = "#>=1", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57928, _nature = 3, _option = 8194, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "vegetassjblue2", _quality = 5, _recruitable = 1, _skillId = { 3043, 20096, 20097, 20098, 20099 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 				}
 				Data._rareInfo[40777] = {
-					_atk = { 9000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57940, _category = 6, _cost = 0, _descSid = 57939, _guideSid = 0, _hp = { 9000 }, _id = 40777, _isHide = 0, _joinComponent = { 40776, 40772 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57938, _nature = 3, _option = 4, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gogetassjblue", _quality = 5, _recruitable = 1, _skillId = { 2375, 20100 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
+					_atk = { 9000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57940, _category = 6, _cost = 0, _descSid = 57939, _guideSid = 0, _hp = { 9000 }, _id = 40777, _isHide = 0, _joinComponent = { 40776, 40772 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57938, _nature = 3, _option = 4, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "gogetassjblue", _quality = 5, _recruitable = 1, _skillId = { 2375, 20100 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
 				}
 				Data._rareInfo[40778] = {
-					_atk = { 10000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57945, _category = 6, _cost = 0, _descSid = 57944, _guideSid = 0, _hp = { 10000 }, _id = 40778, _isHide = 0, _joinComponent = { 40776, 40772 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57943, _nature = 3, _option = 4, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "vegitossjblue", _quality = 5, _recruitable = 1, _skillId = { 2375, 20101 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
+					_atk = { 10000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57945, _category = 6, _cost = 0, _descSid = 57944, _guideSid = 0, _hp = { 10000 }, _id = 40778, _isHide = 0, _joinComponent = { 40776, 40772 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57943, _nature = 3, _option = 4, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "vegitossjblue", _quality = 5, _recruitable = 1, _skillId = { 2375, 20101 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
 				}
 				Data._rareInfo[40779] = {
-					_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57960, _category = 20, _cost = 0, _descSid = 57959, _guideSid = 0, _hp = { 4000 }, _id = 40779, _isHide = 0, _joinComponent = { 8, 8, 8 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57958, _nature = 7, _option = 1026, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "blackgoku", _quality = 5, _recruitable = 1, _skillId = { 6753, 12006, 3043, 20105 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
+					_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57960, _category = 20, _cost = 0, _descSid = 57959, _guideSid = 0, _hp = { 4000 }, _id = 40779, _isHide = 0, _joinComponent = { 8, 8, 8 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57958, _nature = 7, _option = 1026, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "blackgoku", _quality = 5, _recruitable = 1, _skillId = { 6753, 12006, 3043, 20105 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 				}
 				Data._rareInfo[40780] = {
-					_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 57965, _category = 6, _cost = 0, _descSid = 57964, _guideSid = 0, _hp = { 4000 }, _id = 40780, _isHide = 0, _joinComponent = { 8, 8, 8 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57963, _nature = 3, _option = 1026, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "superbroly", _quality = 4, _recruitable = 1, _skillId = { 6753, 20106, 20107, 1003, 1004, 12008, 12009, 12010 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
+					_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 57965, _category = 6, _cost = 0, _descSid = 57964, _guideSid = 0, _hp = { 4000 }, _id = 40780, _isHide = 0, _joinComponent = { 8, 8, 8 }, _joinResult = { 0 }, _keyword = 306, _link = { 0 }, _linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0", _maxCount = 3, _nameSid = 57963, _nature = 3, _option = 1026, _originId = 0, _packageId = { 13001, 13010, 13050 }, _picId = 0, _py = "superbroly", _quality = 4, _recruitable = 1, _skillId = { 6753, 20106, 20107, 1003, 1004, 12008, 12009, 12010 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 				}
 			end
 			if Data._skillInfo then
@@ -1241,7 +1242,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 3000 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57338,
 					_category = 17,
 					_cost = 0,
@@ -1281,7 +1282,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 2000 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57408,
 					_category = 17,
 					_cost = 0,
@@ -1321,7 +1322,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 1500 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57423,
 					_category = 5,
 					_cost = 0,
@@ -1361,7 +1362,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 1200 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57442,
 					_category = 6,
 					_cost = 0,
@@ -1401,7 +1402,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 2600 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 102,
 					_briefNameSid = 57447,
 					_category = 6,
 					_cost = 0,
@@ -1439,7 +1440,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 			if Data._rareInfo and not Data._rareInfo[40754] then
 				Data._rareInfo[40754] = {
 					_atk = { 2000 },
-					_attackEffect = 1, _available = 1, _bgId = 0,
+					_attackEffect = 1, _available = 1, _bgId = 102,
 					_briefNameSid = 57461, _category = 17, _cost = 0,
 					_descSid = 57460, _guideSid = 0, _hp = { 2400 },
 					_id = 40754, _isHide = 0, _joinComponent = { 3, 3, 3 },
@@ -1457,7 +1458,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 			if Data._rareInfo and not Data._rareInfo[40753] then
 				Data._rareInfo[40753] = {
 					_atk = { 4500 },
-					_attackEffect = 1, _available = 1, _bgId = 0,
+					_attackEffect = 1, _available = 1, _bgId = 102,
 					_briefNameSid = 57454, _category = 6, _cost = 0,
 					_descSid = 57453, _guideSid = 0, _hp = { 4500 },
 					_id = 40753, _isHide = 0, _joinComponent = { 0 },
@@ -1514,7 +1515,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 2000 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57331,
 					_category = 4,
 					_cost = 0,
@@ -1555,7 +1556,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 4500 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57343,
 					_category = 2,
 					_cost = 0,
@@ -1596,7 +1597,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 0 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57369,
 					_category = 2,
 					_cost = 0,
@@ -1779,7 +1780,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 1800 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57372,
 					_category = 17,
 					_cost = 0,
@@ -1820,7 +1821,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 1500 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57376,
 					_category = 17,
 					_cost = 0,
@@ -1861,7 +1862,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 1800 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57382,
 					_category = 17,
 					_cost = 0,
@@ -1902,7 +1903,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 1800 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57388,
 					_category = 17,
 					_cost = 0,
@@ -1943,7 +1944,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 3000 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57400,
 					_category = 4,
 					_cost = 0,
@@ -1976,7 +1977,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 1100 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57415,
 					_category = 5,
 					_cost = 0,
@@ -2009,7 +2010,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 0 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57418,
 					_category = 5,
 					_cost = 0,
@@ -2042,7 +2043,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_atk = { 300 },
 					_attackEffect = 1,
 					_available = 1,
-					_bgId = 0,
+					_bgId = 101,
 					_briefNameSid = 57430,
 					_category = 5,
 					_cost = 0,
@@ -5372,6 +5373,92 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 2 }
 				}
 				if Data._skillInfo[14704] then Data._skillInfo[14704]._refCards = { 21134 } end
+				if Data._skillInfo then
+					Data._skillInfo[20668] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59612, _effectVal = { 0 }, _targetType = 0, _id = 20668, _isIgnoreDefend = 0,
+						_modes = { 34 }, _nameSid = 59611, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20669] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59614, _effectVal = { 0 }, _targetType = 0, _id = 20669, _isIgnoreDefend = 0,
+						_modes = { 34 }, _nameSid = 59613, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20670] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59616, _effectVal = { 0 }, _targetType = 0, _id = 20670, _isIgnoreDefend = 0,
+						_modes = { 34 }, _nameSid = 59615, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 12388 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20671] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59618, _effectVal = { 0 }, _targetType = 0, _id = 20671, _isIgnoreDefend = 0,
+						_modes = { 32 }, _nameSid = 59617, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 4339 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20672] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59620, _effectVal = { 0 }, _targetType = 0, _id = 20672, _isIgnoreDefend = 7,
+						_modes = { 2 }, _nameSid = 59619, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 12008 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20673] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59622, _effectVal = { 0 }, _targetType = 0, _id = 20673, _isIgnoreDefend = 0,
+						_modes = { 33 }, _nameSid = 59621, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20674] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59624, _effectVal = { 0 }, _targetType = 0, _id = 20674, _isIgnoreDefend = 0,
+						_modes = { 26 }, _nameSid = 59623, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20675] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59626, _effectVal = { 0 }, _targetType = 0, _id = 20675, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 59625, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20676] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59629, _effectVal = { 0 }, _targetType = 0, _id = 20676, _isIgnoreDefend = 0,
+						_modes = { 34 }, _nameSid = 59628, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 2 }
+					}
+					Data._skillInfo[20677] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59631, _effectVal = { 0 }, _targetType = 0, _id = 20677, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 59630, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20678] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59633, _effectVal = { 0 }, _targetType = 0, _id = 20678, _isIgnoreDefend = 0,
+						_modes = { 32 }, _nameSid = 59632, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 317 }, _refSkills = { 4339 }, _sourceStatus = 0, _target = 1, _val = { 2 }
+					}
+					Data._skillInfo[20679] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59635, _effectVal = { 0 }, _targetType = 0, _id = 20679, _isIgnoreDefend = 7,
+						_modes = { 31 }, _nameSid = 59634, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 12002, 12008 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20680] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59637, _effectVal = { 0 }, _targetType = 0, _id = 20680, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 59636, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20681] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59639, _effectVal = { 0 }, _targetType = 0, _id = 20681, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 59638, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
 				if Data._skillInfo[14707] then Data._skillInfo[14707]._refSkills = { 0 } end
@@ -5887,7 +5974,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 
 		if Data._rareInfo then
 			Data._rareInfo[40781] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58331, _category = 6,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58331, _category = 6,
 				_cost = 0, _descSid = 58330, _guideSid = 0, _hp = { 1000 }, _id = 40781, _isHide = 0,
 				_joinComponent = { 8, 8, 8, 8 }, _joinResult = { 0 }, _keyword = 303, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5896,7 +5983,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20219, 20220, 2797, 12006, 20221 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40784] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58594, _category = 6,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58594, _category = 6,
 				_cost = 0, _descSid = 58595, _guideSid = 0, _hp = { 3000 }, _id = 40784, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 310, _link = { 1, 2, 3 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==310", _linkCount = "#==3", _linkSelectedCandidates = "0.0",
@@ -5905,7 +5992,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 12003, 12004, 1015, 20291, 20292 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40785] = {
-				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58623, _category = 4,
+				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58623, _category = 4,
 				_cost = 0, _descSid = 58624, _guideSid = 0, _hp = { 2000 }, _id = 40785, _isHide = 0,
 				_joinComponent = { 4, 4 }, _joinResult = { 0 }, _keyword = 310, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5914,7 +6001,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20302, 20303 }, _skin = { 0 }, _star = 4, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40786] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58626, _category = 4,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58626, _category = 4,
 				_cost = 0, _descSid = 58627, _guideSid = 0, _hp = { 1200 }, _id = 40786, _isHide = 0,
 				_joinComponent = { 6, 6 }, _joinResult = { 0 }, _keyword = 310, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5923,7 +6010,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20304, 20305, 20306 }, _skin = { 0 }, _star = 6, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40787] = {
-				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58642, _category = 4,
+				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58642, _category = 4,
 				_cost = 0, _descSid = 58643, _guideSid = 0, _hp = { 2200 }, _id = 40787, _isHide = 0,
 				_joinComponent = { 7, 7 }, _joinResult = { 0 }, _keyword = 310, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5932,7 +6019,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20307, 20308, 20309 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40788] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58645, _category = 4,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58645, _category = 4,
 				_cost = 0, _descSid = 58646, _guideSid = 0, _hp = { 3000 }, _id = 40788, _isHide = 0,
 				_joinComponent = { 5008, 6008 }, _joinResult = { 0 }, _keyword = 310, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5941,7 +6028,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3851, 20310, 20311, 20312, 20313 }, _skin = { 0 }, _star = 11, _syncComponent = { { 0 }, { 3310 } }
 			}
 			Data._rareInfo[40789] = {
-				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58680, _category = 5,
+				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58680, _category = 5,
 				_cost = 0, _descSid = 58681, _guideSid = 0, _hp = { 2300 }, _id = 40789, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 311, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5950,7 +6037,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 0 }, _skin = { 0 }, _star = 5, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40790] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58691, _category = 6,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58691, _category = 6,
 				_cost = 0, _descSid = 58692, _guideSid = 0, _hp = { 2400 }, _id = 40790, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 311, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5959,7 +6046,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 12001, 2948, 20324 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40791] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58696, _category = 6,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58696, _category = 6,
 				_cost = 0, _descSid = 58697, _guideSid = 0, _hp = { 2400 }, _id = 40791, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 311, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5968,7 +6055,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 12001, 1004, 1125, 20325 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40792] = {
-				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58701, _category = 6,
+				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58701, _category = 6,
 				_cost = 0, _descSid = 58702, _guideSid = 0, _hp = { 2500 }, _id = 40792, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 311, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5977,7 +6064,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 12001, 20326, 20327, 1008, 1003 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40793] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58708, _category = 6,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58708, _category = 6,
 				_cost = 0, _descSid = 58709, _guideSid = 0, _hp = { 2500 }, _id = 40793, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 311, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5986,7 +6073,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 12001, 12002, 12003, 12004, 1004, 2948, 1008, 1003, 3067 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40794] = {
-				_atk = { 4500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58747, _category = 11,
+				_atk = { 4500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58747, _category = 11,
 				_cost = 0, _descSid = 58748, _guideSid = 0, _hp = { 4500 }, _id = 40794, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 311, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -5995,7 +6082,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 12006, 3043, 20340, 20341, 20342 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40795] = {
-				_atk = { 5000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58756, _category = 2,
+				_atk = { 5000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58756, _category = 2,
 				_cost = 0, _descSid = 58757, _guideSid = 0, _hp = { 5000 }, _id = 40795, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 311, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6004,7 +6091,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 12006, 3043, 20343, 20344, 20345 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40796] = {
-				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58771, _category = 6,
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58771, _category = 6,
 				_cost = 0, _descSid = 58772, _guideSid = 0, _hp = { 4000 }, _id = 40796, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 311, _link = { 1, 2, 3, 7, 8 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==311", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
@@ -6013,7 +6100,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20348, 3043, 20349, 20350, 20351 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40797] = {
-				_atk = { 5000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58844, _category = 6,
+				_atk = { 5000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58844, _category = 6,
 				_cost = 0, _descSid = 58845, _guideSid = 0, _hp = { 5000 }, _id = 40797, _isHide = 0,
 				_joinComponent = { 3311, 3311, 3311, 3311, 3311 }, _joinResult = { 0 }, _keyword = 311, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6022,7 +6109,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 13850, 3043, 20376, 20377, 20378, 20629 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40798] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58863, _category = 2,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58863, _category = 2,
 				_cost = 0, _descSid = 58864, _guideSid = 0, _hp = { 2000 }, _id = 40798, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6031,7 +6118,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20383, 20380, 20381, 12008, 12009, 12010 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40799] = {
-				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58878, _category = 6,
+				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58878, _category = 6,
 				_cost = 0, _descSid = 58879, _guideSid = 0, _hp = { 2100 }, _id = 40799, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6040,7 +6127,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 1080, 12008, 12009, 12010, 1013, 1014, 1022, 20388 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40800] = {
-				_atk = { 2100 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58883, _category = 6,
+				_atk = { 2100 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58883, _category = 6,
 				_cost = 0, _descSid = 58884, _guideSid = 0, _hp = { 3500 }, _id = 40800, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6049,7 +6136,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20389, 3106 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40801] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58888, _category = 6,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58888, _category = 6,
 				_cost = 0, _descSid = 58889, _guideSid = 0, _hp = { 0 }, _id = 40801, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6058,7 +6145,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20390, 1004, 20391 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40802] = {
-				_atk = { 3800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58919, _category = 2,
+				_atk = { 3800 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58919, _category = 2,
 				_cost = 0, _descSid = 58920, _guideSid = 0, _hp = { 2900 }, _id = 40802, _isHide = 0,
 				_joinComponent = { 5008, 6008 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6067,7 +6154,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3851, 20401, 12008, 12009, 12010, 20457, 20458, 20459, 20460 }, _skin = { 0 }, _star = 11, _syncComponent = { { 3312 }, { 3312 } }
 			}
 			Data._rareInfo[40803] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58924, _category = 1,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58924, _category = 1,
 				_cost = 0, _descSid = 58925, _guideSid = 0, _hp = { 1900 }, _id = 40803, _isHide = 0,
 				_joinComponent = { 5008, 6008 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6076,7 +6163,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3851, 20402, 20403, 20404, 20405, 20406 }, _skin = { 0 }, _star = 10, _syncComponent = { { 3312 }, { 3312 } }
 			}
 			Data._rareInfo[40804] = {
-				_atk = { 2400 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58937, _category = 2,
+				_atk = { 2400 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58937, _category = 2,
 				_cost = 0, _descSid = 58938, _guideSid = 0, _hp = { 2000 }, _id = 40804, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6085,25 +6172,25 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20407, 20408 }, _skin = { 0 }, _star = 6, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40805] = {
-				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59058, _category = 2,
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59058, _category = 2,
 				_cost = 0, _descSid = 59059, _guideSid = 0, _hp = { 0 }, _id = 40805, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 1, 3, 7, 9 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==312", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59057, _nature = 7, _option = 204802, _originId = 0, _packageId = { 0 },
-				_picId = 0, _py = "longvuongacnologia", _quality = 5, _recruitable = 1,
-				_skillId = { 9298, 20450, 20451, 20452, 20453, 3043, 20542, 20639 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_picId = 0, _py = "longvuongacnologia", _quality = 6, _recruitable = 0,
+				_skillId = { 9298, 20450, 20451, 20452, 20453, 3043, 20542, 20639, 2002 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40806] = {
-				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59069, _category = 1,
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59069, _category = 1,
 				_cost = 0, _descSid = 59070, _guideSid = 0, _hp = { 0 }, _id = 40806, _isHide = 0,
 				_joinComponent = { 12, 12, 12 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59068, _nature = 7, _option = 1026, _originId = 0, _packageId = { 0 },
-				_picId = 0, _py = "hacphapsuzeref", _quality = 5, _recruitable = 1,
+				_picId = 0, _py = "hacphapsuzeref", _quality = 6, _recruitable = 0,
 				_skillId = { 6753, 20454, 20455, 20456, 20538, 20539, 20540, 20541, 12002, 12003, 12004, 1003, 1006, 1008, 1009, 1010, 1015, 1017, 1018, 1033, 1022, 1013 }, _skin = { 0 }, _star = 12, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40807] = {
-				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59132, _category = 2,
+				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59132, _category = 2,
 				_cost = 0, _descSid = 59133, _guideSid = 0, _hp = { 2000 }, _id = 40807, _isHide = 0,
 				_joinComponent = { 5008, 6008 }, _joinResult = { 0 }, _keyword = 314, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6112,7 +6199,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3851, 12002, 20479, 20488, 20489, 20490, 20491, 20492, 20478 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 }, { 3314 } }
 			}
 			Data._rareInfo[40808] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59135, _category = 2,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59135, _category = 2,
 				_cost = 0, _descSid = 59136, _guideSid = 0, _hp = { 3000 }, _id = 40808, _isHide = 0,
 				_joinComponent = { 5008, 6008 }, _joinResult = { 0 }, _keyword = 314, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6121,7 +6208,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3851, 12002, 12003, 12004, 20479, 20488, 20493, 20494, 20495, 20496, 20492, 20497 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 }, { 3314 } }
 			}
 			Data._rareInfo[40809] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59138, _category = 2,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59138, _category = 2,
 				_cost = 0, _descSid = 59139, _guideSid = 0, _hp = { 2800 }, _id = 40809, _isHide = 0,
 				_joinComponent = { 5008, 6008 }, _joinResult = { 0 }, _keyword = 314, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6130,7 +6217,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3851, 20498, 20488, 20499, 20479, 20492 }, _skin = { 0 }, _star = 10, _syncComponent = { { 2002, 1004 }, { 0 } }
 			}
 			Data._rareInfo[40810] = {
-				_atk = { 3500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59201, _category = 20,
+				_atk = { 3500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59201, _category = 20,
 				_cost = 0, _descSid = 59202, _guideSid = 0, _hp = { 0 }, _id = 40810, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 301, _link = { 1, 3, 7, 9 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==301", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
@@ -6139,7 +6226,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3043, 20505, 20506, 20507, 20508, 20509, 20510, 20511 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40811] = {
-				_atk = { 2000 }, _attackEffect = 1, _available = 1, _bgId = 0, _briefNameSid = 59344, _category = 17,
+				_atk = { 2000 }, _attackEffect = 1, _available = 1, _bgId = 102, _briefNameSid = 59344, _category = 17,
 				_cost = 0, _descSid = 59345, _guideSid = 0, _hp = { 2000 }, _id = 40811, _isHide = 0,
 				_joinComponent = { 4, 4 }, _joinResult = { 0 }, _keyword = 304, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6148,7 +6235,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20566, 20567, 20568 }, _skin = { 0 }, _star = 4, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40812] = {
-				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59352, _category = 18,
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59352, _category = 18,
 				_cost = 0, _descSid = 59353, _guideSid = 0, _hp = { 2400 }, _id = 40812, _isHide = 0,
 				_joinComponent = { 12389, 12389 }, _joinResult = { 0 }, _keyword = 309, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6157,7 +6244,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 13850, 20576, 20619 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40813] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59372, _category = 18,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59372, _category = 18,
 				_cost = 0, _descSid = 59373, _guideSid = 0, _hp = { 3000 }, _id = 40813, _isHide = 0,
 				_joinComponent = { 4, 4, 4 }, _joinResult = { 0 }, _keyword = 309, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6166,7 +6253,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20578, 20579, 20606 }, _skin = { 0 }, _star = 4, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40814] = {
-				_atk = { 3300 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59386, _category = 18,
+				_atk = { 3300 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59386, _category = 18,
 				_cost = 0, _descSid = 59387, _guideSid = 0, _hp = { 2800 }, _id = 40814, _isHide = 0,
 				_joinComponent = { 12390, 12390, 12390 }, _joinResult = { 0 }, _keyword = 309, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6175,7 +6262,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 13850, 20583, 20584 }, _skin = { 0 }, _star = 9, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40815] = {
-				_atk = { 2400 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59414, _category = 18,
+				_atk = { 2400 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59414, _category = 18,
 				_cost = 0, _descSid = 59415, _guideSid = 0, _hp = { 1200 }, _id = 40815, _isHide = 0,
 				_joinComponent = { 12390, 12441 }, _joinResult = { 0 }, _keyword = 309, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6184,7 +6271,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 13850, 20592, 20593, 20594 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40816] = {
-				_atk = { 2400 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59446, _category = 18,
+				_atk = { 2400 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59446, _category = 18,
 				_cost = 0, _descSid = 59447, _guideSid = 0, _hp = { 1100 }, _id = 40816, _isHide = 0,
 				_joinComponent = { 12390, 12439 }, _joinResult = { 0 }, _keyword = 309, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6193,7 +6280,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 13850, 20605 }, _skin = { 0 }, _star = 7, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40817] = {
-				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59452, _category = 18,
+				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59452, _category = 18,
 				_cost = 0, _descSid = 59453, _guideSid = 0, _hp = { 0 }, _id = 40817, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 309, _link = { 2, 4 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==309", _linkCount = "#==2", _linkSelectedCandidates = "0.0",
@@ -6202,7 +6289,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20607, 20608, 20609, 20610, 20611, 20612 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40818] = {
-				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59474, _category = 18,
+				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59474, _category = 18,
 				_cost = 0, _descSid = 59475, _guideSid = 0, _hp = { 0 }, _id = 40818, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 309, _link = { 1, 2, 3 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==309", _linkCount = "#==3", _linkSelectedCandidates = "0.0",
@@ -6211,7 +6298,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20616, 20617, 20618, 12008, 12009, 12010 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40819] = {
-				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59512, _category = 1,
+				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59512, _category = 1,
 				_cost = 0, _descSid = 59513, _guideSid = 0, _hp = { 1100 }, _id = 40819, _isHide = 0,
 				_joinComponent = { 4, 4 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6220,7 +6307,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20630, 20631, 20632, 20633 }, _skin = { 0 }, _star = 4, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40820] = {
-				_atk = { 2900 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59522, _category = 4,
+				_atk = { 2900 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59522, _category = 4,
 				_cost = 0, _descSid = 59523, _guideSid = 0, _hp = { 0 }, _id = 40820, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 2, 4 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==312", _linkCount = "#==2", _linkSelectedCandidates = "0.0",
@@ -6229,7 +6316,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 9298, 20634, 20635, 20636, 20637, 20638 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40821] = {
-				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59565, _category = 11,
+				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59565, _category = 11,
 				_cost = 0, _descSid = 59566, _guideSid = 0, _hp = { 2000 }, _id = 40821, _isHide = 0,
 				_joinComponent = { 3, 3 }, _joinResult = { 0 }, _keyword = 316, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6238,7 +6325,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20651, 20652 }, _skin = { 0 }, _star = 3, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40822] = {
-				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59571, _category = 11,
+				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59571, _category = 11,
 				_cost = 0, _descSid = 59572, _guideSid = 0, _hp = { 2000 }, _id = 40822, _isHide = 0,
 				_joinComponent = { 3, 3 }, _joinResult = { 0 }, _keyword = 316, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6247,7 +6334,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20653, 20654, 20655, 7156, 20656 }, _skin = { 0 }, _star = 3, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40823] = {
-				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59595, _category = 4,
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59595, _category = 4,
 				_cost = 0, _descSid = 59596, _guideSid = 0, _hp = { 4000 }, _id = 40823, _isHide = 0,
 				_joinComponent = { 8, 8, 8 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
@@ -6256,7 +6343,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 6753, 20662, 20663, 20664, 20665, 20666 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40824] = {
-				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59607, _category = 4,
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59607, _category = 4,
 				_cost = 0, _descSid = 59608, _guideSid = 0, _hp = { 0 }, _id = 40824, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 1, 3, 7, 9 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==312", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
@@ -6264,6 +6351,13 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_picId = 0, _py = "sieusatansoulmirajaneseilah", _quality = 4, _recruitable = 1,
 				_skillId = { 9298, 20634, 20635, 20636, 20637, 20638, 20667 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
+			if Data._rareInfo[40731] then
+				Data._rareInfo[40731]._keyword = 303
+				Data._rareInfo[40731]._link = { 1, 2, 3, 7 }
+				Data._rareInfo[40731]._linkCandidate = "K==303"
+				Data._rareInfo[40731]._linkCount = "#>=2"
+				Data._rareInfo[40731]._skillId = { 14727, 9032, 9504, 9505, 20673, 20674 }
+			end
 		end
 
 		if Data._rareInfo and Data._rareInfo[40783] then
@@ -6300,461 +6394,471 @@ if Data._rareInfo and Data._rareInfo[40747] then
 
 		if Data._monsterInfo then
 			Data._monsterInfo[12382] = {
-				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58340, _category = 6,
+				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58340, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 500 }, _id = 12382, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 303, _maxCount = 3, _nameSid = 58338, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "violet", _quality = 4, _recruitable = 1,
 				_skillId = { 20222, 20223 }, _skin = { 0 }, _star = 5
 			}
 			Data._monsterInfo[12383] = {
-				_atk = { 1800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58357, _category = 6,
+				_atk = { 1800 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58357, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 200 }, _id = 12383, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 303, _maxCount = 3, _nameSid = 58355, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "elsumafia", _quality = 4, _recruitable = 1,
-				_skillId = { 20227, 20228 }, _skin = { 0 }, _star = 4
+				_skillId = { 20227, 20228, 20672 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12384] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58368, _category = 6,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58368, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2500 }, _id = 12384, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 303, _maxCount = 3, _nameSid = 58366, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "airithunguyen", _quality = 4, _recruitable = 1,
 				_skillId = { 20230, 20231, 1010, 1008, 2797 }, _skin = { 0 }, _star = 8
 			}
 			Data._monsterInfo[12385] = {
-				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58375, _category = 6,
+				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58375, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 100 }, _id = 12385, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 303, _maxCount = 3, _nameSid = 58373, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "telannas", _quality = 4, _recruitable = 1,
-				_skillId = { 20232, 20233, 20234 }, _skin = { 0 }, _star = 4
+				_skillId = { 20232, 20233, 20234, 20669 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12386] = {
-				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58384, _category = 1,
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58384, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1800 }, _id = 12386, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 303, _maxCount = 3, _nameSid = 58382, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "helen", _quality = 4, _recruitable = 1,
-				_skillId = { 20235, 20236 }, _skin = { 0 }, _star = 2
+				_skillId = { 20235, 20236, 20671 }, _skin = { 0 }, _star = 2
 			}
 			Data._monsterInfo[12387] = {
-				_atk = { 700 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58391, _category = 8,
+				_atk = { 700 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58391, _category = 8,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1000 }, _id = 12387, _isHide = 0,
 				_joinResult = { 40782 }, _keyword = 303, _maxCount = 3, _nameSid = 58389, _nature = 5, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "dolia", _quality = 4, _recruitable = 1,
-				_skillId = { 20237 }, _skin = { 0 }, _star = 3
+				_skillId = { 20237, 20670 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12388] = {
-				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58396, _category = 1,
+				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58396, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1800 }, _id = 12388, _isHide = 0,
 				_joinResult = { 40782 }, _keyword = 303, _maxCount = 3, _nameSid = 58394, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "heino", _quality = 4, _recruitable = 1,
 				_skillId = { 20238 }, _skin = { 0 }, _star = 6
 			}
 			Data._monsterInfo[12393] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58475, _category = 1,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58475, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1200 }, _id = 12393, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 303, _maxCount = 3, _nameSid = 58473, _nature = 2, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "lauriel_tnvt", _quality = 4, _recruitable = 1,
 				_skillId = { 20250, 2797, 14675 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12394] = {
-				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58480, _category = 1,
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58480, _category = 1,
 				_cost = 0, _descSid = 58479, _guideSid = 0, _hp = { 4000 }, _id = 12394, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 303, _maxCount = 3, _nameSid = 58478, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "lauriel_pmph", _quality = 5, _recruitable = 1,
-				_skillId = { 3131, 20251, 13779, 20252, 20253 }, _skin = { 0 }, _star = 10
+				_skillId = { 3131, 20251, 13779, 20252, 20253, 20675 }, _skin = { 0 }, _star = 10
 			}
 			Data._monsterInfo[12395] = {
-				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58494, _category = 6,
+				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58494, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1800 }, _id = 12395, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58493, _nature = 6, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinobu", _quality = 4, _recruitable = 1,
 				_skillId = { 20256, 20257, 20258 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12396] = {
-				_atk = { 1900 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58502, _category = 11,
+				_atk = { 1900 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58502, _category = 11,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1200 }, _id = 12396, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58501, _nature = 3, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "inosuke", _quality = 3, _recruitable = 1,
 				_skillId = { 20259, 6578, 1008 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12397] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58512, _category = 6,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58512, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2000 }, _id = 12397, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58511, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tanjiro", _quality = 4, _recruitable = 1,
 				_skillId = { 20262, 1013, 2067, 2066, 20263 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12398] = {
-				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58518, _category = 6,
+				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58518, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 800 }, _id = 12398, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58517, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "zenitsu", _quality = 4, _recruitable = 1,
 				_skillId = { 20264, 20265, 20266, 20267 }, _skin = { 0 }, _star = 6
 			}
 			Data._monsterInfo[12399] = {
-				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58538, _category = 4,
+				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58538, _category = 4,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2000 }, _id = 12399, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58537, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "nezukokamado", _quality = 4, _recruitable = 1,
 				_skillId = { 20271, 20272, 20273 }, _skin = { 0 }, _star = 6
 			}
 			Data._monsterInfo[12400] = {
-				_atk = { 2300 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58546, _category = 6,
+				_atk = { 2300 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58546, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2800 }, _id = 12400, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58545, _nature = 5, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "giyutomioka", _quality = 4, _recruitable = 1,
 				_skillId = { 20274, 20275, 20276 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12401] = {
-				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58554, _category = 6,
+				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58554, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1900 }, _id = 12401, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58553, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tengenuzui", _quality = 4, _recruitable = 1,
 				_skillId = { 20277, 20278, 20279 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12402] = {
-				_atk = { 2700 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58562, _category = 6,
+				_atk = { 2700 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58562, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2000 }, _id = 12402, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58561, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "kyojurorengoku", _quality = 4, _recruitable = 1,
 				_skillId = { 20280, 20281, 12002 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12403] = {
-				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58568, _category = 6,
+				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58568, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1800 }, _id = 12403, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58567, _nature = 6, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "muichirotokito", _quality = 4, _recruitable = 1,
 				_skillId = { 20282, 20283 }, _skin = { 0 }, _star = 6
 			}
 			Data._monsterInfo[12404] = {
-				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58574, _category = 6,
+				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58574, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1600 }, _id = 12404, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58573, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "mitsurikanroji", _quality = 4, _recruitable = 1,
 				_skillId = { 20284, 20285, 20286 }, _skin = { 0 }, _star = 5
 			}
 			Data._monsterInfo[12405] = {
-				_atk = { 1800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58582, _category = 6,
+				_atk = { 1800 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58582, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1700 }, _id = 12405, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58581, _nature = 2, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "iguroobanai", _quality = 4, _recruitable = 1,
 				_skillId = { 20287, 20288, 20289 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12406] = {
-				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58590, _category = 6,
+				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58590, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1500 }, _id = 12406, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58589, _nature = 6, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "sanemishinazugawa", _quality = 4, _recruitable = 1,
 				_skillId = { 20290 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12407] = {
-				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58607, _category = 13,
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58607, _category = 13,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 0 }, _id = 12407, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 15, _maxCount = 3, _nameSid = 58606, _nature = 6, _option = 196610,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "maiharpielady", _quality = 5, _recruitable = 1,
 				_skillId = { 20295, 3043, 20296, 20297, 20298, 20299, 20300, 20301 }, _skin = { 0 }, _star = 14
 			}
 			Data._monsterInfo[12408] = {
-				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58629, _category = 4,
+				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58629, _category = 4,
 				_cost = 0, _descSid = 58630, _guideSid = 0, _hp = { 1500 }, _id = 12408, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 310, _maxCount = 3, _nameSid = 58628, _nature = 2, _option = 262144,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tokendouma", _quality = 1, _recruitable = 1,
 				_skillId = { 0 }, _skin = { 0 }, _star = 6
 			}
 			Data._monsterInfo[12409] = {
-				_atk = { 1000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58662, _category = 6,
+				_atk = { 1000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58662, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1000 }, _id = 12409, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58661, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinsieunhan", _quality = 4, _recruitable = 1,
 				_skillId = { 20314, 20315, 20316, 20317 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12410] = {
-				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58672, _category = 6,
+				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58672, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 100 }, _id = 12410, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 307, _maxCount = 3, _nameSid = 58671, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "shinkhunglong", _quality = 4, _recruitable = 1,
 				_skillId = { 20318, 20319, 20320 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12411] = {
-				_atk = { 500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58683, _category = 5,
+				_atk = { 500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58683, _category = 5,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 300 }, _id = 12411, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58682, _nature = 3, _option = 130,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "chopper", _quality = 4, _recruitable = 1,
-				_skillId = { 20321, 20322, 20323 }, _skin = { 0 }, _star = 3
+				_skillId = { 20321, 20322, 20323, 20668 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12412] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58711, _category = 6,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58711, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2400 }, _id = 12412, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58710, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "luffy", _quality = 4, _recruitable = 1,
 				_skillId = { 12001, 20328 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12413] = {
-				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58719, _category = 6,
+				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58719, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2000 }, _id = 12413, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58718, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "sabo", _quality = 4, _recruitable = 1,
 				_skillId = { 12001, 20330, 1003 }, _skin = { 0 }, _star = 6
 			}
 			Data._monsterInfo[12414] = {
-				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58723, _category = 6,
+				_atk = { 2800 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58723, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2600 }, _id = 12414, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58722, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "ace", _quality = 4, _recruitable = 1,
 				_skillId = { 20331, 12001, 20332, 20333 }, _skin = { 0 }, _star = 8
 			}
 			Data._monsterInfo[12415] = {
-				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58737, _category = 11,
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58737, _category = 11,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 4000 }, _id = 12415, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58736, _nature = 2, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "kaido", _quality = 5, _recruitable = 1,
 				_skillId = { 20336, 12006, 3043, 20337, 20338, 20339 }, _skin = { 0 }, _star = 10
 			}
 			Data._monsterInfo[12416] = {
-				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58800, _category = 6,
+				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58800, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1600 }, _id = 12416, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58799, _nature = 3, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "sanji", _quality = 4, _recruitable = 1,
 				_skillId = { 20358, 20359, 20360 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12417] = {
-				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58808, _category = 6,
+				_atk = { 2000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58808, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1500 }, _id = 12417, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58807, _nature = 3, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "zoro", _quality = 4, _recruitable = 1,
 				_skillId = { 20361, 20362, 20363 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12418] = {
-				_atk = { 1100 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58826, _category = 1,
+				_atk = { 1100 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58826, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1200 }, _id = 12418, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58825, _nature = 5, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "nami", _quality = 4, _recruitable = 1,
 				_skillId = { 20369, 20370, 20371 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12419] = {
-				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58834, _category = 6,
+				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58834, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2600 }, _id = 12419, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 311, _maxCount = 3, _nameSid = 58833, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "trafalgarlaw", _quality = 4, _recruitable = 1,
 				_skillId = { 20372, 20373, 20374, 20375 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12420] = {
-				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58853, _category = 6,
+				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58853, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2000 }, _id = 12420, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58852, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "natsudragneel", _quality = 4, _recruitable = 1,
 				_skillId = { 20379, 20380, 20381, 20382 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12421] = {
-				_atk = { 2300 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58868, _category = 1,
+				_atk = { 2300 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58868, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2100 }, _id = 12421, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58867, _nature = 5, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "grayfullbuster", _quality = 4, _recruitable = 1,
 				_skillId = { 20384, 20385, 20386, 20387 }, _skin = { 0 }, _star = 6
 			}
 			Data._monsterInfo[12422] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58895, _category = 6,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58895, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2100 }, _id = 12422, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58894, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "erzascarlet", _quality = 4, _recruitable = 1,
 				_skillId = { 20392, 20393, 20394 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12423] = {
-				_atk = { 1400 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58903, _category = 1,
+				_atk = { 1400 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58903, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1800 }, _id = 12423, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58902, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "lucyheartfilia", _quality = 4, _recruitable = 1,
 				_skillId = { 20395, 20396, 20397 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12424] = {
-				_atk = { 1000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58911, _category = 1,
+				_atk = { 1000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58911, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1500 }, _id = 12424, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58910, _nature = 6, _option = 130,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "wendymarvell", _quality = 4, _recruitable = 1,
 				_skillId = { 20398, 20399, 20400 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12425] = {
-				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58944, _category = 1,
+				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58944, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1500 }, _id = 12425, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58943, _nature = 5, _option = 130,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "juvialockser", _quality = 4, _recruitable = 1,
 				_skillId = { 20409, 20410, 20411 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12426] = {
-				_atk = { 1800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58966, _category = 14,
+				_atk = { 1800 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58966, _category = 14,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1500 }, _id = 12426, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58965, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "cungsutuleo", _quality = 4, _recruitable = 1,
 				_skillId = { 20417, 20418 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12427] = {
-				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 58972, _category = 14,
+				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 58972, _category = 14,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1200 }, _id = 12427, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58971, _nature = 5, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "cungbaobinhaquarius", _quality = 4, _recruitable = 1,
 				_skillId = { 20419, 20420 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12428] = {
-				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59000, _category = 1,
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59000, _category = 1,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2500 }, _id = 12428, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 58999, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "minervaorland", _quality = 4, _recruitable = 1,
 				_skillId = { 3043, 20429, 20430, 20431, 20432 }, _skin = { 0 }, _star = 8
 			}
 			Data._monsterInfo[12429] = {
-				_atk = { 800 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59014, _category = 5,
+				_atk = { 800 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59014, _category = 5,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1600 }, _id = 12429, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 59013, _nature = 6, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "meohappy", _quality = 4, _recruitable = 1,
 				_skillId = { 20434, 20435 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12430] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59020, _category = 14,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59020, _category = 14,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1900 }, _id = 12430, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 59019, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "sorano", _quality = 4, _recruitable = 1,
 				_skillId = { 20436, 20437, 20438, 12008, 12009, 12010, 20439 }, _skin = { 0 }, _star = 8
 			}
 			Data._monsterInfo[12431] = {
-				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59030, _category = 14,
+				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59030, _category = 14,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1300 }, _id = 12431, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 312, _maxCount = 3, _nameSid = 59029, _nature = 3, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "cungxunuvirgo", _quality = 4, _recruitable = 1,
 				_skillId = { 20440, 20441, 20442 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12432] = {
-				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59124, _category = 2,
+				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59124, _category = 2,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1000 }, _id = 12432, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 314, _maxCount = 3, _nameSid = 59123, _nature = 4, _option = 130,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tenpaidragonchundra", _quality = 4, _recruitable = 1,
 				_skillId = { 20476, 20477, 20478, 20479 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12433] = {
-				_atk = { 1600 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59126, _category = 2,
+				_atk = { 1600 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59126, _category = 2,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1000 }, _id = 12433, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 314, _maxCount = 3, _nameSid = 59125, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tenpaidragonfadra", _quality = 4, _recruitable = 1,
 				_skillId = { 20480, 20481, 20478, 20479 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12434] = {
-				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59128, _category = 2,
+				_atk = { 1700 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59128, _category = 2,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1000 }, _id = 12434, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 314, _maxCount = 3, _nameSid = 59127, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tenpaidragonpaidra", _quality = 4, _recruitable = 1,
 				_skillId = { 20482, 20483, 20478, 20479 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12435] = {
-				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59130, _category = 2,
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59130, _category = 2,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1000 }, _id = 12435, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 314, _maxCount = 3, _nameSid = 59129, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tenpaidragongenroku", _quality = 4, _recruitable = 1,
 				_skillId = { 20484, 20485, 20486, 20487 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12436] = {
-				_atk = { 3200 }, _attackEffect = 1, _available = 1, _bgId = 0, _briefNameSid = 59189, _category = 6,
+				_atk = { 3200 }, _attackEffect = 1, _available = 1, _bgId = 101, _briefNameSid = 59189, _category = 6,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2600 }, _id = 12436, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 301, _maxCount = 3, _nameSid = 59188, _nature = 2, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tudonam", _quality = 4, _recruitable = 1,
 				_skillId = { 20500, 20501, 20502, 20503, 20504 }, _skin = { 0 }, _star = 9
 			}
 			Data._monsterInfo[12437] = {
-				_atk = { 1500 }, _attackEffect = 1, _available = 1, _bgId = 0, _briefNameSid = 59204, _category = 6,
+				_atk = { 1500 }, _attackEffect = 1, _available = 1, _bgId = 101, _briefNameSid = 59204, _category = 6,
 				_cost = 0, _descSid = 59205, _guideSid = 0, _hp = { 1500 }, _id = 12437, _isHide = 1,
 				_joinResult = { 0 }, _keyword = 0, _maxCount = 0, _nameSid = 59203, _nature = 3, _option = 262145,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tokendaubinh", _quality = 1, _recruitable = 0,
 				_skillId = { 0 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12438] = {
-				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59253, _category = 1,
+				_atk = { 2200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59253, _category = 1,
 				_cost = 0, _descSid = 59254, _guideSid = 0, _hp = { 2600 }, _id = 12438, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 301, _maxCount = 3, _nameSid = 59252, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "lynguyen", _quality = 4, _recruitable = 1,
 				_skillId = { 20524, 20525, 20526, 20527, 20528, 20529, 20530 }, _skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12439] = {
-				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59378, _category = 18,
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59378, _category = 18,
 				_cost = 0, _descSid = 59379, _guideSid = 0, _hp = { 100 }, _id = 12439, _isHide = 0,
 				_joinResult = { 40816 }, _keyword = 309, _maxCount = 3, _nameSid = 59378, _nature = 5, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "raudiep", _quality = 4, _recruitable = 1,
 				_skillId = { 20580, 20581, 20582 }, _skin = { 0 }, _star = 1
 			}
 			Data._monsterInfo[12440] = {
-				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59392, _category = 18,
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59392, _category = 18,
 				_cost = 0, _descSid = 59393, _guideSid = 0, _hp = { 0 }, _id = 12440, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 309, _maxCount = 3, _nameSid = 59392, _nature = 3, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "namdentuthan", _quality = 5, _recruitable = 1,
 				_skillId = { 20585, 20586, 20587 }, _skin = { 0 }, _star = 10
 			}
 			Data._monsterInfo[12441] = {
-				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59408, _category = 18,
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59408, _category = 18,
 				_cost = 0, _descSid = 59409, _guideSid = 0, _hp = { 500 }, _id = 12441, _isHide = 0,
 				_joinResult = { 40815 }, _keyword = 309, _maxCount = 3, _nameSid = 59408, _nature = 4, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "otcay", _quality = 4, _recruitable = 1,
 				_skillId = { 20590, 20591 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12442] = {
-				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59466, _category = 18,
+				_atk = { 2600 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59466, _category = 18,
 				_cost = 0, _descSid = 59467, _guideSid = 0, _hp = { 1000 }, _id = 12442, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 309, _maxCount = 3, _nameSid = 59466, _nature = 3, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "chomper", _quality = 4, _recruitable = 1,
 				_skillId = { 20613, 20614, 20615 }, _skin = { 0 }, _star = 6
 			}
 			Data._monsterInfo[12443] = {
-				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59484, _category = 1,
+				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59484, _category = 1,
 				_cost = 0, _descSid = 59485, _guideSid = 0, _hp = { 2100 }, _id = 12443, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 1, _maxCount = 3, _nameSid = 59484, _nature = 2, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "phuthuybongdemveluat", _quality = 5, _recruitable = 1,
 				_skillId = { 6622, 20620, 20621 }, _skin = { 0 }, _star = 5
 			}
 			Data._monsterInfo[12444] = {
-				_atk = { 1000 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59490, _category = 6,
+				_atk = { 1000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59490, _category = 6,
 				_cost = 0, _descSid = 59491, _guideSid = 0, _hp = { 1000 }, _id = 12444, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 316, _maxCount = 3, _nameSid = 59490, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "arisu", _quality = 4, _recruitable = 1,
 				_skillId = { 20622, 20623 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12445] = {
-				_atk = { 0 }, _attackEffect = 1, _available = 1, _bgId = 0, _briefNameSid = 59496, _category = 20,
+				_atk = { 0 }, _attackEffect = 1, _available = 1, _bgId = 101, _briefNameSid = 59496, _category = 20,
 				_cost = 0, _descSid = 59497, _guideSid = 0, _hp = { 0 }, _id = 12445, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 0, _maxCount = 3, _nameSid = 59496, _nature = 7, _option = 196610,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "osirit", _quality = 5, _recruitable = 1,
 				_skillId = { 3131, 3043, 6061, 20624, 3134, 9678, 12007 }, _skin = { 0 }, _star = 10
 			}
 			Data._monsterInfo[12446] = {
-				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59500, _category = 18,
+				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59500, _category = 18,
 				_cost = 0, _descSid = 59501, _guideSid = 0, _hp = { 1500 }, _id = 12446, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 309, _maxCount = 3, _nameSid = 59500, _nature = 2, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "witchhazel", _quality = 5, _recruitable = 1,
 				_skillId = { 20625, 20626, 20627, 20628 }, _skin = { 0 }, _star = 4
 			}
 			Data._monsterInfo[12447] = {
-				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59536, _category = 11,
+				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59536, _category = 11,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1000 }, _id = 12447, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 316, _maxCount = 3, _nameSid = 59536, _nature = 1, _option = 130,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "tachibanahikari", _quality = 4, _recruitable = 1,
 				_skillId = { 20640, 20641 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12448] = {
-				_atk = { 400 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59551, _category = 11,
+				_atk = { 400 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59551, _category = 11,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1000 }, _id = 12448, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 316, _maxCount = 3, _nameSid = 59551, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "momoi", _quality = 4, _recruitable = 1,
 				_skillId = { 20646, 20647 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12449] = {
-				_atk = { 1400 }, _attackEffect = 2, _available = 1, _bgId = 0, _briefNameSid = 59557, _category = 11,
+				_atk = { 1400 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59557, _category = 11,
 				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 200 }, _id = 12449, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 316, _maxCount = 3, _nameSid = 59557, _nature = 1, _option = 2,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "arona", _quality = 4, _recruitable = 1,
 				_skillId = { 20648, 20649, 20650 }, _skin = { 0 }, _star = 3
 			}
 			Data._monsterInfo[12450] = {
-				_atk = { 0 }, _attackEffect = 1, _available = 1, _bgId = 0, _briefNameSid = 59587,
+				_atk = { 0 }, _attackEffect = 1, _available = 1, _bgId = 101, _briefNameSid = 59587,
 				_category = 20, _cost = 0, _descSid = 0, _guideSid = 0, _hp = { 0 },
 				_id = 12450, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 0,
 				_maxCount = 3, _nameSid = 59587, _nature = 7, _option = 196610, _originId = 0,
 				_packageId = { 0 }, _picId = 0, _py = "tathan8ball", _quality = 5, _recruitable = 1,
 				_skillId = { 3131, 3043, 3232, 3079, 6074, 20659, 20660, 20661 },
 				_skin = { 0 }, _star = 10
+			}
+			if Data.CardKeyword then Data.CardKeyword.sao = 317 end
+			Data._monsterInfo[12451] = {
+				_atk = { 2100 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59627,
+				_category = 6, _cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1800 },
+				_id = 12451, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 317,
+				_maxCount = 3, _nameSid = 59627, _nature = 1, _option = 2, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "asuna", _quality = 6, _recruitable = 1,
+				_skillId = { 20676, 20677, 20678, 12002, 12003, 12004, 20679, 20680, 20681, 9048 },
+				_skin = { 0 }, _star = 7
 			}
 			if Data._monsterInfo[12318] then
 				Data._monsterInfo[12318]._skillId = { 14658, 14659, 14660, 14661, 12002, 12003, 12004 }
@@ -6773,6 +6877,21 @@ if Data._rareInfo and Data._rareInfo[40747] then
 			end
 			if Data._monsterInfo[12328] then
 				Data._monsterInfo[12328]._skillId = { 20535, 14725, 14723, 14724, 20536, 20537 }
+			end
+		end
+
+		if Data._monsterInfo then
+			for id, info in pairs(Data._monsterInfo) do
+				if type(id) == "number" and id >= 12313 and type(info) == "table" and (not info._bgId or info._bgId == 0) then
+					info._bgId = 101
+				end
+			end
+		end
+		if Data._rareInfo then
+			for id, info in pairs(Data._rareInfo) do
+				if type(id) == "number" and id >= 40725 and type(info) == "table" and (not info._bgId or info._bgId == 0) then
+					info._bgId = 102
+				end
 			end
 		end
 
@@ -9768,23 +9887,18 @@ function patchClientData()
 								handled = bUi:oppoTryUseCard()
 							end
 							if not handled and bUi and not bUi._isBattleFinished and bUi._opponent then
-								if card_val == BattleData.UseCardId.round then
-									lc.performWithDelay(bUi, function()
-										if bUi and not bUi._isBattleFinished and bUi._opponent and bUi._pvpPlayer ~= bUi._player then
-											bUi._isWaitting = true
-											if not bUi:oppoTryUseCard() and type(bUi.forceOppoTurnEnd) == "function" then
-												bUi:forceOppoTurnEnd()
-											end
-										end
-									end, 0.3)
-								elseif not bUi._isAddingBoardCard then
-									lc.performWithDelay(bUi, function()
-										if bUi and not bUi._isBattleFinished and bUi._opponent and not bUi._isAddingBoardCard then
+								-- Never interrupt initialDeal or ongoing card animations by forcing _isWaitting or forceOppoTurnEnd.
+								-- BattleStep automatically transitions to wait_oppo_use_card -> waitOppoUseCard() -> oppoTryUseCard()
+								-- when the current animation finishes. Only nudge if already in wait_oppo_use_card with pending ops.
+								lc.performWithDelay(bUi, function()
+									if bUi and not bUi._isBattleFinished and bUi._opponent then
+										local opp = bUi._opponent
+										if opp._stepStatus == BattleData.Status.wait_oppo_use_card and opp._ops and opp._replayIndex <= #opp._ops then
 											bUi._isWaitting = true
 											bUi:oppoTryUseCard()
 										end
-									end, 0.1)
-								end
+									end
+								end, 0.15)
 							end
 						end
 					end, function()
@@ -10096,7 +10210,7 @@ function patchClientData()
 				local curTimeLeft = nil
 				if bUi then
 					local curNow = os.time()
-					local curEnd = bUi._roundEndTime or ((bUi._roundRealStartTime or curNow) + (bUi._roundDuration or 90))
+					local curEnd = bUi._roundEndTime or ((bUi._roundRealStartTime or curNow) + (bUi._roundDuration or 60))
 					curTimeLeft = math.max(0, curEnd - curNow)
 				end
 				pcall(function()
@@ -11265,7 +11379,7 @@ function patchClientData()
 			10001, 10004, 10006, 10018, 10020
 		},
 		[11] = {
-			40803, 21191, 40805, 40806, 40823,
+			40803, 21191, 40823,
 			12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431, 40798, 40799, 40800, 40801, 40802, 40804, 40819, 40820, 40824, 21188, 21189, 21190, 21192, 21193, 30610, 30611, 30612,
 			10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004,
 			10001, 10004, 10006, 10018, 10020
@@ -11676,7 +11790,8 @@ function patchClientData()
 				[20981] = true, [20982] = true, [20983] = true, [20984] = true, [20985] = true,
 				[20525] = true, [20804] = true, [20805] = true, [20806] = true, [20807] = true,
 				[20808] = true, [20809] = true, [20810] = true, [30439] = true, [11309] = true,
-				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true
+				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true,
+				[40805] = true, [40806] = true, [12451] = true
 			}
 			local cardPackMap = {}
 			local cardPackSeen = {}
@@ -11789,6 +11904,9 @@ function patchClientData()
 					if not info then return {} end
 					if isTokenInfo(infoId, info) then
 						return { { _value = -9004, _customTitle = "Triệu hồi trong trận (Token)", _noJump = true } }
+					end
+					if infoId == 40805 or infoId == 40806 then
+						return { { _value = -9006, _customTitle = "Thẻ Limited (Không mở bán)", _noJump = true } }
 					end
 					if FORBIDDEN_CIDS[infoId] then
 						return { { _value = -9003, _customTitle = "Thẻ đặc biệt (Không mở bán)", _noJump = true } }
@@ -13013,7 +13131,7 @@ function patchClientData()
 		[59001] = "Ma Đạo Hiện Thân",
 		[59002] = "Kĩ năng chủ động tay: 1 lượt 1 lần, khi sân phe ta có từ 2 quái thú \"Fairy Tail\" trở lên: Triệu hồi Đặc biệt lá bài này lên sân.",
 		[59003] = "Chuyển Hoán Yakuma",
-		[59004] = "Kĩ năng chủ động: Chọn hy sinh 1 lá bài trên tay, đưa 1 lá <Thập bát chiến thần - Yakuma> từ Bộ bài hoặc Mộ bài lên tay, sau đó rút 1 lá bài.",
+		[59004] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn hy sinh 1 lá bài trên tay, đưa 1 lá <Thập bát chiến thần - Yakuma> từ Bộ bài hoặc Mộ bài lên tay, sau đó rút 1 lá bài.",
 		[59005] = "Tuyệt Đối Ngự Giáp",
 		[59006] = "Không thể bị chọn làm mục tiêu bởi quái thú có sức tấn công trên 5000.",
 		[59007] = "Chi Viện Bất Ngờ",
@@ -13641,6 +13759,36 @@ function patchClientData()
 		[59608] = "Nguyên liệu: 2 quái thú trở lên có từ khóa “Fairy Tail”.",
 		[59609] = "Ác Hồn Tiếp Ứng",
 		[59610] = "Khi sử dụng <MiraJane Seilah> làm nguyên liệu triệu hồi, rút 2 lá.",
+		[59611] = "Đồng Đội Gọi Tên",
+		[59612] = "Kỹ năng chủ động tay: Khi trong Mộ phe ta có quái thú có từ khóa \"one piece\", có thể Triệu hồi Đặc biệt lá bài này từ trên tay lên sân.",
+		[59613] = "Thứ Nguyên Giáng Lâm",
+		[59614] = "Kỹ năng chủ động tay: Nếu trên sân phe ta không có quái thú, có thể Triệu hồi Đặc biệt lá bài này từ trên tay lên sân.",
+		[59615] = "Giai Điệu Giao Hưởng",
+		[59616] = "Kỹ năng chủ động tay: Khi trên sân phe ta có <Heino>, có thể Triệu hồi Đặc biệt lá bài này từ trên tay lên sân, phe ta nhận 800 LP và rút 1 lá.",
+		[59617] = "Ánh Sáng Tinh Linh",
+		[59618] = "Kỹ năng chủ động mộ: Triệu hồi Đặc biệt lá bài này từ Mộ lên sân, phe ta nhận 300 LP với mỗi quái thú có từ khóa \"liqi\" trên sân, và lá bài này nhận <Khi rời khỏi sân sẽ bị loại bỏ>.",
+		[59619] = "Phát Bắn Phục Kích",
+		[59620] = "Mỗi lượt 1 lần, khi lá bài này ở trên tay, đối phương triệu hồi quái thú lên sân và trên sân phe ta có quái thú có từ khóa \"liqi\" sẽ kích hoạt: Phá hủy quái thú đó (xuyên qua 12008; nếu mục tiêu bị phá hủy: rút 1 lá), sau đó Triệu hồi Đặc biệt lá bài này lên sân ở Thế Thủ.",
+		[59621] = "Hoa Rơi Mộ Phần",
+		[59622] = "Kỹ năng chủ động Bộ bài Thêm: Chỉ có thể kích hoạt khi trên sân đối thủ có từ 2 quái thú trở lên. Chọn tối đa 2 quái thú trên sân đối phương và 2 quái thú có từ khóa \"liqi\" trên sân phe ta đưa vào Mộ, sau đó Triệu hồi Đặc biệt lá bài này lên sân.",
+		[59623] = "Dư Âm Tàn Hoa",
+		[59624] = "Khi lá bài này rời khỏi sân bởi chiến đấu hoặc hiệu ứng của đối phương, đối phương không thể tấn công trong lượt này.",
+		[59625] = "Ánh Sáng Thánh Điện",
+		[59626] = "Kỹ năng chủ động: Mỗi lượt 1 lần, chọn lấy tối đa 1 lá Phép và 1 lá Bẫy có từ khóa \"liqi\" trong Bộ bài phe ta lên tay.",
+		-- SAO (317) - Asuna (12451, 20676..20681)
+		[59627] = "Asuna",
+		[59628] = "Kỹ năng chủ động tay",
+		[59629] = "1 lượt 1 lần, đưa lá bài này vào Mộ, chọn lấy 2 lá có từ khóa \"SAO\" từ Bộ bài lên tay.",
+		[59630] = "Tia Chớp Kết Thúc",
+		[59631] = "1 lượt 1 lần, khi đối phương tấn công và lá bài này trên tay, vô hiệu và lập tức kết thúc lượt đối phương.",
+		[59632] = "Kỹ năng chủ động Mộ",
+		[59633] = "1 lượt 1 lần, hy sinh 2 lá bài có từ khóa \"SAO\" trên tay phe ta, Triệu hồi Đặc biệt lá bài này lên sân và nhận <Khi rời khỏi sân sẽ bị loại bỏ>.",
+		[59634] = "Kiếm Pháp Ánh Sáng",
+		[59635] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).",
+		[59636] = "Triệu Hồi Đồng Đội Mộ",
+		[59637] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn Triệu hồi Đặc biệt 1 quái có từ khóa \"SAO\" trong Mộ phe ta lên sân.",
+		[59638] = "Xuất Kích Tức Thời",
+		[59639] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn Triệu hồi Đặc biệt 1 quái có từ khóa \"SAO\" trên tay phe ta lên sân.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",
@@ -14090,7 +14238,7 @@ function patchClientData()
 		[36639] = "Có thể tấn công mỗi quái trên sân đối thủ 1 lần; không thể tấn công trực tiếp đối thủ.",
 		-- Phô Lô Ti Nô (40731) & Kỹ năng (14727, 14728)
 		[57090] = "Phô Lô Ti Nô",
-		[57091] = "[Chiến Binh / Link-5 / Hiệu ứng]\n2-5 quái thú bất kỳ",
+		[57091] = "[Chiến Binh / Link-4 / Hiệu ứng]\n2 quái có từ khóa \"liqi\" trở lên",
 		[57092] = "Phô Lô Ti Nô",
 		[57093] = "Vũ Điệu Lãng Hoa",
 		[57094] = "Khi lên sân: Nhận Tường Chắn Quái, Phép, Bẫy đặc biệt.",
@@ -14996,16 +15144,12 @@ function patchClientData()
 		["battle.png.sfb"] = true,
 		["bat_loading.jpm"] = true,
 		["bat_loading.png.sfb"] = true,
-		["city.jpm"] = true,
-		["city.png.sfb"] = true,
 		["general.jpm"] = true,
 		["general.png.sfb"] = true,
 		["avatar.jpm"] = true,
 		["avatar.png.sfb"] = true,
 		["props.jpm"] = true,
 		["props.png.sfb"] = true,
-		["find.jpm"] = true,
-		["find.png.sfb"] = true,
 		["cards_back.jpm"] = true,
 		["cards_back.png.sfb"] = true,
 		["cards_back_2.jpm"] = true,
@@ -15018,19 +15162,34 @@ function patchClientData()
 	for _ci = 1, 10 do
 		RESIDENT_CONTAINERS["cards_img_" .. _ci .. ".jpm"] = true
 		RESIDENT_CONTAINERS["cards_img_" .. _ci .. ".png.sfb"] = true
-		local _chStr = _ci < 10 and ("0" .. _ci) or ("" .. _ci)
-		RESIDENT_CONTAINERS["chapter_" .. _chStr .. ".jpm"] = true
-		RESIDENT_CONTAINERS["chapter_" .. _chStr .. ".png.sfb"] = true
 	end
-	local extra_residents = {
-		"activity", "badge", "copy", "first_recharge", "oppo", "travel",
-		"sd", "vs", "loading", "loading2", "loading3", "tili", "lingjiang",
-		"juedou", "huodong", "haima_nv", "youxi_nv", "yuanbao"
-	}
-	for _, _name in ipairs(extra_residents) do
-		RESIDENT_CONTAINERS[_name .. ".jpm"] = true
-		RESIDENT_CONTAINERS[_name .. ".png.sfb"] = true
-		RESIDENT_CONTAINERS[_name .. ".png"] = true
+	if not (JDZC_IS_IOS or JDZC_IS_MOBILE) then
+		RESIDENT_CONTAINERS["city.jpm"] = true
+		RESIDENT_CONTAINERS["city.png.sfb"] = true
+		RESIDENT_CONTAINERS["find.jpm"] = true
+		RESIDENT_CONTAINERS["find.png.sfb"] = true
+		for _ci = 1, 10 do
+			local _chStr = _ci < 10 and ("0" .. _ci) or ("" .. _ci)
+			RESIDENT_CONTAINERS["chapter_" .. _chStr .. ".jpm"] = true
+			RESIDENT_CONTAINERS["chapter_" .. _chStr .. ".png.sfb"] = true
+		end
+		local extra_residents = {
+			"activity", "badge", "copy", "first_recharge", "oppo", "travel",
+			"sd", "vs", "loading", "loading2", "loading3", "tili", "lingjiang",
+			"juedou", "huodong", "haima_nv", "youxi_nv", "yuanbao"
+		}
+		for _, _name in ipairs(extra_residents) do
+			RESIDENT_CONTAINERS[_name .. ".jpm"] = true
+			RESIDENT_CONTAINERS[_name .. ".png.sfb"] = true
+			RESIDENT_CONTAINERS[_name .. ".png"] = true
+		end
+	else
+		local ios_core_effects = { "sd", "vs", "tili", "lingjiang", "juedou", "huodong", "yuanbao" }
+		for _, _name in ipairs(ios_core_effects) do
+			RESIDENT_CONTAINERS[_name .. ".jpm"] = true
+			RESIDENT_CONTAINERS[_name .. ".png.sfb"] = true
+			RESIDENT_CONTAINERS[_name .. ".png"] = true
+		end
 	end
 
 
@@ -15303,12 +15462,33 @@ ClientData.unloadLCRes = function(names)
 			end
 		end
 
-		-- System announcements / Tin Nhanh: type 2, OR account_id == 0, OR name is 'Hệ Thống', OR system patterns
-		local isSystem = not isBattle and (msgType == 2 or msgType == Data.MsgType.bulletin or accId == 0 or name == "Hệ Thống"
-			or (type(content) == "string" and (content:find("%[THÔNG BÁO%]") or content:find("%[KẾT TOÁN%]") or content:find("%[Tri ân%]"))))
+		-- System announcements / Tin Nhanh: only reward-granting announcements (ignore GR / card pull broadcasts)
+		local isUnionLegacy = (msgType == 2 and tonumber(unionId or 0) > 0 and accId ~= 0 and name ~= "Hệ Thống")
+		local isPackPullNotice = not isBattle and not isUnionLegacy and type(content) == "string" and (
+			content:find("cấp GR")
+			or content:find("khai mở được")
+			or content:find("rút được lá bài")
+			or content:find("bảo vật di tích cổ")
+		)
+		if isPackPullNotice then return end
+
+		local isRewardBulletin = type(content) == "string" and (
+			content:find("%[KẾT TOÁN")
+			or content:find("trao thưởng")
+			or content:find("phần thưởng")
+			or content:find("cấp phần")
+			or content:find("HÒM THƯ")
+			or content:find("%[Tri ân%]")
+		)
+		local isSystem = not isBattle and not isUnionLegacy and (
+			msgType == 2 or msgType == Data.MsgType.bulletin or accId == 0 or name == "Hệ Thống"
+			or isRewardBulletin
+			or (type(content) == "string" and content:find("%[THÔNG BÁO%]"))
+		)
+		if isSystem and not isRewardBulletin then return end
 
 		-- Guild Chat: type 4, OR (msgType == Data.MsgType.union and not isSystem)
-		local isUnion = not isBattle and not isSystem and (msgType == 4 or msgType == Data.MsgType.union or (msgType == 2 and tonumber(unionId or 0) > 0 and accId ~= 0 and name ~= "Hệ Thống"))
+		local isUnion = not isBattle and not isSystem and (msgType == 4 or msgType == Data.MsgType.union or isUnionLegacy)
 
 		local targetType = isBattle and Data.MsgType.battle or (isSystem and Data.MsgType.bulletin or (isUnion and Data.MsgType.union or Data.MsgType.world))
 
@@ -15718,7 +15898,10 @@ ClientData.unloadLCRes = function(names)
 								local cleanBulletin = {}
 								local seenBulletin = {}
 								for _, m in ipairs(bulletinList) do
-									if m._type == Data.MsgType.bulletin then
+									local cStr = type(m._content) == "string" and m._content or ""
+									local isRewardMsg = (cStr:find("%[KẾT TOÁN") or cStr:find("trao thưởng") or cStr:find("phần thưởng") or cStr:find("cấp phần") or cStr:find("HÒM THƯ") or cStr:find("%[Tri ân%]"))
+									local isPullSpam = (cStr:find("cấp GR") or cStr:find("khai mở được") or cStr:find("rút được lá bài") or cStr:find("bảo vật di tích cổ"))
+									if m._type == Data.MsgType.bulletin and isRewardMsg and not isPullSpam then
 										local uid = (m._id and tostring(m._id)) or (m._clientMsgId and tostring(m._clientMsgId))
 										if not uid or not seenBulletin[uid] then
 											if uid then seenBulletin[uid] = true end
@@ -16451,15 +16634,16 @@ ClientData.unloadLCRes = function(names)
 							if bUi and type(bUi.oppoTryUseCard) == "function" then
 								handled = bUi:oppoTryUseCard()
 							end
-							if card_val == BattleData.UseCardId.round and not handled and bUi then
+							if not handled and bUi and not bUi._isBattleFinished and bUi._opponent then
 								lc.performWithDelay(bUi, function()
-									if bUi and not bUi._isBattleFinished and bUi._opponent and bUi._pvpPlayer ~= bUi._player then
-										bUi._isWaitting = true
-										if not bUi:oppoTryUseCard() and type(bUi.forceOppoTurnEnd) == "function" then
-											bUi:forceOppoTurnEnd()
+									if bUi and not bUi._isBattleFinished and bUi._opponent then
+										local opp = bUi._opponent
+										if opp._stepStatus == BattleData.Status.wait_oppo_use_card and opp._ops and opp._replayIndex <= #opp._ops then
+											bUi._isWaitting = true
+											bUi:oppoTryUseCard()
 										end
 									end
-								end, 0.4)
+								end, 0.15)
 							end
 						end
 					else
@@ -16471,15 +16655,16 @@ ClientData.unloadLCRes = function(names)
 						if bUi and type(bUi.oppoTryUseCard) == "function" then
 							handled = bUi:oppoTryUseCard()
 						end
-						if card_val == BattleData.UseCardId.round and not handled and bUi then
+						if not handled and bUi and not bUi._isBattleFinished and bUi._opponent then
 							lc.performWithDelay(bUi, function()
-								if bUi and not bUi._isBattleFinished and bUi._opponent and bUi._pvpPlayer ~= bUi._player then
-									bUi._isWaitting = true
-									if not bUi:oppoTryUseCard() and type(bUi.forceOppoTurnEnd) == "function" then
-										bUi:forceOppoTurnEnd()
+								if bUi and not bUi._isBattleFinished and bUi._opponent then
+									local opp = bUi._opponent
+									if opp._stepStatus == BattleData.Status.wait_oppo_use_card and opp._ops and opp._replayIndex <= #opp._ops then
+										bUi._isWaitting = true
+										bUi:oppoTryUseCard()
 									end
 								end
-							end, 0.4)
+							end, 0.15)
 						end
 					end
 				end
@@ -18715,6 +18900,20 @@ local function patchResSwitchScene(ResSwitchScene)
 	ResSwitchScene.loadBattleRes = function(self)
 		rawset(self, "_switchedThisScene", false)
 		if origLoadBattleRes then pcall(function() origLoadBattleRes(self) end) end
+		if JDZC_IS_IOS or JDZC_IS_MOBILE then
+			pcall(function()
+				ClientData.unloadLCRes({
+					"res/badge.lcres", "res/find.lcres", "res/first_recharge.lcres", "res/oppo.lcres",
+					"res/effects/loading.lcres", "res/effects/loading2.lcres", "res/effects/loading3.lcres",
+					"res/effects/haima_nv.lcres", "res/effects/youxi_nv.lcres"
+				})
+				if TextureManager and TextureManager.trim then
+					TextureManager.trim(20)
+				end
+				collectgarbage("collect")
+			end)
+		end
+		local delaySec = (JDZC_IS_IOS or JDZC_IS_MOBILE) and 0.25 or 0.1
 		local id
 		id = lc.Scheduler:scheduleScriptFunc(function()
 			lc.Scheduler:unscheduleScriptEntry(id)
@@ -18728,7 +18927,7 @@ local function patchResSwitchScene(ResSwitchScene)
 				end)
 				self:switchScene()
 			end
-		end, 0.1, false)
+		end, delaySec, false)
 	end
 
 	local origLoadCityUnionRes = ResSwitchScene.loadCityUnionRes

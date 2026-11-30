@@ -201,7 +201,7 @@ function var_0_0.showEffect(arg_12_0, arg_12_1, arg_12_2)
 		var_12_2:stopSystem()
 		var_12_3:stopSystem()
 
-		if var_12_5._quality == Data.CardQuality.UR then
+		if var_12_5._quality >= Data.CardQuality.UR then
 			var_12_4 = Particle.create("par_hk")
 		elseif var_12_5._quality == Data.CardQuality.SR then
 			var_12_4 = Particle.create("par_zk")

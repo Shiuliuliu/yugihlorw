@@ -1,20 +1,21 @@
 local var_0_0 = {}
-local var_0_1 = (JDZC_IS_IOS or JDZC_IS_MOBILE) and 180 or 300
+local var_0_1 = (JDZC_IS_IOS or JDZC_IS_MOBILE) and 80 or 300
 
 function var_0_0.init()
 	if JDZC_IS_IOS or JDZC_IS_MOBILE then
-		var_0_1 = 180
+		var_0_1 = 80
 	else
 		var_0_1 = 300
 	end
 	var_0_0._textures = {}
+	var_0_0._containerPaths = {}
 	var_0_0._count = 0
 	var_0_0._tick = 0
 end
 
 function var_0_0.clear()
 	for iter_2_0, iter_2_1 in pairs(var_0_0._textures) do
-		lc.App:unloadRes(iter_2_0)
+		lc.App:unloadRes((var_0_0._containerPaths and var_0_0._containerPaths[iter_2_0]) or iter_2_0)
 	end
 
 	var_0_0.init()
@@ -44,6 +45,10 @@ function var_0_0.loadTexture(arg_3_0, arg_3_1)
 		var_0_0._count = var_0_0._count + 1
 	end
 
+	if arg_3_1 then
+		var_0_0._containerPaths = var_0_0._containerPaths or {}
+		var_0_0._containerPaths[arg_3_0] = arg_3_1
+	end
 	var_0_0._textures[arg_3_0] = var_0_0._tick
 	var_0_0._tick = var_0_0._tick + 1
 end
@@ -60,9 +65,13 @@ function var_0_0.unloadOldestTexture()
 	end
 
 	if var_4_1 ~= nil then
-		lc.App:unloadRes(var_4_1)
+		local unloadTarget = (var_0_0._containerPaths and var_0_0._containerPaths[var_4_1]) or var_4_1
+		lc.App:unloadRes(unloadTarget)
 
 		var_0_0._textures[var_4_1] = nil
+		if var_0_0._containerPaths then
+			var_0_0._containerPaths[var_4_1] = nil
+		end
 		var_0_0._count = var_0_0._count - 1
 	end
 end

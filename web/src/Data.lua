@@ -200,7 +200,7 @@ var_0_0.CardKeyword = {
 	minecraft = 304,
 	dragonball = 306,
 	shin = 307, labrynth = 308, pvz = 309, demonSlayer = 310, onepiece = 311, fairytail = 312,
-	sangen = 313, tenpaiDragon = 314, boCaoVuon = 315, blueArchive = 316
+	sangen = 313, tenpaiDragon = 314, boCaoVuon = 315, blueArchive = 316, sao = 317
 }
 var_0_0.CardActivateType = {
 	material = 2,
@@ -997,7 +997,8 @@ var_0_0.CardQualityParam = {
 	2.4336,
 	3.50438,
 	5.04631,
-	7.26669
+	7.26669,
+	10.46403
 }
 var_0_0.Power2FightParam = 1
 var_0_0.Life2FightParam = 0.4
@@ -2005,7 +2006,7 @@ function var_0_0.getSkillType(arg_13_0)
 		return var_0_0.SkillType.attack
 	end
 
-	if arg_13_0 == 20524 or arg_13_0 == 20527 or arg_13_0 == 20529 or arg_13_0 == 20530 or arg_13_0 == 20531 or arg_13_0 == 20532 or arg_13_0 == 20533 or arg_13_0 == 20535 or (arg_13_0 >= 20538 and arg_13_0 <= 20541) or arg_13_0 == 20543 or arg_13_0 == 20544 or arg_13_0 == 20545 or arg_13_0 == 20549 or arg_13_0 == 20550 or arg_13_0 == 20551 or arg_13_0 == 20552 or arg_13_0 == 20553 or arg_13_0 == 20556 or arg_13_0 == 20559 or arg_13_0 == 20560 or arg_13_0 == 20566 or arg_13_0 == 20569 or arg_13_0 == 20570 or arg_13_0 == 20571 or arg_13_0 == 20576 or arg_13_0 == 20577 or arg_13_0 == 20578 or arg_13_0 == 20579 or arg_13_0 == 20587 or arg_13_0 == 20590 or arg_13_0 == 20606 or arg_13_0 == 20609 or arg_13_0 == 20610 or arg_13_0 == 20611 or arg_13_0 == 20612 or arg_13_0 == 20614 or arg_13_0 == 20615 or arg_13_0 == 20619 or arg_13_0 == 20620 or arg_13_0 == 20622 or arg_13_0 == 20623 or (arg_13_0 >= 20625 and arg_13_0 <= 20632) or (arg_13_0 >= 20635 and arg_13_0 <= 20637) or arg_13_0 == 20639 or arg_13_0 == 20640 or arg_13_0 == 20641 or arg_13_0 == 20646 or (arg_13_0 >= 20648 and arg_13_0 <= 20651) or arg_13_0 == 20654 or arg_13_0 == 20656 or arg_13_0 == 20660 or arg_13_0 == 20661 or arg_13_0 == 20663 or arg_13_0 == 20664 or arg_13_0 == 20666 then
+	if arg_13_0 == 20524 or arg_13_0 == 20527 or arg_13_0 == 20529 or arg_13_0 == 20530 or arg_13_0 == 20531 or arg_13_0 == 20532 or arg_13_0 == 20533 or arg_13_0 == 20535 or (arg_13_0 >= 20538 and arg_13_0 <= 20541) or arg_13_0 == 20543 or arg_13_0 == 20544 or arg_13_0 == 20545 or arg_13_0 == 20549 or arg_13_0 == 20550 or arg_13_0 == 20551 or arg_13_0 == 20552 or arg_13_0 == 20553 or arg_13_0 == 20556 or arg_13_0 == 20559 or arg_13_0 == 20560 or arg_13_0 == 20566 or arg_13_0 == 20569 or arg_13_0 == 20570 or arg_13_0 == 20571 or arg_13_0 == 20576 or arg_13_0 == 20577 or arg_13_0 == 20578 or arg_13_0 == 20579 or arg_13_0 == 20587 or arg_13_0 == 20590 or arg_13_0 == 20606 or arg_13_0 == 20609 or arg_13_0 == 20610 or arg_13_0 == 20611 or arg_13_0 == 20612 or arg_13_0 == 20614 or arg_13_0 == 20615 or arg_13_0 == 20619 or arg_13_0 == 20620 or arg_13_0 == 20622 or arg_13_0 == 20623 or (arg_13_0 >= 20625 and arg_13_0 <= 20632) or (arg_13_0 >= 20635 and arg_13_0 <= 20637) or arg_13_0 == 20639 or arg_13_0 == 20640 or arg_13_0 == 20641 or arg_13_0 == 20646 or (arg_13_0 >= 20648 and arg_13_0 <= 20651) or arg_13_0 == 20654 or arg_13_0 == 20656 or arg_13_0 == 20660 or arg_13_0 == 20661 or arg_13_0 == 20663 or arg_13_0 == 20664 or arg_13_0 == 20666 or (arg_13_0 >= 20668 and arg_13_0 <= 20681) then
 		return var_0_0.SkillType.monsterSpell
 	end
 

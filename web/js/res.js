@@ -162,7 +162,7 @@
 		});
 	}
 
-	var atlasSlots = 8, atlasQueue = [];
+	var atlasSlots = isIOS ? 2 : 8, atlasQueue = [];
 	function withAtlasSlot(task) {
 		return new Promise(function (resolve, reject) {
 			function run() {
@@ -266,6 +266,8 @@
 	}
 
 	var CUSTOM_ICON_REPLACEMENTS = {
+		'card_ico_12451_3': { path: 'res/new/thumb/card_ico_12451_3.png', w: 82, h: 82 },
+		'card_ico_12451': { path: 'res/new/thumb/card_ico_12451.png', w: 82, h: 82 },
 		'card_ico_12450_3': { path: 'res/new/thumb/card_ico_12450_3.png', w: 82, h: 82 },
 		'card_ico_12450': { path: 'res/new/thumb/card_ico_12450.png', w: 82, h: 82 },
 		'card_ico_30619_3': { path: 'res/new/thumb/card_ico_30619_3.png', w: 82, h: 82 },
@@ -1445,11 +1447,9 @@
 		return R.inflight[path];
 	};
 
-	var RESIDENT_CONTAINERS = {
+	var CORE_RESIDENT_CONTAINERS = {
 		'res/general.lcres': true,
 		'res/avatar.lcres': true,
-		'res/city.lcres': true,
-		'res/city_2.lcres': true,
 		'res/battle.lcres': true,
 		'res/bat_loading/bat_loading.lcres': true,
 		'res/props.lcres': true,
@@ -1457,6 +1457,20 @@
 		'res/cards_back2.lcres': true,
 		'res/cards_back3.lcres': true,
 		'res/cards_back4.lcres': true,
+		'res/effects/sd.lcres': true,
+		'res/effects/vs.lcres': true,
+		'res/effects/tili.lcres': true,
+		'res/effects/lingjiang.lcres': true,
+		'res/effects/juedou.lcres': true,
+		'res/effects/huodong.lcres': true,
+		'res/effects/yuanbao.lcres': true
+	};
+	for (var _c = 1; _c <= 10; _c++) {
+		CORE_RESIDENT_CONTAINERS['res/cards_img_' + _c + '.lcres'] = true;
+	}
+	var LOBBY_RESIDENT_CONTAINERS = {
+		'res/city.lcres': true,
+		'res/city_2.lcres': true,
 		'res/activity.lcres': true,
 		'res/badge.lcres': true,
 		'res/copy.lcres': true,
@@ -1464,62 +1478,94 @@
 		'res/oppo.lcres': true,
 		'res/travel.lcres': true,
 		'res/find.lcres': true,
-		'res/effects/sd.lcres': true,
-		'res/effects/vs.lcres': true,
 		'res/effects/loading.lcres': true,
 		'res/effects/loading2.lcres': true,
 		'res/effects/loading3.lcres': true,
-		'res/effects/tili.lcres': true,
-		'res/effects/lingjiang.lcres': true,
-		'res/effects/juedou.lcres': true,
-		'res/effects/huodong.lcres': true,
 		'res/effects/haima_nv.lcres': true,
-		'res/effects/youxi_nv.lcres': true,
-		'res/effects/yuanbao.lcres': true
+		'res/effects/youxi_nv.lcres': true
 	};
-	for (var _c = 1; _c <= 10; _c++) {
-		RESIDENT_CONTAINERS['res/cards_img_' + _c + '.lcres'] = true;
-		var _chStr = _c < 10 ? '0' + _c : '' + _c;
-		RESIDENT_CONTAINERS['res/chapter_' + _chStr + '.lcres'] = true;
+	for (var _ch = 1; _ch <= 10; _ch++) {
+		var _chStr = _ch < 10 ? '0' + _ch : '' + _ch;
+		LOBBY_RESIDENT_CONTAINERS['res/chapter_' + _chStr + '.lcres'] = true;
 	}
 
 	R.isResident = function (path) {
 		if (!path) return false;
-		if (RESIDENT_CONTAINERS[path]) return true;
-		if (path.indexOf('res/effects/') === 0 || path.indexOf('effects/') === 0) return true;
+		if (CORE_RESIDENT_CONTAINERS[path]) return true;
+		if (!isIOS) {
+			if (LOBBY_RESIDENT_CONTAINERS[path]) return true;
+			if (path.indexOf('res/effects/') === 0 || path.indexOf('effects/') === 0) return true;
+		}
 		return false;
 	};
 
+	function removeAllTextureAliases(tex, primaryKey) {
+		if (!window.cc || !cc.textureCache) return;
+		if (tex && cc.textureCache._textures) {
+			var dict = cc.textureCache._textures;
+			var keysToDelete = [];
+			for (var k in dict) {
+				if (dict[k] === tex) {
+					keysToDelete.push(k);
+				}
+			}
+			for (var i = 0; i < keysToDelete.length; i++) {
+				cc.textureCache.removeTextureForKey(keysToDelete[i]);
+			}
+		} else if (primaryKey && typeof cc.textureCache.removeTextureForKey === 'function') {
+			cc.textureCache.removeTextureForKey(primaryKey);
+		}
+	}
+
 	R.unloadContainer = function (name) {
 		if (!name) return;
-		var path = typeof name === 'string' ? (name.indexOf('res/') === 0 ? name : 'res/' + name) : '';
-		if (path && !/\.lcres$/i.test(path)) path = path + '.lcres';
-		if (R.isResident(path) || R.isResident(name)) {
+		var rawName = typeof name === 'string' ? name : '';
+		if (!rawName) return;
+		var path = (R.containerOf && R.containerOf[rawName]) ? R.containerOf[rawName] :
+			(rawName.indexOf('res/') === 0 ? rawName : 'res/' + rawName);
+		if (path && !/\.lcres$/i.test(path)) {
+			path = path.replace(/\.(jpm|png\.sfb|sfb)$/i, '') + '.lcres';
+		}
+		if (R.isResident(path) || R.isResident(rawName)) {
 			return;
 		}
-		// Only unload card thumbnail containers on mobile; never unload UI, general, or effects
-		if (!/thumb_/i.test(path)) {
+		var isMobileOrIOS = isIOS || (typeof cc !== 'undefined' && cc.sys && cc.sys.isMobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+		if (!isMobileOrIOS) return;
+		if (!/thumb_/i.test(path) && !LOBBY_RESIDENT_CONTAINERS[path]) {
 			return;
 		}
 		// Never evict a container while it is still downloading/compositing
-		if (R.inflight[path] || R.inflight[name]) {
+		if (R.inflight[path] || R.inflight[rawName]) {
 			return;
 		}
-		if (isIOS || (typeof cc !== 'undefined' && cc.sys && cc.sys.isMobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
-			delete R.loaded[path];
-			delete R.loaded[name];
-			var entries = R.entriesOf(path) || R.entriesOf(name);
-			if (entries && Array.isArray(entries)) {
-				entries.forEach(function (entry) {
-					if (R.pending && R.pending[entry] && R.pending[entry].length) {
-						return;
-					}
-					delete R.containerOf[entry];
-					if (window.cc && cc.textureCache && typeof cc.textureCache.removeTextureForKey === 'function') {
+		delete R.loaded[path];
+		delete R.loaded[rawName];
+		var entries = R.entriesOf(path) || R.entriesOf(rawName);
+		if (entries && Array.isArray(entries)) {
+			entries.forEach(function (entry) {
+				if (R.pending && R.pending[entry] && R.pending[entry].length) {
+					return;
+				}
+				delete R.containerOf[entry];
+				if (/\.sfb$/.test(entry)) {
+					delete R.frameOwner[entry];
+					delete R.framesOf[entry];
+				}
+				if (window.cc && cc.textureCache) {
+					var tex = cc.textureCache.getTextureForKey(entry);
+					if (tex) {
+						if (!/thumb_/i.test(path) && cc.spriteFrameCache && typeof cc.spriteFrameCache.removeSpriteFramesFromTexture === 'function') {
+							try { cc.spriteFrameCache.removeSpriteFramesFromTexture(tex); } catch (e) {}
+						}
+						removeAllTextureAliases(tex, entry);
+						if (typeof tex.releaseTexture === 'function' && (!global.jdzcIsTextureUnused || global.jdzcIsTextureUnused(tex))) {
+							try { tex.releaseTexture(); } catch (e) {}
+						}
+					} else {
 						cc.textureCache.removeTextureForKey(entry);
 					}
-				});
-			}
+				}
+			});
 		}
 	};
 
@@ -1623,7 +1669,7 @@
 		var priorityCards = [
 			'30383', '30598', '30599', '30600', '30601', '30602', '30603', '30604', '30605', '30606', '30607',
 			'40801', '40802', '40803', '40804', '40805', '40806', '40807', '40808', '40809', '40810',
-			'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443', '30619', '12450'
+			'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443', '30619', '12450', '12451'
 		];
 		priorityCards.forEach(function (id) {
 			['thumb_trap', 'thumb_magic', 'thumb_rare', 'thumb_monster'].forEach(function (type) {

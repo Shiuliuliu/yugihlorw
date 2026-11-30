@@ -300,7 +300,7 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
 
 	var_2_7._frame = var_2_6
 
-	local var_2_8 = cc.ShaderSprite:createWithFramename("card_frame_bg_0")
+	local var_2_8 = cc.ShaderSprite:createWithFramename(var_0_0.getCardBgName(var_2_5, var_2_4))
 
 	lc.addChildToCenter(var_2_7, var_2_8, 0)
 
@@ -625,7 +625,7 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
 		end
 
 		arg_5_0._center:setVisible(arg_5_0._showFg)
-		arg_5_0._center:setSpriteFrame("card_frame_bg_" .. (var_5_4._bgId or 0))
+		arg_5_0._center:setSpriteFrame(var_0_0.getCardBgName(var_5_5, var_5_4))
 		arg_5_0._bottom:setVisible(arg_5_0._showFg and not arg_5_0._showInBattle)
 		arg_5_0._bottom:setSpriteFrame(var_0_0.getCardBottomName(var_5_5, var_5_4))
 
@@ -1334,6 +1334,21 @@ function var_0_0.getCardBottomName(arg_32_0, arg_32_1)
 	elseif arg_32_0 == Data.CardType.trap then
 		return "card_frame_bottom_trap"
 	end
+end
+
+function var_0_0.getCardBgName(arg_32_0, arg_32_1)
+	local var_32_0 = arg_32_1 and arg_32_1._bgId or 0
+	local var_32_1 = arg_32_1 and arg_32_1._id or 0
+
+	if var_32_0 == 0 then
+		if arg_32_0 == Data.CardType.monster and var_32_1 >= 12313 then
+			var_32_0 = 101
+		elseif arg_32_0 == Data.CardType.rare and var_32_1 >= 40725 then
+			var_32_0 = 102
+		end
+	end
+
+	return "card_frame_bg_" .. var_32_0
 end
 
 function var_0_0.getCardLevelName(arg_33_0)

@@ -355,7 +355,7 @@ function var_0_0.openCard(arg_23_0, arg_23_1)
 			local var_24_5 = Particle.create("par_srxz")
 
 			lc.addChildToCenter(arg_23_1, var_24_5, -1)
-		elseif var_24_0._quality == Data.CardQuality.UR then
+		elseif var_24_0._quality >= Data.CardQuality.UR then
 			local var_24_6 = Particle.create("par_ur01")
 
 			lc.addChildToCenter(arg_23_1._effectNode, var_24_6)

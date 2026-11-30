@@ -478,7 +478,7 @@ function var_0_0.initData(arg_22_0, arg_22_1)
 	arg_22_0._slotOffline = { p1 = false, p2 = false }
 	arg_22_0._pendingServerTurnSlot = nil
 	arg_22_0._pendingServerTurnDur = nil
-	arg_22_0._roundBaseDuration = 90
+	arg_22_0._roundBaseDuration = 60
 	ClientData._isPlayerOnline = true
 	arg_22_0._autoConfig = ClientData._isAutoBattle
 
@@ -3601,7 +3601,7 @@ function var_0_0.onPvpPeerResumed(arg_107_0, arg_107_1, arg_107_2, arg_107_3, ar
 	local sTime = tonumber(arg_107_2)
 	local sDur = tonumber(arg_107_3)
 	if curActiveSlot ~= "" and tostring(arg_107_4 or "") == curActiveSlot and sTime and sTime > 0 then
-		arg_107_0:syncPvpRoundSeconds(sTime, sDur or 90)
+		arg_107_0:syncPvpRoundSeconds(sTime, sDur or 60)
 	end
 end
 
@@ -3627,7 +3627,7 @@ function var_0_0.getPvpRoundDurationForPlayer(arg_107_0, arg_107_1)
 			return var_0_0.PVP_ROUND_DISCONNECT_DURATION
 		end
 	end
-	return 90
+	return 60
 end
 
 function var_0_0.pvpTimingWhenRoundBegin(arg_107_0, arg_107_1)
@@ -3702,7 +3702,7 @@ function var_0_0.addPvpRoundSeconds(arg_108_0, arg_108_1, arg_108_2)
 
 	local maxTime = math.min(240, tonumber(arg_108_2) or 240)
 	local curNow = os.time()
-	local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 90))
+	local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 60))
 	local curRemaining = math.max(0, curEnd - curNow)
 	local newRemaining = math.min(maxTime, curRemaining + delta)
 	arg_108_0._roundEndTime = curNow + newRemaining
@@ -3767,11 +3767,11 @@ function var_0_0.onServerTimeSync(arg_108_0, arg_108_1, arg_108_2, arg_108_3, ar
 	end
 
 	local curNow = os.time()
-	local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 90))
+	local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 60))
 	local curRemaining = math.max(0, curEnd - curNow)
-	local curBase = arg_108_0._roundBaseDuration or 90
+	local curBase = arg_108_0._roundBaseDuration or 60
 
-	-- Nếu server báo lượt hiện tại là lượt rút gọn 15s (do mất kết nối / timeout) mà client vẫn đang đếm 90s -> đồng bộ ngay
+	-- Nếu server báo lượt hiện tại là lượt rút gọn 15s (do mất kết nối / timeout) mà client vẫn đang đếm 60s -> đồng bộ ngay
 	if sDur and sDur > 0 and sDur <= var_0_0.PVP_ROUND_DISCONNECT_DURATION and curBase > var_0_0.PVP_ROUND_DISCONNECT_DURATION and sTime <= sDur then
 		arg_108_0:syncPvpRoundSeconds(sTime, sDur)
 		return
@@ -3781,7 +3781,7 @@ function var_0_0.onServerTimeSync(arg_108_0, arg_108_1, arg_108_2, arg_108_3, ar
 	if math.abs(curRemaining - sTime) <= 3 then
 		return
 	end
-	if (not sDur or sDur > var_0_0.PVP_ROUND_DISCONNECT_DURATION) and curRemaining > 80 and sTime < 10 then
+	if (not sDur or sDur > var_0_0.PVP_ROUND_DISCONNECT_DURATION) and curRemaining > 50 and sTime < 10 then
 		return
 	end
 
@@ -3798,15 +3798,15 @@ function var_0_0.startPvpTiming(arg_108_0)
 		arg_108_0._roundRealStartTime = initNow
 	end
 	if arg_108_0._roundDuration == nil then
-		arg_108_0._roundDuration = 90
+		arg_108_0._roundDuration = 60
 	end
 	if arg_108_0._roundEndTime == nil then
 		arg_108_0._roundEndTime = arg_108_0._roundRealStartTime + arg_108_0._roundDuration
 	end
 	arg_108_0._pvpTimingScheduler = lc.Scheduler:scheduleScriptFunc(function(arg_109_0)
-		-- Strictly unscaled real wall-clock countdown (90s base, +6s per action, capped at 240s total)
+		-- Strictly unscaled real wall-clock countdown (60s base, +6s per action, capped at 240s total)
 		local curNow = os.time()
-		local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 90))
+		local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 60))
 		local var_109_0 = math.max(0, curEnd - curNow)
 
 		arg_108_0:updateRoundTimer(var_109_0)
@@ -3901,7 +3901,7 @@ function var_0_0.updateRoundTimer(arg_114_0, arg_114_1)
 		var_114_1._opponentUi._roundTimerBg:setVisible(false)
 	end
 
-	local var_114_2 = arg_114_0._roundDuration or 90
+	local var_114_2 = arg_114_0._roundDuration or 60
 	if ClientData._battleRoundStartInfo and ClientData._battleRoundStartInfo._endTime and ClientData._battleRoundStartInfo._beginTime then
 		var_114_2 = math.max(1, ClientData._battleRoundStartInfo._endTime - ClientData._battleRoundStartInfo._beginTime)
 	end
@@ -4372,17 +4372,20 @@ function var_0_0.splitString(arg_132_0, arg_132_1, arg_132_2)
 end
 
 function var_0_0.preloadEffects(arg_133_0, arg_133_1)
+	local isLowMemDevice = JDZC_IS_IOS or JDZC_IS_MOBILE
 	if not arg_133_0._hasPreloadedBattleCommon then
 		arg_133_0._hasPreloadedBattleCommon = true
 
 		-- Preload common battle DragonBones into cache to eliminate synchronous XHR freeze
 		pcall(function()
-			DragonBones.create("zh")
-			DragonBones.create("szkp")
-			DragonBones.create("xuanzhong")
-			DragonBones.create("gjxz")
-			DragonBones.create("beiji")
-			DragonBones.create("cdtx")
+			local commonEffs = { "zh", "szkp", "xuanzhong", "gjxz", "beiji", "cdtx" }
+			for _, effName in ipairs(commonEffs) do
+				if lc.App and lc.App.preloadEffect then
+					lc.App:preloadEffect(string.format("res/effects/%s.lcres", effName))
+				else
+					DragonBones.create(effName)
+				end
+			end
 		end)
 
 		-- Preload common battle particles into texture cache
@@ -4400,20 +4403,25 @@ function var_0_0.preloadEffects(arg_133_0, arg_133_1)
 		pcall(function()
 			local ae = cc.SimpleAudioEngine:getInstance()
 			if ae and ae.preloadEffect then
-				ae:preloadEffect("res/bat_audio/e_card_using.mp3")
-				ae:preloadEffect("res/bat_audio/e_card_board.mp3")
-				ae:preloadEffect("res/bat_audio/e_card_die.mp3")
-				ae:preloadEffect("res/bat_audio/e_card_cover.mp3")
-				ae:preloadEffect("res/bat_audio/e_card_deal.mp3")
-				ae:preloadEffect("res/bat_audio/e_round.mp3")
-				ae:preloadEffect("res/bat_audio/e_wzsy.mp3")
-				ae:preloadEffect("res/bat_audio/e_mofa.mp3")
-				ae:preloadEffect("res/bat_audio/e_xianjing.mp3")
-				ae:preloadEffect("res/bat_audio/e_guanghuan.mp3")
-				ae:preloadEffect("res/bat_audio/e_card_hurt.mp3")
-				ae:preloadEffect("res/bat_audio/e_vs.mp3")
-				ae:preloadEffect("res/bat_audio/e_dialog.mp3")
-				ae:preloadEffect("res/bat_audio/e_posture.mp3")
+				if isLowMemDevice then
+					ae:preloadEffect("res/bat_audio/e_mofa.mp3")
+					ae:preloadEffect("res/bat_audio/e_xianjing.mp3")
+				else
+					ae:preloadEffect("res/bat_audio/e_card_using.mp3")
+					ae:preloadEffect("res/bat_audio/e_card_board.mp3")
+					ae:preloadEffect("res/bat_audio/e_card_die.mp3")
+					ae:preloadEffect("res/bat_audio/e_card_cover.mp3")
+					ae:preloadEffect("res/bat_audio/e_card_deal.mp3")
+					ae:preloadEffect("res/bat_audio/e_round.mp3")
+					ae:preloadEffect("res/bat_audio/e_wzsy.mp3")
+					ae:preloadEffect("res/bat_audio/e_mofa.mp3")
+					ae:preloadEffect("res/bat_audio/e_xianjing.mp3")
+					ae:preloadEffect("res/bat_audio/e_guanghuan.mp3")
+					ae:preloadEffect("res/bat_audio/e_card_hurt.mp3")
+					ae:preloadEffect("res/bat_audio/e_vs.mp3")
+					ae:preloadEffect("res/bat_audio/e_dialog.mp3")
+					ae:preloadEffect("res/bat_audio/e_posture.mp3")
+				end
 			end
 		end)
 	end
@@ -4422,8 +4430,10 @@ function var_0_0.preloadEffects(arg_133_0, arg_133_1)
 		local var_133_0 = iter_133_0 == 1 and arg_133_0._player or arg_133_0._opponent
 
 		if arg_133_1 and var_133_0 then
-			-- Preload card images across all player & opponent decks/hands/board
-			local pools = { var_133_0._rareCards, var_133_0._handCards, var_133_0._boardCards, var_133_0._pileCards }
+			-- On iOS/Mobile, only preload initial visible hand/board cards; deck/extra cards load lazily when drawn/opened
+			local pools = isLowMemDevice
+				and { var_133_0._handCards, var_133_0._boardCards }
+				or { var_133_0._rareCards, var_133_0._handCards, var_133_0._boardCards, var_133_0._pileCards }
 			for _, pool in ipairs(pools) do
 				if pool then
 					for _, card in ipairs(pool) do
@@ -4441,23 +4451,25 @@ function var_0_0.preloadEffects(arg_133_0, arg_133_1)
 			end
 		end
 
-		for iter_133_1, iter_133_2 in ipairs(var_133_0._troopSkins) do
-			local var_133_1 = iter_133_2.effect_ids
+		if not isLowMemDevice and var_133_0 and var_133_0._troopSkins then
+			for iter_133_1, iter_133_2 in ipairs(var_133_0._troopSkins) do
+				local var_133_1 = iter_133_2.effect_ids
 
-			for iter_133_3, iter_133_4 in ipairs(var_133_1) do
-				local var_133_2 = Data._skinInfo[iter_133_4]
+				for iter_133_3, iter_133_4 in ipairs(var_133_1) do
+					local var_133_2 = Data._skinInfo[iter_133_4]
 
-				if var_133_2 and var_133_2._isHide == 0 and var_133_2._type > 0 then
-					local var_133_3 = string.split(var_133_2._effect, "|")
+					if var_133_2 and var_133_2._isHide == 0 and var_133_2._type > 0 then
+						local var_133_3 = string.split(var_133_2._effect, "|")
 
-					for iter_133_5, iter_133_6 in ipairs(var_133_3) do
-						if #iter_133_6 > 1 and iter_133_6[#iter_133_6 - 1] == "1" and (not ClientData._dragonBonesTexture[iter_133_6] or ClientData._dragonBonesTexture[iter_133_6] == 0) then
-							if arg_133_1 then
-								local var_133_4 = DragonBones.create(iter_133_6)
+						for iter_133_5, iter_133_6 in ipairs(var_133_3) do
+							if #iter_133_6 > 1 and iter_133_6[#iter_133_6 - 1] == "1" and (not ClientData._dragonBonesTexture[iter_133_6] or ClientData._dragonBonesTexture[iter_133_6] == 0) then
+								if arg_133_1 then
+									local var_133_4 = DragonBones.create(iter_133_6)
 
-								ClientData._dragonBonesTexture[iter_133_6] = (ClientData._dragonBonesTexture[iter_133_6] or 0) + 1
-							else
-								ClientData.unloadDragonBones(iter_133_6)
+									ClientData._dragonBonesTexture[iter_133_6] = (ClientData._dragonBonesTexture[iter_133_6] or 0) + 1
+								else
+									ClientData.unloadDragonBones(iter_133_6)
+								end
 							end
 						end
 					end

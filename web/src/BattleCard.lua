@@ -8869,6 +8869,9 @@ function var_0_0.canAttack(arg_215_0, arg_215_1)
 			end
 		end
 	end
+	if arg_215_0._owner and arg_215_0._owner._flo40731NoAttackTurnSum and B and B.getBattleTurnSum and arg_215_0._owner._flo40731NoAttackTurnSum == B.getBattleTurnSum(arg_215_0._owner) and not immuneOppoLock then
+		return false
+	end
 	local oppo = arg_215_0._owner and arg_215_0._owner._opponent
 	if oppo and not immuneOppoLock then
 		local zioW = oppo:getBattleCardsByInfoId("B", 40735)

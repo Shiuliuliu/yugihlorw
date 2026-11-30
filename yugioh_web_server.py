@@ -41,6 +41,7 @@ from shop_catalog_helper import (
     compute_fairy_hero_ur_target,
     resolve_fairy_hero_series,
     supplement_cards_map_from_lua,
+    LIMITED_NON_PACK_CARD_IDS,
 )
 
 try:
@@ -146,7 +147,7 @@ DB_POOL = DBConnectionPool(maxsize=30)
 def get_db():
     return PooledDBContext(DB_POOL)
 
-ALL_CARDS_BY_QUALITY = {'GR': [], 'UR': [], 'SR': [], 'R': [], 'N': []}
+ALL_CARDS_BY_QUALITY = {'HR': [], 'GR': [], 'UR': [], 'SR': [], 'R': [], 'N': []}
 ALL_SR_AND_BELOW_CARDS = []
 ALL_CARD_MAX_COUNTS = {}
 SERVER_LIYA_CARDS_MAP = {}
@@ -314,7 +315,7 @@ def init_global_cards_cache(cur=None):
         ALL_CARD_MAX_COUNTS[40686] = 2
         ALL_CARD_MAX_COUNTS[12257] = 2
         ALL_CARD_MAX_COUNTS[40657] = 1
-        print(f"[WEB SERVER] Loaded {len(ALL_CARDS_MAP)} cards cache (GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
+        print(f"[WEB SERVER] Loaded {len(ALL_CARDS_MAP)} cards cache (HR: {len(ALL_CARDS_BY_QUALITY['HR'])}, GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
     try:
         if cur:
             _do(cur)
@@ -547,7 +548,7 @@ def resolve_pack_cards(pkg_num, req_pool=None):
     if not cards and req_pool and len(req_pool) > 0:
         cards = req_pool
 
-    return [int(x) for x in cards if int(x) in ALL_CARDS_MAP and int(x) not in UNRELEASED_PVZ_CARD_IDS]
+    return [int(x) for x in cards if int(x) in ALL_CARDS_MAP and int(x) not in UNRELEASED_PVZ_CARD_IDS and int(x) not in LIMITED_NON_PACK_CARD_IDS]
 
 def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, broadcast_fn=None, user_tru_tien_pity=0, user_gr_pity=None, owned_counts=None):
     curr_gr_pity = int(user_gr_pity if user_gr_pity is not None else (user_tru_tien_pity or 0))
@@ -616,29 +617,6 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
 
                     if cquality == 'GR':
                         curr_gr_pity = 0
-                        char_name = user_acc.get('character_name', '') if user_acc else ''
-                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie", "Giới hạn 1"):
-                            announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được {series_name} cấp GR [{cname}]!"
-                        else:
-                            announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được Thần Khí {series_name} cấp GR [{cname}]!"
-                        if broadcast_fn:
-                            broadcast_msg = {
-                                "id": int(time.time()*1000) + card_idx,
-                                "timestamp": int(time.time()*1000),
-                                "account_id": 0,
-                                "name": "Hệ Thống",
-                                "level": 99,
-                                "avatar": 101,
-                                "content": announcement,
-                                "msg": announcement,
-                                "type": 2,
-                                "card_id": cid,
-                                "items": [{"info_id": cid, "num": 1}]
-                            }
-                            try:
-                                broadcast_fn(broadcast_msg)
-                            except Exception:
-                                pass
                     cards_won.append({"info_id": cid, "num": 1, "name": cname, "quality": cquality})
             user_pity = 0.0
             return cards_won, user_pity, curr_gr_pity, has_ur
@@ -701,29 +679,6 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
 
                     if cquality == 'GR':
                         curr_gr_pity = 0
-                        char_name = user_acc.get('character_name', '') if user_acc else ''
-                        if series_name in ("Hiệp sĩ mặt nạ", "Minecraft", "Thiên Không Hoàng", "7 Viên Bi Rồng", "Liên Quân", "Mê Cung Labrynth", "Sát Quỷ Đoàn", "One Piece", "Fairy Tail", "Tenpai Dragon", "Plant vs Zombie", "Giới hạn 1"):
-                            announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được {series_name} cấp GR [{cname}]!"
-                        else:
-                            announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai mở được Thần Khí {series_name} cấp GR [{cname}]!"
-                        if broadcast_fn:
-                            broadcast_msg = {
-                                "id": int(time.time()*1000) + card_idx,
-                                "timestamp": int(time.time()*1000),
-                                "account_id": 0,
-                                "name": "Hệ Thống",
-                                "level": 99,
-                                "avatar": 101,
-                                "content": announcement,
-                                "msg": announcement,
-                                "type": 2,
-                                "card_id": cid,
-                                "items": [{"info_id": cid, "num": 1}]
-                            }
-                            try:
-                                broadcast_fn(broadcast_msg)
-                            except Exception:
-                                pass
                     cards_won.append({"info_id": cid, "num": 1, "name": cname, "quality": cquality})
             return cards_won, user_pity, curr_gr_pity, has_ur
 
@@ -754,12 +709,13 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
 
     pack_cids = resolve_pack_cards(pkg_num, req_pool)
     if not q_pools:
-        q_pools = {'GR': [], 'UR_ANCIENT': [], 'UR': [], 'SR': [], 'R': [], 'N': []}
+        q_pools = {'HR': [], 'GR': [], 'UR_ANCIENT': [], 'UR': [], 'SR': [], 'R': [], 'N': []}
         for cid in pack_cids:
             c = ALL_CARDS_MAP.get(cid)
             if c:
                 cq = (c.get('quality') or 'N').upper()
-                if cq == 'GR': q_pools['GR'].append(cid)
+                if cq == 'HR': q_pools['HR'].append(cid)
+                elif cq == 'GR': q_pools['GR'].append(cid)
                 elif cid in ANCIENT_CARD_IDS: q_pools['UR_ANCIENT'].append(cid)
                 elif cq == 'UR': q_pools['UR'].append(cid)
                 elif cq == 'SR': q_pools['SR'].append(cid)
@@ -776,13 +732,13 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                 cq = (c.get('quality') or 'N').upper()
                 if cq == 'GR': q_pools.setdefault('GR', []).append(cid)
                 elif cid in ANCIENT_CARD_IDS: q_pools.setdefault('UR_ANCIENT', []).append(cid)
-                elif cq in ('UR', 'SR', 'R', 'N'): q_pools.setdefault(cq, []).append(cid)
+                elif cq in ('HR', 'UR', 'SR', 'R', 'N'): q_pools.setdefault(cq, []).append(cid)
                 else: q_pools.setdefault('N', []).append(cid)
                 existing_cids.add(cid)
 
     # Collect all valid card IDs in this pack for ultimate fallback
     all_pack_cids = []
-    for qk in ['GR', 'UR_ANCIENT', 'UR', 'SR', 'R', 'N']:
+    for qk in ['HR', 'GR', 'UR_ANCIENT', 'UR', 'SR', 'R', 'N']:
         for cid in q_pools.get(qk, []):
             if cid in ALL_CARDS_MAP and cid not in all_pack_cids:
                 all_pack_cids.append(cid)
@@ -854,53 +810,27 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
                 picked_cid = pick_eligible_from_pools(candidate_pools, running_counts, ALL_CARDS_MAP, max_counts_map=ALL_CARD_MAX_COUNTS)
 
             if not picked_cid and all_pack_cids:
-                non_gr_fallback = [c for c in all_pack_cids if ALL_CARDS_MAP.get(c, {}).get('quality') != 'GR']
+                non_gr_fallback = [c for c in all_pack_cids if ALL_CARDS_MAP.get(c, {}).get('quality') not in ('GR', 'HR')]
                 picked_cid = random.choice(non_gr_fallback or all_pack_cids)
 
             if picked_cid:
                 picked = ALL_CARDS_MAP.get(picked_cid)
             else:
-                sellable_pool = [v for k, v in ALL_CARDS_MAP.items() if k not in UNRELEASED_PVZ_CARD_IDS]
+                sellable_pool = [v for k, v in ALL_CARDS_MAP.items() if k not in UNRELEASED_PVZ_CARD_IDS and k not in LIMITED_NON_PACK_CARD_IDS]
                 picked = random.choice(sellable_pool or list(ALL_CARDS_MAP.values()))
             cid = picked['id']
             cname = picked['name']
             cquality = picked['quality']
             running_counts[cid] = running_counts.get(cid, 0) + 1
 
-            # Check for ancient UR or GR announcement
+            # Check for ancient UR or GR pity reset (GR pull global broadcasts disabled)
             is_ancient_ur = (cid in ANCIENT_CARD_IDS) or (target_quality == 'UR_ANCIENT' and cquality == 'UR')
-            if cquality == 'GR' or is_ancient_ur or cquality == 'UR':
+            if cquality in ('GR', 'HR') or is_ancient_ur or cquality == 'UR':
                 user_pity = 0.0
                 if cquality == 'UR':
                     has_ur = True
-
-                char_name = user_acc.get('character_name', '') if user_acc else ''
-                announcement = None
                 if cquality == 'GR':
                     curr_gr_pity = 0
-                    if is_ancient_ur:
-                        announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa khai quật được bảo vật di tích cổ [{cname}]!"
-                    else:
-                        announcement = f"[THÔNG BÁO] Chúc mừng bài thủ [{char_name}] vừa rút được lá bài cấp GR thần thánh [{cname}]!"
-
-                if announcement and broadcast_fn:
-                    broadcast_msg = {
-                        "id": int(time.time()*1000) + card_idx,
-                        "timestamp": int(time.time()*1000),
-                        "account_id": 0,
-                        "name": "Hệ Thống",
-                        "level": 99,
-                        "avatar": 101,
-                        "content": announcement,
-                        "msg": announcement,
-                        "type": 2,
-                        "card_id": cid,
-                        "items": [{"info_id": cid, "num": 1}]
-                    }
-                    try:
-                        broadcast_fn(broadcast_msg)
-                    except Exception as b_ex:
-                        print(f"[BROADCAST ERROR] {b_ex}")
 
             if round(user_pity, 6) >= 50.0:
                 user_pity = 0.0
@@ -1054,17 +984,17 @@ def register_account(username, password, character_name=None):
             """, (username, hashed, character_name))
             acc_id = cur.lastrowid
             
-            # Grant starter package: 25 monsters, 15 spells, 10 traps, 20 extra deck cards (non-GR, exclude unreleased PVZ)
-            cur.execute("SELECT id FROM card_monsters WHERE quality != 'GR' AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 25")
+            # Grant starter package: 25 monsters, 15 spells, 10 traps, 20 extra deck cards (non-GR/HR, exclude unreleased PVZ)
+            cur.execute("SELECT id FROM card_monsters WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 25")
             monster_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
-            cur.execute("SELECT id FROM card_spells WHERE quality != 'GR' AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 15")
+            cur.execute("SELECT id FROM card_spells WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 15")
             spell_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
-            cur.execute("SELECT id FROM card_traps WHERE quality != 'GR' AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 10")
+            cur.execute("SELECT id FROM card_traps WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 10")
             trap_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
-            cur.execute("SELECT id FROM card_extra WHERE quality != 'GR' AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 20")
+            cur.execute("SELECT id FROM card_extra WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 20")
             extra_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
             main_deck = monster_ids + spell_ids + trap_ids
@@ -6250,6 +6180,11 @@ def db_get_today_chat_history():
                                    gold_cup, silver_cup, bronze_cup, trophy
                             FROM chat_messages
                             WHERE msg_type = 2
+                              AND (content LIKE '%KẾT TOÁN%' OR content LIKE '%trao thưởng%' OR content LIKE '%phần thưởng%' OR content LIKE '%cấp phần%' OR content LIKE '%HÒM THƯ%' OR content LIKE '%Tri ân%')
+                              AND content NOT LIKE '%cấp GR%'
+                              AND content NOT LIKE '%khai mở được%'
+                              AND content NOT LIKE '%rút được lá bài%'
+                              AND content NOT LIKE '%bảo vật di tích cổ%'
                             ORDER BY id DESC
                             LIMIT 50
                         )
@@ -6475,16 +6410,19 @@ async def ws_handler(websocket):
                             try: asyncio.create_task(p2.send(ready_msg))
                             except: pass
 
-                    # Flush pending actions for this connected player
+                    # Flush pending actions for this connected player's slot in strict order
                     match = ACTIVE_MATCHES.get(match_id, {})
-                    pending = match.get("pending_actions", [])
+                    pending_by_slot = match.get("pending_actions_by_slot")
+                    if isinstance(pending_by_slot, dict):
+                        pending = pending_by_slot.pop(slot, [])
+                    else:
+                        pending = match.pop("pending_actions", []) if match.get("pending_actions") else []
                     if pending:
                         for act in list(pending):
                             try:
-                                asyncio.create_task(websocket.send(make_pvp_frame(act)))
+                                await websocket.send(make_pvp_frame(act))
                             except Exception as e:
                                 print(f"[PVP FLUSH ERR] {e}")
-                        match["pending_actions"] = []
 
                     await websocket.send(make_pvp_frame({"t": "bind_ok", "match_id": match_id, "reconnected": reconnected}))
 
@@ -6695,8 +6633,15 @@ async def ws_handler(websocket):
                         except Exception as e:
                             print(f"[PVP ACTION ERR] {e}")
                     else:
-                        match.setdefault("pending_actions", []).append(pkt)
-                        print(f"[PVP ACTION BUFFER] Match {match_id}: peer not connected yet, buffered action (total {len(match['pending_actions'])})")
+                        peer_slot = "p2" if match.get("p1") == websocket else ("p1" if match.get("p2") == websocket else None)
+                        if peer_slot:
+                            by_slot = match.setdefault("pending_actions_by_slot", {})
+                            buf = by_slot.setdefault(peer_slot, [])
+                            buf.append(pkt)
+                            print(f"[PVP ACTION BUFFER] Match {match_id}: {peer_slot} not connected yet, buffered action (total {len(buf)})")
+                        else:
+                            match.setdefault("pending_actions", []).append(pkt)
+                            print(f"[PVP ACTION BUFFER] Match {match_id}: peer not connected yet, buffered action (total {len(match['pending_actions'])})")
 
 
             elif t == "end":

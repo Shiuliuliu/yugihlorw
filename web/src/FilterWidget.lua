@@ -64,6 +64,7 @@ var_0_0.FilterQuality = {
 	all = 1,
 	legend = 5,
 	saga = 6,
+	hr = 7,
 	good = 3,
 	rare = 4,
 	normal = 2
@@ -74,7 +75,8 @@ var_0_0.FilterQualityKeyword = {
 	Data.CardQuality.R,
 	Data.CardQuality.SR,
 	Data.CardQuality.UR,
-	Data.CardQuality.GR
+	Data.CardQuality.GR,
+	Data.CardQuality.HR
 }
 var_0_0.FilterQualityStr = {
 	Str(STR.ALL_FULL),
@@ -82,7 +84,8 @@ var_0_0.FilterQualityStr = {
 	"R",
 	"SR",
 	"UR",
-	"GR"
+	"GR",
+	"HR"
 }
 var_0_0.FilterCollect = {
 	collected = 2,

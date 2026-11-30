@@ -262,31 +262,45 @@ function var_0_0.preloadBattleAudio(arg_17_0)
 		return
 	end
 
-	local var_17_0 = {
-		"e_vs",
-		"e_round",
-		"e_card_deal",
-		"e_card_using",
-		"e_card_board",
-		"e_card_hurt",
-		"e_card_die",
-		"e_book_equip",
-		"e_horse_equip",
-		"e_card_cover",
-		"e_card_hand",
-		"e_card_leave",
-		"e_posture",
-		"e_zh",
-		"e_mofa",
-		"e_xianjing",
-		"e_bs",
-		"e_dw",
-		"e_dz",
-		"e_gc",
-		"e_xs",
-		"e_xx",
-		"e_xz"
-	}
+	local var_17_0
+	if JDZC_IS_IOS or JDZC_IS_MOBILE then
+		-- On iOS/Mobile, preload only core immediate SFX (queued in JS) to prevent a 23-file WebAudio decode burst on first battle
+		var_17_0 = {
+			"e_vs",
+			"e_round",
+			"e_card_deal",
+			"e_card_using",
+			"e_card_board",
+			"e_card_hurt",
+			"e_card_die"
+		}
+	else
+		var_17_0 = {
+			"e_vs",
+			"e_round",
+			"e_card_deal",
+			"e_card_using",
+			"e_card_board",
+			"e_card_hurt",
+			"e_card_die",
+			"e_book_equip",
+			"e_horse_equip",
+			"e_card_cover",
+			"e_card_hand",
+			"e_card_leave",
+			"e_posture",
+			"e_zh",
+			"e_mofa",
+			"e_xianjing",
+			"e_bs",
+			"e_dw",
+			"e_dz",
+			"e_gc",
+			"e_xs",
+			"e_xx",
+			"e_xz"
+		}
+	end
 
 	for iter_17_0, iter_17_1 in ipairs(var_17_0) do
 		cc.SimpleAudioEngine:getInstance():preloadEffect("res/bat_audio/" .. iter_17_1 .. ".mp3")
@@ -296,38 +310,60 @@ function var_0_0.preloadBattleAudio(arg_17_0)
 end
 
 function var_0_0.preloadBattleDragonBones(arg_18_0)
-	local var_18_0 = {
-		"xuanzhong",
-		"kapaisiwang",
-		"beiji",
-		"szkp",
-		"jdgj",
-		"tssh",
-		"blzz",
-		"guanchuan",
-		"wlfy",
-		"zh",
-		"tuika",
-		"chaoliangsucai1",
-		"chaoliangsucai2",
-		"chaoliangsucai3",
-		"szfs",
-		"cdtx",
-		"gjxz",
-		"zhxz",
-		"tsgj",
-		"tsgf",
-		"qbd",
-		"wlws",
-		"spsw",
-		"jinu",
-		"dalian01",
-		"dalian03",
-		"biaoji"
-	}
+	local var_18_0
+	if JDZC_IS_IOS or JDZC_IS_MOBILE then
+		-- On iOS/Mobile, preload only lightweight core battle effects (~3.6 MB) and load heavy 2048x2048 effects (e.g. chaoliangsucai1-3) on demand
+		var_18_0 = {
+			"xuanzhong",
+			"beiji",
+			"szkp",
+			"kapaisiwang",
+			"cdtx",
+			"zh",
+			"gjxz",
+			"zhxz",
+			"tuika",
+			"biaoji"
+		}
+	else
+		var_18_0 = {
+			"xuanzhong",
+			"kapaisiwang",
+			"beiji",
+			"szkp",
+			"jdgj",
+			"tssh",
+			"blzz",
+			"guanchuan",
+			"wlfy",
+			"zh",
+			"tuika",
+			"chaoliangsucai1",
+			"chaoliangsucai2",
+			"chaoliangsucai3",
+			"szfs",
+			"cdtx",
+			"gjxz",
+			"zhxz",
+			"tsgj",
+			"tsgf",
+			"qbd",
+			"wlws",
+			"spsw",
+			"jinu",
+			"dalian01",
+			"dalian03",
+			"biaoji"
+		}
+	end
 
 	for iter_18_0, iter_18_1 in ipairs(var_18_0) do
-		local var_18_1 = cc.DragonBonesNode:createWithDecrypt(string.format("res/effects/%s.lcres", iter_18_1), iter_18_1, iter_18_1)
+		local effPath = string.format("res/effects/%s.lcres", iter_18_1)
+		if lc.App and lc.App.preloadEffect then
+			lc.App:preloadEffect(effPath)
+		else
+			local var_18_1 = cc.DragonBonesNode:createWithDecrypt(effPath, iter_18_1, iter_18_1)
+		end
 
 		ClientData._dragonBonesTexture[iter_18_1] = 1
 	end

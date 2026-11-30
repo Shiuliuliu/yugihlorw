@@ -5,6 +5,8 @@ import os
 import random
 import re
 
+LIMITED_NON_PACK_CARD_IDS = frozenset((40805, 40806, 12451))
+
 SHOP_DATA_FILE_MAP = {
     'depot': 'products_ex.lua',
     'rare': 'rare_products.lua',
@@ -215,6 +217,7 @@ def parse_gift_cards(reward_cards):
 
 
 QUALITY_FALLBACK_ORDER = {
+    'HR': ('HR', 'GR', 'UR', 'UR_ANCIENT', 'SR', 'R', 'N'),
     'GR': ('GR', 'UR', 'UR_ANCIENT', 'SR', 'R', 'N'),
     'UR_ANCIENT': ('UR_ANCIENT', 'UR', 'GR', 'SR', 'R', 'N'),
     'UR': ('UR', 'UR_ANCIENT', 'GR', 'SR', 'R', 'N'),
@@ -242,9 +245,9 @@ def get_effective_copy_cap(cid, max_copies=3, max_counts_map=None):
 
 
 def is_ur_capped(cid, running_counts, cards_map, max_ur_copies=3, max_counts_map=None):
-    """Return True if cid is a UR or GR card whose owned/batch count reached its ownership cap."""
+    """Return True if cid is a UR, GR, or HR card whose owned/batch count reached its ownership cap."""
     cobj = cards_map.get(cid)
-    if not cobj or cobj.get('quality') not in ('UR', 'GR'):
+    if not cobj or cobj.get('quality') not in ('UR', 'GR', 'HR'):
         return False
     return running_counts.get(cid, 0) >= get_effective_copy_cap(cid, max_ur_copies, max_counts_map)
 
@@ -374,7 +377,7 @@ def compute_fairy_hero_ur_target(packs, total_cards, rng=None):
 
 FAIRY_HERO_R_POOL = (10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004)
 FAIRY_HERO_N_POOL = (10001, 10004, 10006, 10018, 10020)
-_LUA_QUALITY_MAP = {1: 'N', 2: 'R', 3: 'SR', 4: 'UR', 5: 'GR'}
+_LUA_QUALITY_MAP = {1: 'N', 2: 'R', 3: 'SR', 4: 'UR', 5: 'GR', 6: 'HR'}
 
 # Canonical pools shared by both shop and web servers so series drops stay aligned.
 FAIRY_HERO_SERIES_DEFS = (
@@ -414,7 +417,7 @@ FAIRY_HERO_SERIES_DEFS = (
         'pkg_range': (231001, 231050),
         'alias_ids': (),
         'series_name': 'Fairy Tail',
-        'gr_pool': (40803, 21191, 40805, 40806, 40823),
+        'gr_pool': (40803, 21191, 40823),
         'ur_pool': (12420, 12421, 12422, 12423, 12424, 12425, 12426, 12427, 12428, 12429, 12430, 12431, 40798, 40799, 40800, 40801, 40802, 40804, 40819, 40820, 40824, 21188, 21189, 21190, 21192, 21193, 30610, 30611, 30612),
         'sr_pool': (),
     },

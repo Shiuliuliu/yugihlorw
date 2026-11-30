@@ -418,6 +418,9 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if B and B.tryTriggerTranscendent20496OnLeaveBoard then
 		B.tryTriggerTranscendent20496OnLeaveBoard(arg_6_0, arg_6_1)
 	end
+	if B and B.tryTriggerFlo40731OnLeaveBoard then
+		B.tryTriggerFlo40731OnLeaveBoard(arg_6_0, arg_6_1)
+	end
 	arg_6_1._thanhthuyEnterDone = nil
 	arg_6_1._thuthanEnterDone = nil
 	if B and B.markThanhThuy20511OnRemoveFromBoard then
@@ -2699,8 +2702,12 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B and B.tryTriggerRauDiep20580OnOppoSummon then
 		B.tryTriggerRauDiep20580OnOppoSummon(arg_15_0, arg_15_1)
 	end
+	arg_15_1._flo40731LeaveHandled = nil
 	if B.tryTriggerZeref20538OnOppoSummon then
 		B.tryTriggerZeref20538OnOppoSummon(arg_15_0, arg_15_1)
+	end
+	if B.tryTriggerElsu12383OnOppoSummon then
+		B.tryTriggerElsu12383OnOppoSummon(arg_15_0, arg_15_1)
 	end
 	if B.tryTriggerDuaHauBang8035OnOppoSummon then
 		B.tryTriggerDuaHauBang8035OnOppoSummon(arg_15_0, arg_15_1)
@@ -3280,6 +3287,9 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.tryTriggerHikari20641OnOppoEffectDestroy then
 		B.tryTriggerHikari20641OnOppoEffectDestroy(arg_16_1)
 	end
+	if B and B.tryTriggerElsu20672OnDestroyed then
+		B.tryTriggerElsu20672OnDestroyed(arg_16_1)
+	end
 	if B and B.tryTriggerOtCay20591OnDestroy then
 		B.tryTriggerOtCay20591OnDestroy(arg_16_1)
 	end
@@ -3344,6 +3354,9 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	end
 	if B and B.tryTriggerHikari20641OnOppoEffectDestroy then
 		B.tryTriggerHikari20641OnOppoEffectDestroy(arg_17_1)
+	end
+	if B and B.tryTriggerElsu20672OnDestroyed then
+		B.tryTriggerElsu20672OnDestroyed(arg_17_1)
 	end
 	if B and B.tryTriggerOtCay20591OnDestroy then
 		B.tryTriggerOtCay20591OnDestroy(arg_17_1)

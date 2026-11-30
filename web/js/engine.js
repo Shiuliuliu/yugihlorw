@@ -116,6 +116,10 @@
 			if (Array.isArray(name)) name.forEach(res.unloadContainer);
 			else res.unloadContainer(name);
 		},
+		preloadEffect: function (path) {
+			if (typeof path !== 'string' || !global.jdzcRegisterEffectFrames) return;
+			global.jdzcRegisterEffectFrames(path);
+		},
 		getBinData: function (name) { return name; },
 		getLanString: function (id) { return ''; },
 
@@ -466,7 +470,43 @@
 				if (container) delete res.loaded[container];
 			}
 		}
-		// Never call tex.releaseTexture() (gl.deleteTexture) forcibly on active WebGL textures;
+	function sceneUsesTexture(node, targetTex) {
+		if (!node || !targetTex) return false;
+		if (node._texture === targetTex || (node.getTexture && node.getTexture() === targetTex)) return true;
+		if (node._spriteFrame && node._spriteFrame.getTexture && node._spriteFrame.getTexture() === targetTex) return true;
+		if (node._scale9Image && sceneUsesTexture(node._scale9Image, targetTex)) return true;
+		if (node._scale9Enabled && node._scale9Image && node._scale9Image._texture === targetTex) return true;
+		if (node._backGroundImageRenderer && sceneUsesTexture(node._backGroundImageRenderer, targetTex)) return true;
+		if (node._imageRenderer && sceneUsesTexture(node._imageRenderer, targetTex)) return true;
+		if (node._buttonNormalRenderer && sceneUsesTexture(node._buttonNormalRenderer, targetTex)) return true;
+		if (node._buttonClickedRenderer && sceneUsesTexture(node._buttonClickedRenderer, targetTex)) return true;
+		var children = node._children || (node.getChildren ? node.getChildren() : null);
+		if (children && children.length) {
+			for (var i = 0; i < children.length; i++) {
+				if (sceneUsesTexture(children[i], targetTex)) return true;
+			}
+		}
+		return false;
+	}
+
+	global.jdzcIsTextureUnused = function (targetTex) {
+		if (!targetTex || !cc.director) return false;
+		try {
+			var running = cc.director.getRunningScene && cc.director.getRunningScene();
+			if (running && sceneUsesTexture(running, targetTex)) return false;
+			var stack = cc.director._scenesStack;
+			if (stack && stack.length) {
+				for (var i = 0; i < stack.length; i++) {
+					if (stack[i] && stack[i] !== running && sceneUsesTexture(stack[i], targetTex)) return false;
+				}
+			}
+		} catch (e) {
+			return false;
+		}
+		return true;
+	};
+
+	// Never call tex.releaseTexture() (gl.deleteTexture) forcibly on active WebGL textures;
 		// living sprites and DragonBones nodes referencing the texture would sample empty WebGL
 		// handles and render as solid black rectangles!
 		return baseRemoveTextureForKey(key);
@@ -3197,6 +3237,7 @@
 				return a.z - b.z;
 			});
 
+			var unloadedBindings = [];
 			slots.forEach(function (slot) {
 				var holder = new cc.Node();
 				var sprites = slot.displays.map(function (display) {
@@ -3208,46 +3249,11 @@
 							   region.w, region.h);
 					sprite.setTexture(data.texture);
 					sprite.setTextureRect(rect);
-					/* The atlas is often still downloading. html5 does not
-					 * retain an unloaded Texture2D on the sprite, so rebind it
-					 * when the masked image finishes uploading before restoring
-					 * the atlas rect. */
 					var ax = region.w ? display.pivotX / region.w : 0.5;
 					var ay = region.h ? (region.h - display.pivotY) / region.h : 0.5;
 
 					if (!data.texture.isLoaded()) {
-						var bindTexture = function () {
-							if (self._destroyed) return;
-							sprite.setTexture(data.texture);
-							/* A few html5 renderer builds reject a Texture2D
-							 * placeholder even after its element is uploaded. Keep
-							 * the native sprite state explicit in that case. */
-							if (!sprite.getTexture()) {
-								sprite._texture = data.texture;
-								sprite._textureLoaded = true;
-								if (sprite._renderCmd && sprite._renderCmd._setTexture)
-									sprite._renderCmd._setTexture(data.texture);
-							}
-							sprite.setTextureRect(rect);
-							sprite.setAnchorPoint(ax, ay);
-						};
-						data.texture.addEventListener('load', bindTexture, self);
-
-						/* Some canvas/WebGL texture paths can finish between the
-						 * loaded check and listener registration. Poll briefly as a
-						 * fallback so a missed event cannot leave a permanent hole. */
-						var retries = 0;
-						(function retryBind() {
-							if (self._destroyed) return;
-							var latestTexture = cc.textureCache.getTextureForKey(data.textureKey);
-							if (latestTexture && latestTexture !== data.texture)
-								data.texture = latestTexture;
-							if (data.texture.isLoaded()) {
-								bindTexture();
-								return;
-							}
-							if (++retries < 40) setTimeout(retryBind, 50);
-						}());
+						unloadedBindings.push({ sprite: sprite, rect: rect, ax: ax, ay: ay });
 					}
 					sprite.setScaleX(display.scaleX);
 					sprite.setScaleY(display.scaleY);
@@ -3258,6 +3264,46 @@
 					holder.addChild(sprite);
 					return sprite;
 				});
+			if (unloadedBindings.length > 0 && !self._destroyed) {
+				var boundDone = false;
+				var bindAllSprites = function () {
+					if (boundDone || self._destroyed) return;
+					var latestTex = cc.textureCache.getTextureForKey(data.textureKey);
+					if (latestTex && latestTex !== data.texture) data.texture = latestTex;
+					if (!data.texture || !data.texture.isLoaded()) return;
+					boundDone = true;
+					if (self._bindTimer) {
+						clearTimeout(self._bindTimer);
+						self._bindTimer = null;
+					}
+					for (var bi = 0; bi < unloadedBindings.length; bi++) {
+						var b = unloadedBindings[bi];
+						b.sprite.setTexture(data.texture);
+						if (!b.sprite.getTexture()) {
+							b.sprite._texture = data.texture;
+							b.sprite._textureLoaded = true;
+							if (b.sprite._renderCmd && b.sprite._renderCmd._setTexture)
+								b.sprite._renderCmd._setTexture(data.texture);
+						}
+						b.sprite.setTextureRect(b.rect);
+						b.sprite.setAnchorPoint(b.ax, b.ay);
+					}
+				};
+				data.texture.addEventListener('load', bindAllSprites, self);
+				var retries = 0;
+				var retryBind = function () {
+					self._bindTimer = null;
+					if (boundDone || self._destroyed) return;
+					var latestTex = cc.textureCache.getTextureForKey(data.textureKey);
+					if (latestTex && latestTex !== data.texture) data.texture = latestTex;
+					if (data.texture && data.texture.isLoaded()) {
+						bindAllSprites();
+						return;
+					}
+					if (++retries < 40) self._bindTimer = setTimeout(retryBind, 50);
+				};
+				self._bindTimer = setTimeout(retryBind, 50);
+			}
 
 				if (sprites[0]) sprites[0].setVisible(true);
 				self.addChild(holder);
@@ -3395,6 +3441,10 @@
 
 		onExit: function () {
 			this._destroyed = true;
+			if (this._bindTimer) {
+				clearTimeout(this._bindTimer);
+				this._bindTimer = null;
+			}
 			this.stop();
 			if (this._data && this._data.texture && this._data.texture.removeEventListener) {
 				this._data.texture.removeEventListener('load', this);
@@ -3404,6 +3454,10 @@
 
 		cleanup: function () {
 			this._destroyed = true;
+			if (this._bindTimer) {
+				clearTimeout(this._bindTimer);
+				this._bindTimer = null;
+			}
 			this.stop();
 			if (this._data && this._data.texture && this._data.texture.removeEventListener) {
 				this._data.texture.removeEventListener('load', this);
@@ -3784,10 +3838,40 @@
 		return ver ? (url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ver) : url;
 	}
 
+	var _isIOSAudio = (typeof global.__jdzcIsIOS === 'function') ? global.__jdzcIsIOS() :
+		((typeof navigator !== 'undefined') && (/iPad|iPhone|iPod/.test((navigator.userAgent || '') + ' ' + (navigator.platform || '')) || (/Mac/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) && navigator.maxTouchPoints > 1)));
+	var _audioPreloadQueue = [];
+	var _audioPreloadQueued = {};
+	var _audioPreloadActive = 0;
+
+	function drainAudioPreloadQueue() {
+		if (_audioPreloadActive >= 2 || _audioPreloadQueue.length === 0) return;
+		var u = _audioPreloadQueue.shift();
+		_audioPreloadActive++;
+		try {
+			if (cc.audioEngine && typeof cc.audioEngine.preloadEffect === 'function') {
+				cc.audioEngine.preloadEffect(u);
+			} else {
+				cc.loader.load(u);
+			}
+		} catch (e) {}
+		setTimeout(function () {
+			_audioPreloadActive = Math.max(0, _audioPreloadActive - 1);
+			drainAudioPreloadQueue();
+		}, 120);
+	}
+
 	var audioEngine = {
 		preloadMusic: function (name) { cc.loader.load(audioUrl(name)); },
 		preloadEffect: function (name) {
 			var u = audioUrl(name);
+			if (_isIOSAudio) {
+				if (_audioPreloadQueued[u]) return;
+				_audioPreloadQueued[u] = true;
+				_audioPreloadQueue.push(u);
+				drainAudioPreloadQueue();
+				return;
+			}
 			if (cc.audioEngine && typeof cc.audioEngine.preloadEffect === 'function') {
 				cc.audioEngine.preloadEffect(u);
 			} else {

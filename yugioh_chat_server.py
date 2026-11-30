@@ -43,6 +43,13 @@ def get_db():
         autocommit=True
     )
 
+def is_allowed_bulletin(content):
+    text = str(content or '')
+    if any(k in text for k in ('cấp GR', 'khai mở được', 'rút được lá bài', 'bảo vật di tích cổ')):
+        return False
+    return any(k in text for k in ('[KẾT TOÁN', 'trao thưởng', 'phần thưởng', 'cấp phần', 'HÒM THƯ', '[Tri ân]'))
+
+
 def ensure_chat_db():
     try:
         with get_db() as conn:
@@ -110,8 +117,12 @@ def db_get_today_chat_history():
                                    msg_type AS type, card_id, union_id, content, content AS msg, timestamp_ms AS timestamp, created_at,
                                    gold_cup, silver_cup, bronze_cup, trophy
                             FROM chat_messages
-                            WHERE (DATE(created_at) = CURDATE() OR created_at >= NOW() - INTERVAL 24 HOUR)
-                              AND msg_type = 2
+                            WHERE msg_type = 2
+                              AND (content LIKE '%KẾT TOÁN%' OR content LIKE '%trao thưởng%' OR content LIKE '%phần thưởng%' OR content LIKE '%cấp phần%' OR content LIKE '%HÒM THƯ%' OR content LIKE '%Tri ân%')
+                              AND content NOT LIKE '%cấp GR%'
+                              AND content NOT LIKE '%khai mở được%'
+                              AND content NOT LIKE '%rút được lá bài%'
+                              AND content NOT LIKE '%bảo vật di tích cổ%'
                             ORDER BY id DESC
                             LIMIT 50
                         )
@@ -208,6 +219,8 @@ def db_save_chat_message(msg_obj):
                     m_type = 3
                     msg_obj['type'] = 3
                 elif acc_id == 0 or s_name == 'Hệ Thống' or '[THÔNG BÁO]' in c_text or '[KẾT TOÁN' in c_text or '[Tri ân]' in c_text:
+                    if not is_allowed_bulletin(c_text):
+                        return 0
                     m_type = 2
                     msg_obj['type'] = 2
                     msg_obj['union_id'] = 0
@@ -306,8 +319,9 @@ async def chat_ws_handler(websocket):
                         msg_obj = pkt.get("msg")
                         if msg_obj:
                             db_id = db_save_chat_message(msg_obj)
-                            msg_obj['id'] = db_id
-                            broadcast_chat_sync({"t": "chat_broadcast", "msg": msg_obj})
+                            if db_id:
+                                msg_obj['id'] = db_id
+                                broadcast_chat_sync({"t": "chat_broadcast", "msg": msg_obj})
                 except Exception as e:
                     print("[CHAT WS ERR]", e)
     except Exception:
@@ -400,6 +414,9 @@ class ChatHTTPHandler(BaseHTTPRequestHandler):
             union_id = int(req.get('union_id', 0) or 0)
 
             if content:
+                if msg_type == 2 and int(union_id or 0) == 0 and not is_allowed_bulletin(content):
+                    self._send_json({"code": 200, "msg": "Ignored non-reward system bulletin"})
+                    return
                 now_ts = int(time.time() * 1000)
                 msg_obj = {
                     "client_msg_id": client_msg_id,
@@ -442,6 +459,9 @@ class ChatHTTPHandler(BaseHTTPRequestHandler):
                         pass
 
                 db_id = db_save_chat_message(msg_obj)
+                if not db_id:
+                    self._send_json({"code": 200, "msg": "Ignored non-reward system bulletin"})
+                    return
                 msg_obj['id'] = db_id
                 broadcast_chat_sync({"t": "chat_broadcast", "msg": msg_obj})
                 print(f"[CHAT MSG] {name} (Lv.{level}): {content[:60]}... [DB ID: {db_id}]")

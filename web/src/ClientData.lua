@@ -1758,6 +1758,9 @@ function var_0_0.getNameByInfoId(arg_77_0)
 		if arg_77_0 % 1000 == 316 or arg_77_0 == 316 then
 			return "Blue Archive"
 		end
+		if arg_77_0 % 1000 == 317 or arg_77_0 == 317 then
+			return "SAO"
+		end
 		return Str(STR.CARD_KEYWORD_BEGIN + arg_77_0 % 1000)
 	elseif cardType == Data.CardType.flag then
 		return Str(STR.MONSTER_FLAG_BEGIN + arg_77_0 % 1000)

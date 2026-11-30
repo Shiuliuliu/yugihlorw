@@ -265,10 +265,12 @@
 				status('Stage 55%: Nạp Hoạt Ảnh DragonBones & Âm Thanh...');
 
 				/* Stage 4: DragonBones Animations & Audio (55% - 70%) */
-				return Promise.all([
-					safe('DbBundle', global.jdzcLoadDbBundle ? global.jdzcLoadDbBundle() : Promise.resolve()),
-					safe('BattleEffects', global.jdzcPreloadBattleEffects ? global.jdzcPreloadBattleEffects() : Promise.resolve())
-				]).then(function () {
+				/* Load db_bundle.bin FIRST so jdzcPreloadBattleEffects finds binCache already warm (avoids 62 duplicate fetches on cold launch) */
+				return safe('DbBundle', global.jdzcLoadDbBundle ? global.jdzcLoadDbBundle() : Promise.resolve())
+					.then(function () {
+						return isIOS ? Promise.resolve() : safe('BattleEffects', global.jdzcPreloadBattleEffects ? global.jdzcPreloadBattleEffects() : Promise.resolve());
+					})
+					.then(function () {
 					Boot.progress(0.60);
 					if (!isIOS && jdzcRes.preloadAllAudio) {
 						return jdzcRes.preloadAllAudio(function (loaded, total) {
