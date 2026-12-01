@@ -2331,7 +2331,17 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			[20678] = { fn = B.getAsuna20678HandCands, tag = "sao_20678_hand", maxCount = 2 },
 			[20679] = { fn = B.getAsuna20679Cands, tag = "sao_20679_oppo" },
 			[20680] = { fn = B.getAsuna20680Cands, tag = "sao_20680_gy" },
-			[20681] = { fn = B.getAsuna20681Cands, tag = "sao_20681_hand" }
+			[20681] = { fn = B.getAsuna20681Cands, tag = "sao_20681_hand" },
+			[20682] = { fn = B.getMje20682Cands, tag = "ft_mje_20682_oppo" },
+			[20683] = { fn = B.getMje20683Cands, tag = "ft_mje_20683_oppo" },
+			[20686] = { fn = B.getMje20686Cands, tag = "ft_mje_20686_gy", maxCount = 2 },
+			[20689] = { fn = B.getAdmin20689Cands, tag = "sao_admin_20689_tribute", maxCount = 3 },
+			[20691] = { fn = B.getAdmin20691Cands, tag = "sao_admin_20691_oppo" },
+			[20694] = { fn = B.getKirito20694Cands, tag = "sao_kirito_20694_deck", maxCount = 2 },
+			[20695] = { fn = B.getYui20695Cands, tag = "sao_yui_20695_deck" },
+			[20697] = { fn = B.getElucidator20697Cands, tag = "sao_elucidator_20697_gy" },
+			[20699] = { fn = B.getDarkRepulser20699Cands, tag = "sao_darkrepulser_20699_oppo" },
+			[20706] = { fn = B.getRadiant20706Cands, tag = "sao_radiant_20706_oppo" }
 		}
 		local entry = sangenChoiceGetters[arg_55_2._id]
 		local cands = entry and entry.fn and entry.fn(arg_55_0._player, arg_55_1) or {}

@@ -13812,6 +13812,18 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			[20679] = function() return B.executeAsuna20679(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20680] = function() return B.executeAsuna20680(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20681] = function() return B.executeAsuna20681(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20682] = function() return B.executeMje20682(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20683] = function() return B.executeMje20683(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20686] = function() return B.executeMje20686(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20689] = function() return B.executeAdmin20689(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20691] = function() return B.executeAdmin20691(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20693] = function() return B.executeKirito20693(pOwner, tCard, arg_4_3) end,
+			[20694] = function() return B.executeKirito20694(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20695] = function() return B.executeYui20695(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20697] = function() return B.executeElucidator20697(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20699] = function() return B.executeDarkRepulser20699(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20705] = function() return B.executeRadiant20705(pOwner, tCard, arg_4_3) end,
+			[20706] = function() return B.executeRadiant20706(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20579] = function() return B.executeDuaHau20579(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20587] = function() return B.executeNamDen20587(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20590] = function() return B.executeOtCay20590(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
@@ -58992,7 +59004,7 @@ function var_0_0.castMagicHaloSkill(arg_12_0, arg_12_1, arg_12_2, arg_12_3)
 				var_12_13 = true
 			end
 		end
-	elseif var_12_4 == 7006 or var_12_4 == 7009 or var_12_4 == 7010 or var_12_4 == 7016 or var_12_4 == 7017 or var_12_4 == 7019 or var_12_4 == 7020 or var_12_4 == 7021 or var_12_4 == 7022 or var_12_4 == 7023 or var_12_4 == 7031 or var_12_4 == 7036 or var_12_4 == 7039 or var_12_4 == 7041 or var_12_4 == 7044 or var_12_4 == 7049 or var_12_4 == 7051 or var_12_4 == 7054 or var_12_4 == 7058 or var_12_4 == 7060 or var_12_4 == 7061 or var_12_4 == 7066 or var_12_4 == 7067 or var_12_4 == 7068 or var_12_4 == 7069 or var_12_4 == 7075 or var_12_4 == 7079 or var_12_4 == 7081 or var_12_4 == 7085 or var_12_4 == 7086 or var_12_4 == 7088 or var_12_4 == 7117 or var_12_4 == 7119 or var_12_4 == 7120 or var_12_4 == 7157 or var_12_4 == 7158 or var_12_4 == 7162 or var_12_4 == 7206 or var_12_4 == 7218 or var_12_4 == 7237 or var_12_4 == 7275 or var_12_4 == 7319 or var_12_4 == 7322 or var_12_4 == 7333 or var_12_4 == 7343 or var_12_4 == 7366 or var_12_4 == 7393 or var_12_4 == 7401 or var_12_4 == 7472 or var_12_4 == 7688 then
+	elseif var_12_4 == 7006 or var_12_4 == 7009 or var_12_4 == 7010 or var_12_4 == 7016 or var_12_4 == 7017 or var_12_4 == 7019 or var_12_4 == 7020 or var_12_4 == 7021 or var_12_4 == 7022 or var_12_4 == 7023 or var_12_4 == 7031 or var_12_4 == 7036 or var_12_4 == 7039 or var_12_4 == 7041 or var_12_4 == 7044 or var_12_4 == 7049 or var_12_4 == 7051 or var_12_4 == 7054 or var_12_4 == 7058 or var_12_4 == 7060 or var_12_4 == 7061 or var_12_4 == 7066 or var_12_4 == 7067 or var_12_4 == 7068 or var_12_4 == 7069 or var_12_4 == 7075 or var_12_4 == 7079 or var_12_4 == 7081 or var_12_4 == 7085 or var_12_4 == 7086 or var_12_4 == 7088 or var_12_4 == 7117 or var_12_4 == 7119 or var_12_4 == 7120 or var_12_4 == 7157 or var_12_4 == 7158 or var_12_4 == 7162 or var_12_4 == 7206 or var_12_4 == 7218 or var_12_4 == 7237 or var_12_4 == 7275 or var_12_4 == 7319 or var_12_4 == 7322 or var_12_4 == 7333 or var_12_4 == 7343 or var_12_4 == 7366 or var_12_4 == 7393 or var_12_4 == 7401 or var_12_4 == 7472 or var_12_4 == 7688 or var_12_4 == 20696 or var_12_4 == 20698 or var_12_4 == 20700 or var_12_4 == 20701 or var_12_4 == 20702 or var_12_4 == 20703 or var_12_4 == 20704 then
 		if arg_12_3 ~= Data.SkillMode.halo then
 			var_12_13 = arg_12_0:bindMagicTarget(arg_12_1, var_12_11, var_12_5, var_12_4, arg_12_3)
 		else
@@ -59005,6 +59017,13 @@ function var_0_0.castMagicHaloSkill(arg_12_0, arg_12_1, arg_12_2, arg_12_3)
 					arg_12_0:incHp(var_12_28, var_12_7, true, var_12_5, var_12_4, arg_12_3)
 				elseif var_12_4 == 7016 or var_12_4 == 7019 or var_12_4 == 7020 or var_12_4 == 7039 or var_12_4 == 7051 or var_12_4 == 7069 then
 					arg_12_0:decHp(var_12_28, 200, true, var_12_5, var_12_4, arg_12_3)
+				elseif (var_12_4 == 20696 or var_12_4 == 20698 or var_12_4 == 20700 or var_12_4 == 20701 or var_12_4 == 20702 or var_12_4 == 20703 or var_12_4 == 20704) and not var_12_28:hasShieldInType(BattleData.PositiveType.shieldMagic, true) then
+					arg_12_0:incPositiveStatus(var_12_28, {
+						BattleData.PositiveType.extraSkill
+					}, true, var_12_5, var_12_4, arg_12_3)
+					for _, rsid in ipairs(var_12_6._refSkills or {}) do
+						arg_12_0:incPositiveValue(var_12_28, BattleData.PositiveType.extraSkill, 65536 + rsid, Data.AggregateType.table, var_12_5, var_12_4, arg_12_3)
+					end
 				elseif (var_12_4 == 7009 or var_12_4 == 7058 or var_12_4 == 7068 or var_12_4 == 7081 or var_12_4 == 7097 or var_12_4 == 7120 or var_12_4 == 7206 or var_12_4 == 7218 or var_12_4 == 7275 or var_12_4 == 7319) and not var_12_28:hasShieldInType(BattleData.PositiveType.shieldMagic, true) then
 					arg_12_0:incPositiveStatus(var_12_28, {
 						BattleData.PositiveType.extraSkill
@@ -81751,7 +81770,7 @@ function var_0_0.canUseMagic(arg_22_0, arg_22_1, arg_22_2)
 		local var_22_542 = B.filterNotBindedCards(arg_22_0:getBattleCardsByCategory("B", var_22_2._refCards[1]), arg_22_1._infoId, arg_22_2)
 
 		return #var_22_542 > 0, B.getMaxAtkCard(var_22_542)
-	elseif var_22_1 == 7002 or var_22_1 == 7081 or var_22_1 == 7100 or var_22_1 == 7162 or var_22_1 == 7190 or var_22_1 == 7206 or var_22_1 == 7209 or var_22_1 == 7265 or var_22_1 == 7267 or var_22_1 == 7272 or var_22_1 == 7322 or var_22_1 == 7342 or var_22_1 == 7343 or var_22_1 == 7344 or var_22_1 == 7346 or var_22_1 == 7510 or var_22_1 == 7530 or var_22_1 == 7599 or var_22_1 == 7632 or var_22_1 == 7796 then
+	elseif var_22_1 == 7002 or var_22_1 == 7081 or var_22_1 == 7100 or var_22_1 == 7162 or var_22_1 == 7190 or var_22_1 == 7206 or var_22_1 == 7209 or var_22_1 == 7265 or var_22_1 == 7267 or var_22_1 == 7272 or var_22_1 == 7322 or var_22_1 == 7342 or var_22_1 == 7343 or var_22_1 == 7344 or var_22_1 == 7346 or var_22_1 == 7510 or var_22_1 == 7530 or var_22_1 == 7599 or var_22_1 == 7632 or var_22_1 == 7796 or var_22_1 == 20696 or var_22_1 == 20698 or var_22_1 == 20700 or var_22_1 == 20701 or var_22_1 == 20702 or var_22_1 == 20703 or var_22_1 == 20704 then
 		local var_22_543 = B.filterNotBindedCards(arg_22_0:getBattleCardsByKeyword("B", var_22_2._refCards[1]), arg_22_1._infoId, arg_22_2)
 
 		return #var_22_543 > 0, B.getMaxAtkCard(var_22_543)
@@ -83211,7 +83230,7 @@ function var_0_0.canUseMagicOnTarget(arg_25_0, arg_25_1, arg_25_2)
 		return arg_25_2:isMonsterRare() and arg_25_2._status == BattleData.CardStatus.board and arg_25_2:canBeSacrificed()
 	elseif var_25_1 == 7005 or var_25_1 == 7011 then
 		return arg_25_2._info._category ~= var_25_2._refCards[1]
-	elseif var_25_1 == 4082 or var_25_1 == 4298 or var_25_1 == 4347 or var_25_1 == 4482 or var_25_1 == 4765 or var_25_1 == 4769 or var_25_1 == 4815 or var_25_1 == 4909 or var_25_1 == 7002 or var_25_1 == 7081 or var_25_1 == 7100 or var_25_1 == 7162 or var_25_1 == 7190 or var_25_1 == 7206 or var_25_1 == 7209 or var_25_1 == 7265 or var_25_1 == 7267 or var_25_1 == 7272 or var_25_1 == 7319 or var_25_1 == 7322 or var_25_1 == 7342 or var_25_1 == 7343 or var_25_1 == 7344 or var_25_1 == 7346 or var_25_1 == 7510 or var_25_1 == 7530 or var_25_1 == 7599 or var_25_1 == 7632 or var_25_1 == 7649 or var_25_1 == 7796 or var_25_1 == 7811 then
+	elseif var_25_1 == 4082 or var_25_1 == 4298 or var_25_1 == 4347 or var_25_1 == 4482 or var_25_1 == 4765 or var_25_1 == 4769 or var_25_1 == 4815 or var_25_1 == 4909 or var_25_1 == 7002 or var_25_1 == 7081 or var_25_1 == 7100 or var_25_1 == 7162 or var_25_1 == 7190 or var_25_1 == 7206 or var_25_1 == 7209 or var_25_1 == 7265 or var_25_1 == 7267 or var_25_1 == 7272 or var_25_1 == 7319 or var_25_1 == 7322 or var_25_1 == 7342 or var_25_1 == 7343 or var_25_1 == 7344 or var_25_1 == 7346 or var_25_1 == 7510 or var_25_1 == 7530 or var_25_1 == 7599 or var_25_1 == 7632 or var_25_1 == 7649 or var_25_1 == 7796 or var_25_1 == 7811 or var_25_1 == 20696 or var_25_1 == 20698 or var_25_1 == 20700 or var_25_1 == 20701 or var_25_1 == 20702 or var_25_1 == 20703 or var_25_1 == 20704 then
 		return arg_25_2:isKeyword(var_25_2._refCards[1])
 	elseif var_25_1 == 7016 or var_25_1 == 7019 or var_25_1 == 7020 or var_25_1 == 7021 or var_25_1 == 7022 or var_25_1 == 7039 or var_25_1 == 7051 or var_25_1 == 7066 or var_25_1 == 7069 then
 		return arg_25_2:isNature(var_25_2._refCards[1])
@@ -87230,6 +87249,9 @@ function var_0_0.canUseInitiativeSkill(arg_36_0, arg_36_1, arg_36_2)
 	end
 
 	if arg_36_1 and arg_36_1._status == BattleData.CardStatus.board and B and B.isDragonMonster and B.isDragonMonster(arg_36_1) and B.hasOppoAcnologiaDragonActiveLock and B.hasOppoAcnologiaDragonActiveLock(arg_36_0) then
+		return false
+	end
+	if arg_36_1 and arg_36_1._status == BattleData.CardStatus.board and B and B.isAnyMonster and B.isAnyMonster(arg_36_1) and ((arg_36_1.isNature and arg_36_1:isNature(Data.CardNature.dark)) or (arg_36_1._info and arg_36_1._info._nature == 2)) and B.hasOppoLambentLightDarkActiveLock and B.hasOppoLambentLightDarkActiveLock(arg_36_0) then
 		return false
 	end
 
@@ -96781,6 +96803,30 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 		return B.canAsuna20680Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20681 then
 		return B.canAsuna20681Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20682 then
+		return B.canMje20682Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20683 then
+		return B.canMje20683Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20686 then
+		return B.canMje20686Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20689 then
+		return B.canAdmin20689Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20691 then
+		return B.canAdmin20691Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20693 then
+		return B.canKirito20693Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20694 then
+		return B.canKirito20694Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20695 then
+		return B.canYui20695Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20697 then
+		return B.canElucidator20697Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20699 then
+		return B.canDarkRepulser20699Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20705 then
+		return B.canRadiant20705Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20706 then
+		return B.canRadiant20706Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20579 then
 		return B.canDuaHau20579Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20587 then

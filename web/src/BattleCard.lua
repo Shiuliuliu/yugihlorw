@@ -7378,6 +7378,9 @@ function var_0_0._realCanCastMonsterSkill(arg_156_0, arg_156_1, arg_156_2)
 	if B and B.isLockedByBangTuyet20444 and B.isLockedByBangTuyet20444(arg_156_0) then
 		return false
 	end
+	if B and B.isLockedByAdmin20690 and B.isLockedByAdmin20690(arg_156_0) then
+		return false
+	end
 	arg_156_0._owner = arg_156_0._owner or owner
 
 	if owner._dominusImpulseLock then
@@ -10136,6 +10139,11 @@ function var_0_0.setDieStat(arg_264_0)
 		end
 	end
 	arg_264_0._canTrigger20378OnDie = nil
+
+	if B and B.tryTriggerMje20688OnDestroyToGrave then
+		B.tryTriggerMje20688OnDestroyToGrave(arg_264_0)
+	end
+	arg_264_0._canTrigger20688OnDie = nil
 
 	if B and B.onFieldMonsterDestroyedForNatsu then
 		B.onFieldMonsterDestroyedForNatsu(arg_264_0)

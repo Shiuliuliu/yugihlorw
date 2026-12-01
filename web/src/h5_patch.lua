@@ -5458,6 +5458,156 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_modes = { 31 }, _nameSid = 59638, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
 						_quality = 6, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
 					}
+					Data._skillInfo[20682] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59643, _effectVal = { 0 }, _targetType = 0, _id = 20682, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 59642, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20683] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59645, _effectVal = { 0 }, _targetType = 0, _id = 20683, _isIgnoreDefend = 7,
+						_modes = { 31 }, _nameSid = 59644, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 12002, 12008 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20684] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59647, _effectVal = { 0 }, _targetType = 0, _id = 20684, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59646, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 200 }
+					}
+					Data._skillInfo[20685] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59649, _effectVal = { 0 }, _targetType = 0, _id = 20685, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59648, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20686] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59651, _effectVal = { 0 }, _targetType = 0, _id = 20686, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 59650, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 2 }
+					}
+					Data._skillInfo[20687] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59653, _effectVal = { 0 }, _targetType = 0, _id = 20687, _isIgnoreDefend = 7,
+						_modes = { 26 }, _nameSid = 59652, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 12002, 12008 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20688] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59655, _effectVal = { 0 }, _targetType = 0, _id = 20688, _isIgnoreDefend = 0,
+						_modes = { 26 }, _nameSid = 59654, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 4339 }, _sourceStatus = 0, _target = 1, _val = { 1000 }
+					}
+					Data._skillInfo[20689] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59658, _effectVal = { 0 }, _targetType = 0, _id = 20689, _isIgnoreDefend = 0,
+						_modes = { 34, 87 }, _nameSid = 59657, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 3 }
+					}
+					Data._skillInfo[20690] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59660, _effectVal = { 0 }, _targetType = 0, _id = 20690, _isIgnoreDefend = 0,
+						_modes = { 4 }, _nameSid = 59659, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20691] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59662, _effectVal = { 0 }, _targetType = 0, _id = 20691, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 59661, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 12002, 12009 }, _sourceStatus = 0, _target = 2, _val = { 0 }
+					}
+					Data._skillInfo[20692] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59664, _effectVal = { 0 }, _targetType = 0, _id = 20692, _isIgnoreDefend = 0,
+						_modes = { 4 }, _nameSid = 59663, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 12002, 12008 }, _sourceStatus = 0, _target = 2, _val = { 0 }
+					}
+					Data._skillInfo[20693] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59667, _effectVal = { 0 }, _targetType = 0, _id = 20693, _isIgnoreDefend = 0,
+						_modes = { 34 }, _nameSid = 59666, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20694] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59669, _effectVal = { 0 }, _targetType = 0, _id = 20694, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 59668, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 2 }
+					}
+					Data._skillInfo[20695] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59672, _effectVal = { 0 }, _targetType = 0, _id = 20695, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 59671, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20696] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59675, _effectVal = { 0 }, _targetType = 1, _id = 20696, _isIgnoreDefend = 0,
+						_modes = { 1, 61 }, _nameSid = 59674, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 1058, 12008, 12009, 12010 }, _sourceStatus = 0, _target = 1, _val = { 700 }
+					}
+					Data._skillInfo[20697] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59677, _effectVal = { 0 }, _targetType = 0, _id = 20697, _isIgnoreDefend = 0,
+						_modes = { 8 }, _nameSid = 59676, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20698] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59680, _effectVal = { 0 }, _targetType = 1, _id = 20698, _isIgnoreDefend = 0,
+						_modes = { 1, 61 }, _nameSid = 59679, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 13893 }, _sourceStatus = 0, _target = 1, _val = { 500 }
+					}
+					Data._skillInfo[20699] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59682, _effectVal = { 0 }, _targetType = 0, _id = 20699, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 59681, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 12008 }, _sourceStatus = 0, _target = 2, _val = { 0 }
+					}
+					Data._skillInfo[20700] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59685, _effectVal = { 0 }, _targetType = 1, _id = 20700, _isIgnoreDefend = 0,
+						_modes = { 1, 61 }, _nameSid = 59684, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 14639 }, _sourceStatus = 0, _target = 1, _val = { 500 }
+					}
+					Data._skillInfo[20701] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59688, _effectVal = { 0 }, _targetType = 1, _id = 20701, _isIgnoreDefend = 0,
+						_modes = { 1, 61 }, _nameSid = 59687, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 11001 }, _sourceStatus = 0, _target = 1, _val = { 1000 }
+					}
+					Data._skillInfo[20702] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59691, _effectVal = { 0 }, _targetType = 1, _id = 20702, _isIgnoreDefend = 0,
+						_modes = { 1, 61 }, _nameSid = 59690, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 11002, 11003, 11004 }, _sourceStatus = 0, _target = 1, _val = { 400 }
+					}
+					Data._skillInfo[20703] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59694, _effectVal = { 0 }, _targetType = 1, _id = 20703, _isIgnoreDefend = 0,
+						_modes = { 1, 61 }, _nameSid = 59693, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 317 }, _refSkills = { 2066 }, _sourceStatus = 0, _target = 1, _val = { 600 }
+					}
+					Data._skillInfo[20704] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59697, _effectVal = { 0 }, _targetType = 1, _id = 20704, _isIgnoreDefend = 0,
+						_modes = { 1, 61 }, _nameSid = 59696, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 317 }, _refSkills = { 13890 }, _sourceStatus = 0, _target = 1, _val = { 800 }
+					}
+					Data._skillInfo[20705] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59699, _effectVal = { 0 }, _targetType = 0, _id = 20705, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 59698, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 0 }
+					}
+					Data._skillInfo[20706] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59701, _effectVal = { 0 }, _targetType = 0, _id = 20706, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 59700, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 12002, 12008 }, _sourceStatus = 0, _target = 2, _val = { 2 }
+					}
 				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
@@ -5970,6 +6120,55 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_picId = 0, _py = "binhnguyenvotan", _quality = 4, _recruitable = 1,
 				_skillId = { 20642, 20643, 20644, 20645 }, _targetType = 0, _type = 13
 			}
+			Data._magicInfo[21205] = {
+				_available = 1, _briefNameSid = 59673, _descSid = 0, _guideSid = 0,
+				_id = 21205, _isHide = 0, _isSummon = 0, _keyword = 317, _maxCount = 3,
+				_nameSid = 59673, _option = 2, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "elucidator", _quality = 4, _recruitable = 1,
+				_skillId = { 20696, 20697 }, _targetType = 0, _type = 14
+			}
+			Data._magicInfo[21206] = {
+				_available = 1, _briefNameSid = 59678, _descSid = 0, _guideSid = 0,
+				_id = 21206, _isHide = 0, _isSummon = 0, _keyword = 317, _maxCount = 3,
+				_nameSid = 59678, _option = 2, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "darkrepulser", _quality = 4, _recruitable = 1,
+				_skillId = { 20698, 20699 }, _targetType = 0, _type = 14
+			}
+			Data._magicInfo[21207] = {
+				_available = 1, _briefNameSid = 59683, _descSid = 0, _guideSid = 0,
+				_id = 21207, _isHide = 0, _isSummon = 0, _keyword = 317, _maxCount = 3,
+				_nameSid = 59683, _option = 2, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "swordartbluerosesword", _quality = 4, _recruitable = 1,
+				_skillId = { 20700 }, _targetType = 0, _type = 14
+			}
+			Data._magicInfo[21208] = {
+				_available = 1, _briefNameSid = 59686, _descSid = 0, _guideSid = 0,
+				_id = 21208, _isHide = 0, _isSummon = 0, _keyword = 317, _maxCount = 3,
+				_nameSid = 59686, _option = 2, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "swordartexcalibur", _quality = 4, _recruitable = 1,
+				_skillId = { 20701 }, _targetType = 0, _type = 14
+			}
+			Data._magicInfo[21209] = {
+				_available = 1, _briefNameSid = 59689, _descSid = 0, _guideSid = 0,
+				_id = 21209, _isHide = 0, _isSummon = 0, _keyword = 317, _maxCount = 3,
+				_nameSid = 59689, _option = 2, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "swordartkagemitsug4", _quality = 4, _recruitable = 1,
+				_skillId = { 20702 }, _targetType = 0, _type = 14
+			}
+			Data._magicInfo[21210] = {
+				_available = 1, _briefNameSid = 59692, _descSid = 0, _guideSid = 0,
+				_id = 21210, _isHide = 0, _isSummon = 0, _keyword = 317, _maxCount = 3,
+				_nameSid = 59692, _option = 2, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "swordartlambentlight", _quality = 4, _recruitable = 1,
+				_skillId = { 20703 }, _targetType = 0, _type = 14
+			}
+			Data._magicInfo[21211] = {
+				_available = 1, _briefNameSid = 59695, _descSid = 0, _guideSid = 0,
+				_id = 21211, _isHide = 0, _isSummon = 0, _keyword = 317, _maxCount = 3,
+				_nameSid = 59695, _option = 2, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "swordartradiantlight", _quality = 6, _recruitable = 1,
+				_skillId = { 20704, 20705, 20706 }, _targetType = 0, _type = 14
+			}
 		end
 
 		if Data._rareInfo then
@@ -6350,6 +6549,24 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_maxCount = 3, _nameSid = 59607, _nature = 2, _option = 8194, _originId = 0, _packageId = { 231001 },
 				_picId = 0, _py = "sieusatansoulmirajaneseilah", _quality = 4, _recruitable = 1,
 				_skillId = { 9298, 20634, 20635, 20636, 20637, 20638, 20667 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40825] = {
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59640, _category = 4,
+				_cost = 0, _descSid = 59641, _guideSid = 0, _hp = { 0 }, _id = 40825, _isHide = 0,
+				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 1, 7, 9 },
+				_linkAllCandidates = "0.0", _linkCandidate = "K==312&&S>=7", _linkCount = "#==3", _linkSelectedCandidates = "0.0",
+				_maxCount = 1, _nameSid = 59640, _nature = 7, _option = 8194, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "mirajaneeleria", _quality = 6, _recruitable = 0,
+				_skillId = { 12002, 12003, 12004, 20682, 20683, 20684, 20685, 20686, 20687, 20688 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40826] = {
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59670, _category = 14,
+				_cost = 0, _descSid = 0, _guideSid = 0, _hp = { 0 }, _id = 40826, _isHide = 0,
+				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 317, _link = { 1 },
+				_linkAllCandidates = "0.0", _linkCandidate = "K==317", _linkCount = "#==1", _linkSelectedCandidates = "0.0",
+				_maxCount = 3, _nameSid = 59670, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "yui", _quality = 4, _recruitable = 1,
+				_skillId = { 20695, 2002, 3399 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -6852,13 +7069,31 @@ if Data._rareInfo and Data._rareInfo[40747] then
 			}
 			if Data.CardKeyword then Data.CardKeyword.sao = 317 end
 			Data._monsterInfo[12451] = {
-				_atk = { 2100 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59627,
+				_atk = { 2100 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59627,
 				_category = 6, _cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1800 },
 				_id = 12451, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 317,
 				_maxCount = 3, _nameSid = 59627, _nature = 1, _option = 2, _originId = 0,
-				_packageId = { 0 }, _picId = 0, _py = "asuna", _quality = 6, _recruitable = 1,
+				_packageId = { 0 }, _picId = 0, _py = "asuna", _quality = 5, _recruitable = 1,
 				_skillId = { 20676, 20677, 20678, 12002, 12003, 12004, 20679, 20680, 20681, 9048 },
 				_skin = { 0 }, _star = 7
+			}
+			Data._monsterInfo[12452] = {
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59656,
+				_category = 1, _cost = 0, _descSid = 0, _guideSid = 0, _hp = { 3000 },
+				_id = 12452, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 317,
+				_maxCount = 3, _nameSid = 59656, _nature = 1, _option = 2, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "administrator", _quality = 6, _recruitable = 1,
+				_skillId = { 20689, 20690, 12007, 2006, 20691, 20692 },
+				_skin = { 0 }, _star = 10
+			}
+			Data._monsterInfo[12453] = {
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59665,
+				_category = 6, _cost = 0, _descSid = 0, _guideSid = 0, _hp = { 2500 },
+				_id = 12453, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 317,
+				_maxCount = 3, _nameSid = 59665, _nature = 2, _option = 2, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "kirito", _quality = 4, _recruitable = 1,
+				_skillId = { 20693, 2948, 20694 },
+				_skin = { 0 }, _star = 8
 			}
 			if Data._monsterInfo[12318] then
 				Data._monsterInfo[12318]._skillId = { 14658, 14659, 14660, 14661, 12002, 12003, 12004 }
@@ -11791,7 +12026,7 @@ function patchClientData()
 				[20525] = true, [20804] = true, [20805] = true, [20806] = true, [20807] = true,
 				[20808] = true, [20809] = true, [20810] = true, [30439] = true, [11309] = true,
 				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true,
-				[40805] = true, [40806] = true, [12451] = true
+				[40805] = true, [40806] = true, [12451] = true, [40825] = true
 			}
 			local cardPackMap = {}
 			local cardPackSeen = {}
@@ -11905,7 +12140,7 @@ function patchClientData()
 					if isTokenInfo(infoId, info) then
 						return { { _value = -9004, _customTitle = "Triệu hồi trong trận (Token)", _noJump = true } }
 					end
-					if infoId == 40805 or infoId == 40806 then
+					if infoId == 40805 or infoId == 40806 or infoId == 40825 then
 						return { { _value = -9006, _customTitle = "Thẻ Limited (Không mở bán)", _noJump = true } }
 					end
 					if FORBIDDEN_CIDS[infoId] then
@@ -13778,17 +14013,88 @@ function patchClientData()
 		-- SAO (317) - Asuna (12451, 20676..20681)
 		[59627] = "Asuna",
 		[59628] = "Kỹ năng chủ động tay",
-		[59629] = "1 lượt 1 lần, đưa lá bài này vào Mộ, chọn lấy 2 lá có từ khóa \"SAO\" từ Bộ bài lên tay.",
+		[59629] = "1 lượt 1 lần, đưa lá bài này vào Mộ, chọn lấy 2 lá có từ khóa \"Sword Art\" từ Bộ bài lên tay.",
 		[59630] = "Tia Chớp Kết Thúc",
 		[59631] = "1 lượt 1 lần, khi đối phương tấn công và lá bài này trên tay, vô hiệu và lập tức kết thúc lượt đối phương.",
 		[59632] = "Kỹ năng chủ động Mộ",
-		[59633] = "1 lượt 1 lần, hy sinh 2 lá bài có từ khóa \"SAO\" trên tay phe ta, Triệu hồi Đặc biệt lá bài này lên sân và nhận <Khi rời khỏi sân sẽ bị loại bỏ>.",
+		[59633] = "1 lượt 1 lần, hy sinh 2 lá bài có từ khóa \"Sword Art\" trên tay phe ta, Triệu hồi Đặc biệt lá bài này lên sân và nhận <Khi rời khỏi sân sẽ bị loại bỏ>.",
 		[59634] = "Kiếm Pháp Ánh Sáng",
 		[59635] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương để phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).",
 		[59636] = "Triệu Hồi Đồng Đội Mộ",
-		[59637] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn Triệu hồi Đặc biệt 1 quái có từ khóa \"SAO\" trong Mộ phe ta lên sân.",
+		[59637] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn Triệu hồi Đặc biệt 1 quái có từ khóa \"Sword Art\" trong Mộ phe ta lên sân.",
 		[59638] = "Xuất Kích Tức Thời",
-		[59639] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn Triệu hồi Đặc biệt 1 quái có từ khóa \"SAO\" trên tay phe ta lên sân.",
+		[59639] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn Triệu hồi Đặc biệt 1 quái có từ khóa \"Sword Art\" trên tay phe ta lên sân.",
+		-- Mira Jane - Eleria (40825, 20682..20688)
+		[59640] = "Mira Jane - Eleria",
+		[59641] = "[Quỷ / Link / Hiệu Ứng / HR]\n3 quái có từ khóa \"Fairy Tail\" từ cấp 7 trở lên.\nLimited cho Duyn",
+		[59642] = "Hấp Thụ Sức Mạnh",
+		[59643] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối phương, trong lượt này, bản thân tăng ATK thêm 1/2 ATK quái mục tiêu.",
+		[59644] = "Ác Quỷ Phán Quyết",
+		[59645] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn phá hủy 1 quái trên sân đối thủ (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).",
+		[59646] = "Hồn Quỷ Cộng Hưởng",
+		[59647] = "Tăng 200 ATK cho mỗi quái thú trong Mộ bài 2 bên.",
+		[59648] = "Phong Ấn Sinh Lực",
+		[59649] = "Khi có mặt trên sân, đối phương không thể gia tăng điểm gốc.",
+		[59650] = "Hoán Chuyển Mộ Bài",
+		[59651] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn đưa 2 quái thú trong Mộ phe ta về Bộ bài.",
+		[59652] = "Ám Ảnh Sụp Đổ",
+		[59653] = "1 lượt 1 lần, khi lá bài này rời sân bởi chiến đấu hoặc hiệu ứng của đối thủ, tất cả quái thú trên sân đối phương giảm ATK về 0 (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).",
+		[59654] = "Tái Sinh Bóng Tối",
+		[59655] = "Chỉ có thể kích hoạt 1 lần, khi lá bài này bị phá hủy bởi chiến đấu hoặc hiệu ứng của đối thủ và vào Mộ, Triệu hồi Đặc biệt bản thân lại sân đấu nhận thêm 1000 ATK và <Khi rời khỏi sân sẽ bị loại bỏ>.",
+		-- administrator (12452, 20689..20692)
+		[59656] = "administrator",
+		[59657] = "Triệu Hồi Hệ Thống",
+		[59658] = "Không thể Triệu hồi Thường. Chỉ có thể Triệu hồi Đặc biệt lần đầu từ tay bằng cách hiến tế 3 quái thú được triệu hồi từ Bộ bài Thêm trên sân (Link/XYZ/Đồng bộ/Dung hợp) có từ khóa \"Sword Art\" chưa hành động.",
+		[59659] = "Quyền Kiểm Soát Hệ Thống",
+		[59660] = "Khi lá bài này trên sân, không người chơi nào có thể kích hoạt hiệu ứng của quái vật trên sân có ATK gốc nhỏ hơn ATK hiện tại của lá bài này.",
+		[59661] = "Chiếm Quyền Hệ Thống",
+		[59662] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn chiếm quyền điều khiển 1 quái trên sân đối phương đồng thời bản thân tăng ATK thêm 1/2 ATK quái mục tiêu trong 1 lượt (xuyên qua Khiên Chắn Quái và Bất Tử Hiệu Ứng).",
+		[59663] = "Chuyển Hướng Hệ Thống",
+		[59664] = "1 lượt 1 lần, khi lá bài này bị tấn công, chuyển hướng tấn công đó sang 1 lá quái thú khác trên sân đối thủ (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).",
+		-- Kirito (12453, 20693..20694) & Yui (40826, 20695)
+		[59665] = "Kirito",
+		[59666] = "Kiếm Sĩ Hắc Ám",
+		[59667] = "Khi trên sân đối phương có quái hoặc trên sân phe ta có quái có từ khóa \"Sword Art\", có thể Triệu hồi Đặc biệt lá bài này từ tay lên sân.",
+		[59668] = "Trang Bị Hắc Ám",
+		[59669] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn lấy 2 bài Phép Trang Bị có từ khóa \"Sword Art\" từ Bộ bài lên tay.",
+		[59670] = "Yui",
+		[59671] = "Dẫn Đường Hệ Thống",
+		[59672] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn lấy 1 quái thú từ UR trở xuống từ Bộ bài lên tay.",
+		-- Elucidator (21205, 20696..20697)
+		[59673] = "Sword Art - Elucidator",
+		[59674] = "Hắc Kiếm Elucidator",
+		[59675] = "Trang bị cho quái thú có từ khóa \"Sword Art\": Quái thú được trang bị tăng 700 ATK, nhận kỹ năng <Rút Bài Chiến Thắng> (khi tiêu diệt quái đối phương trong chiến đấu, rút 1 lá), cùng <Tường Chắn Quái>, <Tường Chắn Phép>, <Tường Chắn Bẫy>.",
+		[59676] = "Thu Hồi Kiếm Ảnh",
+		[59677] = "Kỹ năng chủ động mộ: 1 lượt 1 lần, chọn 1 quái thú có từ khóa \"Sword Art\" trong Mộ phe ta đưa về tay, sau đó trả lá bài này về Bộ bài.",
+		-- Dark Repulser (21206, 20698..20699)
+		[59678] = "Sword Art - Dark Repulser",
+		[59679] = "Bạch Kiếm Dark Repulser",
+		[59680] = "Trang bị cho quái thú có từ khóa \"Sword Art\": Quái thú được trang bị tăng 500 ATK và nhận kỹ năng <Thánh Ca Cầu Chúc> (1 lượt 1 lần, vô hiệu hóa và đưa bài Phép/Bẫy đối phương vừa kích hoạt vào Mộ).",
+		[59681] = "Xuyên Phá Kiếm Ảnh",
+		[59682] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn phá hủy 1 quái thú trên sân đối phương (xuyên qua Tường Chắn Quái).",
+		-- Sword Art - Blue Rose Sword (21207, 20700) & Sword Art - Excalibur (21208, 20701)
+		[59683] = "Sword Art - Blue Rose Sword",
+		[59684] = "Lam Sắc Hoa Hồng Kiếm",
+		[59685] = "Trang bị cho quái thú có từ khóa \"Sword Art\": Quái thú được trang bị tăng 500 ATK và nhận kỹ năng <Kỳ Baby-Khống Chế Trận Địa>.",
+		[59686] = "Sword Art - Excalibur",
+		[59687] = "Thánh Kiếm Excalibur",
+		[59688] = "Trang bị cho quái thú có từ khóa \"Sword Art\": Quái thú được trang bị tăng 1000 ATK và nhận 1 tầng <Khiên Chiến Đấu>.",
+		-- Sword Art - Kagemitsu G4 (21209, 20702)
+		[59689] = "Sword Art - Kagemitsu G4",
+		[59690] = "Quang Kiếm Kagemitsu G4",
+		[59691] = "Trang bị cho quái thú có từ khóa \"Sword Art\": Quái thú được trang bị tăng 400 ATK và nhận 1 tầng <Khiên Quái>, <Khiên Phép Thuật>, <Khiên Bẫy>.",
+		-- Sword Art - Lambent Light (21210, 20703)
+		[59692] = "Sword Art - Lambent Light",
+		[59693] = "Thánh Quang Tế Kiếm Lambent Light",
+		[59694] = "Trang bị cho quái thú có từ khóa \"Sword Art\": Quái thú được trang bị tăng 600 ATK và nhận kỹ năng <Nhân Đôi ATK Diệt Ám> (khi chiến đấu với quái Bộ bài Thêm thuộc tính Ám, nhân đôi ATK). Quái thú thuộc tính Ám trên sân đối phương không thể kích hoạt kỹ năng chủ động.",
+		-- Sword Art - Radiant Light (21211, 20704..20706)
+		[59695] = "Sword Art - Radiant Light",
+		[59696] = "Hào Quang Thánh Kiếm",
+		[59697] = "Trang bị cho quái thú có từ khóa \"Sword Art\": Quái thú được trang bị tăng 800 ATK và nhận kỹ năng <Phản Công Triệu Hồi> (1 lượt 1 lần, khi quái được Triệu hồi Đặc biệt từ Mộ/Loại bỏ, vô hiệu hóa và đưa vào Mộ). Tất cả quái thú \"Sword Art\" trên sân tăng 500 ATK. Nếu quái trang bị sắp bị phá hủy bởi chiến đấu hoặc hiệu ứng bài, có thể gửi lá bài này xuống Mộ để thay thế.",
+		[59698] = "Ánh Sáng Sinh Mệnh",
+		[59699] = "Kỹ năng chủ động: 1 lượt 1 lần, phe ta hồi LP bằng 1/2 ATK quái thú được trang bị.",
+		[59700] = "Phong Ấn Thánh Quang",
+		[59701] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn phá hủy 1 quái thú trên sân đối thủ (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), sau đó khóa ô quái đó vừa đứng và 1 ô quái trống trên sân phe ta trong 2 lượt.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",

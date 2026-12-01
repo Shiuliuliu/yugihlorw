@@ -1319,6 +1319,9 @@ function var_0_0.incHp(arg_14_0, arg_14_1, arg_14_2, arg_14_3, arg_14_4, arg_14_
 		if arg_14_1._hp == 0 then
 			return
 		end
+		if arg_14_2 > 0 and arg_14_1._owner and arg_14_1._owner._opponent and B and B.hasActiveMje20685HealBlock and B.hasActiveMje20685HealBlock(arg_14_1._owner._opponent) then
+			return
+		end
 
 		if not arg_14_7 and not arg_14_0._inAntiHealLoop and (arg_14_1._owner._opponent:hasBattleCardsBySkillFast("B", 6160) or #arg_14_1._owner._opponent:getBattleCardsByInfoId("B", 12316) > 0 or arg_14_1._owner._opponent:hasBattleCardsBySkillFast("B", 14648) or #arg_14_1._owner._opponent:getCanEffectTrapCardsBySkills("S", {
 			8060
@@ -2547,6 +2550,38 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			local fdCount = B.countFireDragonsBoardAndGrave(cardOwner)
 			if fdCount > 0 then
 				arg_38_1._atk = (arg_38_1._atk or 0) + fdCount * 500
+			end
+		end
+
+		-- Mira Jane - Eleria (40825): 20682 (+1/2 target ATK this turn), 20684 (+200 ATK per monster in both GYs), 20688 (+1000 ATK after revive)
+		if cardOwner and arg_38_1._status == BattleData.CardStatus.board then
+			if (arg_38_1._mje20682AtkBonus or 0) > 0 then
+				if arg_38_1._mje20682Turn == B.getBattleTurnId(cardOwner) then
+					arg_38_1._atk = (arg_38_1._atk or 0) + arg_38_1._mje20682AtkBonus
+				else
+					arg_38_1._mje20682AtkBonus = nil
+					arg_38_1._mje20682Turn = nil
+				end
+			end
+			if arg_38_1.hasSkillFast and arg_38_1:hasSkillFast(20684) and arg_38_1:canCastMonsterSkill() and not arg_38_0._isSkillDisabled then
+				local mjeGyCnt = B.countMje20684GraveMonsters and B.countMje20684GraveMonsters(cardOwner) or 0
+				if mjeGyCnt > 0 then
+					arg_38_1._atk = (arg_38_1._atk or 0) + mjeGyCnt * 200
+				end
+			end
+			if (arg_38_1._mje20688AtkBonus or 0) > 0 then
+				arg_38_1._atk = (arg_38_1._atk or 0) + arg_38_1._mje20688AtkBonus
+			end
+			if (arg_38_1._admin20691AtkBonus or 0) > 0 then
+				if arg_38_1._admin20691Turn == B.getBattleTurnId(cardOwner) then
+					arg_38_1._atk = (arg_38_1._atk or 0) + arg_38_1._admin20691AtkBonus
+				else
+					arg_38_1._admin20691AtkBonus = nil
+					arg_38_1._admin20691Turn = nil
+				end
+			end
+			if B.isSaoCard and B.isSaoCard(arg_38_1) and B.hasActiveRadiantLight21211 and B.hasActiveRadiantLight21211(cardOwner) then
+				arg_38_1._atk = (arg_38_1._atk or 0) + 500
 			end
 		end
 

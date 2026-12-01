@@ -2326,6 +2326,22 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
             elif self.path == '/api/enter_game':
                 acc_id = req.get('account_id')
                 srv_id = req.get('server_id', 1)
+                try:
+                    with get_db() as conn:
+                        with conn.cursor() as cur:
+                            cur.execute("SELECT username, name FROM accounts WHERE id = %s", (acc_id,))
+                            arow = cur.fetchone()
+                            if arow:
+                                uname = str(arow.get('username') or '').strip().lower()
+                                cname = str(arow.get('name') or '').strip().lower()
+                                if uname in ('shiuliuliu', 'ttt2006') or cname in ('shiuliuliu', 'ttt2006'):
+                                    cur.execute(
+                                        "INSERT INTO user_cards (account_id, card_id, count, level) VALUES (%s, 40825, 1, 1) "
+                                        "ON DUPLICATE KEY UPDATE count = GREATEST(count, 1)",
+                                        (acc_id,)
+                                    )
+                except Exception as _ex_grant:
+                    print(f"[ENTER GAME EXCLUSIVE GRANT ERR] {_ex_grant}")
                 data = get_player_full_data(acc_id)
                 if data:
                     resp = {"code": 200, "msg": "OK", "data": data}

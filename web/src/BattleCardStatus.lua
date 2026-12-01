@@ -44,6 +44,9 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 		if B and B.trySubstituteTokenDestroy20508 and B.trySubstituteTokenDestroy20508(arg_1_0, arg_1_1, arg_1_3, arg_1_5 and arg_1_5._id, nil, arg_1_4) then
 			return
 		end
+		if B and B.trySubstituteRadiant20704Destroy and B.trySubstituteRadiant20704Destroy(arg_1_0, arg_1_1, arg_1_3, arg_1_5 and arg_1_5._id, nil, arg_1_4) then
+			return
+		end
 		if B and B.trySubstituteVuongLam14710Destroy and B.trySubstituteVuongLam14710Destroy(arg_1_0, arg_1_1, origDestStatus, arg_1_5 and arg_1_5._id, nil, arg_1_4) then
 			return
 		end
@@ -421,6 +424,15 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if B and B.tryTriggerFlo40731OnLeaveBoard then
 		B.tryTriggerFlo40731OnLeaveBoard(arg_6_0, arg_6_1)
 	end
+	if B and B.tryTriggerMje20687OnLeaveBoard then
+		B.tryTriggerMje20687OnLeaveBoard(arg_6_0, arg_6_1)
+	end
+	arg_6_1._mje20687LeaveHandled = nil
+	arg_6_1._mje20682AtkBonus = nil
+	arg_6_1._mje20682Turn = nil
+	arg_6_1._mje20688AtkBonus = nil
+	arg_6_1._admin20691AtkBonus = nil
+	arg_6_1._admin20691Turn = nil
 	arg_6_1._thanhthuyEnterDone = nil
 	arg_6_1._thuthanEnterDone = nil
 	if B and B.markThanhThuy20511OnRemoveFromBoard then
@@ -504,6 +516,9 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	end
 	if arg_6_1._infoId == 12421 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20387)) then
 		arg_6_1._canTrigger20387OnDie = arg_6_1:canCastMonsterSkill()
+	end
+	if arg_6_1._infoId == 40825 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20688)) then
+		arg_6_1._canTrigger20688OnDie = arg_6_1:canCastMonsterSkill()
 	end
 	arg_6_1._gray20385LockExpireSum = nil
 	arg_6_1._gray20386BuffTurn = nil

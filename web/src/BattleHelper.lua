@@ -14,6 +14,104 @@ local function has40551OnBoard(player)
 end
 
 
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
+
 function var_0_0.getAllCards(arg_1_0)
 	local var_1_0 = {}
 	local var_1_1 = {}
@@ -376,6 +474,104 @@ function var_0_0.hasBattleCardsByInfoId(arg_12_0, arg_12_1, arg_12_2, arg_12_3, 
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getBattleCardsByInfoId(arg_12_0, arg_12_1, arg_12_2, arg_12_3, arg_12_4)
@@ -1121,6 +1317,104 @@ function var_0_0.hasBattleCardsBySkillFast(arg_58_0, arg_58_1, arg_58_2, arg_58_
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getBattleCardsByCanCastMonsterSkillFast(arg_59_0, arg_59_1, arg_59_2, arg_59_3, arg_59_4)
 	local var_59_0 = arg_59_0:getBattleCards(arg_59_1, arg_59_3, arg_59_4)
 	local var_59_1 = {}
@@ -1178,6 +1472,104 @@ function var_0_0.hasBattleCardsByCanCastMonsterSkillFast(arg_62_0, arg_62_1, arg
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.hasBattleCardsByCanCastMagicSkillFast(arg_63_0, arg_63_1, arg_63_2, arg_63_3, arg_63_4)
 	local var_63_0 = arg_63_0:getBattleCards(arg_63_1, arg_63_3, arg_63_4)
 
@@ -1190,6 +1582,104 @@ function var_0_0.hasBattleCardsByCanCastMagicSkillFast(arg_63_0, arg_63_1, arg_6
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.hasBattleCardsByCanCastTrapSkillFast(arg_64_0, arg_64_1, arg_64_2, arg_64_3, arg_64_4)
 	local var_64_0 = arg_64_0:getBattleCards(arg_64_1, arg_64_3, arg_64_4)
 
@@ -1200,6 +1690,104 @@ function var_0_0.hasBattleCardsByCanCastTrapSkillFast(arg_64_0, arg_64_1, arg_64
 	end
 
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getBattleCardsBySkillMode(arg_65_0, arg_65_1, arg_65_2, arg_65_3, arg_65_4)
@@ -3556,6 +4144,104 @@ function var_0_0.hasRareCard(arg_193_0, arg_193_1, arg_193_2, arg_193_3)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getAllRareInfoIds(arg_194_0)
 	local var_194_0 = {}
 
@@ -5778,6 +6464,104 @@ function var_0_0.isValidSyncComponents(arg_249_0, arg_249_1, arg_249_2, arg_249_
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getValidXYZResultInfoIdsByTriggerCard(arg_250_0, arg_250_1)
 	local var_250_0 = {}
 
@@ -6096,6 +6880,104 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getValidLinkResultInfoIdsByTriggerCard(arg_256_0, arg_256_1)
 	local var_256_0 = {}
 
@@ -6192,6 +7074,104 @@ function var_0_0.isWitherOnField(arg_player)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getLinkCandidatesByTriggerCard(arg_259_0, arg_259_1, arg_259_2)
@@ -6319,7 +7299,7 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		local var_260_5 = var_260_1[iter_260_1]
 		local id5 = (var_260_5 and var_260_5._id) or var_260_5
 
-		if not var_260_4[id5] and (arg_260_1._infoId == 40729 and B.isThanhKyMonster(var_260_5) or (arg_260_1._infoId == 40744 and (var_260_5:isKeyword(204) or var_260_5:isKeyword(21) or (var_260_5._info and (var_260_5._info._keyword == 204 or var_260_5._info._keyword == 21)))) or (arg_260_1._infoId == 40745 and (var_260_5._info and var_260_5._info._quality == 5 and ((var_260_5._info and var_260_5._info._keyword == 303) or var_260_5:isKeyword(303)))) or (arg_260_1._infoId == 40748 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304) or var_260_5._keyword == 304)) or (arg_260_1._infoId == 40751 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40752 and (var_260_5._infoId == 40751 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40753 and (var_260_5._infoId == 40752 or var_260_5._infoId == 12339 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40776 and (var_260_5:isKeyword(306) or (var_260_5._info and var_260_5._info._keyword == 306))) or (arg_260_1._infoId == 40731 and B.isLiqiCard(var_260_5)) or (arg_260_1._infoId == 40796 and B.isOnePieceCard(var_260_5)) or (arg_260_1._infoId == 40805 and B.isFairyTailCard(var_260_5)) or (arg_260_1._infoId == 40810 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId ~= 40729 and arg_260_1._infoId ~= 40731 and arg_260_1._infoId ~= 40744 and arg_260_1._infoId ~= 40745 and arg_260_1._infoId ~= 40748 and arg_260_1._infoId ~= 40751 and arg_260_1._infoId ~= 40752 and arg_260_1._infoId ~= 40753 and arg_260_1._infoId ~= 40805 and arg_260_1._infoId ~= 40810 and (arg_260_1._linkCandidateNode and arg_260_1._linkCandidateNode:value(var_260_5) or not arg_260_1._linkCandidateNode))) then
+		if not var_260_4[id5] and (arg_260_1._infoId == 40729 and B.isThanhKyMonster(var_260_5) or (arg_260_1._infoId == 40744 and (var_260_5:isKeyword(204) or var_260_5:isKeyword(21) or (var_260_5._info and (var_260_5._info._keyword == 204 or var_260_5._info._keyword == 21)))) or (arg_260_1._infoId == 40745 and (var_260_5._info and var_260_5._info._quality == 5 and ((var_260_5._info and var_260_5._info._keyword == 303) or var_260_5:isKeyword(303)))) or (arg_260_1._infoId == 40748 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304) or var_260_5._keyword == 304)) or (arg_260_1._infoId == 40751 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40752 and (var_260_5._infoId == 40751 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40753 and (var_260_5._infoId == 40752 or var_260_5._infoId == 12339 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40776 and (var_260_5:isKeyword(306) or (var_260_5._info and var_260_5._info._keyword == 306))) or (arg_260_1._infoId == 40731 and B.isLiqiCard(var_260_5)) or (arg_260_1._infoId == 40796 and B.isOnePieceCard(var_260_5)) or (arg_260_1._infoId == 40805 and B.isFairyTailCard(var_260_5)) or (arg_260_1._infoId == 40825 and B.isFairyTailCard(var_260_5) and (var_260_5._star or 0) >= 7) or (arg_260_1._infoId == 40810 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId ~= 40729 and arg_260_1._infoId ~= 40731 and arg_260_1._infoId ~= 40744 and arg_260_1._infoId ~= 40745 and arg_260_1._infoId ~= 40748 and arg_260_1._infoId ~= 40751 and arg_260_1._infoId ~= 40752 and arg_260_1._infoId ~= 40753 and arg_260_1._infoId ~= 40805 and arg_260_1._infoId ~= 40825 and arg_260_1._infoId ~= 40810 and (arg_260_1._linkCandidateNode and arg_260_1._linkCandidateNode:value(var_260_5) or not arg_260_1._linkCandidateNode))) then
 			var_260_4[id5] = true
 			var_260_3[#var_260_3 + 1] = var_260_5
 		end
@@ -7261,6 +8241,104 @@ function var_0_0.isValidCeremonyResultByTriggerCard(arg_264_0, arg_264_1, arg_26
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getCeremonyCandidatesByTriggerCard(arg_266_0, arg_266_1, arg_266_2)
 	return arg_266_0:getCeremonyCandidates(arg_266_1)
 end
@@ -7458,6 +8536,13 @@ function var_0_0.isValidCeremonyComponents(arg_284_0, arg_284_1, arg_284_2)
 end
 
 function var_0_0.isBoardPosLocked(arg_285_0, arg_285_1)
+	if arg_285_0._radiant20706LockedPos and arg_285_0._radiant20706LockedPos[arg_285_1] then
+		local curTurn = var_0_0.getBattleTurnId(arg_285_0)
+		if curTurn <= arg_285_0._radiant20706LockedPos[arg_285_1] then
+			return true
+		end
+		arg_285_0._radiant20706LockedPos[arg_285_1] = nil
+	end
 	local var_285_0 = arg_285_0._fortress:getBuffValue(false, BattleData.NegativeType.boardLock)
 
 	if type(var_285_0) ~= "table" then
@@ -7471,6 +8556,104 @@ function var_0_0.isBoardPosLocked(arg_285_0, arg_285_1)
 	end
 
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.isBoardPosEmpty(arg_286_0, arg_286_1)
@@ -16202,6 +17385,104 @@ function var_0_0.setCardStatusByChoice(arg_313_0, arg_313_1, arg_313_2, arg_313_
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.setTwoCardsStatusByChoice(arg_314_0, arg_314_1, arg_314_2, arg_314_3, arg_314_4, arg_314_5, arg_314_6, arg_314_7, arg_314_8)
 	local var_314_0 = arg_314_1 % BattleData.UseCardId.id_group
 	local var_314_1 = math.floor(arg_314_1 / BattleData.UseCardId.id_group) % BattleData.UseCardId.id_group
@@ -16216,6 +17497,104 @@ function var_0_0.setTwoCardsStatusByChoice(arg_314_0, arg_314_1, arg_314_2, arg_
 	end
 
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.drawCards(arg_315_0, arg_315_1, arg_315_2, arg_315_3, arg_315_4, arg_315_5, arg_315_6)
@@ -16403,6 +17782,104 @@ function var_0_0.canUseHandCard(arg_326_0)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.canUseCard(arg_327_0, arg_327_1, arg_327_2, arg_327_3)
 	if arg_327_1 == nil then
 		return false
@@ -16420,6 +17897,104 @@ function var_0_0.canUseCard(arg_327_0, arg_327_1, arg_327_2, arg_327_3)
 	end
 
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getSacrificeChoice(arg_328_0, arg_328_1, arg_328_2, arg_328_3)
@@ -17062,6 +18637,104 @@ function var_0_0.isHarpieCard(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.isHarpieMonster(arg_card)
 	return var_0_0.isAnyMonster(arg_card) and var_0_0.isHarpieCard(arg_card)
 end
@@ -17208,6 +18881,104 @@ local function hasGrCasterCard(arg_player, arg_card, arg_matchFn)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 local function hasCardType12002Shield(arg_card, arg_skillId, arg_buffEx, arg_buffHalo, arg_checkType)
 	if arg_card == nil then
 		return false
@@ -17230,6 +19001,104 @@ local function hasCardType12002Shield(arg_card, arg_skillId, arg_buffEx, arg_buf
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.hasMonster12002Shield(arg_card)
@@ -17424,6 +19293,104 @@ function var_0_0.isCardTargetedBySkill(battle, target, card1, card2)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.checkGiyuMonsterNegate(battle, target, sourceCard, skillMode)
 	if not target or not sourceCard then
 		return false
@@ -17543,6 +19510,104 @@ function var_0_0.hasOtherShinOnAnyBoard(arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.countOtherShinOnOwnBoard(arg_player, arg_card)
@@ -17803,6 +19868,104 @@ function var_0_0.isOnePieceCard(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.canDestroyMonsterBypass12002And12008(arg_card, arg_caster)
 	if arg_card == nil or not var_0_0.isAlive(arg_card) then
 		return false
@@ -17859,6 +20022,104 @@ function var_0_0.hasGokuUi20085OnBoard(arg_player, arg_excludeCard)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.hasAnyGokuUi20085OnBoard(arg_player, arg_excludeCard)
@@ -18258,6 +20519,104 @@ function var_0_0.canZoro20361SpecialSummonFromHand(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getZoro20362HandCands(arg_player)
 	local cands = {}
 	if not arg_player or not arg_player._handCards then return cands end
@@ -18322,6 +20681,104 @@ function var_0_0.hasLaw20372GraveOnePieceMonster(arg_player)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getLaw20373GraveCands(arg_player)
@@ -18561,6 +21018,104 @@ function var_0_0.canFairyTailSpecialSummonFromHand(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.canNatsu20379SpecialSummonFromHand(arg_player, arg_card)
@@ -19241,6 +21796,104 @@ function var_0_0.hasUnlockedDragonForNatsu20383(arg_player, arg_natsuCard)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.applyNatsu20383DragonLock(arg_player, arg_natsuCard, arg_mode)
 	if not arg_player or not arg_natsuCard then return 0 end
 	local locked = 0
@@ -19276,6 +21929,104 @@ function var_0_0.hasWendy3043Buff(arg_card)
 		return var_0_0.getBattleTurnSum(owner) <= arg_card._wendy20399ExpireSum
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 local function resolveChoiceCandidate(arg_cands, arg_choiceVal)
@@ -19881,6 +22632,104 @@ function var_0_0.hasGrayOnOwnBoard(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getActiveJuviaCount(arg_player)
 	if not arg_player or arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
 		return 0
@@ -19947,6 +22796,104 @@ function var_0_0.hasOtherFairyTailOnOwnBoard(arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.hasActiveFairyTailField(arg_player)
@@ -20123,6 +23070,104 @@ function var_0_0.canWendy40804Use(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.executeWendy40804(arg_player, arg_card, arg_choiceVal, arg_mode)
@@ -21237,6 +24282,104 @@ function var_0_0.hasUnactedMinerva12428(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.canYakuma20433Use(arg_player, arg_magicCard)
 	if not arg_player then
 		return false
@@ -21638,6 +24781,104 @@ local function hasFairyTailAngelOnBoard(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.tryTriggerVirgo20440SpellTrapNegate(arg_castCard, arg_virgoOwner)
 	if not arg_castCard or not arg_virgoOwner or not arg_castCard._owner then
 		return false
@@ -21802,6 +25043,104 @@ local function hasOwnGray12421OnBoard(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 local function getBangTuyet20443GrayCands(arg_player)
 	local cands = {}
 	if not arg_player or arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
@@ -21910,6 +25249,104 @@ function var_0_0.executeBangTuyet30612(arg_player, arg_trapCard, arg_atkCard, ar
 		return true
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getJupiter20445SacCands(arg_player)
@@ -22114,6 +25551,104 @@ function var_0_0.isDaiHoi21193ProtectedFromMonsterDestroy(arg_actor, arg_card, a
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.hasOppoAcnologia20452(arg_player)
 	if not arg_player or not arg_player._opponent then
 		return false
@@ -22210,6 +25745,104 @@ function var_0_0.canAcnologia20453Use(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.executeAcnologia20453(arg_player, arg_card, arg_mode)
@@ -22355,6 +25988,104 @@ function var_0_0.onZeref40806EnterBoard(arg_player, arg_card)
 		return true
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.tryTriggerZeref20456OnLeaveBoard(arg_boardPlayer, arg_card)
@@ -22678,6 +26409,104 @@ function var_0_0.hasActiveSangenSummoning12002To12004(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 local function sangenHasRawSkill(arg_card, arg_sid)
 	if not arg_card or not arg_card._skills then return false end
 	for _, s in ipairs(arg_card._skills) do
@@ -22686,6 +26515,104 @@ local function sangenHasRawSkill(arg_card, arg_sid)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.refreshSangenBoardAuras(arg_player)
@@ -23025,6 +26952,104 @@ function var_0_0.hasOppoAcnologiaDragonActiveLock(arg_player)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 -- Sangen Furo (21194 / 20461): Hy sinh ban than, chon lay 1 Phep/Bay "Sangen" tu Bo bai len tay (1 luot 1 lan)
@@ -23381,6 +27406,104 @@ function var_0_0.hasSangenKaihoOnField(arg_player, arg_excludeCard)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 -- Sangen Kaiho (30613 / 20472): Kich hoat bai nay va dua vao Khu Bay Phep
 function var_0_0.executeSangenKaiho20472(arg_player, arg_trapCard, arg_mode)
 	if not arg_player or not arg_trapCard then return false end
@@ -23395,6 +27518,104 @@ function var_0_0.executeSangenKaiho20472(arg_player, arg_trapCard, arg_mode)
 		return true
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 -- Sangen Kaiho (30613 / 20473): Chu dong: 1 luot 1 lan, lay 1 la "Tenpai Dragon" tu Mo/Mo loai bo len tay
@@ -23622,6 +27843,104 @@ local function hasFireDragonOnOwnBoard(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 local function isLvLe4FireDragon(arg_card)
 	if not var_0_0.isFireDragonMonster(arg_card) then return false end
 	local star = (arg_card.getStar and arg_card:getStar()) or (arg_card._info and arg_card._info._star) or 99
@@ -23722,6 +28041,104 @@ function var_0_0.isProtectedFromBattleDestroyByFadra(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 -- Paidra (12434 / 20482): Tren san: 1 luot 1 lan, lay 1 Phep/Bay "Sangen" tu Bo bai vao tay
 function var_0_0.getTenpaiPaidra20482Cands(arg_player)
 	if not arg_player then return {} end
@@ -23764,6 +28181,104 @@ function var_0_0.hasActivePaidra20483OnBoard(arg_player)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.shouldZeroPaidraBattleDamage(arg_owner, arg_actionCard, arg_dmgMode, arg_skillId)
@@ -24013,6 +28528,104 @@ local function canDestroyByMonsterNormal(arg_card)
 		return #var_0_0.filterNoShieldDestroyCards({ arg_card }, true) > 0
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getBident20491DestroyCands(arg_player)
@@ -24265,6 +28878,104 @@ local function canOppoFieldCardSentToGraveByMonster(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getTrident20498DeckCands(arg_player)
 	if not arg_player then return {} end
 	return sangenCollectCands(arg_player, "P", function(c)
@@ -24421,6 +29132,104 @@ function var_0_0.hasActiveTuDoNamHoangTuyenChi(arg_player)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.hasTuDoNam20502Shield(arg_card)
@@ -25464,6 +30273,104 @@ function var_0_0.hasMaiHoaOnField(arg_player, arg_excludeCard)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.executeMaiHoa20518(arg_player, arg_trapCard, arg_mode)
 	if not arg_player or not arg_trapCard then return false end
 	if var_0_0.hasMaiHoaOnField(arg_player, arg_trapCard) then return false end
@@ -25479,6 +30386,104 @@ function var_0_0.executeMaiHoa20518(arg_player, arg_trapCard, arg_mode)
 		return true
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.countTienNghichMonstersOnBoard(arg_player)
@@ -25646,6 +30651,104 @@ function var_0_0.tryTriggerMaiHoa30615InAccountTrap(arg_stepPlayer, arg_actionCa
 end
 
 
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
+
 -- ============================================================================
 -- Tru Tiên Fixes (14674, 12320, 14660, 14689)
 -- ============================================================================
@@ -25725,6 +30828,104 @@ function var_0_0.hasActiveThuThan14674Aura(arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.refreshThuThan14674Auras(arg_player)
@@ -25940,6 +31141,104 @@ local function hasPendingDepartureFromBoard(card, player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 local function returnSingleCardFromTieuBach14689(stolen, masterCard)
 	if not stolen then
 		return false
@@ -26058,6 +31357,104 @@ function var_0_0.handleTieuBach14689ReturnIfMasterGoneOnEnterBoard(arg_player, a
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 -- ============================================================================
 -- Lý Nguyên (12438): 20524..20530
 -- ============================================================================
@@ -26138,6 +31535,104 @@ function var_0_0.hasPlayerActiveLyNguyenSkill(arg_player, arg_sid)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.isTienNghichTrapProtectedByLyNguyen(arg_card)
@@ -26267,6 +31762,104 @@ function var_0_0.hasLyNguyen20528TrapShield(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.hasLyNguyen20528MaiHoaShield(arg_card)
 	if not var_0_0.isLyNguyenAuraActive(arg_card) then
 		return false
@@ -26281,6 +31874,104 @@ function var_0_0.hasLyNguyen20528MaiHoaShield(arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.refreshLyNguyen20528Auras(arg_player)
@@ -26509,6 +32200,104 @@ function var_0_0.canLyNguyen20530Use(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.executeLyNguyen20530(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
 	if not var_0_0.canLyNguyen20530Use(arg_player, arg_card) then
 		return false
@@ -26689,6 +32478,104 @@ function var_0_0.canVuongLam20531Use(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.executeVuongLam20531(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
@@ -27223,6 +33110,104 @@ function var_0_0.hasActiveVuongLamPT20536(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.recordHandSkillUseInTurn(arg_player)
 	if not arg_player then
 		return
@@ -27333,6 +33318,104 @@ local function minecraftHasAnyBoardMonster(arg_player)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 local function minecraftDrawCardsSafe(arg_player, arg_count, arg_srcCid, arg_sid, arg_mode)
@@ -27448,6 +33531,104 @@ function var_0_0.hasActiveWither40748(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.refreshMinecraftBoardAuras(arg_player)
 	if not arg_player or not arg_player.getBoardCards or arg_player._inMinecraftAuraRefresh then
 		return
@@ -27561,6 +33742,104 @@ local function isValid20544FieldTarget(c)
 		return not c.canChangeToGrave or c:canChangeToGrave()
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getEnderDragon20544Cands(arg_player)
@@ -28073,6 +34352,104 @@ local function hasAnyEmptyUnlockedBoardSlot(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.canSteveMiner20553Use(arg_player, arg_card)
 	if not arg_player or not arg_card then
 		return false
@@ -28408,6 +34785,104 @@ function var_0_0.isAttackedByTheEnd1017Pierce(arg_defCard)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.getTheEnd20562Cands(arg_player)
@@ -28890,6 +35365,104 @@ local function isCardPendingMove(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 local function getProjectedHandCount(arg_player)
 	if not arg_player then
 		return 0
@@ -29078,6 +35651,104 @@ function var_0_0.canHatOcCho20569Use(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.executeHatOcCho20569(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
 	if not var_0_0.canHatOcCho20569Use(arg_player, arg_card) then
 		return false
@@ -29119,6 +35790,104 @@ function var_0_0.canDau1Hand20570Use(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.executeDau1Hand20570(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
@@ -29258,6 +36027,104 @@ function var_0_0.isOppoBoardLockedToAttackByCaiThia20573(arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.refreshCaiThia20573Auras(arg_player)
@@ -30191,6 +37058,104 @@ function var_0_0.canOtCay20590Use(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.executeOtCay20590(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
 	if not var_0_0.canOtCay20590Use(arg_player, arg_card) then
 		return false
@@ -30526,6 +37491,104 @@ local function isMayCatCoTargetLeavingBoard(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 local function canMayCatCoDestroyMonster(arg_card)
 	if arg_card == nil or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) or isMayCatCoTargetLeavingBoard(arg_card) then
 		return false
@@ -30768,6 +37831,104 @@ function var_0_0.hasSanVuonOrPvzMonsterOnOwnField(arg_player)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.canBoCaoVuon20602Trigger(arg_owner, arg_summonedCard)
 	if not arg_owner or arg_owner._isSkillDisabled or not arg_summonedCard then
 		return false
@@ -30864,6 +38025,104 @@ function var_0_0.canXeng20603Use(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.tryReturnXeng20604ToHand(arg_player, arg_card)
@@ -31130,6 +38389,104 @@ function var_0_0.hasActiveDuaHauBang20608(arg_player)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.isDuaHauBangDrawCapReached(arg_player)
@@ -31518,6 +38875,104 @@ local function isSpellTrapActivationTransition(arg_card, arg_src, arg_dest, arg_
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.shouldNamCham20616InterceptOnStatusChange(arg_actor, arg_oppo, arg_card, arg_src, arg_dest, arg_val)
 	if not arg_actor or not arg_oppo or not arg_card or arg_card._negatedByNamCham20616 then
 		return nil
@@ -31693,6 +39148,104 @@ function var_0_0.hasActivePtbd20621WithOsiris(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.getPtbd20621AtkBonus(arg_card)
 	if not var_0_0.hasActivePtbd20621WithOsiris(arg_card) then
 		return 0
@@ -31718,6 +39271,104 @@ function var_0_0.isOsirisZeroedByPtbd20621(arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.refreshPtbd20621Auras(arg_player)
@@ -32416,6 +40067,104 @@ function var_0_0.canMiraJaneStrauss20631Use(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.executeMiraJaneStrauss20631(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
 	if not var_0_0.canMiraJaneStrauss20631Use(arg_player, arg_card) then
 		return false
@@ -32870,6 +40619,104 @@ function var_0_0.canHikari20640Use(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.executeHikari20640(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
 	if not var_0_0.canHikari20640Use(arg_player, arg_card) then
 		return false
@@ -32966,6 +40813,104 @@ function var_0_0.tryTriggerHikari20641OnOppoEffectDestroy(arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.hasActiveBinNguyen21204(arg_player)
@@ -33097,6 +41042,104 @@ function var_0_0.canBinNguyen20645Use(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.executeBinNguyen20645(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
@@ -33287,6 +41330,104 @@ function var_0_0.canArona20648Use(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.executeArona20648(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
 	if not var_0_0.canArona20648Use(arg_player, arg_card) then
 		return false
@@ -33412,6 +41553,104 @@ function var_0_0.canKirino20651Use(arg_player, arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 function var_0_0.executeKirino20651(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
 	if not var_0_0.canKirino20651Use(arg_player, arg_card) then
 		return false
@@ -33446,6 +41685,104 @@ function var_0_0.hasKirino20652Shield(arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 -- Kanna (40822 / 20653): Halo, +100 ATK to all Blue Archive monsters per Blue Archive card in self GY
@@ -33543,6 +41880,104 @@ function var_0_0.isShinCard(arg_card)
 	return false
 end
 
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
 local function canResolveShinChonSai20657(arg_player, arg_trapCard, arg_atkCard, arg_allowShown)
 	if not arg_player or not arg_trapCard or not arg_atkCard then
 		return false
@@ -33565,6 +42000,104 @@ local function canResolveShinChonSai20657(arg_player, arg_trapCard, arg_atkCard,
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.canTriggerShinChonSai20657Cover(arg_player, arg_trapCard, arg_atkCard)
@@ -33619,6 +42152,104 @@ function var_0_0.canShinChonSai20658Use(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.hasShin20658OppoShield(arg_card)
@@ -33678,6 +42309,104 @@ function var_0_0.isSummonBlockedByTaThan8Ball20659(arg_player)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.canTaThan8Ball20660Use(arg_player, arg_card)
@@ -34298,6 +43027,104 @@ function var_0_0.canChopper20668Use(arg_player, arg_card)
 		end
 	end
 	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
 end
 
 function var_0_0.executeChopper20668(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
@@ -35141,5 +43968,978 @@ function var_0_0.executeAsuna20681(arg_player, arg_card, arg_choiceVal, arg_mode
 	target._saved = target._saved or {}
 	target._saved._pos = emptyPos
 	flushSetCardStatus(arg_player, target, BattleData.CardStatus.board, arg_card._id, 20681, mode, BattleData.CardStatusVal.h2b_special)
+	return true
+end
+
+-- =====================================================================
+-- Mira Jane - Eleria (40825: 20682..20688)
+-- =====================================================================
+local function isMje40825Card(arg_card)
+	return arg_card ~= nil and ((arg_card.isInfoId and arg_card:isInfoId(40825)) or arg_card._infoId == 40825)
+end
+
+-- 20682: Board Active 1/turn, select 1 oppo monster, gain 1/2 target's ATK this turn
+function var_0_0.getMje20682Cands(arg_player)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then return out end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if oc and var_0_0.isAlive(oc) and oc._status == BattleData.CardStatus.board and var_0_0.isAnyMonster(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canMje20682Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20682] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20682) then
+		return false
+	end
+	return #var_0_0.getMje20682Cands(arg_player) > 0
+end
+
+function var_0_0.executeMje20682(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMje20682Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getMje20682Cands(arg_player)
+	local target = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 1)[1]
+	if not target then
+		return false
+	end
+	local gainAtk = math.floor(math.max(0, tonumber(target._atk) or 0) / 2)
+	arg_player._castedSkillCounts[20682] = (arg_player._castedSkillCounts[20682] or 0) + 1
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if arg_card._mje20682Turn ~= curTurn then
+		arg_card._mje20682Turn = curTurn
+		arg_card._mje20682AtkBonus = 0
+	end
+	arg_card._mje20682AtkBonus = (arg_card._mje20682AtkBonus or 0) + gainAtk
+	arg_card._needAccount = true
+	if arg_player.accountTarget then
+		arg_player:accountTarget(arg_card)
+	end
+	return true
+end
+
+-- 20683: Board Active 1/turn, destroy 1 oppo monster (pierces 12002, 12008)
+function var_0_0.getMje20683Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then return out end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canAsuna20679DestroyTarget(oc, arg_card) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canMje20683Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20683] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20683) then
+		return false
+	end
+	return #var_0_0.getMje20683Cands(arg_player, arg_card) > 0
+end
+
+function var_0_0.executeMje20683(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMje20683Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getMje20683Cands(arg_player, arg_card)
+	local target = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 1)[1]
+	if not target or not canAsuna20679DestroyTarget(target, arg_card) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20683] = (arg_player._castedSkillCounts[20683] or 0) + 1
+	runWithPvzPierce(target, true, false, function()
+		flushSetCardStatus(oppo, target, BattleData.CardStatus.grave, arg_card._id, 20683, mode, 0)
+	end)
+	return true
+end
+
+-- 20684: Continuous +200 ATK per monster in both GYs
+function var_0_0.countMje20684GraveMonsters(arg_player)
+	if not arg_player then return 0 end
+	local cnt = 0
+	for _, side in ipairs({ arg_player, arg_player._opponent }) do
+		if side and side.getBattleCards then
+			for _, gc in ipairs(side:getBattleCards("G")) do
+				if gc and var_0_0.isAnyMonster(gc) then
+					cnt = cnt + 1
+				end
+			end
+		end
+	end
+	return cnt
+end
+
+-- 20685: While on board, opponent cannot gain LP
+function var_0_0.hasActiveMje20685HealBlock(arg_player)
+	if not arg_player or arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards()) do
+		if bc and var_0_0.isAlive(bc) and bc._status == BattleData.CardStatus.board
+			and (isMje40825Card(bc) or (bc.hasSkillFast and bc:hasSkillFast(20685)))
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill()) then
+			return true
+		end
+	end
+	return false
+end
+
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
+	return true
+end
+
+-- 20686: Board Active 1/turn, return 2 monsters from self GY to deck
+function var_0_0.getMje20686Cands(arg_player)
+	local out = {}
+	if not arg_player then return out end
+	for _, gc in ipairs(arg_player:getBattleCards("G")) do
+		if gc and var_0_0.isAnyMonster(gc) then
+			local canRet = gc:isMonsterRare() and (not gc.canChangeToRare or gc:canChangeToRare()) or (not gc.canChangeToPile or gc:canChangeToPile())
+			if canRet then
+				table.insert(out, gc)
+			end
+		end
+	end
+	return out
+end
+
+function var_0_0.canMje20686Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20686] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20686) then
+		return false
+	end
+	return #var_0_0.getMje20686Cands(arg_player) >= 2
+end
+
+function var_0_0.executeMje20686(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canMje20686Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getMje20686Cands(arg_player)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	if #picks < 2 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20686] = (arg_player._castedSkillCounts[20686] or 0) + 1
+	for _, gc in ipairs(picks) do
+		local dst = gc:isMonsterRare() and BattleData.CardStatus.rare or BattleData.CardStatus.pile
+		flushSetCardStatus(arg_player, gc, dst, arg_card._id, 20686, mode, BattleData.CardStatusVal.g2p_normal)
+	end
+	return true
+end
+
+-- 20687: 1/turn, when leaving board by battle or oppo effect, reduce all oppo monsters' ATK to 0 (pierces 12002, 12008)
+function var_0_0.tryTriggerMje20687OnLeaveBoard(arg_boardPlayer, arg_card)
+	if not arg_boardPlayer or not arg_card then return end
+	if not (isMje40825Card(arg_card) or (arg_card.hasSkillFast and arg_card:hasSkillFast(20687))) then
+		return
+	end
+	if arg_card._destStatus == BattleData.CardStatus.board or arg_card._mje20687LeaveHandled then
+		return
+	end
+	local owner = arg_card._owner or arg_boardPlayer
+	local oppo = owner and owner._opponent
+	if not owner or not oppo or owner._isSkillDisabled or owner._isMonsterSkillDisabled then
+		return
+	end
+	if (owner._castedSkillCounts[20687] or 0) > 0 then
+		return
+	end
+	if arg_card._isDisableSkill or arg_card._pvzNegatedBy20580 or (var_0_0.isLockedByBangTuyet20444 and var_0_0.isLockedByBangTuyet20444(arg_card)) then
+		return
+	end
+	local sval = arg_card._statusVal
+	local byBattle = (arg_card._dieByAttack == true)
+		or (sval == BattleData.CardStatusVal.b2g_kill_by_attack)
+		or (arg_card._triggerSkillId == Data.ATTACKING_SKILL_ID)
+	local isSelfCostOrSac = (sval == BattleData.CardStatusVal.sacrifice
+		or sval == BattleData.CardStatusVal.b2g_sacrifice
+		or sval == BattleData.CardStatusVal.b2g_sync_sacrifice
+		or sval == BattleData.CardStatusVal.b2g_link_sacrifice
+		or sval == BattleData.CardStatusVal.b2g_summon_sacrifice
+		or sval == BattleData.CardStatusVal.x2gl_cost
+		or sval == BattleData.CardStatusVal.h2l_temp)
+	local isOppoForced = (sval == BattleData.CardStatusVal.b2g_oppo_sacrifice
+		or sval == BattleData.CardStatusVal.b2h_oppo
+		or sval == BattleData.CardStatusVal.x2g_oppo
+		or sval == BattleData.CardStatusVal.x2gl_oppo_cost
+		or sval == BattleData.CardStatusVal.x2l_temp_oppo
+		or sval == BattleData.CardStatusVal.b2b_oppo_forever
+		or sval == BattleData.CardStatusVal.b2b_oppo_once)
+	local byOppoEffect = isOppoForced
+	if not byOppoEffect and not byBattle and not isSelfCostOrSac then
+		if arg_card._dieByOppo or (arg_card._triggerCard and arg_card._triggerCard._owner == oppo) then
+			byOppoEffect = true
+		elseif arg_card._triggerCard == nil and arg_boardPlayer:getActionPlayer() == oppo
+			and sval ~= BattleData.CardStatusVal.b2h_owner and sval ~= BattleData.CardStatusVal.b2p_owner then
+			byOppoEffect = true
+		end
+	end
+	if not (byBattle or byOppoEffect) then
+		return
+	end
+	arg_card._mje20687LeaveHandled = true
+	owner._castedSkillCounts[20687] = (owner._castedSkillCounts[20687] or 0) + 1
+	for _, oc in ipairs(oppo:getBoardCards()) do
+		if oc and var_0_0.isAlive(oc) and oc._status == BattleData.CardStatus.board and var_0_0.isAnyMonster(oc) then
+			local curAtk = tonumber(oc._atk) or 0
+			if curAtk > 0 then
+				runWithPvzPierce(oc, true, false, function()
+					owner:incAtk(oc, -curAtk, false, arg_card._id, 20687, Data.SkillMode.bcs2gl)
+				end)
+			end
+		end
+	end
+end
+
+-- 20688: Once per duel, when destroyed by battle or oppo effect and sent to GY, SS self to board with +1000 ATK and 4339
+function var_0_0.tryTriggerMje20688OnDestroyToGrave(arg_card)
+	if not arg_card then return end
+	if not (isMje40825Card(arg_card) or (arg_card.hasSkillFast and arg_card:hasSkillFast(20688))) then
+		return
+	end
+	if arg_card._status ~= BattleData.CardStatus.grave or arg_card._dieFromStatus ~= BattleData.CardStatus.board then
+		return
+	end
+	local owner = arg_card._owner or (arg_card.getOriginOwner and arg_card:getOriginOwner())
+	if not owner or owner._mje20688Used or owner._isSkillDisabled or owner._isMonsterSkillDisabled or owner._isSummonDisabled or owner._isSpecialSummonDisabled then
+		return
+	end
+	local byOppoEffect = arg_card._dieByEffect and (arg_card._dieByOppo or (owner._stepStatus == BattleData.Status.wait_opponent) or (arg_card._triggerCard and arg_card._triggerCard._owner == owner._opponent))
+	if not (arg_card._dieByAttack or byOppoEffect) or arg_card._canTrigger20688OnDie == false then
+		return
+	end
+	if owner.canSpecialSummon and not owner:canSpecialSummon(arg_card) then
+		return
+	end
+	local emptyPos = owner:getEmptyBoardPos(arg_card)
+	if not emptyPos then
+		return
+	end
+	owner._mje20688Used = true
+	arg_card._saved = arg_card._saved or {}
+	arg_card._saved._pos = emptyPos
+	arg_card._saved._addSkills = arg_card._saved._addSkills or {}
+	table.insert(arg_card._saved._addSkills, 4339)
+	arg_card._mje20688AtkBonus = 1000
+	owner:changeCardStatus(arg_card, BattleData.CardStatus.grave, BattleData.CardStatus.board, BattleData.CardStatusVal.g2b_normal, arg_card, 20688, Data.SkillMode.once)
+	if arg_card._status == BattleData.CardStatus.board then
+		if not arg_card:hasSkillFast(4339) then
+			arg_card:addSkill(4339, 1, BattleData.SkillProvider.given)
+		end
+		owner:incPositiveStatus(arg_card, { BattleData.PositiveType.extraSkill }, true, arg_card._id, 20688, Data.SkillMode.once)
+		owner:incPositiveValue(arg_card, BattleData.PositiveType.extraSkill, 65536 + 4339, Data.AggregateType.table, arg_card._id, 20688, Data.SkillMode.once)
+		arg_card._needAccount = true
+		if owner.accountTarget then
+			owner:accountTarget(arg_card)
+		end
+	end
+end
+
+-- administrator (12452 / 20689): Hand Special Summon by tributing 3 unacted Extra Deck SAO monsters on self board
+function var_0_0.getAdmin20689Cands(arg_player)
+	if not arg_player then
+		return {}
+	end
+	local out = {}
+	for _, bc in ipairs(arg_player:getBoardCards()) do
+		if bc and var_0_0.isAlive(bc)
+			and (bc:isMonsterRare() or (bc.isMerge and bc:isMerge()) or (bc.isSync and bc:isSync()) or (bc.isXYZ and bc:isXYZ()) or (bc.isLink and bc:isLink()))
+			and var_0_0.isSaoCard(bc)
+			and (bc._actionIndex == nil or bc._actionIndex == 1)
+			and (not bc.canChangeToGrave or bc:canChangeToGrave()) then
+			table.insert(out, bc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canAdmin20689Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.hand then
+		return false
+	end
+	if arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_hand, 20689) then
+		return false
+	end
+	if arg_player.canSpecialSummon and not arg_player:canSpecialSummon(arg_card, nil, true) then
+		return false
+	end
+	return #var_0_0.getAdmin20689Cands(arg_player) >= 3
+end
+
+function var_0_0.executeAdmin20689(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canAdmin20689Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getAdmin20689Cands(arg_player)
+	local targets = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 3)
+	if #targets < 3 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_hand
+	for i = 1, 3 do
+		local tc = targets[i]
+		flushSetCardStatus(arg_player, tc, BattleData.CardStatus.grave, arg_card._id, 20689, mode, BattleData.CardStatusVal.b2g_sacrifice)
+	end
+	local emptyPos = arg_player:getEmptyBoardPos(arg_card)
+	if emptyPos == nil then
+		return false
+	end
+	arg_card._saved = arg_card._saved or {}
+	arg_card._saved._pos = emptyPos
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20689, mode, BattleData.CardStatusVal.h2b_special)
+	return true
+end
+
+-- administrator (12452 / 20690): Quyen Kiem Soat He Thong
+-- Neither player can activate monster effects on field whose original ATK < administrator's current ATK
+function var_0_0.isLockedByAdmin20690(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if not var_0_0.isAnyMonster(arg_card) then
+		return false
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	if not owner then
+		return false
+	end
+	local origAtk = (arg_card._info and arg_card._info._atk and arg_card._info._atk[1]) or (arg_card.getOriginAtk and arg_card:getOriginAtk()) or 0
+	local function checkPlayer(pl)
+		if not pl then return false end
+		for _, bc in ipairs(pl:getBoardCards()) do
+			if bc and bc ~= arg_card and var_0_0.isAlive(bc)
+				and (bc:isInfoId(12452) or bc._infoId == 12452 or (bc.hasSkillFast and bc:hasSkillFast(20690)))
+				and not bc._pvzNegatedBy20580
+				and not (bc._owner and bc._owner._isMonsterSkillDisabled) then
+				local adminAtk = bc._atk or ((bc._info and bc._info._atk and bc._info._atk[1]) or 0)
+				if origAtk < adminAtk then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	return checkPlayer(owner) or checkPlayer(owner._opponent)
+end
+
+-- administrator (12452 / 20691): Active 1/turn, steal 1 oppo monster (pierce 12002, 12009) & self +1/2 target ATK for 1 turn
+function var_0_0.getAdmin20691Cands(arg_player, arg_card)
+	if not arg_player or not arg_player._opponent then
+		return {}
+	end
+	local out = {}
+	for _, oc in ipairs(arg_player._opponent:getBoardCards()) do
+		if oc and var_0_0.isAlive(oc) and var_0_0.isAnyMonster(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canAdmin20691Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20691] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20691) then
+		return false
+	end
+	if arg_player:getEmptyBoardPos() == nil then
+		return false
+	end
+	return #var_0_0.getAdmin20691Cands(arg_player, arg_card) > 0
+end
+
+function var_0_0.executeAdmin20691(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canAdmin20691Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getAdmin20691Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local emptyPos = arg_player:getEmptyBoardPos(target)
+	if emptyPos == nil then
+		return false
+	end
+	local targetAtk = math.max(0, target._atk or (target._info and target._info._atk and target._info._atk[1]) or 0)
+	local bonus = math.floor(targetAtk / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20691] = (arg_player._castedSkillCounts[20691] or 0) + 1
+	var_0_0.runWithPvzPierce(target, true, true, function()
+		target._saved = target._saved or {}
+		target._saved._pos = emptyPos
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.board, arg_card._id, 20691, mode, BattleData.CardStatusVal.b2b_oppo_forever)
+	end)
+	if bonus > 0 and arg_card._status == BattleData.CardStatus.board then
+		arg_card._admin20691AtkBonus = (arg_card._admin20691AtkBonus or 0) + bonus
+		arg_card._admin20691Turn = var_0_0.getBattleTurnId(arg_player)
+		arg_card._needAccount = true
+		if arg_player.accountTarget then
+			arg_player:accountTarget(arg_card)
+		end
+	end
+	return true
+end
+
+-- Kirito (12453 / 20693): Hand SS if oppo has monster on board or self has SAO monster on board
+function var_0_0.canKirito20693Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.hand then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20693] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_hand, 20693) then
+		return false
+	end
+	if arg_player.canSpecialSummon and not arg_player:canSpecialSummon(arg_card) then
+		return false
+	end
+	if arg_player:getEmptyBoardPos(arg_card) == nil then
+		return false
+	end
+	local hasCond = false
+	if arg_player._opponent then
+		for _, oc in ipairs(arg_player._opponent:getBoardCards()) do
+			if oc and var_0_0.isAlive(oc) then
+				hasCond = true
+				break
+			end
+		end
+	end
+	if not hasCond then
+		for _, bc in ipairs(arg_player:getBoardCards()) do
+			if bc and var_0_0.isAlive(bc) and var_0_0.isSaoCard(bc) then
+				hasCond = true
+				break
+			end
+		end
+	end
+	return hasCond
+end
+
+function var_0_0.executeKirito20693(arg_player, arg_card, arg_mode)
+	if not var_0_0.canKirito20693Use(arg_player, arg_card) then
+		return false
+	end
+	local emptyPos = arg_player:getEmptyBoardPos(arg_card)
+	if emptyPos == nil then
+		return false
+	end
+	arg_player._castedSkillCounts[20693] = 1
+	arg_card._saved = arg_card._saved or {}
+	arg_card._saved._pos = emptyPos
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20693, arg_mode or Data.SkillMode.initiative_hand, BattleData.CardStatusVal.h2b_special)
+	return true
+end
+
+-- Kirito (12453 / 20694): Active 1/turn, search up to 2 SAO Equip Spells from Deck to Hand
+function var_0_0.getKirito20694Cands(arg_player)
+	if not arg_player then
+		return {}
+	end
+	local out = {}
+	for _, dc in ipairs(arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P"))) do
+		if dc and var_0_0.isSaoCard(dc) and ((dc.isEquipMagic and dc:isEquipMagic()) or (dc._type == Data.CardType.magic and dc._info and dc._info._option and band(dc._info._option, Data.MagicOption.is_equipment) > 0)) then
+			table.insert(out, dc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canKirito20694Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20694] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20694) then
+		return false
+	end
+	return #var_0_0.getKirito20694Cands(arg_player) >= 1
+end
+
+function var_0_0.executeKirito20694(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canKirito20694Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getKirito20694Cands(arg_player)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	if #picks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20694] = 1
+	for _, dc in ipairs(picks) do
+		flushSetCardStatus(arg_player, dc, BattleData.CardStatus.hand, arg_card._id, 20694, mode, BattleData.CardStatusVal.p2h_show)
+	end
+	return true
+end
+
+-- Yui (40826 / 20695): Active 1/turn, search 1 monster of quality UR or lower (<= 4) from Deck to Hand
+function var_0_0.getYui20695Cands(arg_player)
+	if not arg_player then
+		return {}
+	end
+	local out = {}
+	for _, dc in ipairs(arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("P"))) do
+		if dc and var_0_0.isAnyMonster(dc) then
+			local q = (dc._info and dc._info._quality) or 99
+			if q <= 4 then
+				table.insert(out, dc)
+			end
+		end
+	end
+	return out
+end
+
+function var_0_0.canYui20695Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20695] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20695) then
+		return false
+	end
+	return #var_0_0.getYui20695Cands(arg_player) >= 1
+end
+
+function var_0_0.executeYui20695(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canYui20695Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getYui20695Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20695] = 1
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, 20695, mode, BattleData.CardStatusVal.p2h_show)
+	return true
+end
+
+-- Elucidator (21205 / 20697): GY Active 1/turn, pick 1 SAO monster in self GY -> Hand, then return self -> Deck
+function var_0_0.getElucidator20697Cands(arg_player)
+	if not arg_player then
+		return {}
+	end
+	local out = {}
+	for _, gc in ipairs(arg_player:filterCanChangeToHandCards(arg_player:getBattleCards("G"))) do
+		if gc and var_0_0.isAnyMonster(gc) and var_0_0.isSaoCard(gc) then
+			table.insert(out, gc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canElucidator20697Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20697] or 0) > 0 then
+		return false
+	end
+	if arg_card.canChangeToDeck and not arg_card:canChangeToDeck() then
+		return false
+	end
+	return #var_0_0.getElucidator20697Cands(arg_player) >= 1
+end
+
+function var_0_0.executeElucidator20697(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canElucidator20697Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getElucidator20697Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_grave
+	arg_player._castedSkillCounts[20697] = 1
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, 20697, mode, BattleData.CardStatusVal.g2h_normal)
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.pile, arg_card._id, 20697, mode, BattleData.CardStatusVal.g2p_normal)
+	return true
+end
+
+-- Dark Repulser (21206 / 20699): Active 1/turn on field, destroy 1 oppo monster (pierces 12008)
+local function canDarkRepulser20699DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, false, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, false, true) > 0
+	end)
+end
+
+function var_0_0.getDarkRepulser20699Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canDarkRepulser20699DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canDarkRepulser20699Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20699] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getDarkRepulser20699Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeDarkRepulser20699(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canDarkRepulser20699Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getDarkRepulser20699Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canDarkRepulser20699DestroyTarget(target) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20699] = 1
+	runWithPvzPierce(target, false, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20699, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	return true
+end
+
+-- Sword Art - Lambent Light (21210 / 20703): While equipped on field, opponent DARK monsters on board cannot activate active skills
+function var_0_0.hasOppoLambentLightDarkActiveLock(arg_player)
+	local oppo = arg_player and arg_player._opponent
+	if not oppo or oppo._isSkillDisabled then
+		return false
+	end
+	for _, sc in ipairs(oppo:getBattleCards("S")) do
+		if sc and var_0_0.isAlive(sc) and (sc._status == BattleData.CardStatus.show or sc._status == BattleData.CardStatus.board)
+			and not sc._disabled
+			and (sc:isInfoId(21210) or sc._infoId == 21210 or (sc.hasSkillFast and sc:hasSkillFast(20703))) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Sword Art - Radiant Light (21211 / 20704..20706)
+function var_0_0.hasActiveRadiantLight21211(arg_player)
+	local function checkPl(pl)
+		if not pl or pl._isSkillDisabled then return false end
+		for _, sc in ipairs(pl:getBattleCards("S")) do
+			if sc and var_0_0.isAlive(sc) and (sc._status == BattleData.CardStatus.show or sc._status == BattleData.CardStatus.board)
+				and not sc._disabled
+				and (sc:isInfoId(21211) or sc._infoId == 21211 or (sc.hasSkillFast and sc:hasSkillFast(20704))) then
+				return true
+			end
+		end
+		return false
+	end
+	return checkPl(arg_player) or checkPl(arg_player and arg_player._opponent)
+end
+
+function var_0_0.trySubstituteRadiant20704Destroy(arg_callerPlayer, arg_card, arg_destStatus, arg_srcCid, arg_sid, arg_statusVal)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or arg_card._skipReplace20704 then
+		return false
+	end
+	local isCostOrSac = arg_statusVal ~= nil and (arg_statusVal == BattleData.CardStatusVal.sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_oppo_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_sync_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_link_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_summon_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.x2gl_cost
+		or arg_statusVal == BattleData.CardStatusVal.x2gl_oppo_cost
+		or arg_statusVal == BattleData.CardStatusVal.h2l_temp
+		or arg_statusVal == BattleData.CardStatusVal.x2l_temp_oppo)
+	if isCostOrSac then
+		return false
+	end
+	local isDestroy = (arg_statusVal == BattleData.CardStatusVal.b2g_kill_by_attack)
+		or (arg_statusVal == BattleData.CardStatusVal.b2g_destroy)
+		or (arg_statusVal == BattleData.CardStatusVal.b2b_destroy)
+		or (arg_sid == Data.ATTACKING_SKILL_ID)
+		or (arg_destStatus == BattleData.CardStatus.grave)
+	if not isDestroy then
+		return false
+	end
+	local eq = nil
+	if arg_card._binds then
+		for _, bc in ipairs(arg_card._binds) do
+			if bc and var_0_0.isAlive(bc) and not bc._consumedBy20704 and not bc._disabled
+				and (bc._status == BattleData.CardStatus.show or bc._status == BattleData.CardStatus.board)
+				and (bc:isInfoId(21211) or bc._infoId == 21211 or (bc.hasSkillFast and bc:hasSkillFast(20704))) then
+				eq = bc
+				break
+			end
+		end
+	end
+	if not eq then
+		return false
+	end
+	eq._consumedBy20704 = true
+	arg_card._dieByAttack = nil
+	if arg_card._hp and arg_card._hp <= 0 then
+		arg_card._hp = math.max(1, arg_card._maxHp or 1)
+	end
+	local owner = eq._owner or arg_card._owner or arg_callerPlayer
+	if owner then
+		flushSetCardStatus(owner, eq, BattleData.CardStatus.grave, eq._id, 20704, Data.SkillMode.halo, BattleData.CardStatusVal.b2g_normal)
+	end
+	return true
+end
+
+function var_0_0.canRadiant20705Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20705] or 0) > 0 then
+		return false
+	end
+	local eqMon = arg_card._binds and arg_card._binds[1]
+	return eqMon ~= nil and var_0_0.isAlive(eqMon)
+end
+
+function var_0_0.executeRadiant20705(arg_player, arg_card, arg_mode)
+	if not var_0_0.canRadiant20705Use(arg_player, arg_card) then
+		return false
+	end
+	local eqMon = arg_card._binds[1]
+	local atkVal = math.max(0, eqMon._atk or (eqMon._info and eqMon._info._atk and eqMon._info._atk[1]) or 0)
+	local gainLp = math.floor(atkVal / 2)
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20705] = 1
+	if gainLp > 0 and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, gainLp, false, arg_card._id, 20705, mode)
+	end
+	return true
+end
+
+local function canRadiant20706DestroyTarget(arg_target)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board or not var_0_0.isAnyMonster(arg_target) then
+		return false
+	end
+	if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+		return false
+	end
+	if (arg_target:hasSkillFast(12006) or arg_target:hasSkillFast(12007)) and (not arg_target.canCastMonsterSkill or arg_target:canCastMonsterSkill()) then
+		return false
+	end
+	if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldMagic) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, true, function()
+		return #var_0_0.filterNoShieldDestroyCards({ arg_target }, true, true) > 0
+	end)
+end
+
+function var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local out = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return out
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards())) do
+		if canRadiant20706DestroyTarget(oc) then
+			table.insert(out, oc)
+		end
+	end
+	return out
+end
+
+function var_0_0.canRadiant20706Use(arg_player, arg_card)
+	if not arg_player or not arg_card or (arg_card._status ~= BattleData.CardStatus.show and arg_card._status ~= BattleData.CardStatus.board) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20706] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getRadiant20706Cands(arg_player, arg_card) >= 1
+end
+
+function var_0_0.executeRadiant20706(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canRadiant20706Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getRadiant20706Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or not canRadiant20706DestroyTarget(target) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local targetPos = target._pos
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20706] = 1
+	runWithPvzPierce(target, true, true, function()
+		flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20706, mode, BattleData.CardStatusVal.b2g_normal)
+	end)
+	local curTurn = var_0_0.getBattleTurnId(arg_player)
+	if oppo and targetPos then
+		oppo._radiant20706LockedPos = oppo._radiant20706LockedPos or {}
+		oppo._radiant20706LockedPos[targetPos] = curTurn + 2
+	end
+	local selfEmptyPos = arg_player:getEmptyBoardPos()
+	if selfEmptyPos ~= nil then
+		arg_player._radiant20706LockedPos = arg_player._radiant20706LockedPos or {}
+		arg_player._radiant20706LockedPos[selfEmptyPos] = curTurn + 2
+	end
 	return true
 end
