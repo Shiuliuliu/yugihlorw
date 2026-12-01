@@ -859,7 +859,8 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 		local opp = pOwner and pOwner._opponent
 		if opp then
 			local turnId = (pOwner._round or 0) * 1000 + (opp._round or 0)
-			local isExtra = arg_7_1._type == Data.CardType.rare or arg_7_1._status == BattleData.CardStatus.rare or (arg_7_1.isSync and arg_7_1:isSync()) or (arg_7_1.isXYZ and arg_7_1:isXYZ()) or (arg_7_1.isLink and arg_7_1:isLink()) or (arg_7_1.isMerge and arg_7_1:isMerge()) or (arg_7_1._info and arg_7_1._info._id and arg_7_1._info._id >= 40000)
+			local cid = arg_7_1._infoId or (arg_7_1._info and arg_7_1._info._id)
+			local isExtra = arg_7_1._type == Data.CardType.rare or arg_7_1._status == BattleData.CardStatus.rare or (arg_7_1.isSync and arg_7_1:isSync()) or (arg_7_1.isXYZ and arg_7_1:isXYZ()) or (arg_7_1.isLink and arg_7_1:isLink()) or (arg_7_1.isMerge and arg_7_1:isMerge()) or (cid ~= nil and ((Data.isExtraCardId and Data.isExtraCardId(cid)) or (cid >= 40000 and cid ~= 40825)))
 			if isExtra then
 				for _, sdCard in ipairs(opp:getBoardCards()) do
 					if sdCard and (sdCard._infoId == 40753 or sdCard:hasSkillFast(14827)) and not sdCard._owner._isMonsterSkillDisabled then
@@ -924,6 +925,12 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 		end
 		local isHandNormal = (arg_7_6 == BattleData.CardStatusVal.h2b_normal or arg_7_6 == BattleData.CardStatusVal.h2b_oppo_normal) and arg_7_4 == nil and arg_7_3 == nil
 		if arg_7_4 ~= 20511 and pOwner._onlyLabrynthSpecialTurn == turnId and not isHandNormal and not (arg_7_1:isKeyword(308) or (arg_7_1._info and arg_7_1._info._keyword == 308)) then
+			return
+		end
+		if B and B.isOnlyMalissSummonLocked and B.isOnlyMalissSummonLocked(pOwner, arg_7_1) then
+			return
+		end
+		if B and B.isProMax40830BlockingCard and B.isProMax40830BlockingCard(pOwner, arg_7_1) then
 			return
 		end
 		if arg_7_1._infoId == 12381 or (arg_7_1.isInfoId and arg_7_1:isInfoId(12381)) then
@@ -2263,7 +2270,12 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 		if arg_38_1._type == Data.CardType.fortress and arg_38_1._owner._fortressHp == 0 then
 			arg_38_1._hp = arg_38_1._maxHp
 		else
-			local var_38_25 = (arg_38_1:hasBuff(false, BattleData.NegativeType.atkDefSwapHalo) or arg_38_1:hasBuff(false, BattleData.NegativeType.atkDefSwap)) and arg_38_1._maxAtk or arg_38_1._maxHp
+			local rrDefDelta = (B and B.getMalissRedRansomSwapDefDelta) and B.getMalissRedRansomSwapDefDelta(arg_38_1) or ((B and B.isRedRansom20719Swapping and B.isRedRansom20719Swapping(arg_38_1)) and ((arg_38_1._maxAtk or 0) - (arg_38_1._maxHp or 0)) or 0)
+			local isRR20719Swapped = (B and ((B.isProMax20728Swapping and B.isProMax20728Swapping(arg_38_1)) or (B.isRedRansom20719Swapping and B.isRedRansom20719Swapping(arg_38_1)))) or (rrDefDelta ~= 0)
+			local var_38_25 = (arg_38_1:hasBuff(false, BattleData.NegativeType.atkDefSwapHalo) or arg_38_1:hasBuff(false, BattleData.NegativeType.atkDefSwap) or isRR20719Swapped) and arg_38_1._maxAtk or arg_38_1._maxHp
+			arg_38_1._rr20719SwapDefDelta = rrDefDelta
+			arg_38_1._proMax20728DefSub = 0
+			arg_38_1._proMax20728DefApplied = false
 			local var_38_26 = var_38_25 + var_38_3
 
 			arg_38_1._hp = math.max(math.min(var_38_26, var_38_25 + var_38_2), var_38_23)
@@ -2326,13 +2338,26 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				arg_38_1._maihoa20518DefBonus = nil
 				arg_38_1._lynguyen20527DefBonus = nil
 			end
+			local isNonLinkMon = not (arg_38_1.isLink and arg_38_1:isLink())
+			local pmDefDebuff = (isNonLinkMon and B and B.isProMax20728DebuffActiveOn and B.isProMax20728DebuffActiveOn(arg_38_1)) and true or false
+			local newPmDefSub = pmDefDebuff and math.min(math.max(0, arg_38_1._hp or 0), 500) or 0
+			if newPmDefSub > 0 then
+				arg_38_1._hp = math.max(0, (arg_38_1._hp or 0) - newPmDefSub)
+			end
+			arg_38_1._proMax20728DefSub = newPmDefSub
+			arg_38_1._proMax20728DefApplied = pmDefDebuff
 		end
 
 		arg_38_1._haloedMaxHpInc = var_38_2
 	end
 
 	if arg_38_1._atk ~= nil then
-		local var_38_31 = (arg_38_1:hasBuff(false, BattleData.NegativeType.atkDefSwapHalo) or arg_38_1:hasBuff(false, BattleData.NegativeType.atkDefSwap)) and arg_38_1._maxHp or arg_38_1._maxAtk
+		local rrAtkDelta = (B and B.getMalissRedRansomSwapAtkDelta) and B.getMalissRedRansomSwapAtkDelta(arg_38_1) or ((B and B.isRedRansom20719Swapping and B.isRedRansom20719Swapping(arg_38_1)) and ((arg_38_1._maxHp or 0) - (arg_38_1._maxAtk or 0)) or 0)
+		local isRR20719Swapped = (B and ((B.isProMax20728Swapping and B.isProMax20728Swapping(arg_38_1)) or (B.isRedRansom20719Swapping and B.isRedRansom20719Swapping(arg_38_1)))) or (rrAtkDelta ~= 0)
+		local var_38_31 = (arg_38_1:hasBuff(false, BattleData.NegativeType.atkDefSwapHalo) or arg_38_1:hasBuff(false, BattleData.NegativeType.atkDefSwap) or isRR20719Swapped) and arg_38_1._maxHp or arg_38_1._maxAtk
+		arg_38_1._rr20719SwapAtkDelta = rrAtkDelta
+		arg_38_1._proMax20728AtkSub = 0
+		arg_38_1._proMax20728AtkApplied = false
 		local var_38_32 = var_38_31 + var_38_5
 
 		arg_38_1._atk = math.max(math.min(var_38_32, var_38_31 + var_38_4), var_38_24)
@@ -2553,7 +2578,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			end
 		end
 
-		-- Mira Jane - Eleria (40825): 20682 (+1/2 target ATK this turn), 20684 (+200 ATK per monster in both GYs), 20688 (+1000 ATK after revive)
+		-- Mira Jane - Eleria (40825): 20682 (+1/2 target ATK this turn), 20684 (+300 ATK per monster in both GYs), 20688 (+1000 ATK after revive)
 		if cardOwner and arg_38_1._status == BattleData.CardStatus.board then
 			if (arg_38_1._mje20682AtkBonus or 0) > 0 then
 				if arg_38_1._mje20682Turn == B.getBattleTurnId(cardOwner) then
@@ -2566,7 +2591,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			if arg_38_1.hasSkillFast and arg_38_1:hasSkillFast(20684) and arg_38_1:canCastMonsterSkill() and not arg_38_0._isSkillDisabled then
 				local mjeGyCnt = B.countMje20684GraveMonsters and B.countMje20684GraveMonsters(cardOwner) or 0
 				if mjeGyCnt > 0 then
-					arg_38_1._atk = (arg_38_1._atk or 0) + mjeGyCnt * 200
+					arg_38_1._atk = (arg_38_1._atk or 0) + mjeGyCnt * 300
 				end
 			end
 			if (arg_38_1._mje20688AtkBonus or 0) > 0 then
@@ -2583,6 +2608,19 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			if B.isSaoCard and B.isSaoCard(arg_38_1) and B.hasActiveRadiantLight21211 and B.hasActiveRadiantLight21211(cardOwner) then
 				arg_38_1._atk = (arg_38_1._atk or 0) + 500
 			end
+			if B.isMalissCard and B.isMalissCard(arg_38_1) and cardOwner._malissDormouse20708Turn == B.getBattleTurnId(cardOwner) then
+				arg_38_1._atk = (arg_38_1._atk or 0) + 600
+			end
+			local undergroundAtkBonus = ((B.getUnderground20733AtkBonus) and B.getUnderground20733AtkBonus(arg_38_1) or 0)
+				+ ((B.getUnderground20747AtkBonus) and B.getUnderground20747AtkBonus(arg_38_1) or 0)
+			if undergroundAtkBonus > 0 then
+				arg_38_1._atk = (arg_38_1._atk or 0) + undergroundAtkBonus
+			end
+			local hcDoubleBonus = (arg_38_1._maliss20726DoubleAtk and arg_38_1._status == BattleData.CardStatus.board) and (arg_38_1._maxAtk or 2500) or 0
+			if hcDoubleBonus > 0 then
+				arg_38_1._atk = (arg_38_1._atk or 0) + hcDoubleBonus
+			end
+			arg_38_1._maliss20726DoubleBonus = hcDoubleBonus
 		end
 
 		-- Mai Hoa Thập Bát Cấm (30615 / 20518): Quái tộc Phù thủy "Tiên nghịch" nhận +500 ATK
@@ -2603,6 +2641,13 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			arg_38_1._atk = (arg_38_1._atk or 0) + dtAtkBonus
 		end
 		arg_38_1._donthien20534Bonus = dtAtkBonus
+		local pmAtkDebuff = (B and B.isProMax20728DebuffActiveOn and B.isProMax20728DebuffActiveOn(arg_38_1)) and true or false
+		local newPmAtkSub = pmAtkDebuff and math.min(math.max(0, arg_38_1._atk or 0), 500) or 0
+		if newPmAtkSub > 0 then
+			arg_38_1._atk = math.max(0, (arg_38_1._atk or 0) - newPmAtkSub)
+		end
+		arg_38_1._proMax20728AtkSub = newPmAtkSub
+		arg_38_1._proMax20728AtkApplied = pmAtkDebuff
 
 		-- Kokushibo (40787 / 20309): Khi con chi thi xyz, nhan 12001 Tuong Chan Chien Dau
 		if (arg_38_1:isInfoId(40787) or arg_38_1._infoId == 40787 or arg_38_1:hasSkillFast(20309)) and arg_38_1._status == BattleData.CardStatus.board and arg_38_1:canCastMonsterSkill() and (arg_38_1:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) > 0 then
@@ -2760,6 +2805,10 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			if ireneDragonDebuff > 0 then
 				arg_38_1._atk = math.max(0, (arg_38_1._atk or 0) - ireneDragonDebuff)
 			end
+			local acnoGyDragonDebuff = B.getAcnologia20758OpponentDragonDebuff and B.getAcnologia20758OpponentDragonDebuff(arg_38_1) or 0
+			if acnoGyDragonDebuff > 0 then
+				arg_38_1._atk = math.max(0, (arg_38_1._atk or 0) - acnoGyDragonDebuff)
+			end
 			local hasFt12007 = (B.hasDaiHoi2119312007 and B.hasDaiHoi2119312007(arg_38_1))
 				or (B.hasSucThon20514Shield and B.hasSucThon20514Shield(arg_38_1))
 			if hasFt12007 then
@@ -2784,7 +2833,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			elseif arg_38_1._tn12002Applied then
 				arg_38_1._tn12002Applied = nil
 				local function hasOtherShieldEx(pt, innateId)
-					if arg_38_1:hasSkillFast(innateId) or arg_38_1._dslShieldExApplied or arg_38_1._vl12326Grave9ShieldApplied or (arg_38_1.hasBuff and arg_38_1:hasBuff(true, pt)) then
+					if arg_38_1:hasSkillFast(innateId) or arg_38_1._dslShieldExApplied or arg_38_1._vl12326Grave9ShieldApplied then
 						return true
 					end
 					if arg_38_1._underSkills then
@@ -2803,6 +2852,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			local hasLnOppo = (B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_38_1))
 				or (B.hasBinNguyen20643Shield and B.hasBinNguyen20643Shield(arg_38_1))
 				or (B.hasKirino20652Shield and B.hasKirino20652Shield(arg_38_1))
+				or (B.hasUnderground20745Shield12008To12010 and B.hasUnderground20745Shield12008To12010(arg_38_1))
 			if hasLnOppo then
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = true
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
@@ -3486,7 +3536,7 @@ function var_0_0.isHaloUnderSkillDisabledByShield(arg_51_0, arg_51_1, arg_51_2)
 	end
 
 	if var_51_0._type == Data.CardType.monster or var_51_0._type == Data.CardType.rare then
-		local isPierce12008 = (arg_51_2._sid == 20098 or arg_51_2._sid == 14689 or arg_51_2._sid == 14709 or arg_51_2._sid == 20505 or arg_51_2._sid == 20506 or arg_51_2._sid == 20507 or arg_51_2._sid == 20532 or arg_51_2._sid == 14723 or arg_51_2._sid == 20538 or arg_51_2._sid == 20541 or arg_51_2._sid == 14816 or arg_51_2._sid == 20557 or arg_51_2._sid == 20566 or arg_51_2._sid == 20567 or arg_51_2._sid == 20575 or arg_51_2._sid == 20578 or arg_51_2._sid == 20580 or arg_51_2._sid == 20583 or arg_51_2._sid == 20584 or arg_51_2._sid == 20586 or arg_51_2._sid == 20587 or arg_51_2._sid == 20588 or arg_51_2._sid == 20600 or arg_51_2._sid == 20601 or arg_51_2._sid == 20602 or arg_51_2._sid == 20605 or arg_51_2._sid == 20612 or arg_51_2._sid == 20624 or arg_51_2._sid == 20636 or arg_51_2._sid == 20639 or arg_51_2._sid == 20664 or arg_51_2._sid == 20672)
+		local isPierce12008 = (arg_51_2._sid == 20098 or arg_51_2._sid == 14689 or arg_51_2._sid == 14709 or arg_51_2._sid == 20505 or arg_51_2._sid == 20506 or arg_51_2._sid == 20507 or arg_51_2._sid == 20532 or arg_51_2._sid == 14723 or arg_51_2._sid == 20538 or arg_51_2._sid == 20541 or arg_51_2._sid == 14816 or arg_51_2._sid == 20557 or arg_51_2._sid == 20566 or arg_51_2._sid == 20567 or arg_51_2._sid == 20575 or arg_51_2._sid == 20578 or arg_51_2._sid == 20580 or arg_51_2._sid == 20583 or arg_51_2._sid == 20584 or arg_51_2._sid == 20586 or arg_51_2._sid == 20587 or arg_51_2._sid == 20588 or arg_51_2._sid == 20600 or arg_51_2._sid == 20601 or arg_51_2._sid == 20602 or arg_51_2._sid == 20605 or arg_51_2._sid == 20612 or arg_51_2._sid == 20624 or arg_51_2._sid == 20636 or arg_51_2._sid == 20639 or arg_51_2._sid == 20664 or arg_51_2._sid == 20672 or arg_51_2._sid == 20725)
 		local gh = (type(B) == "table" and B) or BattleHelper
 		local isGrPierce12002 = gh and gh.isGrCard and gh.isGrCard(var_51_0) and (isPierce12008 or arg_51_2._sid == 14827 or arg_51_2._sid == 20071 or arg_51_2._sid == 20073 or arg_51_2._sid == 20085 or arg_51_2._sid == 20191 or arg_51_2._sid == 20337 or arg_51_2._sid == 20338 or arg_51_2._sid == 20340 or arg_51_2._sid == 20341 or arg_51_2._sid == 20343 or arg_51_2._sid == 20344 or arg_51_2._sid == 20349 or arg_51_2._sid == 20350 or arg_51_2._sid == 20351 or arg_51_2._sid == 20376 or arg_51_2._sid == 20377 or arg_51_2._sid == 20493 or arg_51_2._sid == 20494 or arg_51_2._sid == 20621 or arg_51_2._sid == 20626)
 		if isFromOppo and not isGrPierce12002 and arg_51_1:hasBuff(true, BattleData.PositiveType.shieldMonster) then

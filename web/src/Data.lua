@@ -200,7 +200,7 @@ var_0_0.CardKeyword = {
 	minecraft = 304,
 	dragonball = 306,
 	shin = 307, labrynth = 308, pvz = 309, demonSlayer = 310, onepiece = 311, fairytail = 312,
-	sangen = 313, tenpaiDragon = 314, boCaoVuon = 315, blueArchive = 316, sao = 317
+	sangen = 313, tenpaiDragon = 314, boCaoVuon = 315, blueArchive = 316, sao = 317, maliss = 318
 }
 var_0_0.CardActivateType = {
 	material = 2,
@@ -1845,11 +1845,17 @@ function var_0_0.getType(arg_12_0)
 		return math.floor(var_12_0 / Data.INFO_ID_GROUP_SIZE) + 10
 	elseif var_12_0 > 7000 and var_12_0 < Data.INFO_ID_GROUP_SIZE_LARGE then
 		return Data.CardType.props
+	elseif var_12_0 == 40825 or (var_0_0._monsterInfo and var_0_0._monsterInfo[var_12_0] and not (var_0_0._rareInfo and var_0_0._rareInfo[var_12_0])) then
+		return Data.CardType.monster
 	elseif var_12_0 < Data.INFO_ID_GROUP_SIZE_LARGE then
 		return math.floor(var_12_0 / Data.INFO_ID_GROUP_SIZE)
 	elseif var_12_0 < Data.INFO_ID_FRAGMENT_SIZE_LARGE then
 		return math.floor(var_12_0 / Data.INFO_ID_GROUP_SIZE_LARGE)
 	end
+end
+
+function var_0_0.isExtraCardId(arg_id)
+	return var_0_0.getType(arg_id) == var_0_0.CardType.rare
 end
 
 function var_0_0.getSkillType(arg_13_0)
@@ -1982,11 +1988,11 @@ function var_0_0.getSkillType(arg_13_0)
 		return var_0_0.SkillType.trapSpell
 	end
 
-	if arg_13_0 == 20269 or arg_13_0 == 20270 or arg_13_0 == 20293 or arg_13_0 == 20294 or arg_13_0 == 20329 or arg_13_0 == 20346 or arg_13_0 == 20347 or (arg_13_0 >= 20352 and arg_13_0 <= 20357) or arg_13_0 == 20412 or arg_13_0 == 20414 or (arg_13_0 >= 20421 and arg_13_0 <= 20424) or arg_13_0 == 20433 or arg_13_0 == 20445 or arg_13_0 == 20447 or arg_13_0 == 20448 or (arg_13_0 >= 20461 and arg_13_0 <= 20466) or (arg_13_0 >= 20468 and arg_13_0 <= 20471) or (arg_13_0 >= 20512 and arg_13_0 <= 20515) or arg_13_0 == 20562 or arg_13_0 == 20563 or arg_13_0 == 20565 or arg_13_0 == 20642 or arg_13_0 == 20645 then
+	if arg_13_0 == 20269 or arg_13_0 == 20270 or arg_13_0 == 20293 or arg_13_0 == 20294 or arg_13_0 == 20329 or arg_13_0 == 20346 or arg_13_0 == 20347 or (arg_13_0 >= 20352 and arg_13_0 <= 20357) or arg_13_0 == 20412 or arg_13_0 == 20414 or (arg_13_0 >= 20421 and arg_13_0 <= 20424) or arg_13_0 == 20433 or arg_13_0 == 20445 or arg_13_0 == 20447 or arg_13_0 == 20448 or (arg_13_0 >= 20461 and arg_13_0 <= 20466) or (arg_13_0 >= 20468 and arg_13_0 <= 20471) or (arg_13_0 >= 20512 and arg_13_0 <= 20515) or arg_13_0 == 20562 or arg_13_0 == 20563 or arg_13_0 == 20565 or arg_13_0 == 20642 or arg_13_0 == 20645 or arg_13_0 == 20732 or arg_13_0 == 20735 or arg_13_0 == 20736 or arg_13_0 == 20746 or arg_13_0 == 20756 then
 		return var_0_0.SkillType.magicSpell
 	end
 
-	if arg_13_0 == 20413 or arg_13_0 == 20446 or arg_13_0 == 20449 or arg_13_0 == 20467 or arg_13_0 == 20561 or arg_13_0 == 20564 or arg_13_0 == 20643 or arg_13_0 == 20644 then
+	if arg_13_0 == 20413 or arg_13_0 == 20446 or arg_13_0 == 20449 or arg_13_0 == 20467 or arg_13_0 == 20561 or arg_13_0 == 20564 or arg_13_0 == 20643 or arg_13_0 == 20644 or arg_13_0 == 20733 or arg_13_0 == 20734 or arg_13_0 == 20745 or arg_13_0 == 20747 then
 		return var_0_0.SkillType.magicHalo
 	end
 
@@ -2006,15 +2012,15 @@ function var_0_0.getSkillType(arg_13_0)
 		return var_0_0.SkillType.attack
 	end
 
-	if arg_13_0 == 20524 or arg_13_0 == 20527 or arg_13_0 == 20529 or arg_13_0 == 20530 or arg_13_0 == 20531 or arg_13_0 == 20532 or arg_13_0 == 20533 or arg_13_0 == 20535 or (arg_13_0 >= 20538 and arg_13_0 <= 20541) or arg_13_0 == 20543 or arg_13_0 == 20544 or arg_13_0 == 20545 or arg_13_0 == 20549 or arg_13_0 == 20550 or arg_13_0 == 20551 or arg_13_0 == 20552 or arg_13_0 == 20553 or arg_13_0 == 20556 or arg_13_0 == 20559 or arg_13_0 == 20560 or arg_13_0 == 20566 or arg_13_0 == 20569 or arg_13_0 == 20570 or arg_13_0 == 20571 or arg_13_0 == 20576 or arg_13_0 == 20577 or arg_13_0 == 20578 or arg_13_0 == 20579 or arg_13_0 == 20587 or arg_13_0 == 20590 or arg_13_0 == 20606 or arg_13_0 == 20609 or arg_13_0 == 20610 or arg_13_0 == 20611 or arg_13_0 == 20612 or arg_13_0 == 20614 or arg_13_0 == 20615 or arg_13_0 == 20619 or arg_13_0 == 20620 or arg_13_0 == 20622 or arg_13_0 == 20623 or (arg_13_0 >= 20625 and arg_13_0 <= 20632) or (arg_13_0 >= 20635 and arg_13_0 <= 20637) or arg_13_0 == 20639 or arg_13_0 == 20640 or arg_13_0 == 20641 or arg_13_0 == 20646 or (arg_13_0 >= 20648 and arg_13_0 <= 20651) or arg_13_0 == 20654 or arg_13_0 == 20656 or arg_13_0 == 20660 or arg_13_0 == 20661 or arg_13_0 == 20663 or arg_13_0 == 20664 or arg_13_0 == 20666 or (arg_13_0 >= 20668 and arg_13_0 <= 20681) then
+	if arg_13_0 == 20524 or arg_13_0 == 20527 or arg_13_0 == 20529 or arg_13_0 == 20530 or arg_13_0 == 20531 or arg_13_0 == 20532 or arg_13_0 == 20533 or arg_13_0 == 20535 or (arg_13_0 >= 20538 and arg_13_0 <= 20541) or arg_13_0 == 20543 or arg_13_0 == 20544 or arg_13_0 == 20545 or arg_13_0 == 20549 or arg_13_0 == 20550 or arg_13_0 == 20551 or arg_13_0 == 20552 or arg_13_0 == 20553 or arg_13_0 == 20556 or arg_13_0 == 20559 or arg_13_0 == 20560 or arg_13_0 == 20566 or arg_13_0 == 20569 or arg_13_0 == 20570 or arg_13_0 == 20571 or arg_13_0 == 20576 or arg_13_0 == 20577 or arg_13_0 == 20578 or arg_13_0 == 20579 or arg_13_0 == 20587 or arg_13_0 == 20590 or arg_13_0 == 20606 or arg_13_0 == 20609 or arg_13_0 == 20610 or arg_13_0 == 20611 or arg_13_0 == 20612 or arg_13_0 == 20614 or arg_13_0 == 20615 or arg_13_0 == 20619 or arg_13_0 == 20620 or arg_13_0 == 20622 or arg_13_0 == 20623 or (arg_13_0 >= 20625 and arg_13_0 <= 20632) or (arg_13_0 >= 20635 and arg_13_0 <= 20637) or arg_13_0 == 20639 or arg_13_0 == 20640 or arg_13_0 == 20641 or arg_13_0 == 20646 or (arg_13_0 >= 20648 and arg_13_0 <= 20651) or arg_13_0 == 20654 or arg_13_0 == 20656 or arg_13_0 == 20660 or arg_13_0 == 20661 or arg_13_0 == 20663 or arg_13_0 == 20664 or arg_13_0 == 20666 or (arg_13_0 >= 20668 and arg_13_0 <= 20681) or arg_13_0 == 20708 or arg_13_0 == 20709 or arg_13_0 == 20711 or arg_13_0 == 20712 or arg_13_0 == 20714 or arg_13_0 == 20715 or arg_13_0 == 20717 or arg_13_0 == 20718 or (arg_13_0 >= 20720 and arg_13_0 <= 20726) or arg_13_0 == 20730 or (arg_13_0 >= 20748 and arg_13_0 <= 20755) or (arg_13_0 >= 20759 and arg_13_0 <= 20762) then
 		return var_0_0.SkillType.monsterSpell
 	end
 
-	if arg_13_0 == 20525 or arg_13_0 == 20526 or arg_13_0 == 20528 or arg_13_0 == 20534 or arg_13_0 == 20536 or arg_13_0 == 20537 or arg_13_0 == 20542 or arg_13_0 == 20546 or arg_13_0 == 20547 or arg_13_0 == 20548 or arg_13_0 == 20554 or arg_13_0 == 20555 or arg_13_0 == 20557 or arg_13_0 == 20558 or arg_13_0 == 20567 or arg_13_0 == 20568 or arg_13_0 == 20572 or arg_13_0 == 20573 or arg_13_0 == 20574 or arg_13_0 == 20580 or arg_13_0 == 20581 or arg_13_0 == 20582 or arg_13_0 == 20585 or arg_13_0 == 20586 or arg_13_0 == 20591 or arg_13_0 == 20592 or arg_13_0 == 20593 or arg_13_0 == 20594 or arg_13_0 == 20595 or arg_13_0 == 20607 or arg_13_0 == 20608 or arg_13_0 == 20613 or arg_13_0 == 20616 or arg_13_0 == 20617 or arg_13_0 == 20618 or arg_13_0 == 20621 or arg_13_0 == 20624 or arg_13_0 == 20633 or arg_13_0 == 20634 or arg_13_0 == 20638 or arg_13_0 == 20647 or arg_13_0 == 20652 or arg_13_0 == 20653 or arg_13_0 == 20655 or arg_13_0 == 20659 or arg_13_0 == 20662 or arg_13_0 == 20665 or arg_13_0 == 20667 then
+	if arg_13_0 == 20525 or arg_13_0 == 20526 or arg_13_0 == 20528 or arg_13_0 == 20534 or arg_13_0 == 20536 or arg_13_0 == 20537 or arg_13_0 == 20542 or arg_13_0 == 20546 or arg_13_0 == 20547 or arg_13_0 == 20548 or arg_13_0 == 20554 or arg_13_0 == 20555 or arg_13_0 == 20557 or arg_13_0 == 20558 or arg_13_0 == 20567 or arg_13_0 == 20568 or arg_13_0 == 20572 or arg_13_0 == 20573 or arg_13_0 == 20574 or arg_13_0 == 20580 or arg_13_0 == 20581 or arg_13_0 == 20582 or arg_13_0 == 20585 or arg_13_0 == 20586 or arg_13_0 == 20591 or arg_13_0 == 20592 or arg_13_0 == 20593 or arg_13_0 == 20594 or arg_13_0 == 20595 or arg_13_0 == 20607 or arg_13_0 == 20608 or arg_13_0 == 20613 or arg_13_0 == 20616 or arg_13_0 == 20617 or arg_13_0 == 20618 or arg_13_0 == 20621 or arg_13_0 == 20624 or arg_13_0 == 20633 or arg_13_0 == 20634 or arg_13_0 == 20638 or arg_13_0 == 20647 or arg_13_0 == 20652 or arg_13_0 == 20653 or arg_13_0 == 20655 or arg_13_0 == 20659 or arg_13_0 == 20662 or arg_13_0 == 20665 or arg_13_0 == 20667 or arg_13_0 == 20707 or arg_13_0 == 20710 or arg_13_0 == 20713 or arg_13_0 == 20716 or arg_13_0 == 20719 or arg_13_0 == 20727 or arg_13_0 == 20728 or arg_13_0 == 20729 or arg_13_0 == 20731 or arg_13_0 == 20758 then
 		return var_0_0.SkillType.monsterHalo
 	end
 
-	if arg_13_0 == 20575 or arg_13_0 == 20588 or arg_13_0 == 20657 or arg_13_0 == 20658 then
+	if arg_13_0 == 20575 or arg_13_0 == 20588 or arg_13_0 == 20657 or arg_13_0 == 20658 or (arg_13_0 >= 20737 and arg_13_0 <= 20744) or arg_13_0 == 20757 then
 		return var_0_0.SkillType.trapSpell
 	end
 

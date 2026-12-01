@@ -747,6 +747,11 @@ function var_0_0.filter(arg_18_0, arg_18_1)
 			arg_18_0._searchType = var_0_14._CARD_TRAP_ID
 
 			lc.log("trap id " .. var_18_12)
+		elseif var_18_12 == 40825 then
+			arg_18_0._searchKey = var_18_12
+			arg_18_0._searchType = var_0_14._CARD_MONSTER_ID
+
+			lc.log("monster id " .. var_18_12)
 		elseif var_18_12 > 40000 and var_18_12 < 50000 then
 			arg_18_0._searchKey = var_18_12
 			arg_18_0._searchType = var_0_14._CARD_RARE_ID

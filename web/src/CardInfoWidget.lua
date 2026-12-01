@@ -219,6 +219,8 @@ function var_0_0.createKeyword(arg_9_0)
 		kwStr = "Blue Archive"
 	elseif var_9_4._keyword == 317 then
 		kwStr = "Sword Art"
+	elseif var_9_4._keyword == 318 then
+		kwStr = "Maliss"
 	else
 		kwStr = Str(STR.CARD_KEYWORD_BEGIN + var_9_4._keyword)
 	end

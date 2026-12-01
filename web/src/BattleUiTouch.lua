@@ -535,7 +535,13 @@ function var_0_0.onTouchEnded(arg_3_0, arg_3_1)
 									else
 										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
 									end
-								elseif var_3_1:hasSkillFast(7655) or var_3_1:hasSkillFast(14752) or var_3_1:hasSkillFast(14757) or var_3_1:isInfoId(21145) or var_3_1:isInfoId(21146) or var_3_1:isInfoId(21147) or var_3_1:hasSkillFast(14772) or var_3_1:isInfoId(21168) or var_3_1:hasSkillFast(20094) or var_3_1:isInfoId(21171) or var_3_1:hasSkillFast(20108) or var_3_1:isInfoId(21175) or var_3_1:hasSkillFast(20229) or var_3_1:isInfoId(21178) or var_3_1:hasSkillFast(20248) or var_3_1:isInfoId(21179) or var_3_1:hasSkillFast(20254) or var_3_1:isInfoId(21182) or var_3_1:hasSkillFast(20293) or var_3_1:isInfoId(21184) or var_3_1:hasSkillFast(20346) or var_3_1:isInfoId(21186) or var_3_1:hasSkillFast(20354) or var_3_1:isInfoId(21191) or var_3_1:hasSkillFast(20433) or var_3_1:isInfoId(21196) or var_3_1:hasSkillFast(20467) then
+								elseif var_3_1:isInfoId(21213) or var_3_1:hasSkillFast(20735) then
+									if B and B.canMirror20735Use and B.canMirror20735Use(var_3_2, var_3_1) then
+										var_3_3:showChoiceGrave(var_3_0, nil, B.getMirror20735OppoCands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "maliss_mirror_20735_oppo")
+									else
+										var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+									end
+								elseif var_3_1:hasSkillFast(7655) or var_3_1:hasSkillFast(14752) or var_3_1:hasSkillFast(14757) or var_3_1:isInfoId(21145) or var_3_1:isInfoId(21146) or var_3_1:isInfoId(21147) or var_3_1:hasSkillFast(14772) or var_3_1:isInfoId(21168) or var_3_1:hasSkillFast(20094) or var_3_1:isInfoId(21171) or var_3_1:hasSkillFast(20108) or var_3_1:isInfoId(21175) or var_3_1:hasSkillFast(20229) or var_3_1:isInfoId(21178) or var_3_1:hasSkillFast(20248) or var_3_1:isInfoId(21179) or var_3_1:hasSkillFast(20254) or var_3_1:isInfoId(21182) or var_3_1:hasSkillFast(20293) or var_3_1:isInfoId(21184) or var_3_1:hasSkillFast(20346) or var_3_1:isInfoId(21186) or var_3_1:hasSkillFast(20354) or var_3_1:isInfoId(21191) or var_3_1:hasSkillFast(20433) or var_3_1:isInfoId(21196) or var_3_1:hasSkillFast(20467) or var_3_1:isInfoId(21212) or var_3_1:hasSkillFast(20732) then
 									var_3_3:sendEvent(PlayerUi.EventType.send_use_card, {
 										_choice = 0,
 										_card = var_3_0._card
@@ -589,6 +595,30 @@ function var_0_0.onTouchEnded(arg_3_0, arg_3_1)
 							elseif var_3_1:isInfoId(30616) or var_3_1:hasSkillFast(20588) then
 								if B and B.canBoomAnhDao20588Use and B.canBoomAnhDao20588Use(var_3_2, var_3_1) then
 									var_3_3:showChoiceGrave(var_3_0, nil, B.getBoomAnhDao20588Cands(var_3_2, var_3_1), 2, 1 * BattleData.ChoiceId.stage_3, "pvz_20588_oppo")
+								else
+									var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+								end
+							elseif var_3_1:isInfoId(30620) or var_3_1:hasSkillFast(20737) then
+								if B and B.canMtp07_20737Use and B.canMtp07_20737Use(var_3_2, var_3_1) then
+									var_3_3:showChoiceGrave(var_3_0, nil, B.getMtp07_20737Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "maliss_mtp07_20737_deck")
+								else
+									var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+								end
+							elseif var_3_1:isInfoId(30621) or var_3_1:hasSkillFast(20739) then
+								if B and B.canGwc06_20739Use and B.canGwc06_20739Use(var_3_2, var_3_1) then
+									var_3_3:showChoiceGrave(var_3_0, nil, B.getGwc06_20739Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "maliss_gwc06_20739_gl")
+								else
+									var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+								end
+							elseif var_3_1:isInfoId(30622) or var_3_1:hasSkillFast(20741) then
+								if B and B.canTb11_20741Use and B.canTb11_20741Use(var_3_2, var_3_1) then
+									var_3_3:showChoiceGrave(var_3_0, nil, B.getTb11_20741Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "maliss_tb11_20741_pr")
+								else
+									var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
+								end
+							elseif var_3_1:isInfoId(30623) or var_3_1:hasSkillFast(20743) then
+								if B and B.canTb11Promax_20743Use and B.canTb11Promax_20743Use(var_3_2, var_3_1) then
+									var_3_3:showChoiceGrave(var_3_0, nil, B.getTb11Promax_20743Cands(var_3_2), 1, 1 * BattleData.ChoiceId.stage_3, "maliss_tb11promax_20743_r")
 								else
 									var_3_3:sendEvent(PlayerUi.EventType.dialog_cannot_effect, var_3_1._type)
 								end

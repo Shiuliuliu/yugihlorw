@@ -1111,6 +1111,7 @@ def get_player_full_data(account_id):
                 if isinstance(extra_c, str):
                     try: extra_c = json.loads(extra_c)
                     except: extra_c = []
+                c_list, extra_c = normalize_deck_split(c_list, extra_c)
                 decks.append({
                     "deck_slot": d['deck_slot'],
                     "deck_name": d['deck_name'],
@@ -1418,6 +1419,31 @@ def claim_player_mail(account_id, mail_id):
 
 
 
+def is_extra_deck_card_id(cid):
+    try:
+        v = int(cid)
+    except Exception:
+        return False
+    return v >= 40000 and v != 40825
+
+
+def normalize_deck_split(main_list, extra_list=None):
+    clean_main = []
+    clean_extra = []
+    for raw_c in list(main_list or []) + list(extra_list or []):
+        try:
+            cid = int(raw_c)
+        except Exception:
+            continue
+        if cid <= 0:
+            continue
+        if is_extra_deck_card_id(cid):
+            clean_extra.append(cid)
+        else:
+            clean_main.append(cid)
+    return clean_main, clean_extra
+
+
 def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None):
     raw_main_list = []
     raw_extra_list = []
@@ -1453,8 +1479,7 @@ def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None):
             except:
                 pass
 
-    cards = [cid for cid in raw_main_list if 0 < cid < 40000]
-    extra = [cid for cid in raw_main_list if cid >= 40000] + [cid for cid in raw_extra_list if cid >= 40000]
+    cards, extra = normalize_deck_split(raw_main_list, raw_extra_list)
 
     if len(cards) < 40 and acc_id:
         try:
@@ -1471,15 +1496,12 @@ def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None):
                     drow = cur.fetchone()
                     if drow and drow.get('cards'):
                         db_raw = [int(c) for c in json.loads(drow['cards']) if int(c) > 0]
-                        db_main = [c for c in db_raw if c < 40000]
-                        db_ext = [c for c in db_raw if c >= 40000]
+                        db_ext_raw = [int(c) for c in json.loads(drow['extra_cards']) if int(c) > 0] if drow.get('extra_cards') else []
+                        db_main, db_ext = normalize_deck_split(db_raw, db_ext_raw)
                         if len(db_main) > len(cards):
                             cards = db_main
-                        if not extra:
-                            if drow.get('extra_cards'):
-                                extra = [int(c) for c in json.loads(drow['extra_cards']) if int(c) >= 40000]
-                            if not extra and db_ext:
-                                extra = db_ext
+                        if not extra and db_ext:
+                            extra = db_ext
         except Exception as e:
             print(f"[ENSURE DECK DB ERR] {e}")
 
@@ -2366,21 +2388,15 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         remaining_counts = dict(owned_counts)
                         deck_counts = {}
 
-                        for c in (raw_cards or []):
+                        for c in list(raw_cards or []) + list(raw_extra or []):
                             try: cid = int(c)
                             except: continue
                             limit = ALL_CARD_MAX_COUNTS.get(cid, 3)
                             if cid in remaining_counts and remaining_counts[cid] > 0 and deck_counts.get(cid, 0) < limit:
-                                clean_cards.append(cid)
-                                remaining_counts[cid] -= 1
-                                deck_counts[cid] = deck_counts.get(cid, 0) + 1
-
-                        for c in (raw_extra or []):
-                            try: cid = int(c)
-                            except: continue
-                            limit = ALL_CARD_MAX_COUNTS.get(cid, 3)
-                            if cid in remaining_counts and remaining_counts[cid] > 0 and deck_counts.get(cid, 0) < limit:
-                                clean_extra.append(cid)
+                                if is_extra_deck_card_id(cid):
+                                    clean_extra.append(cid)
+                                else:
+                                    clean_cards.append(cid)
                                 remaining_counts[cid] -= 1
                                 deck_counts[cid] = deck_counts.get(cid, 0) + 1
 
@@ -5214,6 +5230,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                         extra_deck_cards = json.loads(raw_ec) if isinstance(raw_ec, str) else raw_ec
                                     except Exception:
                                         pass
+                                deck_cards, extra_deck_cards = normalize_deck_split(deck_cards, extra_deck_cards)
 
                                 if not deck_cards:
                                     deck_cards = [10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010,

@@ -433,6 +433,14 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	arg_6_1._mje20688AtkBonus = nil
 	arg_6_1._admin20691AtkBonus = nil
 	arg_6_1._admin20691Turn = nil
+	arg_6_1._maliss20711SummonTurn = nil
+	arg_6_1._maliss20720SummonTurn = nil
+	arg_6_1._maliss20722SummonTurn = nil
+	arg_6_1._maliss20726DoubleAtk = nil
+	arg_6_1._maliss20726DoubleBonus = nil
+	if B and B.isMalissCard and B.isMalissCard(arg_6_1) and B.refreshRedRansom20719BoardStats then
+		B.refreshRedRansom20719BoardStats(arg_6_0)
+	end
 	arg_6_1._thanhthuyEnterDone = nil
 	arg_6_1._thuthanEnterDone = nil
 	if B and B.markThanhThuy20511OnRemoveFromBoard then
@@ -519,6 +527,10 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	end
 	if arg_6_1._infoId == 40825 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20688)) then
 		arg_6_1._canTrigger20688OnDie = arg_6_1:canCastMonsterSkill()
+	end
+	if arg_6_1._infoId == 40805 or (arg_6_1.hasSkillFast and (arg_6_1:hasSkillFast(20759) or arg_6_1:hasSkillFast(20760))) then
+		arg_6_1._canTrigger20759OnDie = arg_6_1:canCastMonsterSkill(nil, 20759)
+		arg_6_1._canTrigger20760OnDie = arg_6_1:canCastMonsterSkill(nil, 20760)
 	end
 	arg_6_1._gray20385LockExpireSum = nil
 	arg_6_1._gray20386BuffTurn = nil
@@ -1024,6 +1036,9 @@ function var_0_0.removeCardFromGrave(arg_7_0, arg_7_1)
 	if B.isFairyTailMonster and B.isFairyTailMonster(arg_7_1) and B.hasActiveEmblem30611 and B.hasActiveEmblem30611(arg_7_0) then
 		B.refreshFairyTailBoardAuras(arg_7_0)
 	end
+	if B and B.refreshAcnologia20758OpponentAuras then
+		B.refreshAcnologia20758OpponentAuras(arg_7_0, arg_7_1)
+	end
 	if B.refreshSangenBoardAuras then
 		B.refreshSangenBoardAuras(arg_7_0)
 	end
@@ -1053,6 +1068,14 @@ function var_0_0.removeCardFromLeave(arg_8_0, arg_8_1)
 	arg_8_1:saveAndReset()
 	if B and B.refreshDonThien20534Auras then
 		B.refreshDonThien20534Auras(arg_8_0)
+	end
+	if B and B.isMalissCard and B.isMalissCard(arg_8_1) and B.refreshUnderground21212BoardStats then
+		if B.hasActiveUnderground21212 and B.hasActiveUnderground21212(arg_8_0) then
+			B.refreshUnderground21212BoardStats(arg_8_0)
+		end
+		if arg_8_0._opponent and B.hasActiveUnderground21212 and B.hasActiveUnderground21212(arg_8_0._opponent) then
+			B.refreshUnderground21212BoardStats(arg_8_0._opponent)
+		end
 	end
 end
 
@@ -1180,6 +1203,10 @@ function var_0_0.removeCardFromField(arg_11_0, arg_11_1)
 		arg_11_1._liqi20644ReplacedThisStep = nil
 		if B.refreshLiqiBoardAuras then
 			B.refreshLiqiBoardAuras(arg_11_0)
+		end
+	elseif arg_11_1._infoId == 21212 or (arg_11_1.isInfoId and arg_11_1:isInfoId(21212)) or (arg_11_1.hasSkillFast and arg_11_1:hasSkillFast(20745)) then
+		if B and B.refreshUnderground21212BoardStats then
+			B.refreshUnderground21212BoardStats(arg_11_0)
 		end
 	end
 end
@@ -1376,6 +1403,22 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				local turnId = (arg_15_0._round or 0) * 1000 + (arg_15_0._opponent and arg_15_0._opponent._round or 0)
 				arg_15_0._onlyLabrynthSpecialTurn = turnId
 			end
+			if not (arg_15_1.isStatusValNotSummon and arg_15_1:isStatusValNotSummon()) then
+				if arg_15_1._infoId == 12455 or (arg_15_1.isInfoId and arg_15_1:isInfoId(12455)) then
+					arg_15_1._maliss20711SummonTurn = B.getBattleTurnId(arg_15_0)
+				elseif not (arg_15_1.isStatusValNormalSummon and arg_15_1:isStatusValNormalSummon()) then
+					if arg_15_1._infoId == 40827 or (arg_15_1.isInfoId and arg_15_1:isInfoId(40827)) or (arg_15_1.hasSkillFast and arg_15_1:hasSkillFast(20720)) then
+						arg_15_1._maliss20720SummonTurn = B.getBattleTurnId(arg_15_0)
+					elseif arg_15_1._infoId == 40828 or (arg_15_1.isInfoId and arg_15_1:isInfoId(40828)) or (arg_15_1.hasSkillFast and arg_15_1:hasSkillFast(20722)) then
+						arg_15_1._maliss20722SummonTurn = B.getBattleTurnId(arg_15_0)
+					end
+				end
+			end
+			if arg_15_1._pendingProMax20730Shields then
+				arg_15_1._pendingProMax20730Shields = nil
+				arg_15_0:incShield(arg_15_1, { 11002, 11003, 11004 }, false, false, arg_15_1._id, 20730, Data.SkillMode.initiative_leave)
+				arg_15_1._needAccount = true
+			end
 
 			-- Labrynth Special Summon ATK Boost (20167, 20177, 20186): ATK += ("Labrynth" Traps in GL) * 300
 			local isSpSummon1 = (B and B.isSpecialSummon and B.isSpecialSummon(arg_15_1)) or (arg_15_1.isStatusValSpecialSummon and arg_15_1:isStatusValSpecialSummon()) or ((arg_15_1:isMonster() or arg_15_1:isMonsterRare()) and not (arg_15_1.isStatusValNormalSummon and arg_15_1:isStatusValNormalSummon()) and not (arg_15_1.isStatusValNotSummon and arg_15_1:isStatusValNotSummon()))
@@ -1519,7 +1562,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 				-- Opponent Special Summon triggers (20174, 20180, 20191)
 				local isSpSummon2 = (B and B.isSpecialSummon and B.isSpecialSummon(arg_15_1)) or (arg_15_1.isStatusValSpecialSummon and arg_15_1:isStatusValSpecialSummon()) or ((arg_15_1:isMonster() or arg_15_1:isMonsterRare()) and not (arg_15_1.isStatusValNormalSummon and arg_15_1:isStatusValNormalSummon()) and not (arg_15_1.isStatusValNotSummon and arg_15_1:isStatusValNotSummon()))
-				if (isSpSummon2 or arg_15_1._destStatusVal == BattleData.CardStatusVal.h2b_normal or arg_15_1._destStatusVal == BattleData.CardStatusVal.p2b_normal or arg_15_1._destStatusVal == BattleData.CardStatusVal.g2b_normal or arg_15_1._destStatusVal == BattleData.CardStatusVal.l2b_normal) then
+				if (isSpSummon2 or arg_15_1._destStatusVal == BattleData.CardStatusVal.h2b_normal or arg_15_1._destStatusVal == BattleData.CardStatusVal.p2b_normal or arg_15_1._destStatusVal == BattleData.CardStatusVal.g2b_normal or arg_15_1._destStatusVal == BattleData.CardStatusVal.l2b_normal) and not arg_15_1._mjeSummonUnnegatable then
 					local labOppo = arg_15_0._opponent
 					if labOppo and (labOppo._castedSkillCounts[20174] or 0) == 0 and #labOppo:getBattleCardsByInfoId("B", 12379) > 0 then
 						labOppo._castedSkillCounts[20174] = 1
@@ -3149,6 +3192,13 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B and B.handleTieuBach14689ReturnIfMasterGoneOnEnterBoard then
 		B.handleTieuBach14689ReturnIfMasterGoneOnEnterBoard(arg_15_0, arg_15_1)
 	end
+	if B and B.refreshRedRansom20719BoardStats and ((B.isMalissCard and B.isMalissCard(arg_15_1)) or (arg_15_0._opponent and B.isRedRansom20719Active and B.isRedRansom20719Active(arg_15_0._opponent))) then
+		B.refreshRedRansom20719BoardStats(arg_15_0)
+	end
+	if arg_15_1._mjeSummonUnnegatable then
+		arg_15_1._mjeSummonUnnegatable = nil
+		arg_15_1._mark6485 = nil
+	end
 end
 
 function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
@@ -3293,6 +3343,9 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.isFairyTailMonster and B.isFairyTailMonster(arg_16_1) and B.hasActiveEmblem30611 and B.hasActiveEmblem30611(arg_16_0) then
 		B.refreshFairyTailBoardAuras(arg_16_0)
 	end
+	if B and B.refreshAcnologia20758OpponentAuras then
+		B.refreshAcnologia20758OpponentAuras(arg_16_0, arg_16_1)
+	end
 	if B and B.tryTriggerEmblem20427OnDestroy then
 		B.tryTriggerEmblem20427OnDestroy(arg_16_1)
 	end
@@ -3387,6 +3440,14 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	end
 	if arg_17_1._sourceStatus == BattleData.CardStatus.grave and B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_17_1) and B.refreshBlueArchiveBoardAuras then
 		B.refreshBlueArchiveBoardAuras(arg_17_0)
+	end
+	if B and B.isMalissCard and B.isMalissCard(arg_17_1) and B.refreshUnderground21212BoardStats then
+		if B.hasActiveUnderground21212 and B.hasActiveUnderground21212(arg_17_0) then
+			B.refreshUnderground21212BoardStats(arg_17_0)
+		end
+		if arg_17_0._opponent and B.hasActiveUnderground21212 and B.hasActiveUnderground21212(arg_17_0._opponent) then
+			B.refreshUnderground21212BoardStats(arg_17_0._opponent)
+		end
 	end
 end
 
@@ -3536,6 +3597,10 @@ function var_0_0.addCardToField(arg_20_0, arg_20_1)
 	elseif B and B.isBinNguyen21204Card and B.isBinNguyen21204Card(arg_20_1) then
 		if B.refreshLiqiBoardAuras then
 			B.refreshLiqiBoardAuras(arg_20_0)
+		end
+	elseif arg_20_1._infoId == 21212 or (arg_20_1.isInfoId and arg_20_1:isInfoId(21212)) or (arg_20_1.hasSkillFast and arg_20_1:hasSkillFast(20745)) then
+		if B and B.refreshUnderground21212BoardStats then
+			B.refreshUnderground21212BoardStats(arg_20_0)
 		end
 	end
 end

@@ -3429,6 +3429,16 @@ function var_0_0.getCardStatusStrs(arg_67_0)
 		end
 
 		local var_67_6 = arg_67_0:getPositiveStatus()
+		local var_67_seen = {}
+		local function addPosStr(s)
+			if type(s) == "string" then
+				s = string.gsub(s, "%s+$", "")
+				if s ~= "" and not var_67_seen[s] then
+					var_67_seen[s] = true
+					table.insert(var_67_1, s)
+				end
+			end
+		end
 
 		for iter_67_0 = 1, #var_67_6 do
 			local var_67_7 = var_0_0.PositiveStatus[iter_67_0]
@@ -3458,9 +3468,9 @@ function var_0_0.getCardStatusStrs(arg_67_0)
 						var_67_8 = ""
 					end
 
-					table.insert(var_67_1, string.format(Str(var_67_7._descId), var_67_8))
+					addPosStr(string.format(Str(var_67_7._descId), var_67_8))
 				elseif var_67_7._name == "invisible" then
-					table.insert(var_67_1, Str(var_67_7._descId))
+					addPosStr(Str(var_67_7._descId))
 				elseif var_67_7._descId ~= nil then
 					local var_67_12
 					local var_67_13
@@ -3498,7 +3508,7 @@ function var_0_0.getCardStatusStrs(arg_67_0)
 						end
 					end
 
-					table.insert(var_67_1, string.format(Str(var_67_7._descId), var_67_12, var_67_13))
+					addPosStr(string.format(Str(var_67_7._descId), var_67_12, var_67_13))
 				end
 			end
 		end
@@ -4518,7 +4528,7 @@ function var_0_0.createPropArea(arg_110_0)
 	lc.addChildToPos(var_110_1, var_110_5, cc.p(lc.x(var_110_2), 36))
 	var_110_5:setScale(0.8)
 
-	local var_110_6 = ClientView.createTTF(arg_110_0._card._info._keyword == 54744 and "Thiên Không Hoàng" or arg_110_0._card._info._keyword == 306 and "7 viên ngọc rồng" or arg_110_0._card._info._keyword == 307 and "shin" or arg_110_0._card._info._keyword == 308 and "Labrynth" or arg_110_0._card._info._keyword == 309 and "pvz" or arg_110_0._card._info._keyword == 310 and "Demon slayer" or arg_110_0._card._info._keyword == 311 and "one piece" or arg_110_0._card._info._keyword == 312 and "Fairy Tail" or arg_110_0._card._info._keyword == 313 and "Sangen" or arg_110_0._card._info._keyword == 314 and "Tenpai Dragon" or arg_110_0._card._info._keyword == 315 and "bồ cào vườn" or arg_110_0._card._info._keyword == 316 and "Blue Archive" or arg_110_0._card._info._keyword == 317 and "Sword Art" or Str(STR.CARD_KEYWORD_BEGIN + arg_110_0._card._info._keyword), ClientView.FontSize.S1, ClientView.COLOR_TEXT_DARK)
+	local var_110_6 = ClientView.createTTF(arg_110_0._card._info._keyword == 54744 and "Thiên Không Hoàng" or arg_110_0._card._info._keyword == 306 and "7 viên ngọc rồng" or arg_110_0._card._info._keyword == 307 and "shin" or arg_110_0._card._info._keyword == 308 and "Labrynth" or arg_110_0._card._info._keyword == 309 and "pvz" or arg_110_0._card._info._keyword == 310 and "Demon slayer" or arg_110_0._card._info._keyword == 311 and "one piece" or arg_110_0._card._info._keyword == 312 and "Fairy Tail" or arg_110_0._card._info._keyword == 313 and "Sangen" or arg_110_0._card._info._keyword == 314 and "Tenpai Dragon" or arg_110_0._card._info._keyword == 315 and "bồ cào vườn" or arg_110_0._card._info._keyword == 316 and "Blue Archive" or arg_110_0._card._info._keyword == 317 and "Sword Art" or arg_110_0._card._info._keyword == 318 and "Maliss" or Str(STR.CARD_KEYWORD_BEGIN + arg_110_0._card._info._keyword), ClientView.FontSize.S1, ClientView.COLOR_TEXT_DARK)
 
 	lc.addChildToPos(var_110_1, var_110_6, cc.p(lc.x(var_110_3), 36))
 	var_110_6:setScale(0.8)
