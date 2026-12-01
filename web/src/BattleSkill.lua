@@ -13717,7 +13717,7 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 		local iCard = var_4_1 or arg_4_1
 		local pOwner = (iCard and iCard._owner) or arg_4_0
 		var_4_13 = B and B.executeSageIrene20458 and B.executeSageIrene20458(pOwner, iCard, var_4_15 ~= 0 and var_4_15 or var_4_14, arg_4_3) or false
-	elseif var_4_4 == 20476 or var_4_4 == 20477 or var_4_4 == 20480 or var_4_4 == 20482 or var_4_4 == 20484 or var_4_4 == 20485 or var_4_4 == 20486 or var_4_4 == 20487 or var_4_4 == 20489 or var_4_4 == 20490 or var_4_4 == 20491 or var_4_4 == 20493 or var_4_4 == 20494 or var_4_4 == 20495 or var_4_4 == 20498 or var_4_4 == 20499 or var_4_4 == 20500 or var_4_4 == 20501 or var_4_4 == 20502 or var_4_4 == 20508 or var_4_4 == 20509 or var_4_4 == 20524 or var_4_4 == 20529 or var_4_4 == 20530 or var_4_4 == 20531 or var_4_4 == 20532 or var_4_4 == 20533 or var_4_4 == 20535 or var_4_4 == 20541 or var_4_4 == 20543 or var_4_4 == 20544 or var_4_4 == 20545 or var_4_4 == 20549 or var_4_4 == 20550 or var_4_4 == 20551 or var_4_4 == 20552 or var_4_4 == 20553 or var_4_4 == 20556 or var_4_4 == 20559 or var_4_4 == 20560 or var_4_4 == 20566 or var_4_4 == 20569 or var_4_4 == 20570 or var_4_4 == 20571 or var_4_4 == 20577 or var_4_4 == 20578 or var_4_4 == 20579 or var_4_4 == 20587 or var_4_4 == 20590 or var_4_4 == 20606 or var_4_4 == 20611 or var_4_4 == 20612 or var_4_4 == 20614 or var_4_4 == 20615 or var_4_4 == 20619 or var_4_4 == 20620 or var_4_4 == 20622 or var_4_4 == 20623 or var_4_4 == 20625 or var_4_4 == 20626 or var_4_4 == 20627 or var_4_4 == 20628 or var_4_4 == 20629 or var_4_4 == 20630 or var_4_4 == 20631 or var_4_4 == 20632 or var_4_4 == 20635 or var_4_4 == 20636 or var_4_4 == 20637 or var_4_4 == 20639 or var_4_4 == 20640 or var_4_4 == 20646 or var_4_4 == 20648 or var_4_4 == 20649 or var_4_4 == 20650 or var_4_4 == 20651 or var_4_4 == 20654 or var_4_4 == 20660 or var_4_4 == 20661 or var_4_4 == 20663 or var_4_4 == 20666 or var_4_4 == 20668 or var_4_4 == 20669 or var_4_4 == 20670 or var_4_4 == 20671 or var_4_4 == 20673 or var_4_4 == 20675 or var_4_4 == 20676 or var_4_4 == 20678 or var_4_4 == 20679 or var_4_4 == 20680 or var_4_4 == 20681 or var_4_4 == 20682 or var_4_4 == 20683 or var_4_4 == 20686 or var_4_4 == 20689 or var_4_4 == 20691 or var_4_4 == 20693 or var_4_4 == 20694 or var_4_4 == 20695 or var_4_4 == 20697 or var_4_4 == 20699 or var_4_4 == 20705 or var_4_4 == 20706 or var_4_4 == 20708 or var_4_4 == 20709 or var_4_4 == 20711 or var_4_4 == 20712 or var_4_4 == 20714 or var_4_4 == 20715 or (var_4_4 >= 20717 and var_4_4 <= 20726 and var_4_4 ~= 20719) or var_4_4 == 20730 or var_4_4 == 20732 or var_4_4 == 20735 or var_4_4 == 20736 or var_4_4 == 20738 or var_4_4 == 20740 or var_4_4 == 20742 or var_4_4 == 20744 or var_4_4 == 20746 or (var_4_4 >= 20748 and var_4_4 <= 20757) or var_4_4 == 20761 or var_4_4 == 20762 then
+	elseif var_4_4 == 20476 or var_4_4 == 20477 or var_4_4 == 20480 or var_4_4 == 20482 or var_4_4 == 20484 or var_4_4 == 20485 or var_4_4 == 20486 or var_4_4 == 20487 or var_4_4 == 20489 or var_4_4 == 20490 or var_4_4 == 20491 or var_4_4 == 20493 or var_4_4 == 20494 or var_4_4 == 20495 or var_4_4 == 20498 or var_4_4 == 20499 or var_4_4 == 20500 or var_4_4 == 20501 or var_4_4 == 20502 or var_4_4 == 20508 or var_4_4 == 20509 or var_4_4 == 20524 or var_4_4 == 20529 or var_4_4 == 20530 or var_4_4 == 20531 or var_4_4 == 20532 or var_4_4 == 20533 or var_4_4 == 20535 or var_4_4 == 20541 or var_4_4 == 20543 or var_4_4 == 20544 or var_4_4 == 20545 or var_4_4 == 20549 or var_4_4 == 20550 or var_4_4 == 20551 or var_4_4 == 20552 or var_4_4 == 20553 or var_4_4 == 20556 or var_4_4 == 20559 or var_4_4 == 20560 or var_4_4 == 20566 or var_4_4 == 20569 or var_4_4 == 20570 or var_4_4 == 20571 or var_4_4 == 20577 or var_4_4 == 20578 or var_4_4 == 20579 or var_4_4 == 20587 or var_4_4 == 20590 or var_4_4 == 20606 or var_4_4 == 20611 or var_4_4 == 20612 or var_4_4 == 20614 or var_4_4 == 20615 or var_4_4 == 20619 or var_4_4 == 20620 or var_4_4 == 20622 or var_4_4 == 20623 or var_4_4 == 20625 or var_4_4 == 20626 or var_4_4 == 20627 or var_4_4 == 20628 or var_4_4 == 20629 or var_4_4 == 20630 or var_4_4 == 20631 or var_4_4 == 20632 or var_4_4 == 20635 or var_4_4 == 20636 or var_4_4 == 20637 or var_4_4 == 20639 or var_4_4 == 20640 or var_4_4 == 20646 or var_4_4 == 20648 or var_4_4 == 20649 or var_4_4 == 20650 or var_4_4 == 20651 or var_4_4 == 20654 or var_4_4 == 20660 or var_4_4 == 20661 or var_4_4 == 20663 or var_4_4 == 20666 or var_4_4 == 20668 or var_4_4 == 20669 or var_4_4 == 20670 or var_4_4 == 20671 or var_4_4 == 20673 or var_4_4 == 20675 or var_4_4 == 20676 or var_4_4 == 20678 or var_4_4 == 20679 or var_4_4 == 20680 or var_4_4 == 20681 or var_4_4 == 20682 or var_4_4 == 20683 or var_4_4 == 20686 or var_4_4 == 20689 or var_4_4 == 20691 or var_4_4 == 20693 or var_4_4 == 20694 or var_4_4 == 20695 or var_4_4 == 20697 or var_4_4 == 20699 or var_4_4 == 20705 or var_4_4 == 20706 or var_4_4 == 20708 or var_4_4 == 20709 or var_4_4 == 20711 or var_4_4 == 20712 or var_4_4 == 20714 or var_4_4 == 20715 or (var_4_4 >= 20717 and var_4_4 <= 20726 and var_4_4 ~= 20719) or var_4_4 == 20730 or var_4_4 == 20732 or var_4_4 == 20735 or var_4_4 == 20736 or var_4_4 == 20738 or var_4_4 == 20740 or var_4_4 == 20742 or var_4_4 == 20744 or var_4_4 == 20746 or (var_4_4 >= 20748 and var_4_4 <= 20757) or var_4_4 == 20761 or var_4_4 == 20762 or var_4_4 == 20763 or var_4_4 == 20767 or var_4_4 == 20771 then
 		local tCard = var_4_1 or arg_4_1
 		local pOwner = (tCard and tCard._owner) or arg_4_0
 		local choiceVal = var_4_15 ~= 0 and var_4_15 or var_4_14
@@ -13817,6 +13817,8 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			[20686] = function() return B.executeMje20686(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20761] = function() return B.executeMje20761(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20762] = function() return B.executeMje20762(pOwner, tCard, choiceVal, arg_4_3) end,
+			[20763] = function() return B.executeNguyetTinhLong20763(pOwner, tCard, arg_4_3) end,
+			[20767] = function() return B.executeSelene20767(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20689] = function() return B.executeAdmin20689(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20691] = function() return B.executeAdmin20691(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20693] = function() return B.executeKirito20693(pOwner, tCard, arg_4_3) end,
@@ -13842,6 +13844,7 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			[20725] = function() return B.executeHeartsCrypter20725(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20726] = function() return B.executeHeartsCrypter20726(pOwner, tCard, arg_4_3) end,
 			[20730] = function() return B.executeProMax20730(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20771] = function() return B.executeProMax20771(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20732] = function() return B.executeUnderground20732(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20735] = function() return B.executeMirror20735(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20736] = function() return B.executeMirror20736(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
@@ -30210,6 +30213,42 @@ function var_0_0.castMonsterHaloSkill(arg_5_0, arg_5_1, arg_5_2, arg_5_3)
 				end
 			end
 		end
+	elseif var_5_4 == 20770 or var_5_4 == 20774 then
+		-- 20770 (40830): Maliss on allied board +1000 ATK; 20774 (40828): Maliss on allied board +100 ATK per card in allied GY
+		if arg_5_3 == Data.SkillMode.halo and arg_5_1 ~= nil and arg_5_1._status == BattleData.CardStatus.board and B and B.isAlive and B.isAlive(arg_5_1) then
+			local owner = var_5_1._owner or arg_5_0
+			local atkGain = (var_5_4 == 20770) and ((var_5_7 and var_5_7 > 0) and var_5_7 or 1000) or (#(owner and owner._graveCards or {}) * ((var_5_7 and var_5_7 > 0) and var_5_7 or 100))
+			if atkGain > 0 and owner then
+				for _, bc in ipairs(owner:getBoardCards()) do
+					if bc and B.isAlive(bc) and B.isAnyMonster(bc) and B.isMalissCard and B.isMalissCard(bc) then
+						owner:incAtk(bc, atkGain, true, var_5_5, var_5_4, arg_5_3)
+						bc._needAccount = true
+						var_5_13 = true
+					end
+				end
+			end
+		end
+	elseif var_5_4 == 20772 or var_5_4 == 20775 then
+		-- 20772 (40829): -100 ATK / allied GY Maliss (pierces 12008); 20775 (40828): -100 DEF / allied GY Maliss (pierces 12008)
+		if arg_5_3 == Data.SkillMode.halo and arg_5_1 ~= nil and arg_5_1._status == BattleData.CardStatus.board and B and B.isAlive and B.isAlive(arg_5_1) then
+			local owner = var_5_1._owner or arg_5_0
+			local opp = owner and owner._opponent
+			local mGyCnt = owner and #owner:getBattleCardsByKeyword("G", 318) or 0
+			local perCard = (var_5_7 and var_5_7 > 0) and var_5_7 or 100
+			if mGyCnt > 0 and opp then
+				for _, oc in ipairs(opp:getBoardCards()) do
+					if oc and B.isAlive(oc) then
+						if var_5_4 == 20772 then
+							owner:decAtk(oc, mGyCnt * perCard, true, var_5_5, var_5_4, arg_5_3)
+						else
+							owner:decHp(oc, mGyCnt * perCard, true, var_5_5, var_5_4, arg_5_3)
+						end
+						oc._needAccount = true
+						var_5_13 = true
+					end
+				end
+			end
+		end
 	end
 
 	return var_5_13
@@ -32510,7 +32549,7 @@ function var_0_0.castMonster2HaloSkill(arg_6_0, arg_6_1, arg_6_2, arg_6_3)
 					var_6_191[#var_6_191 + 1] = matchedById
 				end
 			end
-			if arg_6_1._infoId == 40731 or (B and B.isMalissLink3 and B.isMalissLink3(arg_6_1)) or (B and B.isMalissLinkProMax and B.isMalissLinkProMax(arg_6_1)) then
+			if arg_6_1._infoId == 40731 or (B and B.isSelene40831Card and B.isSelene40831Card(arg_6_1)) or (B and B.isMalissLink3 and B.isMalissLink3(arg_6_1)) or (B and B.isMalissLinkProMax and B.isMalissLinkProMax(arg_6_1)) then
 				if not arg_6_0:isValidLinkComponents(arg_6_1, var_6_191, true) then
 					return false
 				end
@@ -32708,6 +32747,28 @@ function var_0_0.castMonster2HaloSkill(arg_6_0, arg_6_1, arg_6_2, arg_6_3)
 				if usedStrauss then
 					var_6_213[#var_6_213 + 1] = 12002
 					var_6_213[#var_6_213 + 1] = 13893
+				end
+			end
+
+			if not (arg_6_0._isSkillDisabled or arg_6_0._isMonsterSkillDisabled) then
+				local usedNguyetTinhLong = false
+				local allowThoiQuang = false
+				for _, matCard in ipairs(var_6_191) do
+					if matCard and (matCard._infoId == 12458 or (matCard.isInfoId and matCard:isInfoId(12458)) or (matCard.hasSkillFast and matCard:hasSkillFast(20765))) then
+						usedNguyetTinhLong = true
+						if not matCard.canCastMonsterSkill or matCard:canCastMonsterSkill(arg_6_3, 20765) then
+							allowThoiQuang = true
+						end
+					end
+				end
+				if usedNguyetTinhLong and allowThoiQuang then
+					var_6_213[#var_6_213 + 1] = 14635
+				end
+				if usedNguyetTinhLong and (var_6_190:isInfoId(40831) or var_6_190._infoId == 40831 or var_6_190:hasSkillFast(20766))
+					and (not var_6_190.canCastMonsterSkill or var_6_190:canCastMonsterSkill(arg_6_3, 20766)) then
+					var_6_213[#var_6_213 + 1] = 12008
+					var_6_213[#var_6_213 + 1] = 12009
+					var_6_213[#var_6_213 + 1] = 12010
 				end
 			end
 
@@ -87472,7 +87533,7 @@ function var_0_0.canUseInitiativeSkill(arg_36_0, arg_36_1, arg_36_2)
 	-- The chain below ends in an `else` which answers false for every id it
 	-- does not name - so an id >= 20001 was never offered at all, however
 	-- well its effect was written. Keyword modules answer for their own ids.
-	if arg_36_2._id == 20219 or arg_36_2._id == 20222 or arg_36_2._id == 20223 or arg_36_2._id == 20224 or arg_36_2._id == 20225 or arg_36_2._id == 20230 or arg_36_2._id == 20231 or arg_36_2._id == 20232 or arg_36_2._id == 20233 or arg_36_2._id == 20235 or arg_36_2._id == 20238 or arg_36_2._id == 20239 or arg_36_2._id == 20240 or arg_36_2._id == 20241 or arg_36_2._id == 20242 or arg_36_2._id == 20247 or arg_36_2._id == 20250 or arg_36_2._id == 20252 or arg_36_2._id == 20255 or arg_36_2._id == 20256 or arg_36_2._id == 20257 or arg_36_2._id == 20258 or arg_36_2._id == 20259 or arg_36_2._id == 20260 or arg_36_2._id == 20262 or arg_36_2._id == 20266 or arg_36_2._id == 20270 or arg_36_2._id == 20271 or arg_36_2._id == 20272 or arg_36_2._id == 20274 or arg_36_2._id == 20278 or arg_36_2._id == 20281 or arg_36_2._id == 20282 or arg_36_2._id == 20284 or arg_36_2._id == 20286 or arg_36_2._id == 20288 or arg_36_2._id == 20289 or arg_36_2._id == 20290 or arg_36_2._id == 20291 or arg_36_2._id == 20294 or arg_36_2._id == 20296 or arg_36_2._id == 20297 or arg_36_2._id == 20298 or arg_36_2._id == 20303 or arg_36_2._id == 20304 or arg_36_2._id == 20306 or arg_36_2._id == 20307 or arg_36_2._id == 20310 or arg_36_2._id == 20311 or arg_36_2._id == 20313 or arg_36_2._id == 20317 or arg_36_2._id == 20319 or arg_36_2._id == 20321 or arg_36_2._id == 20322 or arg_36_2._id == 20325 or arg_36_2._id == 20328 or arg_36_2._id == 20331 or arg_36_2._id == 20332 or arg_36_2._id == 20333 or arg_36_2._id == 20335 or arg_36_2._id == 20338 or arg_36_2._id == 20339 or arg_36_2._id == 20341 or arg_36_2._id == 20342 or arg_36_2._id == 20344 or arg_36_2._id == 20347 or arg_36_2._id == 20349 or arg_36_2._id == 20352 or arg_36_2._id == 20353 or arg_36_2._id == 20355 or arg_36_2._id == 20356 or arg_36_2._id == 20357 or arg_36_2._id == 20359 or arg_36_2._id == 20360 or arg_36_2._id == 20361 or arg_36_2._id == 20362 or arg_36_2._id == 20363 or arg_36_2._id == 20364 or arg_36_2._id == 20365 or arg_36_2._id == 20366 or arg_36_2._id == 20367 or arg_36_2._id == 20368 or arg_36_2._id == 20370 or arg_36_2._id == 20371 or arg_36_2._id == 20372 or arg_36_2._id == 20373 or arg_36_2._id == 20377 or arg_36_2._id == 20379 or arg_36_2._id == 20383 or arg_36_2._id == 20384 or arg_36_2._id == 20392 or arg_36_2._id == 20393 or arg_36_2._id == 20394 or arg_36_2._id == 20395 or arg_36_2._id == 20396 or arg_36_2._id == 20397 or arg_36_2._id == 20398 or arg_36_2._id == 20399 or arg_36_2._id == 20402 or arg_36_2._id == 20403 or arg_36_2._id == 20407 or arg_36_2._id == 20409 or arg_36_2._id == 20412 or arg_36_2._id == 20421 or arg_36_2._id == 20422 or arg_36_2._id == 20424 or arg_36_2._id == 20425 or arg_36_2._id == 20426 or arg_36_2._id == 20429 or arg_36_2._id == 20430 or arg_36_2._id == 20434 or arg_36_2._id == 20435 or arg_36_2._id == 20436 or arg_36_2._id == 20438 or arg_36_2._id == 20439 or arg_36_2._id == 20442 or arg_36_2._id == 20453 or arg_36_2._id == 20455 or arg_36_2._id == 20458 or arg_36_2._id == 20461 or arg_36_2._id == 20463 or arg_36_2._id == 20464 or arg_36_2._id == 20465 or arg_36_2._id == 20466 or arg_36_2._id == 20468 or arg_36_2._id == 20469 or arg_36_2._id == 20470 or arg_36_2._id == 20472 or arg_36_2._id == 20473 or arg_36_2._id == 20474 or arg_36_2._id == 20475 or arg_36_2._id == 20476 or arg_36_2._id == 20477 or arg_36_2._id == 20480 or arg_36_2._id == 20482 or arg_36_2._id == 20484 or arg_36_2._id == 20485 or arg_36_2._id == 20486 or arg_36_2._id == 20487 or arg_36_2._id == 20489 or arg_36_2._id == 20490 or arg_36_2._id == 20491 or arg_36_2._id == 20493 or arg_36_2._id == 20494 or arg_36_2._id == 20495 or arg_36_2._id == 20498 or arg_36_2._id == 20499 or arg_36_2._id == 20500 or arg_36_2._id == 20501 or arg_36_2._id == 20502 or arg_36_2._id == 20508 or arg_36_2._id == 20509 or arg_36_2._id == 20512 or arg_36_2._id == 20513 or arg_36_2._id == 20514 or arg_36_2._id == 20515 or arg_36_2._id == 20518 or arg_36_2._id == 20524 or arg_36_2._id == 20529 or arg_36_2._id == 20530 or arg_36_2._id == 20531 or arg_36_2._id == 20532 or arg_36_2._id == 20533 or arg_36_2._id == 20535 or arg_36_2._id == 20541 or arg_36_2._id == 20543 or arg_36_2._id == 20544 or arg_36_2._id == 20545 or arg_36_2._id == 20549 or arg_36_2._id == 20550 or arg_36_2._id == 20551 or arg_36_2._id == 20552 or arg_36_2._id == 20553 or arg_36_2._id == 20556 or arg_36_2._id == 20559 or arg_36_2._id == 20560 or arg_36_2._id == 20562 or arg_36_2._id == 20563 or arg_36_2._id == 20565 or arg_36_2._id == 20566 or arg_36_2._id == 20569 or arg_36_2._id == 20570 or arg_36_2._id == 20571 or arg_36_2._id == 20577 or arg_36_2._id == 20578 or arg_36_2._id == 20579 or arg_36_2._id == 20587 or arg_36_2._id == 20588 or arg_36_2._id == 20589 or arg_36_2._id == 20590 or arg_36_2._id == 20598 or arg_36_2._id == 20599 or arg_36_2._id == 20606 or arg_36_2._id == 20611 or arg_36_2._id == 20612 or arg_36_2._id == 20614 or arg_36_2._id == 20615 or arg_36_2._id == 20619 or arg_36_2._id == 20620 or arg_36_2._id == 20622 or arg_36_2._id == 20625 or arg_36_2._id == 20626 or arg_36_2._id == 20627 or arg_36_2._id == 20628 or arg_36_2._id == 20629 or arg_36_2._id == 20630 or arg_36_2._id == 20631 or arg_36_2._id == 20632 or arg_36_2._id == 20635 or arg_36_2._id == 20636 or arg_36_2._id == 20637 or arg_36_2._id == 20639 or arg_36_2._id == 20640 or arg_36_2._id == 20642 or arg_36_2._id == 20645 or arg_36_2._id == 20646 or (arg_36_2._id >= 20648 and arg_36_2._id <= 20651) or arg_36_2._id == 20654 or arg_36_2._id == 20658 or arg_36_2._id == 20660 or arg_36_2._id == 20661 or arg_36_2._id == 20663 or arg_36_2._id == 20666 or arg_36_2._id == 20668 or arg_36_2._id == 20669 or arg_36_2._id == 20670 or arg_36_2._id == 20671 or arg_36_2._id == 20673 or arg_36_2._id == 20675 or (arg_36_2._id >= 20676 and arg_36_2._id <= 20762) then
+	if arg_36_2._id == 20219 or arg_36_2._id == 20222 or arg_36_2._id == 20223 or arg_36_2._id == 20224 or arg_36_2._id == 20225 or arg_36_2._id == 20230 or arg_36_2._id == 20231 or arg_36_2._id == 20232 or arg_36_2._id == 20233 or arg_36_2._id == 20235 or arg_36_2._id == 20238 or arg_36_2._id == 20239 or arg_36_2._id == 20240 or arg_36_2._id == 20241 or arg_36_2._id == 20242 or arg_36_2._id == 20247 or arg_36_2._id == 20250 or arg_36_2._id == 20252 or arg_36_2._id == 20255 or arg_36_2._id == 20256 or arg_36_2._id == 20257 or arg_36_2._id == 20258 or arg_36_2._id == 20259 or arg_36_2._id == 20260 or arg_36_2._id == 20262 or arg_36_2._id == 20266 or arg_36_2._id == 20270 or arg_36_2._id == 20271 or arg_36_2._id == 20272 or arg_36_2._id == 20274 or arg_36_2._id == 20278 or arg_36_2._id == 20281 or arg_36_2._id == 20282 or arg_36_2._id == 20284 or arg_36_2._id == 20286 or arg_36_2._id == 20288 or arg_36_2._id == 20289 or arg_36_2._id == 20290 or arg_36_2._id == 20291 or arg_36_2._id == 20294 or arg_36_2._id == 20296 or arg_36_2._id == 20297 or arg_36_2._id == 20298 or arg_36_2._id == 20303 or arg_36_2._id == 20304 or arg_36_2._id == 20306 or arg_36_2._id == 20307 or arg_36_2._id == 20310 or arg_36_2._id == 20311 or arg_36_2._id == 20313 or arg_36_2._id == 20317 or arg_36_2._id == 20319 or arg_36_2._id == 20321 or arg_36_2._id == 20322 or arg_36_2._id == 20325 or arg_36_2._id == 20328 or arg_36_2._id == 20331 or arg_36_2._id == 20332 or arg_36_2._id == 20333 or arg_36_2._id == 20335 or arg_36_2._id == 20338 or arg_36_2._id == 20339 or arg_36_2._id == 20341 or arg_36_2._id == 20342 or arg_36_2._id == 20344 or arg_36_2._id == 20347 or arg_36_2._id == 20349 or arg_36_2._id == 20352 or arg_36_2._id == 20353 or arg_36_2._id == 20355 or arg_36_2._id == 20356 or arg_36_2._id == 20357 or arg_36_2._id == 20359 or arg_36_2._id == 20360 or arg_36_2._id == 20361 or arg_36_2._id == 20362 or arg_36_2._id == 20363 or arg_36_2._id == 20364 or arg_36_2._id == 20365 or arg_36_2._id == 20366 or arg_36_2._id == 20367 or arg_36_2._id == 20368 or arg_36_2._id == 20370 or arg_36_2._id == 20371 or arg_36_2._id == 20372 or arg_36_2._id == 20373 or arg_36_2._id == 20377 or arg_36_2._id == 20379 or arg_36_2._id == 20383 or arg_36_2._id == 20384 or arg_36_2._id == 20392 or arg_36_2._id == 20393 or arg_36_2._id == 20394 or arg_36_2._id == 20395 or arg_36_2._id == 20396 or arg_36_2._id == 20397 or arg_36_2._id == 20398 or arg_36_2._id == 20399 or arg_36_2._id == 20402 or arg_36_2._id == 20403 or arg_36_2._id == 20407 or arg_36_2._id == 20409 or arg_36_2._id == 20412 or arg_36_2._id == 20421 or arg_36_2._id == 20422 or arg_36_2._id == 20424 or arg_36_2._id == 20425 or arg_36_2._id == 20426 or arg_36_2._id == 20429 or arg_36_2._id == 20430 or arg_36_2._id == 20434 or arg_36_2._id == 20435 or arg_36_2._id == 20436 or arg_36_2._id == 20438 or arg_36_2._id == 20439 or arg_36_2._id == 20442 or arg_36_2._id == 20453 or arg_36_2._id == 20455 or arg_36_2._id == 20458 or arg_36_2._id == 20461 or arg_36_2._id == 20463 or arg_36_2._id == 20464 or arg_36_2._id == 20465 or arg_36_2._id == 20466 or arg_36_2._id == 20468 or arg_36_2._id == 20469 or arg_36_2._id == 20470 or arg_36_2._id == 20472 or arg_36_2._id == 20473 or arg_36_2._id == 20474 or arg_36_2._id == 20475 or arg_36_2._id == 20476 or arg_36_2._id == 20477 or arg_36_2._id == 20480 or arg_36_2._id == 20482 or arg_36_2._id == 20484 or arg_36_2._id == 20485 or arg_36_2._id == 20486 or arg_36_2._id == 20487 or arg_36_2._id == 20489 or arg_36_2._id == 20490 or arg_36_2._id == 20491 or arg_36_2._id == 20493 or arg_36_2._id == 20494 or arg_36_2._id == 20495 or arg_36_2._id == 20498 or arg_36_2._id == 20499 or arg_36_2._id == 20500 or arg_36_2._id == 20501 or arg_36_2._id == 20502 or arg_36_2._id == 20508 or arg_36_2._id == 20509 or arg_36_2._id == 20512 or arg_36_2._id == 20513 or arg_36_2._id == 20514 or arg_36_2._id == 20515 or arg_36_2._id == 20518 or arg_36_2._id == 20524 or arg_36_2._id == 20529 or arg_36_2._id == 20530 or arg_36_2._id == 20531 or arg_36_2._id == 20532 or arg_36_2._id == 20533 or arg_36_2._id == 20535 or arg_36_2._id == 20541 or arg_36_2._id == 20543 or arg_36_2._id == 20544 or arg_36_2._id == 20545 or arg_36_2._id == 20549 or arg_36_2._id == 20550 or arg_36_2._id == 20551 or arg_36_2._id == 20552 or arg_36_2._id == 20553 or arg_36_2._id == 20556 or arg_36_2._id == 20559 or arg_36_2._id == 20560 or arg_36_2._id == 20562 or arg_36_2._id == 20563 or arg_36_2._id == 20565 or arg_36_2._id == 20566 or arg_36_2._id == 20569 or arg_36_2._id == 20570 or arg_36_2._id == 20571 or arg_36_2._id == 20577 or arg_36_2._id == 20578 or arg_36_2._id == 20579 or arg_36_2._id == 20587 or arg_36_2._id == 20588 or arg_36_2._id == 20589 or arg_36_2._id == 20590 or arg_36_2._id == 20598 or arg_36_2._id == 20599 or arg_36_2._id == 20606 or arg_36_2._id == 20611 or arg_36_2._id == 20612 or arg_36_2._id == 20614 or arg_36_2._id == 20615 or arg_36_2._id == 20619 or arg_36_2._id == 20620 or arg_36_2._id == 20622 or arg_36_2._id == 20625 or arg_36_2._id == 20626 or arg_36_2._id == 20627 or arg_36_2._id == 20628 or arg_36_2._id == 20629 or arg_36_2._id == 20630 or arg_36_2._id == 20631 or arg_36_2._id == 20632 or arg_36_2._id == 20635 or arg_36_2._id == 20636 or arg_36_2._id == 20637 or arg_36_2._id == 20639 or arg_36_2._id == 20640 or arg_36_2._id == 20642 or arg_36_2._id == 20645 or arg_36_2._id == 20646 or (arg_36_2._id >= 20648 and arg_36_2._id <= 20651) or arg_36_2._id == 20654 or arg_36_2._id == 20658 or arg_36_2._id == 20660 or arg_36_2._id == 20661 or arg_36_2._id == 20663 or arg_36_2._id == 20666 or arg_36_2._id == 20668 or arg_36_2._id == 20669 or arg_36_2._id == 20670 or arg_36_2._id == 20671 or arg_36_2._id == 20673 or arg_36_2._id == 20675 or (arg_36_2._id >= 20676 and arg_36_2._id <= 20775) then
 		return arg_36_0:canUseInitiativeSkill1(arg_36_1, arg_36_2)
 	end
 
@@ -96990,6 +97051,8 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 		return B.canHeartsCrypter20726Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20730 then
 		return B.canProMax20730Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20771 then
+		return B.canProMax20771Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20732 then
 		return B.canUnderground20732Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20735 then
@@ -97032,6 +97095,10 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 		return B.canMje20761Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20762 then
 		return B.canMje20762Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20763 then
+		return B.canNguyetTinhLong20763Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20767 then
+		return B.canSelene20767Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20579 then
 		return B.canDuaHau20579Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20587 then

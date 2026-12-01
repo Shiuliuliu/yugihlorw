@@ -5,7 +5,7 @@ import os
 import random
 import re
 
-LIMITED_NON_PACK_CARD_IDS = frozenset((40805, 40806, 12451, 40825))
+LIMITED_NON_PACK_CARD_IDS = frozenset((40805, 40806, 12451, 40825, 12458, 40831))
 
 SHOP_DATA_FILE_MAP = {
     'depot': 'products_ex.lua',

@@ -50,6 +50,12 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 		if B and B.trySubstituteVuongLam14710Destroy and B.trySubstituteVuongLam14710Destroy(arg_1_0, arg_1_1, origDestStatus, arg_1_5 and arg_1_5._id, nil, arg_1_4) then
 			return
 		end
+		if B and B.trySubstituteMirajane20665Destroy and B.trySubstituteMirajane20665Destroy(arg_1_0, arg_1_1, origDestStatus, arg_1_5 and arg_1_5._id, nil, arg_1_4) then
+			return
+		end
+		if B and B.trySubstituteSelene20769Destroy and B.trySubstituteSelene20769Destroy(arg_1_0, arg_1_1, origDestStatus, arg_1_5 and arg_1_5._id, nil, arg_1_4) then
+			return
+		end
 
 		local isThacSamAwakened = (arg_1_1._infoId == 40730 or arg_1_1:hasSkillFast(14719)) and (arg_1_1._tsAwakened or arg_1_1:hasSkillFast(12002) or (arg_1_1:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) == 0)
 		if isThacSamAwakened and arg_1_2 == BattleData.CardStatus.board and arg_1_3 ~= BattleData.CardStatus.board then
@@ -1319,6 +1325,10 @@ function var_0_0.addCardToHand(arg_14_0, arg_14_1)
 	arg_14_1._mark5249 = nil
 	arg_14_1._creeper20546Triggered = nil
 	arg_14_1._hikari20641Triggered = nil
+	arg_14_1._20764Triggered = nil
+	arg_14_1._20769Banished = nil
+	arg_14_1._handledBy20764 = nil
+	arg_14_1._handledBy20768 = nil
 	arg_14_1._drawnByDrawEffect = nil
 	arg_14_1._status = BattleData.CardStatus.hand
 	arg_14_1._onHandRound = arg_14_0._round
@@ -1354,7 +1364,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 		if isUniqueBlocked then
 			var_15_0 = nil
-		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
+		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
 			var_15_0 = arg_15_1._saved._pos and (arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) or arg_15_0:isBoardPosEmpty(arg_15_1._saved._pos)) and arg_15_1._saved._pos or (arg_15_0:getEmptyLinkPos(arg_15_1) or arg_15_0:getEmptyBoardPos(arg_15_1))
 		elseif arg_15_1:isStatusValLinkSummon() then
 			var_15_0 = arg_15_1._saved._pos and arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) and arg_15_1._saved._pos or arg_15_0:getEmptyLinkPos(arg_15_1)
@@ -1895,6 +1905,14 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				arg_15_1._saved._addSkills = nil
 			end
 
+			if (arg_15_1:hasSkillFast(12008) or (arg_15_1._info and B.tableContain(arg_15_1._info._skillId, 12008)))
+				and not arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] then
+				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = true
+				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
+				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = true
+				arg_15_0:incShield(arg_15_1, { 12008, 12009, 12010 }, false, false, arg_15_1._id, 12008, Data.SkillMode.using)
+			end
+
 			if arg_15_1._mark9600_2 then
 				arg_15_1:addSkill(Data._skillInfo[9600]._refSkills[1], 1, BattleData.SkillProvider.given)
 
@@ -2199,6 +2217,16 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B and B.tryTriggerMinKhoaiTay20575OnOppoSpecialSummon then
 		B.tryTriggerMinKhoaiTay20575OnOppoSpecialSummon(arg_15_0, arg_15_1)
 	end
+	if B and B.tryTriggerSelene20768OnOppoExtraSS then
+		B.tryTriggerSelene20768OnOppoExtraSS(arg_15_1._owner or arg_15_0, arg_15_1)
+	end
+	if B and B.tryTriggerNguyetTinhLong20764OnOppoSS then
+		B.tryTriggerNguyetTinhLong20764OnOppoSS(arg_15_1._owner or arg_15_0, arg_15_1)
+	end
+	arg_15_1._handledBy20764 = nil
+	arg_15_1._handledBy20768 = nil
+	arg_15_1._20768Banished = nil
+	arg_15_1._20769Banished = nil
 	arg_15_1._summonedByWarden14814 = nil
 
 	-- Shin - Ăn vạ (12370 / 20132): khi lá bài này trên sân, phe ta nhận 2000 LP
@@ -2206,6 +2234,19 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 		local boardOwner = arg_15_1._owner or arg_15_0
 		if boardOwner and boardOwner._fortress then
 			boardOwner:incHp(boardOwner._fortress, 2000, false, arg_15_1._id, 20132, Data.SkillMode.using)
+		end
+	end
+
+	-- Maliss <Q> White Binder (40828 / 20773): Khi la bai nay tren san, moi khi phe ta trieu hoi quai "Maliss", phe ta nhan 200 LP
+	if not arg_15_1:isStatusValNotSummon() and arg_15_1:isAlive() and B.isAnyMonster(arg_15_1) and B.isMalissCard and B.isMalissCard(arg_15_1)
+		and not arg_15_0._isSkillDisabled and not arg_15_0._isMonsterSkillDisabled and arg_15_0._fortress then
+		for _, bc in ipairs(arg_15_0:getBoardCards()) do
+			if bc and bc ~= arg_15_1 and B.isAlive(bc)
+				and (bc:isInfoId(40828) or bc._infoId == 40828 or (bc.hasSkillFast and bc:hasSkillFast(20773)))
+				and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill()) then
+				arg_15_0:incHp(arg_15_0._fortress, 200, false, bc._id, 20773, Data.SkillMode.entering)
+				arg_15_0._fortress._needAccount = true
+			end
 		end
 	end
 
@@ -3242,6 +3283,11 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	arg_16_1._status = BattleData.CardStatus.grave
 	arg_16_1._onGraveRound = arg_16_0._round
 	arg_16_1._onGraveEndRound = arg_16_0._endRound
+	arg_16_1._20764Triggered = nil
+	arg_16_1._20768Banished = nil
+	arg_16_1._20769Banished = nil
+	arg_16_1._handledBy20764 = nil
+	arg_16_1._handledBy20768 = nil
 
 	if arg_16_1._sourceStatus == BattleData.CardStatus.board then
 		arg_16_0._opponent._mark2413[#arg_16_0._opponent._mark2413 + 1] = arg_16_1

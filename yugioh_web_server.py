@@ -984,8 +984,9 @@ def register_account(username, password, character_name=None):
             """, (username, hashed, character_name))
             acc_id = cur.lastrowid
             
-            # Grant starter package: 25 monsters, 15 spells, 10 traps, 20 extra deck cards (non-GR/HR, exclude unreleased PVZ)
-            cur.execute("SELECT id FROM card_monsters WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 25")
+            # Grant starter package: 25 monsters, 15 spells, 10 traps, 20 extra deck cards (non-GR/HR, exclude unreleased PVZ & exclusive non-pack cards)
+            _excl_ids = ','.join(str(int(cid)) for cid in sorted(LIMITED_NON_PACK_CARD_IDS)) if LIMITED_NON_PACK_CARD_IDS else '0'
+            cur.execute(f"SELECT id FROM card_monsters WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' AND id NOT IN ({_excl_ids}) ORDER BY RAND() LIMIT 25")
             monster_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
             cur.execute("SELECT id FROM card_spells WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 15")
@@ -994,7 +995,7 @@ def register_account(username, password, character_name=None):
             cur.execute("SELECT id FROM card_traps WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 10")
             trap_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
-            cur.execute("SELECT id FROM card_extra WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' ORDER BY RAND() LIMIT 20")
+            cur.execute(f"SELECT id FROM card_extra WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' AND id NOT IN ({_excl_ids}) ORDER BY RAND() LIMIT 20")
             extra_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
             main_deck = monster_ids + spell_ids + trap_ids
@@ -2351,17 +2352,24 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 try:
                     with get_db() as conn:
                         with conn.cursor() as cur:
-                            cur.execute("SELECT username, name FROM accounts WHERE id = %s", (acc_id,))
+                            cur.execute("SELECT username, character_name FROM accounts WHERE id = %s", (acc_id,))
                             arow = cur.fetchone()
                             if arow:
                                 uname = str(arow.get('username') or '').strip().lower()
-                                cname = str(arow.get('name') or '').strip().lower()
+                                cname = str(arow.get('character_name') or '').strip().lower()
                                 if uname in ('shiuliuliu', 'ttt2006') or cname in ('shiuliuliu', 'ttt2006'):
                                     cur.execute(
-                                        "INSERT INTO user_cards (account_id, card_id, count, level) VALUES (%s, 40825, 1, 1) "
+                                        "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, 40825, 1) "
                                         "ON DUPLICATE KEY UPDATE count = GREATEST(count, 1)",
                                         (acc_id,)
                                     )
+                                if uname in ('meomeophanboi20', 'shiuliuliu') or cname in ('meomeophanboi20', 'shiuliuliu'):
+                                    for _ex_cid in (12458, 40831):
+                                        cur.execute(
+                                            "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, 3) "
+                                            "ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)",
+                                            (acc_id, _ex_cid)
+                                        )
                 except Exception as _ex_grant:
                     print(f"[ENTER GAME EXCLUSIVE GRANT ERR] {_ex_grant}")
                 data = get_player_full_data(acc_id)
@@ -2793,6 +2801,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     resp = {"code": 400, "msg": "Thông tin thẻ bài hoặc tài khoản không hợp lệ!"}
                 elif card_id in UNRELEASED_PVZ_CARD_IDS:
                     resp = {"code": 400, "msg": "Thẻ bài PVZ hiện tại chưa mở bán!"}
+                elif card_id in LIMITED_NON_PACK_CARD_IDS:
+                    resp = {"code": 403, "msg": "Thẻ bài độc quyền này không mở bán trong Shop!"}
                 elif not is_legit_item or server_cost <= 0:
                     resp = {"code": 400, "msg": "Thẻ bài này không được bán trong Shop!"}
                     print(f"[SECURITY BLOCKED] Account {acc_id} tried to buy unlisted card {card_id} (cost={server_cost})")

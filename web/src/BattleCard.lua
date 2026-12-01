@@ -7718,7 +7718,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 		and ((arg_158_3 == 12002 and (caster158 == nil or casterIsGr)) or arg_158_3 == 12008) then
 		return false
 	end
-	if (sid1 == 14689 or sid1 == 14709 or sid1 == 20532 or sid1 == 14723 or sid1 == 14816 or sid1 == 20557 or sid1 == 20566 or sid1 == 20567 or sid1 == 20575 or sid1 == 20578 or sid1 == 20588 or sid1 == 20600 or sid1 == 20601 or sid1 == 20602 or sid1 == 20605 or sid1 == 20612 or sid1 == 20636)
+	if (sid1 == 14689 or sid1 == 14709 or sid1 == 20532 or sid1 == 14723 or sid1 == 14816 or sid1 == 20557 or sid1 == 20566 or sid1 == 20567 or sid1 == 20575 or sid1 == 20578 or sid1 == 20588 or sid1 == 20600 or sid1 == 20601 or sid1 == 20602 or sid1 == 20605 or sid1 == 20612 or sid1 == 20636 or sid1 == 20764 or sid1 == 20768)
 		and arg_158_3 == 12008 then
 		return false
 	end

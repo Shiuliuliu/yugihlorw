@@ -1503,7 +1503,7 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			var_55_12 = B.sortCardsByBoardPos(arg_55_0._player:getLinkCandidatesByTriggerCard(var_55_11, var_55_11))
 		end
 
-		local linkVal = (var_55_11._infoId == 40776 or var_55_11._infoId == 40796 or var_55_11._infoId == 40830) and 5 or ((var_55_11._infoId == 40731 or var_55_11._infoId == 40805 or var_55_11._infoId == 40810 or var_55_11._infoId == 40824) and 4) or (B and B.isMalissLink3 and B.isMalissLink3(var_55_11) and 3) or (var_55_11._linkCountNode and var_55_11._linkCountNode._subNodes and var_55_11._linkCountNode._subNodes[2] and var_55_11._linkCountNode._subNodes[2]:value()) or (var_55_11:getLink() or 1)
+		local linkVal = (var_55_11._infoId == 40776 or var_55_11._infoId == 40796 or var_55_11._infoId == 40830) and 5 or ((var_55_11._infoId == 40731 or var_55_11._infoId == 40805 or var_55_11._infoId == 40810 or var_55_11._infoId == 40824) and 4) or (B and ((B.isSelene40831Card and B.isSelene40831Card(var_55_11)) or (B.isMalissLink3 and B.isMalissLink3(var_55_11))) and 3) or (var_55_11._linkCountNode and var_55_11._linkCountNode._subNodes and var_55_11._linkCountNode._subNodes[2] and var_55_11._linkCountNode._subNodes[2]:value()) or (var_55_11:getLink() or 1)
 		arg_55_0:showChoiceGrave(var_55_0, nil, var_55_12, linkVal, var_55_4 * BattleData.ChoiceId.stage_3 + 1, var_55_11)
 	elseif arg_55_1:hasSkillFast(9431) then
 		arg_55_0:showChoiceNumber(var_55_0, nil, 1, math.min(3, #arg_55_0._player._pileCards), var_55_4 * BattleData.ChoiceId.stage_3)
@@ -2244,7 +2244,7 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			_choice = var_55_4 * BattleData.ChoiceId.stage_3,
 			_card = var_55_0._card
 		})
-	elseif arg_55_2._id == 20461 or arg_55_2._id == 20463 or arg_55_2._id == 20464 or arg_55_2._id == 20465 or arg_55_2._id == 20466 or arg_55_2._id == 20468 or arg_55_2._id == 20469 or arg_55_2._id == 20470 or arg_55_2._id == 20473 or arg_55_2._id == 20474 or arg_55_2._id == 20475 or arg_55_2._id == 20477 or arg_55_2._id == 20480 or arg_55_2._id == 20482 or arg_55_2._id == 20486 or arg_55_2._id == 20487 or arg_55_2._id == 20489 or arg_55_2._id == 20490 or arg_55_2._id == 20491 or arg_55_2._id == 20494 or arg_55_2._id == 20495 or arg_55_2._id == 20498 or arg_55_2._id == 20499 or arg_55_2._id == 20500 or arg_55_2._id == 20501 or arg_55_2._id == 20502 or arg_55_2._id == 20508 or arg_55_2._id == 20509 or arg_55_2._id == 20512 or arg_55_2._id == 20513 or arg_55_2._id == 20514 or arg_55_2._id == 20515 or arg_55_2._id == 20524 or arg_55_2._id == 20529 or arg_55_2._id == 20530 or arg_55_2._id == 20531 or arg_55_2._id == 20532 or arg_55_2._id == 20533 or arg_55_2._id == 20535 or arg_55_2._id == 20541 or arg_55_2._id == 20543 or arg_55_2._id == 20544 or arg_55_2._id == 20549 or arg_55_2._id == 20551 or arg_55_2._id == 20552 or arg_55_2._id == 20553 or arg_55_2._id == 20556 or arg_55_2._id == 20559 or arg_55_2._id == 20560 or arg_55_2._id == 20562 or arg_55_2._id == 20563 or arg_55_2._id == 20565 or arg_55_2._id == 20566 or arg_55_2._id == 20578 or arg_55_2._id == 20579 or arg_55_2._id == 20588 or arg_55_2._id == 20589 or arg_55_2._id == 20598 or arg_55_2._id == 20599 or arg_55_2._id == 20603 or arg_55_2._id == 20611 or arg_55_2._id == 20614 or arg_55_2._id == 20619 or arg_55_2._id == 20620 or arg_55_2._id == 20625 or arg_55_2._id == 20626 or arg_55_2._id == 20627 or arg_55_2._id == 20628 or arg_55_2._id == 20630 or arg_55_2._id == 20636 or arg_55_2._id == 20637 or arg_55_2._id == 20639 or arg_55_2._id == 20640 or arg_55_2._id == 20642 or arg_55_2._id == 20646 or arg_55_2._id == 20649 or arg_55_2._id == 20650 or arg_55_2._id == 20654 or arg_55_2._id == 20661 or arg_55_2._id == 20675 or arg_55_2._id == 20676 or arg_55_2._id == 20678 or arg_55_2._id == 20679 or arg_55_2._id == 20680 or arg_55_2._id == 20681 or (arg_55_2._id >= 20682 and arg_55_2._id <= 20762) then
+	elseif arg_55_2._id == 20461 or arg_55_2._id == 20463 or arg_55_2._id == 20464 or arg_55_2._id == 20465 or arg_55_2._id == 20466 or arg_55_2._id == 20468 or arg_55_2._id == 20469 or arg_55_2._id == 20470 or arg_55_2._id == 20473 or arg_55_2._id == 20474 or arg_55_2._id == 20475 or arg_55_2._id == 20477 or arg_55_2._id == 20480 or arg_55_2._id == 20482 or arg_55_2._id == 20486 or arg_55_2._id == 20487 or arg_55_2._id == 20489 or arg_55_2._id == 20490 or arg_55_2._id == 20491 or arg_55_2._id == 20494 or arg_55_2._id == 20495 or arg_55_2._id == 20498 or arg_55_2._id == 20499 or arg_55_2._id == 20500 or arg_55_2._id == 20501 or arg_55_2._id == 20502 or arg_55_2._id == 20508 or arg_55_2._id == 20509 or arg_55_2._id == 20512 or arg_55_2._id == 20513 or arg_55_2._id == 20514 or arg_55_2._id == 20515 or arg_55_2._id == 20524 or arg_55_2._id == 20529 or arg_55_2._id == 20530 or arg_55_2._id == 20531 or arg_55_2._id == 20532 or arg_55_2._id == 20533 or arg_55_2._id == 20535 or arg_55_2._id == 20541 or arg_55_2._id == 20543 or arg_55_2._id == 20544 or arg_55_2._id == 20549 or arg_55_2._id == 20551 or arg_55_2._id == 20552 or arg_55_2._id == 20553 or arg_55_2._id == 20556 or arg_55_2._id == 20559 or arg_55_2._id == 20560 or arg_55_2._id == 20562 or arg_55_2._id == 20563 or arg_55_2._id == 20565 or arg_55_2._id == 20566 or arg_55_2._id == 20578 or arg_55_2._id == 20579 or arg_55_2._id == 20588 or arg_55_2._id == 20589 or arg_55_2._id == 20598 or arg_55_2._id == 20599 or arg_55_2._id == 20603 or arg_55_2._id == 20611 or arg_55_2._id == 20614 or arg_55_2._id == 20619 or arg_55_2._id == 20620 or arg_55_2._id == 20625 or arg_55_2._id == 20626 or arg_55_2._id == 20627 or arg_55_2._id == 20628 or arg_55_2._id == 20630 or arg_55_2._id == 20636 or arg_55_2._id == 20637 or arg_55_2._id == 20639 or arg_55_2._id == 20640 or arg_55_2._id == 20642 or arg_55_2._id == 20646 or arg_55_2._id == 20649 or arg_55_2._id == 20650 or arg_55_2._id == 20654 or arg_55_2._id == 20661 or arg_55_2._id == 20675 or arg_55_2._id == 20676 or arg_55_2._id == 20678 or arg_55_2._id == 20679 or arg_55_2._id == 20680 or arg_55_2._id == 20681 or (arg_55_2._id >= 20682 and arg_55_2._id <= 20775) then
 		local sangenChoiceGetters = {
 			[20461] = { fn = B.getSangenFuro20461Cands, tag = "sangen_20461_deck" },
 			[20463] = { fn = B.getSangenFuro20463Cands, tag = "sangen_20463_gy" },
@@ -2343,6 +2343,8 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 				return cands
 			end, tag = "ft_mje_20761_tribute", maxCount = 4, allowEmptyDirect = true },
 			[20762] = { allowEmptyDirect = true },
+			[20763] = { allowEmptyDirect = true },
+			[20767] = { fn = B.getSelene20767Cands, tag = "ft_selene_20767_gl", maxCount = 2 },
 			[20689] = { fn = B.getAdmin20689Cands, tag = "sao_admin_20689_tribute", maxCount = 3 },
 			[20691] = { fn = B.getAdmin20691Cands, tag = "sao_admin_20691_oppo" },
 			[20694] = { fn = B.getKirito20694Cands, tag = "sao_kirito_20694_deck", maxCount = 2 },
@@ -2361,6 +2363,7 @@ function var_0_0.castInitiativeSkill(arg_55_0, arg_55_1, arg_55_2)
 			[20723] = { fn = B.getWhiteBinder20723Cands, tag = "maliss_whitebinder_20723_pg" },
 			[20725] = { fn = B.getHeartsCrypter20725LeaveCands, tag = "maliss_heartscrypter_20725_leave" },
 			[20730] = { fn = B.getProMax20730Cands, tag = "maliss_promax_20730_deck" },
+			[20771] = { fn = B.getProMax20771Cands, tag = "maliss_promax_20771_gy", maxCountFn = B.getProMax20771MaxCount },
 			[20732] = { fn = B.getUnderground20732Cands, tag = "maliss_underground_20732_hpg" },
 			[20735] = { fn = B.getMirror20735OppoCands, tag = "maliss_mirror_20735_oppo" },
 			[20736] = { fn = B.getMirror20736GyCands, tag = "maliss_mirror_20736_gy" },
@@ -3874,7 +3877,9 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 			ft_mje_20682_oppo = "Chọn 1 quái thú trên sân đối phương để vô hiệu hóa hiệu ứng (nhận 1/2 ATK)",
 			ft_mje_20683_oppo = "Chọn 1 quái thú trên sân đối phương để phá hủy (xuyên qua 12002, 12008)",
 			ft_mje_20686_gy = "Chọn 2 quái thú trong Mộ phe ta để đưa về Bộ bài",
-			ft_mje_20761_tribute = "Chọn 4 quái thú để hy sinh, hoặc bỏ trống rồi Xác nhận (nếu đối phương hơn 4+ quái)"
+			ft_mje_20761_tribute = "Chọn 4 quái thú để hy sinh, hoặc bỏ trống rồi Xác nhận (nếu đối phương hơn 4+ quái)",
+			ft_selene_20767_gl = "Chọn tối đa 2 lá bài có từ khóa \"Fairy Tail\" từ Mộ bài hoặc Mộ bài loại bỏ để đưa về tay",
+			maliss_promax_20771_gy = "Chọn tối đa 2 quái thú \"Maliss\" trong Mộ phe ta để Triệu hồi Đặc biệt lên sân"
 		}
 		var_85_0 = BattleListDialog.Mode.choice
 		var_85_1 = ftParamPrompts[arg_85_6]
@@ -6279,7 +6284,7 @@ function var_0_0.onChoiceGrave(arg_89_0, arg_89_1, arg_89_2, arg_89_3)
 				_choice = (selfIds[1] or 0) * BattleData.ChoiceId.stage_2 + (arg_89_1._choiceBase or 0),
 				_extra = { [9] = allIds }
 			})
-		elseif arg_89_1._choiceParam == "sangen_20475_gy" or arg_89_1._choiceParam == "tenpai_20495_oppogy" or arg_89_1._choiceParam == "tenpai_20499_oppo" or arg_89_1._choiceParam == "tn_20509_st" or arg_89_1._choiceParam == "mc_20544_oppo" or arg_89_1._choiceParam == "mc_20553_deck" or arg_89_1._choiceParam == "pvz_20588_oppo" or arg_89_1._choiceParam == "op_20629_ss" or arg_89_1._choiceParam == "ft_miraj_20637_gy" or arg_89_1._choiceParam == "liqi_20675_deck" or arg_89_1._choiceParam == "sao_20676_deck" or arg_89_1._choiceParam == "sao_20678_hand" or arg_89_1._choiceParam == "maliss_whitebinder_20722_gy" or arg_89_1._choiceParam == "ft_mje_20686_gy" or arg_89_1._choiceParam == "ft_mje_20761_tribute" then
+		elseif arg_89_1._choiceParam == "sangen_20475_gy" or arg_89_1._choiceParam == "tenpai_20495_oppogy" or arg_89_1._choiceParam == "tenpai_20499_oppo" or arg_89_1._choiceParam == "tn_20509_st" or arg_89_1._choiceParam == "mc_20544_oppo" or arg_89_1._choiceParam == "mc_20553_deck" or arg_89_1._choiceParam == "pvz_20588_oppo" or arg_89_1._choiceParam == "op_20629_ss" or arg_89_1._choiceParam == "ft_miraj_20637_gy" or arg_89_1._choiceParam == "liqi_20675_deck" or arg_89_1._choiceParam == "sao_20676_deck" or arg_89_1._choiceParam == "sao_20678_hand" or arg_89_1._choiceParam == "maliss_whitebinder_20722_gy" or arg_89_1._choiceParam == "ft_mje_20686_gy" or arg_89_1._choiceParam == "ft_mje_20761_tribute" or arg_89_1._choiceParam == "ft_selene_20767_gl" or arg_89_1._choiceParam == "maliss_promax_20771_gy" then
 			local picks = var_89_0 or {}
 			local pIds = {}
 			for _, c in ipairs(picks) do
@@ -10320,7 +10325,7 @@ function var_0_0.checkChoiceGrave(arg_91_0, arg_91_1, arg_91_2, arg_91_3, arg_91
 		return var_91_0 == 5
 	elseif arg_91_1 and arg_91_1._choiceParam == "mai_harpie_spell" then
 		return var_91_0 == 1
-	elseif arg_91_1 and (arg_91_1._choiceParam == "mai_harpie_sp2" or arg_91_1._choiceParam == "op_20373_gy" or arg_91_1._choiceParam == "sangen_20475_gy" or arg_91_1._choiceParam == "tenpai_20495_oppogy" or arg_91_1._choiceParam == "tenpai_20499_oppo" or arg_91_1._choiceParam == "tn_20509_st" or arg_91_1._choiceParam == "mc_20544_oppo" or arg_91_1._choiceParam == "ft_miraj_20637_gy" or arg_91_1._choiceParam == "flo_40731_oppo") then
+	elseif arg_91_1 and (arg_91_1._choiceParam == "mai_harpie_sp2" or arg_91_1._choiceParam == "op_20373_gy" or arg_91_1._choiceParam == "sangen_20475_gy" or arg_91_1._choiceParam == "tenpai_20495_oppogy" or arg_91_1._choiceParam == "tenpai_20499_oppo" or arg_91_1._choiceParam == "tn_20509_st" or arg_91_1._choiceParam == "mc_20544_oppo" or arg_91_1._choiceParam == "ft_miraj_20637_gy" or arg_91_1._choiceParam == "flo_40731_oppo" or arg_91_1._choiceParam == "ft_selene_20767_gl" or arg_91_1._choiceParam == "maliss_promax_20771_gy") then
 		return var_91_0 >= 1 and var_91_0 <= (arg_91_4 or 2)
 	elseif arg_91_1 and arg_91_1._choiceParam == "flo_40731_self" then
 		return var_91_0 == 2

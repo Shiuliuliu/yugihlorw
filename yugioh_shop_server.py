@@ -1006,6 +1006,8 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
 
             if not acc_id or card_id <= 0:
                 resp = {"code": 400, "msg": "Thông tin thẻ bài hoặc tài khoản không hợp lệ!"}
+            elif card_id in LIMITED_NON_PACK_CARD_IDS:
+                resp = {"code": 403, "msg": "Thẻ bài độc quyền này không mở bán trong Shop!"}
             elif not is_legit_item or server_cost <= 0:
                 resp = {"code": 400, "msg": "Thẻ bài này không được bán trong Shop!"}
                 print(f"[SECURITY BLOCKED] Account {acc_id} tried to buy unlisted card {card_id} (cost={server_cost})")

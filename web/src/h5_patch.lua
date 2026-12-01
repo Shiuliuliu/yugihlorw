@@ -5944,6 +5944,84 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_modes = { 32 }, _nameSid = 59828, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
 						_quality = 6, _refCards = { 40825 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 4, 2 }
 					}
+					Data._skillInfo[20763] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59835, _effectVal = { 0 }, _targetType = 0, _id = 20763, _isIgnoreDefend = 0,
+						_modes = { 32 }, _nameSid = 59834, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 312 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20764] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59837, _effectVal = { 0 }, _targetType = 0, _id = 20764, _isIgnoreDefend = 7,
+						_modes = { 3 }, _nameSid = 59836, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 12458 }, _refSkills = { 12008 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20765] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59839, _effectVal = { 0 }, _targetType = 0, _id = 20765, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59838, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 12458 }, _refSkills = { 14635 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20766] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59841, _effectVal = { 0 }, _targetType = 0, _id = 20766, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59840, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 12458 }, _refSkills = { 12008, 12009, 12010 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20767] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59843, _effectVal = { 0 }, _targetType = 0, _id = 20767, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 59842, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 312 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 2 }
+					}
+					Data._skillInfo[20768] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59845, _effectVal = { 0 }, _targetType = 0, _id = 20768, _isIgnoreDefend = 7,
+						_modes = { 3 }, _nameSid = 59844, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 12458 }, _refSkills = { 12008 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20769] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59847, _effectVal = { 0 }, _targetType = 0, _id = 20769, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59846, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 12458 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20770] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59849, _effectVal = { 0 }, _targetType = 0, _id = 20770, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59848, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 5, _refCards = { 318 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1000 }
+					}
+					Data._skillInfo[20771] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59851, _effectVal = { 0 }, _targetType = 0, _id = 20771, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 59850, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 5, _refCards = { 318 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 2 }
+					}
+					Data._skillInfo[20772] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59853, _effectVal = { 0 }, _targetType = 0, _id = 20772, _isIgnoreDefend = 7,
+						_modes = { 1 }, _nameSid = 59852, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 1,
+						_quality = 4, _refCards = { 318 }, _refSkills = { 12008 }, _sourceStatus = 0, _target = 2, _val = { 100 }
+					}
+					Data._skillInfo[20773] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59855, _effectVal = { 0 }, _targetType = 0, _id = 20773, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59854, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 318 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 200 }
+					}
+					Data._skillInfo[20774] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59857, _effectVal = { 0 }, _targetType = 0, _id = 20774, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59856, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 318 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 100 }
+					}
+					Data._skillInfo[20775] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59859, _effectVal = { 0 }, _targetType = 0, _id = 20775, _isIgnoreDefend = 7,
+						_modes = { 1 }, _nameSid = 59858, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 1,
+						_quality = 4, _refCards = { 318 }, _refSkills = { 12008 }, _sourceStatus = 0, _target = 2, _val = { 100 }
+					}
 				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
@@ -6954,7 +7032,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59738, _nature = 2, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "malissqwhitebinder", _quality = 4, _recruitable = 1,
-				_skillId = { 9298, 20722, 20723, 20724 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 9298, 20722, 20723, 20724, 20773, 20774, 20775 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40829] = {
 				_atk = { 2500 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59745, _category = 24,
@@ -6963,16 +7041,25 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59745, _nature = 2, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "malissqheartscrypter", _quality = 4, _recruitable = 1,
-				_skillId = { 9298, 20725, 20726 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 9298, 20725, 20726, 20772, 13800 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40830] = {
 				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 59750, _category = 24,
 				_cost = 0, _descSid = 59751, _guideSid = 0, _hp = { 0 }, _id = 40830, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 318, _link = { 1, 2, 3, 4, 6 },
-				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "#>=4", _linkSelectedCandidates = "0.0",
+				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "#>=3", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59750, _nature = 2, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "malissqredransompromax", _quality = 5, _recruitable = 1,
-				_skillId = { 9298, 20727, 20728, 20729, 20730, 6018, 20731 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 9298, 20727, 20728, 20729, 20730, 6018, 20731, 20770, 20771, 13798 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40831] = {
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59832, _category = 1,
+				_cost = 0, _descSid = 59833, _guideSid = 0, _hp = { 0 }, _id = 40831, _isHide = 0,
+				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 1, 3, 8 },
+				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
+				_maxCount = 3, _nameSid = 59832, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "selene", _quality = 6, _recruitable = 0,
+				_skillId = { 9298, 20766, 20767, 20768, 20769 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -7536,6 +7623,15 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_packageId = { 0 }, _picId = 0, _py = "malisspmarchhare", _quality = 4, _recruitable = 1,
 				_skillId = { 20716, 20717, 20718, 20754, 20755 },
 				_skin = { 0 }, _star = 3
+			}
+			Data._monsterInfo[12458] = {
+				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59830,
+				_category = 2, _cost = 0, _descSid = 59831, _guideSid = 0, _hp = { 0 },
+				_id = 12458, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 312,
+				_maxCount = 3, _nameSid = 59830, _nature = 1, _option = 2, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "nguyettinhlong", _quality = 6, _recruitable = 0,
+				_skillId = { 20763, 20764, 20765 },
+				_skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[40825] = {
 				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59640,
@@ -12483,7 +12579,7 @@ function patchClientData()
 				[20525] = true, [20804] = true, [20805] = true, [20806] = true, [20807] = true,
 				[20808] = true, [20809] = true, [20810] = true, [30439] = true, [11309] = true,
 				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true,
-				[40805] = true, [40806] = true, [12451] = true, [40825] = true
+				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true
 			}
 			local cardPackMap = {}
 			local cardPackSeen = {}
@@ -14610,7 +14706,7 @@ function patchClientData()
 		[59749] = "Kỹ năng chủ động Mộ loại bỏ: 1 lượt 1 lần, trả 900 LP; Triệu hồi Đặc biệt lá bài này, và nếu làm vậy, ATK của nó được nhân đôi (lên 5000 ATK).",
 		-- Maliss Wave 3 (40830, 21212..21213, 30620..30623, 20727..20744)
 		[59750] = "Maliss <Q> Red Ransom ProMax",
-		[59751] = "Nguyên liệu: 4+ quái thú, bao gồm ít nhất 1 quái thú Link \"Maliss\".",
+		[59751] = "Nguyên liệu: 2+ quái thú bất kỳ + 1 quái thú Link.",
 		[59752] = "Đồng Bộ Liên Kết Maliss",
 		[59753] = "Cho phép sử dụng quái thú từ khóa \"Maliss\" thuộc Bộ bài phụ đang trên sân làm nguyên liệu Triệu hồi Link cho lá bài này.",
 		[59754] = "Cưỡng Bức Mã Nguồn ProMax",
@@ -14690,6 +14786,36 @@ function patchClientData()
 		[59827] = "Không thể Triệu hồi Thường. Chỉ có thể Triệu hồi Đặc biệt bằng cách hy sinh 4 quái thú bất kỳ trên sân đấu 2 bên (việc triệu hồi này không thể bị vô hiệu), hoặc khi trên sân đối phương có nhiều hơn phe ta 4 quái thú.",
 		[59828] = "Huyễn Ảnh Khống Chế",
 		[59829] = "Kỹ năng chủ động mộ: Chỉ có thể kích hoạt 1 lần, trong 2 lượt tiếp theo của đối thủ, đối phương chỉ có thể tấn công tối đa 4 lần 1 lượt.",
+		[59830] = "Nguyệt tinh Long",
+		[59831] = "độc quyền Hphuc",
+		[59832] = "Selene",
+		[59833] = "[Phù Thủy / Hiệu Ứng / Link 3]\nNguyên liệu: 2+ quái thú trở lên, trong đó có 1 quái thú có từ khóa \"Fairy Tail\".\nđộc quyền Hphuc",
+		[59834] = "Tinh Quang",
+		[59835] = "Kỹ năng chủ động mộ: 1 lượt 1 lần, khi có quái thú \"Fairy Tail\" trên sân, có thể Triệu hồi Đặc biệt lá bài này từ Mộ.",
+		[59836] = "Long Dực",
+		[59837] = "Khi lá bài này nằm trên tay và đối thủ Triệu hồi Đặc biệt quái thú, hy sinh bản thân, phá hủy quái thú vừa triệu hồi (xuyên qua Tường Chắn Quái).",
+		[59838] = "Thời Quang",
+		[59839] = "Khi lá bài này làm nguyên liệu triệu hồi quái thú Link, quái thú đó nhận kỹ năng <Quỷ Lệ-Kim Cương Bất Hoại> (1 lượt 1 lần, bỏ qua 1 lần lá bài này bị phá hủy).",
+		[59840] = "Nguyệt Hộ",
+		[59841] = "Khi sử dụng [Nguyệt tinh Long] làm nguyên liệu triệu hồi, lá bài này nhận Tường Chắn Quái, Tường Chắn Phép, Tường Chắn Bẫy.",
+		[59842] = "Nguyệt Vọng",
+		[59843] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 lá bài có từ khóa \"Fairy Tail\" từ Mộ bài hoặc Mộ bài loại bỏ đưa về tay.",
+		[59844] = "Nguyệt Luân",
+		[59845] = "Khi đối thủ Triệu hồi Đặc biệt quái thú từ Bộ bài thêm: loại bỏ 1 <Nguyệt tinh Long> dưới Mộ, đẩy quái thú vừa triệu hồi về Bộ bài (xuyên qua Tường Chắn Quái).",
+		[59846] = "Nguyệt Khởi",
+		[59847] = "Khi bị đối thủ phá hủy, loại bỏ 1 lá <Nguyệt tinh Long> trong Mộ, bỏ qua lần phá hủy.",
+		[59848] = "Cường Hóa Mạng Ngầm ProMax",
+		[59849] = "Tất cả quái thú có từ khóa \"Maliss\" trên sân phe ta tăng 1000 ATK.",
+		[59850] = "Triệu Hồi Liên Kết ProMax",
+		[59851] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn Triệu hồi Đặc biệt tối đa 2 quái thú có từ khóa \"Maliss\" trong Mộ phe ta lên sân.",
+		[59852] = "Suy Yếu Mã Hóa",
+		[59853] = "Khi lá bài này có mặt trên sân, toàn bộ quái thú trên sân đối phương giảm ATK bằng tổng số lá bài có từ khóa \"Maliss\" trong Mộ phe ta x100 (xuyên qua Tường Chắn Quái).",
+		[59854] = "Cộng Hưởng Dữ Liệu Maliss",
+		[59855] = "Khi lá bài này trên sân, mỗi khi phe ta triệu hồi quái thú có từ khóa \"Maliss\", phe ta nhận 200 LP.",
+		[59856] = "Tăng Cường Liên Kết Trắng",
+		[59857] = "Quái thú có từ khóa \"Maliss\" trên sân phe ta tăng 100 ATK ứng với mỗi lá bài trong Mộ phe ta.",
+		[59858] = "Bào Mòn Giáp Liên Kết",
+		[59859] = "Khi lá bài này có mặt trên sân, toàn bộ quái thú trên sân đối phương giảm DEF bằng tổng số lá bài có từ khóa \"Maliss\" trong Mộ phe ta x100 (xuyên qua Tường Chắn Quái).",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",

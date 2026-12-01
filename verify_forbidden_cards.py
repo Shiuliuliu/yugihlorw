@@ -14,6 +14,8 @@ forbidden_cids = {
     11753,                              # Token Link
     40805,                              # Long Vương - Acnologia (Limited - Không mở bán)
     40806,                              # Hắc Pháp Sư - Zeref (Limited - Không mở bán)
+    12458,                              # Nguyệt tinh Long (Độc quyền Hphuc - Không mở bán)
+    40831,                              # Selene (Độc quyền Hphuc - Không mở bán)
 }
 
 files = ['char_cards_map.json', 'liya_cards_map.json', 'extra_cards_map.json', 'expansion_cards_map.json', 'fairy_hero_cards_map.json']

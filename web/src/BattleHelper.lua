@@ -6403,7 +6403,7 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		return {}
 	end
 
-	local var_260_0 = arg_260_1._infoId == 40712 or arg_260_1._infoId == 40725 or arg_260_1._infoId == 40726 or arg_260_1._infoId == 40729 or arg_260_1._infoId == 40731 or arg_260_1._infoId == 40738 or arg_260_1._infoId == 40744 or arg_260_1._infoId == 40746 or arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 or arg_260_1._infoId == 40776 or arg_260_1._infoId == 40796 or arg_260_1._infoId == 40805 or arg_260_1._infoId == 40810 or arg_260_1._infoId == 40817 or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20607))
+	local var_260_0 = arg_260_1._infoId == 40712 or arg_260_1._infoId == 40725 or arg_260_1._infoId == 40726 or arg_260_1._infoId == 40729 or arg_260_1._infoId == 40731 or arg_260_1._infoId == 40738 or arg_260_1._infoId == 40744 or arg_260_1._infoId == 40746 or arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 or arg_260_1._infoId == 40776 or arg_260_1._infoId == 40796 or arg_260_1._infoId == 40805 or arg_260_1._infoId == 40810 or arg_260_1._infoId == 40817 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20607))
 	local var_260_1 = B.filterCanBeLinkedCards(arg_260_0:getBattleCards(arg_260_2), arg_260_1, var_260_0)
 
 	if arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 then
@@ -6521,7 +6521,7 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		local var_260_5 = var_260_1[iter_260_1]
 		local id5 = (var_260_5 and var_260_5._id) or var_260_5
 
-		if not var_260_4[id5] and (arg_260_1._infoId == 40729 and B.isThanhKyMonster(var_260_5) or (arg_260_1._infoId == 40744 and (var_260_5:isKeyword(204) or var_260_5:isKeyword(21) or (var_260_5._info and (var_260_5._info._keyword == 204 or var_260_5._info._keyword == 21)))) or (arg_260_1._infoId == 40745 and (var_260_5._info and var_260_5._info._quality == 5 and ((var_260_5._info and var_260_5._info._keyword == 303) or var_260_5:isKeyword(303)))) or (arg_260_1._infoId == 40748 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304) or var_260_5._keyword == 304)) or (arg_260_1._infoId == 40751 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40752 and (var_260_5._infoId == 40751 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40753 and (var_260_5._infoId == 40752 or var_260_5._infoId == 12339 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40776 and (var_260_5:isKeyword(306) or (var_260_5._info and var_260_5._info._keyword == 306))) or (arg_260_1._infoId == 40731 and B.isLiqiCard(var_260_5)) or (arg_260_1._infoId == 40796 and B.isOnePieceCard(var_260_5)) or (arg_260_1._infoId == 40805 and B.isFairyTailCard(var_260_5)) or (arg_260_1._infoId == 40826 and B.isSaoCard(var_260_5)) or (arg_260_1._infoId == 40810 and var_0_0.isTienNghichMonster(var_260_5)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (arg_260_1._infoId ~= 40729 and arg_260_1._infoId ~= 40731 and arg_260_1._infoId ~= 40744 and arg_260_1._infoId ~= 40745 and arg_260_1._infoId ~= 40748 and arg_260_1._infoId ~= 40751 and arg_260_1._infoId ~= 40752 and arg_260_1._infoId ~= 40753 and arg_260_1._infoId ~= 40805 and arg_260_1._infoId ~= 40826 and arg_260_1._infoId ~= 40810 and not (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) and not (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) and (arg_260_1._linkCandidateNode and arg_260_1._linkCandidateNode:value(var_260_5) or not arg_260_1._linkCandidateNode))) then
+		if not var_260_4[id5] and (arg_260_1._infoId == 40729 and B.isThanhKyMonster(var_260_5) or (arg_260_1._infoId == 40744 and (var_260_5:isKeyword(204) or var_260_5:isKeyword(21) or (var_260_5._info and (var_260_5._info._keyword == 204 or var_260_5._info._keyword == 21)))) or (arg_260_1._infoId == 40745 and (var_260_5._info and var_260_5._info._quality == 5 and ((var_260_5._info and var_260_5._info._keyword == 303) or var_260_5:isKeyword(303)))) or (arg_260_1._infoId == 40748 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304) or var_260_5._keyword == 304)) or (arg_260_1._infoId == 40751 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40752 and (var_260_5._infoId == 40751 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40753 and (var_260_5._infoId == 40752 or var_260_5._infoId == 12339 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40776 and (var_260_5:isKeyword(306) or (var_260_5._info and var_260_5._info._keyword == 306))) or (arg_260_1._infoId == 40731 and B.isLiqiCard(var_260_5)) or (arg_260_1._infoId == 40796 and B.isOnePieceCard(var_260_5)) or (arg_260_1._infoId == 40805 and B.isFairyTailCard(var_260_5)) or (arg_260_1._infoId == 40826 and B.isSaoCard(var_260_5)) or (arg_260_1._infoId == 40810 and var_0_0.isTienNghichMonster(var_260_5)) or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (arg_260_1._infoId ~= 40729 and arg_260_1._infoId ~= 40731 and arg_260_1._infoId ~= 40744 and arg_260_1._infoId ~= 40745 and arg_260_1._infoId ~= 40748 and arg_260_1._infoId ~= 40751 and arg_260_1._infoId ~= 40752 and arg_260_1._infoId ~= 40753 and arg_260_1._infoId ~= 40805 and arg_260_1._infoId ~= 40826 and arg_260_1._infoId ~= 40810 and not (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) and not (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) and not (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) and (arg_260_1._linkCandidateNode and arg_260_1._linkCandidateNode:value(var_260_5) or not arg_260_1._linkCandidateNode))) then
 			var_260_4[id5] = true
 			var_260_3[#var_260_3 + 1] = var_260_5
 		end
@@ -6659,12 +6659,29 @@ function var_0_0.isMalissActiveTrap(arg_card)
 		or (arg_card.hasSkillFast and (arg_card:hasSkillFast(20737) or arg_card:hasSkillFast(20739) or arg_card:hasSkillFast(20741) or arg_card:hasSkillFast(20743)))
 end
 
+function var_0_0.isSelene40831Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	local cid = arg_card._infoId or (arg_card._info and arg_card._info._id)
+	return cid == 40831 or (arg_card.isInfoId and arg_card:isInfoId(40831))
+end
+
 local function hasMalissCardInList(arg_cards, arg_requireLink)
 	for _, c in ipairs(arg_cards) do
 		if var_0_0.isMalissCard and var_0_0.isMalissCard(c) then
 			if not arg_requireLink or (c.isLink and c:isLink()) then
 				return true
 			end
+		end
+	end
+	return false
+end
+
+local function hasFairyTailCardInList(arg_cards)
+	for _, c in ipairs(arg_cards) do
+		if var_0_0.isFairyTailCard and var_0_0.isFairyTailCard(c) then
+			return true
 		end
 	end
 	return false
@@ -6683,9 +6700,9 @@ local function respectsUnique6018ForLink(arg_player, arg_rareCard, arg_comb)
 	return true
 end
 
-local function isValidMalissLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice, arg_minCnt, arg_maxCnt, arg_targetRating, arg_requireLink)
+local function isValidKeywordLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice, arg_minCnt, arg_maxCnt, arg_targetRating, arg_matchFn)
 	if arg_strict then
-		if #arg_cards < arg_minCnt or #arg_cards > arg_maxCnt or not hasMalissCardInList(arg_cards, arg_requireLink) then
+		if #arg_cards < arg_minCnt or #arg_cards > arg_maxCnt or not arg_matchFn(arg_cards) then
 			return false
 		end
 		if not respectsUnique6018ForLink(arg_player, arg_rareCard, arg_cards) then
@@ -6697,7 +6714,7 @@ local function isValidMalissLinkComb(arg_player, arg_rareCard, arg_cards, arg_st
 		end
 		return canCardsAchieveLink(arg_cards, arg_targetRating)
 	end
-	if #arg_cards < arg_minCnt or not hasMalissCardInList(arg_cards, arg_requireLink) then
+	if #arg_cards < arg_minCnt or not arg_matchFn(arg_cards) then
 		return false
 	end
 	for k = arg_minCnt, math.min(arg_maxCnt, #arg_cards) do
@@ -6708,7 +6725,7 @@ local function isValidMalissLinkComb(arg_player, arg_rareCard, arg_cards, arg_st
 				break
 			end
 			local hasEmptySlot = arg_player:getEmptyBoardPos() or arg_player:getEmptyLinkPos() or (#B.filterBoardCards(comb) > 0)
-			if hasEmptySlot and hasMalissCardInList(comb, arg_requireLink)
+			if hasEmptySlot and arg_matchFn(comb)
 				and respectsUnique6018ForLink(arg_player, arg_rareCard, comb)
 				and canCardsAchieveLink(comb, arg_targetRating) then
 				if arg_getChoice then
@@ -6728,11 +6745,29 @@ local function isValidMalissLinkComb(arg_player, arg_rareCard, arg_cards, arg_st
 end
 
 function var_0_0.isValidMalissLink3Comb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice)
-	return isValidMalissLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice, 2, 3, 3, false)
+	return isValidKeywordLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice, 2, 3, 3, function(cards)
+		return hasMalissCardInList(cards, false)
+	end)
+end
+
+local function hasAnyLinkInList(cards)
+	if type(cards) ~= "table" then
+		return false
+	end
+	for _, c in ipairs(cards) do
+		if c and c.isLink and c:isLink() then
+			return true
+		end
+	end
+	return false
 end
 
 function var_0_0.isValidMalissLinkProMaxComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice)
-	return isValidMalissLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice, 4, 5, 5, true)
+	return isValidKeywordLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice, 3, 5, 5, hasAnyLinkInList)
+end
+
+function var_0_0.isValidSelene40831Comb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice)
+	return isValidKeywordLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice, 2, 3, 3, hasFairyTailCardInList)
 end
 
 function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_3, arg_261_4, arg_261_5)
@@ -6815,7 +6850,7 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 
 	local var_261_4 = arg_261_0:getEmptyLinkPos() == nil
 
-	if arg_261_1._infoId == 40729 or arg_261_1._infoId == 40731 or arg_261_1._infoId == 40748 or arg_261_1._infoId == 40751 or arg_261_1._infoId == 40752 or arg_261_1._infoId == 40753 or arg_261_1._infoId == 40776 or arg_261_1._infoId == 40796 or arg_261_1._infoId == 40805 or arg_261_1._infoId == 40810 or arg_261_1._infoId == 40824 or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_261_1)) then
+	if arg_261_1._infoId == 40729 or arg_261_1._infoId == 40731 or arg_261_1._infoId == 40748 or arg_261_1._infoId == 40751 or arg_261_1._infoId == 40752 or arg_261_1._infoId == 40753 or arg_261_1._infoId == 40776 or arg_261_1._infoId == 40796 or arg_261_1._infoId == 40805 or arg_261_1._infoId == 40810 or arg_261_1._infoId == 40824 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_261_1)) then
 		if not arg_261_0:getEmptyBoardPos() and not arg_261_0:getEmptyLinkPos() and #B.filterBoardCards(arg_261_2) == 0 then
 			return false
 		end
@@ -6830,6 +6865,9 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 	end
 
 	if arg_261_3 then
+		if var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1) then
+			return var_0_0.isValidSelene40831Comb(arg_261_0, arg_261_1, arg_261_2, true, false)
+		end
 		if var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1) then
 			return var_0_0.isValidMalissLink3Comb(arg_261_0, arg_261_1, arg_261_2, true, false)
 		end
@@ -7050,6 +7088,9 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 
 		return true
 	else
+		if var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1) then
+			return var_0_0.isValidSelene40831Comb(arg_261_0, arg_261_1, arg_261_2, false, arg_261_4)
+		end
 		if var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1) then
 			return var_0_0.isValidMalissLink3Comb(arg_261_0, arg_261_1, arg_261_2, false, arg_261_4)
 		end
@@ -38770,7 +38811,7 @@ local function appendGwc06LeaveCands(arg_player, arg_out, arg_firstOnly)
 	return false
 end
 
-local function ssMalissTargetWithLinkSupport(arg_player, arg_sourceCard, arg_target, arg_sid, arg_mode)
+local function ssMalissTargetWithLinkSupport(arg_player, arg_sourceCard, arg_target, arg_sid, arg_mode, arg_statusVal)
 	local isLinkTarget = (arg_target.isLink and arg_target:isLink()) and true or false
 	local emptyPos = isLinkTarget and (arg_player:getEmptyLinkPos(arg_target) or arg_player:getEmptyBoardPos(arg_target)) or arg_player:getEmptyBoardPos(arg_target)
 	if emptyPos == nil then
@@ -38780,7 +38821,7 @@ local function ssMalissTargetWithLinkSupport(arg_player, arg_sourceCard, arg_tar
 	arg_target._saved = arg_target._saved or {}
 	arg_target._saved._pos = emptyPos
 	arg_target._saved._bypassLink = (isLinkTarget and emptyPos == Data.MAX_CARD_COUNT_ON_BOARD + 1) or nil
-	flushSetCardStatus(arg_player, arg_target, BattleData.CardStatus.board, arg_sourceCard._id, arg_sid, arg_mode, nil)
+	flushSetCardStatus(arg_player, arg_target, BattleData.CardStatus.board, arg_sourceCard._id, arg_sid, arg_mode, arg_statusVal)
 	return true
 end
 
@@ -39023,6 +39064,90 @@ function var_0_0.executeTb11Promax_20743(arg_player, arg_card, arg_choiceVal, ar
 	arg_player._onlySummonMalissTurn = var_0_0.getBattleTurnId(arg_player)
 	finishMalissTrapCardToGrave(arg_player, arg_card, 20743, mode)
 	var_0_0.refreshRedRansom20719BoardStats(arg_player)
+	return true
+end
+
+-- 40830 / 20771: Active 1/turn, choose & Special Summon up to 2 "Maliss" monsters from allied GY
+function var_0_0.getProMax20771Cands(arg_player, arg_firstOnly)
+	local out = {}
+	if not arg_player or arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled or not arg_player._graveCards then
+		return out
+	end
+	local grave = arg_player._graveCards
+	for i = #grave, 1, -1 do
+		local c = grave[i]
+		if c and var_0_0.isAnyMonster(c) and var_0_0.isMalissCard(c)
+			and arg_player:canSpecialSummon(c)
+			and (c.isLink and c:isLink() and (arg_player:getEmptyLinkPos(c) or arg_player:getEmptyBoardPos(c)) or arg_player:getEmptyBoardPos(c)) ~= nil then
+			out[#out + 1] = c
+			if arg_firstOnly == true then
+				return out
+			end
+		end
+	end
+	return out
+end
+
+function var_0_0.getProMax20771MaxCount(arg_player)
+	if not arg_player then
+		return 1
+	end
+	local mainEmpty = 0
+	for pos = 1, Data.MAX_CARD_COUNT_ON_BOARD do
+		if arg_player._boardCards[pos] == nil and (not arg_player.isBoardPosLocked or not arg_player:isBoardPosLocked(pos)) then
+			mainEmpty = mainEmpty + 1
+		end
+	end
+	local linkBonus = 0
+	if arg_player.getEmptyLinkPos and arg_player:getEmptyLinkPos() ~= nil and arg_player._graveCards then
+		for _, gc in ipairs(arg_player._graveCards) do
+			if gc and gc.isLink and gc:isLink() and var_0_0.isMalissCard(gc) and arg_player:canSpecialSummon(gc) then
+				linkBonus = 1
+				break
+			end
+		end
+	end
+	return math.max(1, math.min(2, mainEmpty + linkBonus))
+end
+
+function var_0_0.canProMax20771Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20771] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20771) then
+		return false
+	end
+	return #var_0_0.getProMax20771Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executeProMax20771(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canProMax20771Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getProMax20771Cands(arg_player)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	if #picks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local summoned = 0
+	for _, gc in ipairs(picks) do
+		if gc and gc._status == BattleData.CardStatus.grave and arg_player:canSpecialSummon(gc) then
+			if ssMalissTargetWithLinkSupport(arg_player, arg_card, gc, 20771, mode, BattleData.CardStatusVal.g2b_normal) then
+				summoned = summoned + 1
+			end
+		end
+	end
+	if summoned == 0 then
+		return false
+	end
+	arg_player._castedSkillCounts[20771] = 1
 	return true
 end
 
@@ -39539,7 +39664,7 @@ function var_0_0.executeMje20761(arg_player, arg_card, arg_choiceVal, arg_mode, 
 	arg_card._saved._bypassLink = nil
 	arg_card._mark6485 = true
 	arg_card._mjeSummonUnnegatable = true
-	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20761, mode, BattleData.CardStatusVal.h2b_special)
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20761, mode, 0)
 	return true
 end
 
@@ -39627,4 +39752,362 @@ function var_0_0.refreshAcnologia20758OpponentAuras(arg_owner, arg_card)
 	if var_0_0.refreshFairyTailBoardAuras then
 		var_0_0.refreshFairyTailBoardAuras(oppo)
 	end
+end
+
+-- =====================================================================
+-- Nguyet Tinh Long (12458: 20763..20765) & Selene (40831: 20766..20769)
+-- =====================================================================
+function var_0_0.isNguyetTinhLong12458Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	local cid = arg_card._infoId or (arg_card._info and arg_card._info._id)
+	return cid == 12458 or (arg_card.isInfoId and arg_card:isInfoId(12458))
+end
+
+local function hasAliveFairyTailMonsterOnBoard(arg_player)
+	if not arg_player or not arg_player.getBoardCards then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards() or {}) do
+		if bc and var_0_0.isAlive(bc) and bc._status == BattleData.CardStatus.board
+			and bc._destStatus ~= BattleData.CardStatus.grave and bc._destStatus ~= BattleData.CardStatus.leave
+			and var_0_0.isFairyTailMonster(bc) then
+			return true
+		end
+	end
+	return false
+end
+
+local function getValidNguyetTinhLongInGrave(arg_player, arg_banishedMarkField)
+	if not arg_player or not arg_player.getBattleCards then
+		return nil
+	end
+	for _, gc in ipairs(arg_player:getBattleCards("G")) do
+		if gc and var_0_0.isNguyetTinhLong12458Card(gc) and gc._status == BattleData.CardStatus.grave
+			and (not arg_banishedMarkField or not gc[arg_banishedMarkField])
+			and (not gc.hasChangeStatusUnderSkill or not gc:hasChangeStatusUnderSkill({ BattleData.CardStatus.leave }))
+			and (not gc.canChangeToLeave or gc:canChangeToLeave()) then
+			return gc
+		end
+	end
+	return nil
+end
+
+-- 20763 (Tinh Quang): Active GY 1/turn, while an allied Fairy Tail monster is on board, SS self from GY
+function var_0_0.canNguyetTinhLong20763Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if not (var_0_0.isNguyetTinhLong12458Card(arg_card) or (arg_card.hasSkillFast and arg_card:hasSkillFast(20763))) then
+		return false
+	end
+	if arg_card._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	if (arg_player._castedSkillCounts and arg_player._castedSkillCounts[20763] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_grave, 20763) then
+		return false
+	end
+	if arg_card.isChangingToStatus and arg_card:isChangingToStatus({ BattleData.CardStatus.board, BattleData.CardStatus.leave, BattleData.CardStatus.pile, BattleData.CardStatus.hand }) then
+		return false
+	end
+	if not hasAliveFairyTailMonsterOnBoard(arg_player) then
+		return false
+	end
+	if arg_player.canSpecialSummon and not arg_player:canSpecialSummon(arg_card) then
+		return false
+	end
+	return arg_player:getEmptyBoardPos(arg_card) ~= nil
+end
+
+function var_0_0.executeNguyetTinhLong20763(arg_player, arg_card, arg_mode)
+	if not var_0_0.canNguyetTinhLong20763Use(arg_player, arg_card) then
+		return false
+	end
+	local emptyPos = arg_player:getEmptyBoardPos(arg_card)
+	if emptyPos == nil then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_grave
+	arg_player._castedSkillCounts = arg_player._castedSkillCounts or {}
+	arg_player._castedSkillCounts[20763] = (arg_player._castedSkillCounts[20763] or 0) + 1
+	arg_card._saved = arg_card._saved or {}
+	arg_card._saved._pos = emptyPos
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20763, mode, 0)
+	return true
+end
+
+-- 20764 (Long Duc): Hand trigger when opponent Special Summons a monster -> sacrifice self, destroy summoned monster (pierces 12008)
+function var_0_0.tryTriggerNguyetTinhLong20764OnOppoSS(arg_summonerPlayer, arg_summonedCard)
+	if not arg_summonerPlayer or not arg_summonedCard or arg_summonedCard._handledBy20764 then
+		return false
+	end
+	local summoner = (arg_summonedCard and arg_summonedCard._owner) or arg_summonerPlayer
+	if not summoner or (summoner._round or 0) <= 0 and (not summoner._opponent or (summoner._opponent._round or 0) <= 0) then
+		return false
+	end
+	if summoner._macroStatus == BattleData.Status.initial_deal then
+		return false
+	end
+	if arg_summonedCard._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard._destStatus == BattleData.CardStatus.grave or arg_summonedCard._destStatus == BattleData.CardStatus.leave
+		or arg_summonedCard._destStatus == BattleData.CardStatus.pile or arg_summonedCard._destStatus == BattleData.CardStatus.rare then
+		return false
+	end
+	if not var_0_0.isAnyMonster(arg_summonedCard) then
+		return false
+	end
+	if (arg_summonedCard.isStatusValNotSummon and arg_summonedCard:isStatusValNotSummon())
+		or (arg_summonedCard.isStatusValNormalSummon and arg_summonedCard:isStatusValNormalSummon()) then
+		return false
+	end
+	local oppo = summoner._opponent
+	if not oppo or oppo._isSkillDisabled or oppo._isMonsterSkillDisabled then
+		return false
+	end
+	local handCard = nil
+	for _, hc in ipairs(oppo:getBattleCards("H")) do
+		if hc and not hc._20764Triggered and hc._status == BattleData.CardStatus.hand
+			and (var_0_0.isNguyetTinhLong12458Card(hc) or (hc.hasSkillFast and hc:hasSkillFast(20764)))
+			and (not hc.hasChangeStatusUnderSkill or not hc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave, BattleData.CardStatus.leave }))
+			and (not hc.canChangeToGrave or hc:canChangeToGrave())
+			and (not hc.canCastMonsterSkill or hc:canCastMonsterSkill(Data.SkillMode.hand, 20764)) then
+			handCard = hc
+			break
+		end
+	end
+	if not handCard then
+		return false
+	end
+	local canDestroy = runWithPvzPierce(arg_summonedCard, false, true, function()
+		return var_0_0.canDestroyMonsterBypass12008(arg_summonedCard)
+	end)
+	if not canDestroy then
+		return false
+	end
+	handCard._20764Triggered = true
+	arg_summonedCard._handledBy20764 = true
+	flushSetCardStatus(oppo, handCard, BattleData.CardStatus.grave, handCard._id, 20764, Data.SkillMode.hand, BattleData.CardStatusVal.h2g_drop)
+	flushSetCardStatus(summoner, arg_summonedCard, BattleData.CardStatus.grave, handCard._id, 20764, Data.SkillMode.once, 0)
+	return true
+end
+
+-- 20767 (Nguyet Vong): Active 1/turn on board, choose up to 2 Fairy Tail cards from GY or Banished -> return to Hand
+function var_0_0.getSelene20767Cands(arg_player, arg_firstOnly)
+	local out = {}
+	if not arg_player or not arg_player.getBattleCards then
+		return out
+	end
+	for _, zone in ipairs({ "G", "L" }) do
+		for _, c in ipairs(arg_player:getBattleCards(zone)) do
+			if c and not c._invisibleInLeave and not c._invisibleInLeaveEx and (c._isTroopCard == nil or c._isTroopCard == true)
+				and var_0_0.isFairyTailCard(c) then
+				local isExtra = isExtraDeckMonsterCard(c)
+				local canRet = isExtra and (not c.canChangeToRare or c:canChangeToRare()) or (not c.canChangeToHand or c:canChangeToHand())
+				if canRet then
+					out[#out + 1] = c
+					if arg_firstOnly == true then
+						return out
+					end
+				end
+			end
+		end
+	end
+	return out
+end
+
+function var_0_0.canSelene20767Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if (arg_player._castedSkillCounts and arg_player._castedSkillCounts[20767] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20767) then
+		return false
+	end
+	return #var_0_0.getSelene20767Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executeSelene20767(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canSelene20767Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getSelene20767Cands(arg_player)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	if #picks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts = arg_player._castedSkillCounts or {}
+	arg_player._castedSkillCounts[20767] = (arg_player._castedSkillCounts[20767] or 0) + 1
+	for _, gc in ipairs(picks) do
+		local dst = isExtraDeckMonsterCard(gc) and BattleData.CardStatus.rare or BattleData.CardStatus.hand
+		flushSetCardStatus(arg_player, gc, dst, arg_card._id, 20767, mode, BattleData.CardStatusVal.p2h_show)
+	end
+	return true
+end
+
+-- 20768 (Nguyet Luan): When opponent Special Summons a monster from Extra Deck -> banish 1 <12458> from GY, return summoned monster to Deck (pierces 12008)
+function var_0_0.tryTriggerSelene20768OnOppoExtraSS(arg_summonerPlayer, arg_summonedCard)
+	if not arg_summonedCard or arg_summonedCard._handledBy20768 then
+		return false
+	end
+	local summoner = (arg_summonedCard and arg_summonedCard._owner) or arg_summonerPlayer
+	if not summoner or ((summoner._round or 0) <= 0 and (not summoner._opponent or (summoner._opponent._round or 0) <= 0)) then
+		return false
+	end
+	if summoner._macroStatus == BattleData.Status.initial_deal then
+		return false
+	end
+	if arg_summonedCard._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard._destStatus == BattleData.CardStatus.grave or arg_summonedCard._destStatus == BattleData.CardStatus.leave
+		or arg_summonedCard._destStatus == BattleData.CardStatus.pile or arg_summonedCard._destStatus == BattleData.CardStatus.rare then
+		return false
+	end
+	if not var_0_0.isAnyMonster(arg_summonedCard) then
+		return false
+	end
+	if (arg_summonedCard.isStatusValNotSummon and arg_summonedCard:isStatusValNotSummon())
+		or (arg_summonedCard.isStatusValNormalSummon and arg_summonedCard:isStatusValNormalSummon()) then
+		return false
+	end
+	local sv = arg_summonedCard._statusVal
+	local isExtraDeckSS = (
+		arg_summonedCard._sourceStatus == BattleData.CardStatus.rare
+		or arg_summonedCard._onBoardFrom == BattleData.CardStatus.rare
+		or (BattleData.CardStatusVal.z2b_normal ~= nil and (arg_summonedCard._destStatusVal == BattleData.CardStatusVal.z2b_normal or sv == BattleData.CardStatusVal.z2b_normal))
+		or (arg_summonedCard.isStatusValComposeSummon and arg_summonedCard:isStatusValComposeSummon())
+		or (arg_summonedCard.isStatusValSyncSummon and arg_summonedCard:isStatusValSyncSummon())
+		or (arg_summonedCard.isStatusValXYZSummon and arg_summonedCard:isStatusValXYZSummon())
+		or (arg_summonedCard.isStatusValLinkSummon and arg_summonedCard:isStatusValLinkSummon())
+		or (sv ~= nil and (sv == BattleData.CardStatusVal.r2b_oppo or sv == BattleData.CardStatusVal.r2b_2244 or sv == BattleData.CardStatusVal.r2b_def or sv == BattleData.CardStatusVal.e2b_def or sv == BattleData.CardStatusVal.e2x_fast_def or sv == BattleData.CardStatusVal.e2x_fast))
+	)
+	if not isExtraDeckSS then
+		return false
+	end
+	local oppo = summoner._opponent
+	if not oppo or oppo._isSkillDisabled or oppo._isMonsterSkillDisabled then
+		return false
+	end
+	local seleneCard = nil
+	for _, bc in ipairs(oppo:getBoardCards() or {}) do
+		if bc and var_0_0.isAlive(bc) and bc._status == BattleData.CardStatus.board
+			and bc._destStatus ~= BattleData.CardStatus.grave and bc._destStatus ~= BattleData.CardStatus.leave
+			and (var_0_0.isSelene40831Card(bc) or (bc.hasSkillFast and bc:hasSkillFast(20768)))
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.board, 20768)) then
+			seleneCard = bc
+			break
+		end
+	end
+	if not seleneCard then
+		return false
+	end
+	local gyCostCard = getValidNguyetTinhLongInGrave(oppo, "_20768Banished")
+	if not gyCostCard then
+		return false
+	end
+	local canBounce = runWithPvzPierce(arg_summonedCard, false, true, function()
+		return var_0_0.canBounceToDeckBypass12008(arg_summonedCard)
+	end)
+	if not canBounce then
+		return false
+	end
+	gyCostCard._20768Banished = true
+	arg_summonedCard._handledBy20768 = true
+	flushSetCardStatus(oppo, gyCostCard, BattleData.CardStatus.leave, seleneCard._id, 20768, Data.SkillMode.board, BattleData.CardStatusVal.x2gl_cost)
+	local dst = (arg_summonedCard._type == Data.CardType.rare) and BattleData.CardStatus.rare or BattleData.CardStatus.pile
+	local bVal = (arg_summonedCard._owner ~= arg_summonedCard._originOwner) and BattleData.CardStatusVal.b2p_oppo or 0
+	flushSetCardStatus(summoner, arg_summonedCard, dst, seleneCard._id, 20768, Data.SkillMode.once, bVal)
+	return true
+end
+
+-- 20769 (Nguyet Khoi): When destroyed by opponent (battle or effect), banish 1 <12458> from GY, skip destruction
+function var_0_0.trySubstituteSelene20769Destroy(arg_callerPlayer, arg_card, arg_destStatus, arg_triggerId, arg_sid, arg_mode, arg_statusVal)
+	if not arg_card or arg_card._skipReplace20769 or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if not (var_0_0.isSelene40831Card(arg_card) or (arg_card.hasSkillFast and arg_card:hasSkillFast(20769))) then
+		return false
+	end
+	local owner = arg_card._owner or arg_callerPlayer
+	local oppo = owner and owner._opponent
+	if not owner or not oppo or owner._isSkillDisabled or owner._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(arg_mode or Data.SkillMode.board, 20769) then
+		return false
+	end
+	local isCostOrSac = (arg_mode == Data.SkillMode.cost)
+		or (arg_statusVal ~= nil and (
+			arg_statusVal == BattleData.CardStatusVal.sacrifice
+			or arg_statusVal == BattleData.CardStatusVal.b2g_sacrifice
+			or arg_statusVal == BattleData.CardStatusVal.b2g_sync_sacrifice
+			or arg_statusVal == BattleData.CardStatusVal.b2g_oppo_sacrifice
+			or arg_statusVal == BattleData.CardStatusVal.b2g_summon_sacrifice
+			or arg_statusVal == BattleData.CardStatusVal.b2g_link_sacrifice
+			or arg_statusVal == BattleData.CardStatusVal.x2gl_cost
+			or arg_statusVal == BattleData.CardStatusVal.x2gl_oppo_cost
+			or arg_statusVal == BattleData.CardStatusVal.h2l_temp
+			or arg_statusVal == BattleData.CardStatusVal.x2l_temp_oppo
+			or arg_statusVal == BattleData.CardStatusVal.d2g_replace
+			or arg_statusVal == BattleData.CardStatusVal.x2g_oppo
+		))
+	if isCostOrSac then
+		return false
+	end
+	local isBattleKill = (arg_statusVal == BattleData.CardStatusVal.b2g_kill_by_attack) or (arg_sid == Data.ATTACKING_SKILL_ID)
+	local isDestroy = isBattleKill or (arg_destStatus == BattleData.CardStatus.grave)
+	if not isDestroy then
+		return false
+	end
+	if not isBattleKill then
+		local caster = (arg_triggerId and owner.getCardById and owner:getCardById(arg_triggerId))
+			or (arg_triggerId and oppo.getCardById and oppo:getCardById(arg_triggerId))
+			or nil
+		local isOppoEffect = false
+		if caster ~= nil then
+			isOppoEffect = (caster._owner == oppo)
+		else
+			isOppoEffect = (arg_callerPlayer == oppo)
+		end
+		if not isOppoEffect then
+			return false
+		end
+	end
+	local gyCostCard = getValidNguyetTinhLongInGrave(owner, "_20769Banished")
+	if not gyCostCard then
+		return false
+	end
+	arg_card._skipReplace20769 = true
+	gyCostCard._20769Banished = true
+	flushSetCardStatus(owner, gyCostCard, BattleData.CardStatus.leave, arg_card._id, 20769, Data.SkillMode.board, BattleData.CardStatusVal.x2gl_cost)
+	arg_card._skipReplace20769 = nil
+	arg_card._dieByAttack = nil
+	arg_card._isDying = nil
+	arg_card._destStatus = nil
+	if arg_card._hp and arg_card._hp <= 0 then
+		arg_card._hp = math.max(1, arg_card._maxHp or 1)
+	end
+	arg_card._needAccount = true
+	if owner.accountTarget then
+		owner:accountTarget(arg_card)
+	end
+	return true
 end
