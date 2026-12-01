@@ -5503,7 +5503,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					Data._skillInfo[20689] = {
 						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
 						_descSid = 59658, _effectVal = { 0 }, _targetType = 0, _id = 20689, _isIgnoreDefend = 0,
-						_modes = { 34, 87 }, _nameSid = 59657, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_modes = { 34, 85 }, _nameSid = 59657, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
 						_quality = 6, _refCards = { 317 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 3 }
 					}
 					Data._skillInfo[20690] = {
@@ -14044,7 +14044,7 @@ function patchClientData()
 		-- administrator (12452, 20689..20692)
 		[59656] = "administrator",
 		[59657] = "Triệu Hồi Hệ Thống",
-		[59658] = "Không thể Triệu hồi Thường. Chỉ có thể Triệu hồi Đặc biệt lần đầu từ tay bằng cách hiến tế 3 quái thú được triệu hồi từ Bộ bài Thêm trên sân (Link/XYZ/Đồng bộ/Dung hợp) có từ khóa \"Sword Art\" chưa hành động.",
+		[59658] = "Không thể Triệu hồi Thường. Chỉ có thể Triệu hồi Đặc biệt bằng kỹ năng này: Kỹ năng chủ động tay, hy sinh 3 quái Link có từ khóa \"Sword Art\" trên sân chưa hành động, Triệu hồi Đặc biệt lá bài này lên sân.",
 		[59659] = "Quyền Kiểm Soát Hệ Thống",
 		[59660] = "Khi lá bài này trên sân, không người chơi nào có thể kích hoạt hiệu ứng của quái vật trên sân có ATK gốc nhỏ hơn ATK hiện tại của lá bài này.",
 		[59661] = "Chiếm Quyền Hệ Thống",

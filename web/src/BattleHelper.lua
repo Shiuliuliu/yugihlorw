@@ -44364,7 +44364,7 @@ function var_0_0.tryTriggerMje20688OnDestroyToGrave(arg_card)
 	end
 end
 
--- administrator (12452 / 20689): Hand Special Summon by tributing 3 unacted Extra Deck SAO monsters on self board
+-- administrator (12452 / 20689): Hand Special Summon by tributing 3 unacted Link Sword Art monsters on self board
 function var_0_0.getAdmin20689Cands(arg_player)
 	if not arg_player then
 		return {}
@@ -44372,7 +44372,7 @@ function var_0_0.getAdmin20689Cands(arg_player)
 	local out = {}
 	for _, bc in ipairs(arg_player:getBoardCards()) do
 		if bc and var_0_0.isAlive(bc)
-			and (bc:isMonsterRare() or (bc.isMerge and bc:isMerge()) or (bc.isSync and bc:isSync()) or (bc.isXYZ and bc:isXYZ()) or (bc.isLink and bc:isLink()))
+			and (bc.isLink and bc:isLink())
 			and var_0_0.isSaoCard(bc)
 			and (bc._actionIndex == nil or bc._actionIndex == 1)
 			and (not bc.canChangeToGrave or bc:canChangeToGrave()) then
