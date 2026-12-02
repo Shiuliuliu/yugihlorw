@@ -951,6 +951,10 @@ function var_0_0.dealCollectAchieve(arg_46_0, arg_46_1)
 		require("ExchangeResForm").create(Data.ResType.gold):show()
 		arg_46_0:hide(true)
 	else
+		if ClientData.isServer2 and ClientData.isServer2() then
+			ToastManager.push("Server 2 không mở Shop bài — bạn đã được cấp full bài cổ điển!")
+			return
+		end
 		lc.pushScene(require("TavernScene").create())
 		arg_46_0:hide(true)
 	end
@@ -965,6 +969,10 @@ function var_0_0.dealCostAchieve(arg_47_0, arg_47_1)
 			ClientView.showClaimBonusResult(arg_47_1, var_47_0)
 		end
 	else
+		if ClientData.isServer2 and ClientData.isServer2() then
+			ToastManager.push("Server 2 không mở Shop bài — bạn đã được cấp full bài cổ điển!")
+			return
+		end
 		lc.pushScene(require("TavernScene").create())
 		arg_47_0:hide(true)
 	end
@@ -1071,6 +1079,10 @@ function var_0_0.dealCommonTask(arg_49_0, arg_49_1, arg_49_2)
 			ClientView.popScene(true)
 			lc.pushScene(require("CardBoxScene").create(ClientData.SceneId.stable))
 		elseif var_49_2 == Data.DailyAchieveType.lottery_hero then
+			if ClientData.isServer2 and ClientData.isServer2() then
+				ToastManager.push("Server 2 không mở Shop bài — bạn đã được cấp full bài cổ điển!")
+				return
+			end
 			ClientView.popScene(true)
 			lc.pushScene(require("TavernScene").create())
 		elseif var_49_2 == Data.DailyAchieveType.view_palace_task then

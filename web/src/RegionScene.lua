@@ -63,11 +63,16 @@ function var_0_1.init(arg_2_0)
 			var_2_9 = "loading4"
 		end
 
-		local var_2_10 = cc.DragonBonesNode:createWithDecrypt(lc.formatBones(var_2_9), var_2_9, var_2_9)
-		var_2_10:gotoAndPlay("effect")
-		var_2_10:setVisible(false)
-		lc.addChildToPos(arg_2_0, var_2_10, cc.p(lc.w(arg_2_0) / 2, lc.h(arg_2_0) / 2 - 58))
-		arg_2_0._bone = var_2_10
+		local okBone, var_2_10 = pcall(function()
+			local b = cc.DragonBonesNode:createWithDecrypt(lc.formatBones(var_2_9), var_2_9, var_2_9)
+			if b then
+				b:gotoAndPlay("effect")
+				b:setVisible(false)
+				lc.addChildToPos(arg_2_0, b, cc.p(lc.w(arg_2_0) / 2, lc.h(arg_2_0) / 2 - 58))
+			end
+			return b
+		end)
+		arg_2_0._bone = okBone and var_2_10 or nil
 	end
 
 	-- ====== LOGIN / REGISTER UI ======
@@ -246,6 +251,27 @@ function var_0_1.init(arg_2_0)
 	var_2_12:setScale(8, 1)
 	lc.addChildToPos(var_2_11, var_2_12, cc.p(ClientView.SCR_CW, var_2_2 and 190 or 200))
 
+	local accBarY = (var_2_2 and 190 or 200) + 56
+	local accBarBg = lc.createSprite("load_region_bg")
+	accBarBg:setScale(8, 0.72)
+	lc.addChildToPos(var_2_11, accBarBg, cc.p(ClientView.SCR_CW, accBarY))
+
+	local accLabel = cc.Label:createWithTTF("", ClientView.TTF_FONT, ClientView.FontSize.S1)
+	accLabel:setAnchorPoint(0, 0.5)
+	accLabel:setColor(cc.c3b(255, 235, 165))
+	lc.addChildToPos(var_2_11, accLabel, cc.p(ClientView.SCR_CW - 214, accBarY), 2)
+	arg_2_0._regionAccLabel = accLabel
+
+	local btnSwitchAccount = ClientView.createScale9ShaderButton("img_btn_2_s", function()
+		ClientData.userLogout()
+	end, ClientView.CRECT_BUTTON_S, 145, 38)
+	btnSwitchAccount:addLabel("Đăng xuất")
+	if btnSwitchAccount._label and btnSwitchAccount._label.setScale then
+		btnSwitchAccount._label:setScale(0.85)
+	end
+	lc.addChildToPos(var_2_11, btnSwitchAccount, cc.p(ClientView.SCR_CW + 150, accBarY), 2)
+	arg_2_0._btnSwitchAccount = btnSwitchAccount
+
 	local var_2_13 = ClientView.createScale9ShaderButton(nil, function(arg_3_0)
 		local var_3_0 = require("SelectRegionForm").create()
 
@@ -341,11 +367,17 @@ function var_0_1.init(arg_2_0)
 
 	if ClientData.isAppStoreReviewing() then
 		var_2_11:setVisible(true)
-	elseif ClientData.isAnotherSkin() then
+	elseif ClientData.isAnotherSkin() and arg_2_0._bone then
 		local var_2_24 = arg_2_0._bone:getAnimationDuration("effect1")
 		arg_2_0:runAction(lc.sequence(var_2_24, function()
-			arg_2_0._bone:gotoAndPlay("effect2")
+			if arg_2_0._bone then
+				arg_2_0._bone:gotoAndPlay("effect2")
+			end
 		end))
+	end
+
+	if ClientData._account ~= nil then
+		arg_2_0:showRegionPicker()
 	end
 
 	if lc.FrameCache:getSpriteFrame("load_age") ~= nil then
@@ -467,6 +499,103 @@ function var_0_1.setLoginMode(arg_lm_0, arg_lm_1)
 	arg_lm_0:updateLoginFields()
 end
 
+function var_0_1.setEditBoxesVisible(arg_eb_0, visible)
+	local isReg = (arg_eb_0._loginMode == 2)
+	if arg_eb_0._editUser then
+		arg_eb_0._editUser:setVisible(visible)
+		if arg_eb_0._editUser.setEnabled then arg_eb_0._editUser:setEnabled(visible) end
+	end
+	if arg_eb_0._editPass then
+		arg_eb_0._editPass:setVisible(visible)
+		if arg_eb_0._editPass.setEnabled then arg_eb_0._editPass:setEnabled(visible) end
+	end
+	if arg_eb_0._editConfirm then
+		arg_eb_0._editConfirm:setVisible(visible and isReg)
+		if arg_eb_0._editConfirm.setEnabled then arg_eb_0._editConfirm:setEnabled(visible and isReg) end
+	end
+	if arg_eb_0._editCharName then
+		arg_eb_0._editCharName:setVisible(visible and isReg)
+		if arg_eb_0._editCharName.setEnabled then arg_eb_0._editCharName:setEnabled(visible and isReg) end
+	end
+end
+
+function var_0_1.showLoginLayer(arg_sl_0, msg)
+	if arg_sl_0._regionLayer then arg_sl_0._regionLayer:setVisible(false) end
+	if arg_sl_0._loginLayer then arg_sl_0._loginLayer:setVisible(true) end
+	if arg_sl_0._btnLoginSubmit then arg_sl_0._btnLoginSubmit:setEnabled(true) end
+	arg_sl_0._loginMsg = msg or ""
+	arg_sl_0:setEditBoxesVisible(true)
+	arg_sl_0:updateLoginFields()
+end
+
+function var_0_1.showRegionPicker(arg_rp_0)
+	if arg_rp_0._loginLayer then arg_rp_0._loginLayer:setVisible(false) end
+	arg_rp_0:setEditBoxesVisible(false)
+	if arg_rp_0._regionLayer then arg_rp_0._regionLayer:setVisible(true) end
+	if arg_rp_0._btnLoginSubmit then arg_rp_0._btnLoginSubmit:setEnabled(true) end
+
+	if arg_rp_0._regionAccLabel and ClientData._account then
+		local displayAcc = ClientData._account.character_name or ClientData._account.username or ""
+		arg_rp_0._regionAccLabel:setString("TK: " .. tostring(displayAcc))
+		ClientView.fitLabel(arg_rp_0._regionAccLabel, 240)
+	end
+
+	local function applyRegionsAndShow()
+		local regions = ClientData._regions or {}
+		local pickedId = ClientData._userRegion and tonumber(ClientData._userRegion._id)
+		if not pickedId or not regions[pickedId] then
+			if regions[1] then
+				pickedId = 1
+			else
+				local firstK = next(regions)
+				pickedId = firstK
+			end
+		end
+		if pickedId and regions[pickedId] then
+			ClientData._userRegion = regions[pickedId]
+			arg_rp_0:updateSelectedRegion()
+		else
+			arg_rp_0:showLoginLayer("Không tải được danh sách máy chủ!")
+		end
+	end
+
+	if ClientData._regions and next(ClientData._regions) ~= nil then
+		applyRegionsAndShow()
+	else
+		local api = jsbridge and jsbridge.object("jdzcApi")
+		if api and api.getServers then
+			arg_rp_0._loadingText:setVisible(true)
+			arg_rp_0._regionText:setVisible(false)
+			arg_rp_0._changeLabel:setVisible(false)
+			arg_rp_0._btnChange:setTouchEnabled(false)
+			arg_rp_0._btnStart:setEnabled(false)
+			api:getServers(function(rawSrv)
+				local res = (type(rawSrv) == "string") and json.decode(rawSrv) or rawSrv
+				if res and res.code == 200 and res.servers and #res.servers > 0 then
+					ClientData._regions = {}
+					for _, srv in ipairs(res.servers) do
+						ClientData._regions[srv.id] = {
+							_id = srv.id,
+							_name = srv.name,
+							_host = srv.host,
+							_status = srv.status,
+							_isNew = srv.is_new == 1,
+							_isRecommend = srv.is_recommend == 1
+						}
+					end
+					ClientData._regionCount = #res.servers
+					ClientData._historyRegion = ClientData._historyRegion or {}
+					applyRegionsAndShow()
+				else
+					arg_rp_0:showLoginLayer("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.")
+				end
+			end)
+		else
+			arg_rp_0:showLoginLayer()
+		end
+	end
+end
+
 function var_0_1.updateLoginFields(arg_uf_0)
 	arg_uf_0._lblLoginMsg:setString(arg_uf_0._loginMsg)
 end
@@ -571,9 +700,7 @@ function var_0_1.onLoginSubmit(arg_ls_0)
 			ClientData._userRegion = ClientData._regions[1] or { _id = 1, _name = "S1 - Quyết Chiến Chi Thành" }
 
 			-- Switch to region selection
-			arg_ls_0._loginLayer:setVisible(false)
-			arg_ls_0._regionLayer:setVisible(true)
-			arg_ls_0:updateSelectedRegion()
+			arg_ls_0:showRegionPicker()
 		else
 			arg_ls_0._btnLoginSubmit:setEnabled(true)
 			arg_ls_0._loginMsg = res and res.msg or "Lỗi kết nối máy chủ!"
@@ -774,12 +901,21 @@ function var_0_1.updateLoading(arg_19_0, arg_19_1)
 end
 
 function var_0_1.updateSelectedRegion(arg_20_0)
+	local regions = ClientData._regions or {}
+	local var_20_0 = ClientData._userRegion and regions[ClientData._userRegion._id]
+	if not var_20_0 then
+		var_20_0 = regions[1] or select(2, next(regions))
+		if var_20_0 then
+			ClientData._userRegion = var_20_0
+		else
+			return
+		end
+	end
+
 	arg_20_0._loadingText:setVisible(false)
 	arg_20_0._btnChange:setTouchEnabled(true)
 	arg_20_0._changeLabel:setVisible(true)
 	arg_20_0._btnStart:setEnabled(true)
-
-	local var_20_0 = ClientData._regions[ClientData._userRegion._id]
 
 	arg_20_0._regionText:setVisible(true)
 	arg_20_0._regionText:setString(ClientData.genFullRegionName(var_20_0._id, var_20_0._name))
@@ -860,7 +996,15 @@ function var_0_1.switchScene(arg_21_0)
 
 	local api = jsbridge.object("jdzcApi")
 	local accId = ClientData._account and ClientData._account.id or 1
-	local srvId = ClientData._userRegion and ClientData._userRegion._id or 1
+	local srvId = tonumber(ClientData._userRegion and ClientData._userRegion._id) or 1
+	ClientData._curServerId = srvId
+	ClientData._serverRules = nil
+	ClientData._savedDeckHashes = {}
+	ClientData._lastSavedCurSlot = nil
+	ClientData._cachedReplays = nil
+	if api and api.setServerId then
+		pcall(function() api:setServerId(srvId) end)
+	end
 
 	api:enterGame(accId, srvId, function(rawRes)
 		local ok, err = xpcall(function()
@@ -868,6 +1012,8 @@ function var_0_1.switchScene(arg_21_0)
 		local res = (type(rawRes) == "string") and json.decode(rawRes) or rawRes
 		if res and res.code == 200 and res.data then
 			setProgress(45, "Đang đồng bộ dữ liệu tài khoản...")
+			ClientData._curServerId = tonumber(res.data.server_id) or srvId
+			ClientData._serverRules = res.data
 
 			ClientData.loadLCRes("res/city.lcres")
 			ClientData.loadLCRes("res/cards_back.lcres")

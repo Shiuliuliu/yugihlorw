@@ -20,6 +20,7 @@ import gzip
 import urllib.request
 import urllib.parse
 import queue
+from contextlib import contextmanager
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shop_catalog_helper import (
@@ -42,6 +43,13 @@ from shop_catalog_helper import (
     resolve_fairy_hero_series,
     supplement_cards_map_from_lua,
     LIMITED_NON_PACK_CARD_IDS,
+    SERVER_2_ID,
+    S2_STARTER_MAIN_CARDS,
+    S2_STARTER_EXTRA_CARDS,
+    normalize_server_id,
+    is_s2_allowed_card_id,
+    filter_s2_cards,
+    init_s2_database_and_catalog,
 )
 
 try:
@@ -100,11 +108,20 @@ DB_CONFIG = {
     'autocommit': True
 }
 
+DB_CONFIG_S2 = {
+    'host': '127.0.0.1',
+    'user': 'root',
+    'password': '',
+    'database': 'yugioh_game_s2',
+    'charset': 'utf8mb4',
+    'autocommit': True
+}
+
 class DBConnectionPool:
-    def __init__(self, maxsize=30):
+    def __init__(self, maxsize=30, db_config=None):
         self.maxsize = maxsize
         self.pool = queue.Queue(maxsize=maxsize)
-        self.config = dict(DB_CONFIG)
+        self.config = dict(db_config or DB_CONFIG)
         self.config['cursorclass'] = pymysql.cursors.DictCursor
 
     def _create_conn(self):
@@ -142,10 +159,102 @@ class PooledDBContext:
         if self.conn:
             self.pool.put(self.conn)
 
-DB_POOL = DBConnectionPool(maxsize=30)
+DB_POOL = DBConnectionPool(maxsize=30, db_config=DB_CONFIG)
+DB_POOL_S2 = DBConnectionPool(maxsize=20, db_config=DB_CONFIG_S2)
+_S2_FULL_CARD_GRANTS = []
+_S2_LOCK = threading.Lock()
 
-def get_db():
+
+def ensure_s2_ready(force_refresh=False):
+    """Ensure yugioh_game_s2 DB/tables exist and S2 full-card catalog cache is populated."""
+    global _S2_FULL_CARD_GRANTS
+    with _S2_LOCK:
+        if _S2_FULL_CARD_GRANTS and not force_refresh:
+            return _S2_FULL_CARD_GRANTS
+        _S2_FULL_CARD_GRANTS = init_s2_database_and_catalog(
+            DB_CONFIG, DB_CONFIG_S2, pymysql, ALL_CARD_MAX_COUNTS or None
+        )
+        print(f"[SERVER 2] Ready: {len(_S2_FULL_CARD_GRANTS)} classic collectible cards in yugioh_game_s2.")
+        return _S2_FULL_CARD_GRANTS
+
+
+def get_db(server_id=1):
+    if normalize_server_id(server_id) == SERVER_2_ID:
+        ensure_s2_ready()
+        return PooledDBContext(DB_POOL_S2)
     return PooledDBContext(DB_POOL)
+
+
+@contextmanager
+def get_dual_db(server_id=1):
+    """Yield (acc_conn, srv_conn): acc_conn always uses shared yugioh_game; srv_conn uses yugioh_game_s2 on S2."""
+    srv_id = normalize_server_id(server_id)
+    with get_db(1) as acc_conn:
+        if srv_id == 1:
+            yield acc_conn, acc_conn
+        else:
+            with get_db(srv_id) as srv_conn:
+                yield acc_conn, srv_conn
+
+
+def ensure_s2_full_cards(srv_cur, account_id):
+    """Ensure account_id owns full S2 card collection and zero out-of-range cards in yugioh_game_s2."""
+    grants = ensure_s2_ready()
+    grant_map = dict(grants)
+    srv_cur.execute("SELECT card_id, count FROM user_cards WHERE account_id = %s", (account_id,))
+    existing_rows = srv_cur.fetchall() or []
+    existing = {}
+    disallowed = []
+    for row in existing_rows:
+        cid = int(row['card_id'])
+        if cid in grant_map:
+            existing[cid] = int(row.get('count') or 0)
+        else:
+            disallowed.append(cid)
+
+    if disallowed:
+        srv_cur.executemany(
+            "DELETE FROM user_cards WHERE account_id = %s AND card_id = %s",
+            [(account_id, cid) for cid in disallowed],
+        )
+
+    missing_or_short = [
+        (account_id, cid, cnt)
+        for cid, cnt in grants
+        if existing.get(cid, 0) < cnt
+    ]
+    if missing_or_short:
+        srv_cur.executemany(
+            "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "
+            "ON DUPLICATE KEY UPDATE count = GREATEST(count, VALUES(count))",
+            missing_or_short,
+        )
+        srv_cur.execute("SELECT card_id, count FROM user_cards WHERE account_id = %s", (account_id,))
+        return srv_cur.fetchall() or []
+
+    if disallowed:
+        return [r for r in existing_rows if int(r['card_id']) in grant_map]
+    return existing_rows
+
+
+def ensure_s2_starter_decks(srv_cur, account_id):
+    """Seed classic starter decks for account_id on Server 2 if no S2 decks exist yet."""
+    srv_cur.execute("SELECT COUNT(*) AS cnt FROM user_decks WHERE account_id = %s", (account_id,))
+    cnt_row = srv_cur.fetchone()
+    if cnt_row and int(cnt_row.get('cnt') or 0) > 0:
+        return
+    main_json = json.dumps(list(S2_STARTER_MAIN_CARDS))
+    extra_json = json.dumps(list(S2_STARTER_EXTRA_CARDS))
+    empty_json = json.dumps([])
+    srv_cur.executemany(
+        "INSERT INTO user_decks (account_id, deck_slot, deck_name, cards, extra_cards, is_active) "
+        "VALUES (%s, %s, %s, %s, %s, %s)",
+        [
+            (account_id, 1, 'Bộ Bài Cổ Điển', main_json, extra_json, 1),
+            (account_id, 2, 'Bộ Bài 2', empty_json, empty_json, 0),
+            (account_id, 3, 'Bộ Bài 3', empty_json, empty_json, 0),
+        ],
+    )
 
 ALL_CARDS_BY_QUALITY = {'HR': [], 'GR': [], 'UR': [], 'SR': [], 'R': [], 'N': []}
 ALL_SR_AND_BELOW_CARDS = []
@@ -847,7 +956,10 @@ SERVERS = [
         "host": "127.0.0.1:9191",
         "status": 1,
         "is_new": 1,
-        "is_recommend": 1
+        "is_recommend": 1,
+        "no_card_shop": False,
+        "full_cards": False,
+        "classic_pool": False
     },
     {
         "id": 2,
@@ -855,7 +967,10 @@ SERVERS = [
         "host": "127.0.0.1:9191",
         "status": 1,
         "is_new": 1,
-        "is_recommend": 0
+        "is_recommend": 0,
+        "no_card_shop": True,
+        "full_cards": True,
+        "classic_pool": True
     }
 ]
 
@@ -1038,13 +1153,17 @@ def calc_level(exp):
             break
     return max(1, min(lvl, len(_playerLevelupExp)))
 
-def get_player_full_data(account_id):
-    with get_db() as conn:
-        with conn.cursor() as cur:
+def get_player_full_data(account_id, server_id=1):
+    srv_id = normalize_server_id(server_id)
+    with get_dual_db(srv_id) as (conn, srv_conn):
+        cur = conn.cursor()
+        srv_cur = cur if srv_conn is conn else srv_conn.cursor()
+        try:
             cur.execute("SELECT * FROM accounts WHERE id = %s", (account_id,))
             acc = cur.fetchone()
-            if not acc or acc.get('status', 1) == 0: return None
-            
+            if not acc or acc.get('status', 1) == 0:
+                return None
+
             acc_clean = dict(acc)
             acc_clean.pop('password', None)
             acc_clean['character_id'] = int(acc.get('character_id') or 3)
@@ -1073,36 +1192,41 @@ def get_player_full_data(account_id):
                 acc_clean['union_avatar'] = 0
                 acc_clean['union_tag'] = ''
 
-            # Check / seed user_levels (difficulties 1..4)
-            cur.execute("SELECT difficulty, cur_level, max_level FROM user_levels WHERE account_id = %s ORDER BY difficulty", (account_id,))
-            levels_raw = cur.fetchall()
+            # Check / seed user_levels (per-server: difficulties 1..4)
+            srv_cur.execute("SELECT difficulty, cur_level, max_level FROM user_levels WHERE account_id = %s ORDER BY difficulty", (account_id,))
+            levels_raw = srv_cur.fetchall()
             if not levels_raw:
                 default_levels = [(1, 10101, 10101), (2, 20101, 20101), (3, 30101, 30101), (4, 40101, 40101)]
                 for diff, cur_lvl, max_lvl in default_levels:
-                    cur.execute("INSERT IGNORE INTO user_levels (account_id, difficulty, cur_level, max_level) VALUES (%s, %s, %s, %s)",
-                                (account_id, diff, cur_lvl, max_lvl))
+                    srv_cur.execute("INSERT IGNORE INTO user_levels (account_id, difficulty, cur_level, max_level) VALUES (%s, %s, %s, %s)",
+                                    (account_id, diff, cur_lvl, max_lvl))
                 levels_raw = [{'difficulty': d[0], 'cur_level': d[1], 'max_level': d[2]} for d in default_levels]
             cur_levels = [d['cur_level'] for d in levels_raw]
 
-            cur.execute("SELECT card_id, count FROM user_cards WHERE account_id = %s", (account_id,))
-            cards = cur.fetchall()
-            
-            # Ensure custom cards (Labrynth & Hand Traps) are always owned
-            CUSTOM_CARDS = [
-                30598, 30599, 30600, 30601,
-                12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 12381,
-                30602, 30603, 30604, 30605, 21172, 21173
-            ]
-            owned_ids = {c['card_id'] for c in cards}
-            missing_custom = [cid for cid in CUSTOM_CARDS if cid not in owned_ids]
-            if missing_custom:
-                for mcid in missing_custom:
-                    cur.execute("INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, 3) ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)", (account_id, mcid))
-                    cards.append({'card_id': mcid, 'count': 3})
-            
-            cur.execute("SELECT deck_slot, deck_name, cards, extra_cards, is_active FROM user_decks WHERE account_id = %s ORDER BY deck_slot", (account_id,))
-            decks_raw = cur.fetchall()
+            if srv_id == SERVER_2_ID:
+                cards = ensure_s2_full_cards(srv_cur, account_id)
+                ensure_s2_starter_decks(srv_cur, account_id)
+            else:
+                srv_cur.execute("SELECT card_id, count FROM user_cards WHERE account_id = %s", (account_id,))
+                cards = srv_cur.fetchall()
+
+                # Ensure custom cards (Labrynth & Hand Traps) are always owned on S1
+                CUSTOM_CARDS = [
+                    30598, 30599, 30600, 30601,
+                    12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 12381,
+                    30602, 30603, 30604, 30605, 21172, 21173
+                ]
+                owned_ids = {c['card_id'] for c in cards}
+                missing_custom = [cid for cid in CUSTOM_CARDS if cid not in owned_ids]
+                if missing_custom:
+                    for mcid in missing_custom:
+                        srv_cur.execute("INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, 3) ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)", (account_id, mcid))
+                        cards.append({'card_id': mcid, 'count': 3})
+
+            srv_cur.execute("SELECT deck_slot, deck_name, cards, extra_cards, is_active FROM user_decks WHERE account_id = %s ORDER BY deck_slot", (account_id,))
+            decks_raw = srv_cur.fetchall()
             decks = []
+            s2_active_slot = None
             for d in decks_raw:
                 c_list = d['cards']
                 if isinstance(c_list, str):
@@ -1113,6 +1237,11 @@ def get_player_full_data(account_id):
                     try: extra_c = json.loads(extra_c)
                     except: extra_c = []
                 c_list, extra_c = normalize_deck_split(c_list, extra_c)
+                if srv_id == SERVER_2_ID:
+                    c_list = filter_s2_cards(c_list, ALL_CARD_MAX_COUNTS)
+                    extra_c = filter_s2_cards(extra_c, ALL_CARD_MAX_COUNTS)
+                    if d.get('is_active') == 1 and s2_active_slot is None:
+                        s2_active_slot = int(d['deck_slot'])
                 decks.append({
                     "deck_slot": d['deck_slot'],
                     "deck_name": d['deck_name'],
@@ -1120,7 +1249,15 @@ def get_player_full_data(account_id):
                     "extra_cards": extra_c,
                     "is_active": d['is_active']
                 })
-            
+            if srv_id == SERVER_2_ID:
+                if s2_active_slot is None and decks:
+                    s2_active_slot = int(decks[0]['deck_slot'])
+                    decks[0]['is_active'] = 1
+                acc_clean['cur_troop'] = s2_active_slot or 1
+                acc_clean['server'] = 'S2 - Đấu Trường Hải Mã'
+            if srv_conn is not conn:
+                srv_conn.commit()
+
             cur.execute("SELECT checkin_type, day_index, claim_date FROM user_checkin WHERE account_id = %s", (account_id,))
             checkins = [{"checkin_type": r['checkin_type'], "day_index": r['day_index'], "claim_date": str(r['claim_date'])} for r in cur.fetchall()]
             cur.execute("SELECT achieve_id, progress, is_claimed FROM user_achievements WHERE account_id = %s", (account_id,))
@@ -1152,7 +1289,7 @@ def get_player_full_data(account_id):
             user_mails_list = get_player_mails(account_id)
             today_str = str(datetime.date.today())
 
-            # Load props (e.g. prop 7149 effect_skin_crystal)
+            # Load props (e.g. prop 7149 effect_skin_crystal) from shared DB
             cur.execute("SELECT prop_id, count FROM user_props WHERE account_id = %s", (account_id,))
             props_raw = cur.fetchall()
             props_map = {int(r['prop_id']): int(r['count']) for r in props_raw}
@@ -1161,7 +1298,7 @@ def get_player_full_data(account_id):
             acc_clean['crown_id'] = acc_cid
             acc_clean['crown_num'] = acc_cnum
 
-            # Load user unlocked and equipped card effects
+            # Load user unlocked and equipped card effects (filter card-specific items to S2 pool on S2)
             cur.execute("SELECT card_id, effect_id, effect_type, is_equipped FROM user_card_effects WHERE account_id = %s", (account_id,))
             effect_rows = cur.fetchall()
             effects_data = [
@@ -1172,9 +1309,14 @@ def get_player_full_data(account_id):
                     "is_equipped": int(r['is_equipped'])
                 }
                 for r in effect_rows
+                if srv_id != SERVER_2_ID or int(r['card_id']) == 0 or is_s2_allowed_card_id(int(r['card_id']), ALL_CARD_MAX_COUNTS)
             ]
 
             return {
+                "server_id": srv_id,
+                "no_card_shop": (srv_id == SERVER_2_ID),
+                "full_cards": (srv_id == SERVER_2_ID),
+                "classic_pool": (srv_id == SERVER_2_ID),
                 "account": acc_clean,
                 "cards": cards,
                 "decks": decks,
@@ -1189,6 +1331,16 @@ def get_player_full_data(account_id):
                 "props": props_map,
                 "effects": effects_data
             }
+        finally:
+            try:
+                cur.close()
+            except Exception:
+                pass
+            if srv_cur is not cur:
+                try:
+                    srv_cur.close()
+                except Exception:
+                    pass
 
 LOGIN_GIFT_2209_TITLE = "⚔️ [Tri Ân 22/09] Thần Kiếm Định Mệnh Excalibur (GR)"
 
@@ -1262,9 +1414,10 @@ def get_player_mails(account_id):
         print(f"[GET MAILS ERR] {e}")
         return []
 
-def claim_player_mail(account_id, mail_id):
+def claim_player_mail(account_id, mail_id, server_id=1):
+    srv_id = normalize_server_id(server_id)
     try:
-        with get_db() as conn:
+        with get_db(1) as conn:
             with conn.cursor() as cur:
                 if str(mail_id) in ('-1', 'all'):
                     cur.execute("""
@@ -1336,6 +1489,9 @@ def claim_player_mail(account_id, mail_id):
                                 total_rewards[k] = total_rewards.get(k, 0) + int(v or 0)
                             except:
                                 total_rewards[k] = v
+
+                if srv_id == SERVER_2_ID and cards_to_add:
+                    return False, "Thư này chứa thẻ bài dành cho Server 1, vui lòng sang Server 1 để nhận!", {}
 
                 placeholders = ','.join(['%s'] * len(claimed_ids))
                 cur.execute(f"UPDATE user_mails SET claimed = 1, claimed_at = NOW() WHERE id IN ({placeholders})", tuple(claimed_ids))
@@ -1445,7 +1601,8 @@ def normalize_deck_split(main_list, extra_list=None):
     return clean_main, clean_extra
 
 
-def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None):
+def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None, server_id=1):
+    srv_id = normalize_server_id(server_id)
     raw_main_list = []
     raw_extra_list = []
     if isinstance(raw_cards, dict):
@@ -1481,26 +1638,42 @@ def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None):
                 pass
 
     cards, extra = normalize_deck_split(raw_main_list, raw_extra_list)
+    if srv_id == SERVER_2_ID:
+        cards = filter_s2_cards(cards, ALL_CARD_MAX_COUNTS)
+        extra = filter_s2_cards(extra, ALL_CARD_MAX_COUNTS)
 
     # Preserve intentionally submitted decks (< 40 cards, e.g. valid 30-card Room decks);
     # only query DB user_decks as fallback when no deck cards were submitted at all.
     if len(cards) == 0 and acc_id:
         try:
-            with get_db() as conn:
-                with conn.cursor() as cur:
-                    cur.execute("SELECT cur_troop FROM accounts WHERE id = %s", (acc_id,))
-                    acc_r = cur.fetchone()
-                    ct = acc_r['cur_troop'] if acc_r and acc_r.get('cur_troop') else 1
-                    cur.execute("""
-                        SELECT cards, extra_cards FROM user_decks 
-                        WHERE account_id = %s 
-                        ORDER BY (deck_slot = %s) DESC, is_active DESC, deck_slot ASC LIMIT 1
-                    """, (acc_id, ct))
-                    drow = cur.fetchone()
+            with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                with acc_conn.cursor() as acc_cur:
+                    ct = 1
+                    if srv_id == 1:
+                        acc_cur.execute("SELECT cur_troop FROM accounts WHERE id = %s", (acc_id,))
+                        acc_r = acc_cur.fetchone()
+                        ct = acc_r['cur_troop'] if acc_r and acc_r.get('cur_troop') else 1
+                with srv_conn.cursor() as srv_cur:
+                    if srv_id == SERVER_2_ID:
+                        srv_cur.execute("""
+                            SELECT cards, extra_cards FROM user_decks
+                            WHERE account_id = %s
+                            ORDER BY is_active DESC, deck_slot ASC LIMIT 1
+                        """, (acc_id,))
+                    else:
+                        srv_cur.execute("""
+                            SELECT cards, extra_cards FROM user_decks 
+                            WHERE account_id = %s 
+                            ORDER BY (deck_slot = %s) DESC, is_active DESC, deck_slot ASC LIMIT 1
+                        """, (acc_id, ct))
+                    drow = srv_cur.fetchone()
                     if drow and drow.get('cards'):
                         db_raw = [int(c) for c in json.loads(drow['cards']) if int(c) > 0]
                         db_ext_raw = [int(c) for c in json.loads(drow['extra_cards']) if int(c) > 0] if drow.get('extra_cards') else []
                         db_main, db_ext = normalize_deck_split(db_raw, db_ext_raw)
+                        if srv_id == SERVER_2_ID:
+                            db_main = filter_s2_cards(db_main, ALL_CARD_MAX_COUNTS)
+                            db_ext = filter_s2_cards(db_ext, ALL_CARD_MAX_COUNTS)
                         if len(db_main) > len(cards):
                             cards = db_main
                         if not extra and db_ext:
@@ -1508,7 +1681,7 @@ def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None):
         except Exception as e:
             print(f"[ENSURE DECK DB ERR] {e}")
 
-    fallback_cids = [
+    fallback_cids = list(S2_STARTER_MAIN_CARDS) if srv_id == SERVER_2_ID else [
         10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010,
         20001, 20002, 20003, 20004, 20005, 30001, 30002, 30003
     ]
@@ -1518,36 +1691,52 @@ def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None):
         idx += 1
 
     if not extra:
-        extra = [40001, 40002, 40008, 40022, 40025, 40039, 40159, 40207, 40259, 40386, 40399, 40534, 40588, 40605, 40672]
+        if srv_id == SERVER_2_ID:
+            extra = list(S2_STARTER_EXTRA_CARDS)
+        else:
+            extra = [40001, 40002, 40008, 40022, 40025, 40039, 40159, 40207, 40259, 40386, 40399, 40534, 40588, 40605, 40672]
 
     return cards, extra
 
-def get_user_visit_deck(uid, req_cur_troop=None):
+def get_user_visit_deck(uid, req_cur_troop=None, server_id=1):
     """
     Fetch the currently active or most recent deck for user inspection (e.g. from Leaderboard/RankForm).
     Returns (deck_slot, deck_name, troop_list) where troop_list is [{"info_id": cid, "num": count}].
     """
     uid = int(uid)
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT id, cur_troop FROM accounts WHERE id = %s", (uid,))
-            acc = cur.fetchone()
-            cur_troop = req_cur_troop or (acc.get('cur_troop') if acc else None) or 1
-
-            if req_cur_troop and req_cur_troop > 0:
-                cur.execute("UPDATE accounts SET cur_troop = %s WHERE id = %s", (req_cur_troop, uid))
-                cur.execute("UPDATE user_decks SET is_active = (CASE WHEN deck_slot = %s THEN 1 ELSE 0 END) WHERE account_id = %s", (req_cur_troop, uid))
-                cur_troop = req_cur_troop
+    srv_id = normalize_server_id(server_id)
+    with get_dual_db(srv_id) as (conn, srv_conn):
+        cur = conn.cursor()
+        srv_cur = cur if srv_conn is conn else srv_conn.cursor()
+        try:
+            cur_troop = req_cur_troop
+            if srv_id == 1:
+                cur.execute("SELECT id, cur_troop FROM accounts WHERE id = %s", (uid,))
+                acc = cur.fetchone()
+                cur_troop = req_cur_troop or (acc.get('cur_troop') if acc else None) or 1
+                if req_cur_troop and req_cur_troop > 0:
+                    cur.execute("UPDATE accounts SET cur_troop = %s WHERE id = %s", (req_cur_troop, uid))
+                    srv_cur.execute("UPDATE user_decks SET is_active = (CASE WHEN deck_slot = %s THEN 1 ELSE 0 END) WHERE account_id = %s", (req_cur_troop, uid))
+                    cur_troop = req_cur_troop
+            else:
+                if req_cur_troop and req_cur_troop > 0:
+                    srv_cur.execute("UPDATE user_decks SET is_active = (CASE WHEN deck_slot = %s THEN 1 ELSE 0 END) WHERE account_id = %s", (req_cur_troop, uid))
+                    srv_conn.commit()
+                    cur_troop = req_cur_troop
+                else:
+                    srv_cur.execute("SELECT deck_slot FROM user_decks WHERE account_id = %s AND is_active = 1 LIMIT 1", (uid,))
+                    ar = srv_cur.fetchone()
+                    cur_troop = int(ar['deck_slot']) if ar else 1
 
             # 1. Check match_replays for the user's most recent battle deck (prefer Ranked Ladder 212, then any latest)
-            cur.execute("""
+            srv_cur.execute("""
                 SELECT id, battle_type, replay_data, UNIX_TIMESTAMP(created_at) as ts
                 FROM match_replays
                 WHERE account_id = %s
                 ORDER BY (battle_type = 212) DESC, id DESC
                 LIMIT 1
             """, (uid,))
-            rep_row = cur.fetchone()
+            rep_row = srv_cur.fetchone()
             rep_troop = None
             rep_cids = set()
             if rep_row and rep_row.get('replay_data'):
@@ -1559,7 +1748,7 @@ def get_user_visit_deck(uid, req_cur_troop=None):
                         if isinstance(item, dict) and item.get('info_id'):
                             cid = int(item['info_id'])
                             num = int(item.get('num', 1))
-                            if cid > 0 and num > 0:
+                            if cid > 0 and num > 0 and (srv_id != SERVER_2_ID or is_s2_allowed_card_id(cid, ALL_CARD_MAX_COUNTS)):
                                 valid_tc.append({'info_id': cid, 'num': num})
                                 rep_cids.add(cid)
                     if sum(x['num'] for x in valid_tc) >= 30:
@@ -1568,12 +1757,12 @@ def get_user_visit_deck(uid, req_cur_troop=None):
                     print(f"[USER VISIT REPLAY ERR] {e}")
 
             # 2. Check user_decks
-            cur.execute("""
+            srv_cur.execute("""
                 SELECT deck_slot, deck_name, cards, extra_cards, is_active
                 FROM user_decks
                 WHERE account_id = %s
             """, (uid,))
-            decks = cur.fetchall()
+            decks = srv_cur.fetchall()
 
             # Find best matching deck slot if we have replay cards
             matched_slot = None
@@ -1602,9 +1791,12 @@ def get_user_visit_deck(uid, req_cur_troop=None):
                         try:
                             c_list = json.loads(d['cards']) if d.get('cards') else []
                             ec_list = json.loads(d['extra_cards']) if d.get('extra_cards') else []
-                            if len(c_list) >= 30:
+                            raw_combined = [int(c) for c in (c_list + ec_list) if str(c).isdigit() and int(c) > 0]
+                            if srv_id == SERVER_2_ID:
+                                raw_combined = filter_s2_cards(raw_combined, ALL_CARD_MAX_COUNTS)
+                            if len([c for c in c_list if srv_id != SERVER_2_ID or is_s2_allowed_card_id(c, ALL_CARD_MAX_COUNTS)]) >= 30:
                                 from collections import Counter
-                                cnts = Counter([int(c) for c in (c_list + ec_list) if str(c).isdigit() and int(c) > 0])
+                                cnts = Counter(raw_combined)
                                 dname = d.get('deck_name') or f"Bộ Bài {chosen_slot}"
                                 return chosen_slot, dname, [{'info_id': cid, 'num': cnt} for cid, cnt in cnts.items()]
                         except:
@@ -1621,17 +1813,30 @@ def get_user_visit_deck(uid, req_cur_troop=None):
                     try:
                         c_list = json.loads(d['cards']) if d.get('cards') else []
                         ec_list = json.loads(d['extra_cards']) if d.get('extra_cards') else []
-                        if len(c_list) >= 30:
+                        raw_combined = [int(c) for c in (c_list + ec_list) if str(c).isdigit() and int(c) > 0]
+                        if srv_id == SERVER_2_ID:
+                            raw_combined = filter_s2_cards(raw_combined, ALL_CARD_MAX_COUNTS)
+                        if len([c for c in c_list if srv_id != SERVER_2_ID or is_s2_allowed_card_id(c, ALL_CARD_MAX_COUNTS)]) >= 30:
                             from collections import Counter
-                            cnts = Counter([int(c) for c in (c_list + ec_list) if str(c).isdigit() and int(c) > 0])
+                            cnts = Counter(raw_combined)
                             return d['deck_slot'], d.get('deck_name') or f"Bộ Bài {d['deck_slot']}", [{'info_id': cid, 'num': cnt} for cid, cnt in cnts.items()]
                     except:
                         pass
 
-            deck_cards, deck_extra = ensure_deck_cards(uid)
+            deck_cards, deck_extra = ensure_deck_cards(uid, server_id=srv_id)
             from collections import Counter
             counts = Counter([int(c) for c in (deck_cards + deck_extra) if str(c).isdigit() and int(c) > 0])
             return 1, "Bộ Bài 1", [{"info_id": cid, "num": cnt} for cid, cnt in counts.items()]
+        finally:
+            try:
+                cur.close()
+            except Exception:
+                pass
+            if srv_cur is not cur:
+                try:
+                    srv_cur.close()
+                except Exception:
+                    pass
 
 # Custom MIME types
 mimetypes.add_type('application/wasm', '.wasm')
@@ -2238,8 +2443,23 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 except Exception:
                     pass
             
+            srv_id = normalize_server_id(req.get('server_id', 1))
+
             if self.path.startswith('/api/survival/'):
                 proxy_to_survival_server(self, self.path, body)
+                return
+
+            if srv_id == SERVER_2_ID and self.path in (
+                '/api/buy_package',
+                '/api/buy_card',
+                '/api/buy_depot',
+                '/api/decompose_card',
+                '/api/decompose_all',
+            ):
+                self._send_json({
+                    "code": 403,
+                    "msg": "Server 2 không mở Shop bài hoặc Phân tách — tài khoản đã được cấp full bài cổ điển!",
+                }, 403)
                 return
 
             SHOP_ENDPOINTS = (
@@ -2326,7 +2546,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
             elif self.path == '/api/claim_mail_reward':
                 acc_id = req.get('account_id')
                 mail_id = req.get('mail_id')
-                ok, msg, res_data = claim_player_mail(acc_id, mail_id)
+                ok, msg, res_data = claim_player_mail(acc_id, mail_id, server_id=srv_id)
                 if ok:
                     resp = {"code": 200, "msg": msg, **res_data}
                 else:
@@ -2350,37 +2570,37 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
 
             elif self.path == '/api/enter_game':
                 acc_id = req.get('account_id')
-                srv_id = req.get('server_id', 1)
-                try:
-                    with get_db() as conn:
-                        with conn.cursor() as cur:
-                            cur.execute("SELECT username, character_name FROM accounts WHERE id = %s", (acc_id,))
-                            arow = cur.fetchone()
-                            if arow:
-                                uname = str(arow.get('username') or '').strip().lower()
-                                cname = str(arow.get('character_name') or '').strip().lower()
-                                if uname in ('shiuliuliu', 'ttt2006') or cname in ('shiuliuliu', 'ttt2006'):
-                                    cur.execute(
-                                        "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, 40825, 1) "
-                                        "ON DUPLICATE KEY UPDATE count = GREATEST(count, 1)",
-                                        (acc_id,)
-                                    )
-                                if uname in ('meomeophanboi20', 'shiuliuliu') or cname in ('meomeophanboi20', 'shiuliuliu'):
-                                    for _ex_cid in (12458, 40831):
+                if srv_id == 1:
+                    try:
+                        with get_db(1) as conn:
+                            with conn.cursor() as cur:
+                                cur.execute("SELECT username, character_name FROM accounts WHERE id = %s", (acc_id,))
+                                arow = cur.fetchone()
+                                if arow:
+                                    uname = str(arow.get('username') or '').strip().lower()
+                                    cname = str(arow.get('character_name') or '').strip().lower()
+                                    if uname in ('shiuliuliu', 'ttt2006') or cname in ('shiuliuliu', 'ttt2006'):
                                         cur.execute(
-                                            "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, 3) "
-                                            "ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)",
-                                            (acc_id, _ex_cid)
+                                            "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, 40825, 1) "
+                                            "ON DUPLICATE KEY UPDATE count = GREATEST(count, 1)",
+                                            (acc_id,)
                                         )
-                                if uname in ('shiuliuliu', 'vulapro3') or cname in ('shiuliuliu', 'vulapro3'):
-                                    cur.execute(
-                                        "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, 40832, 3) "
-                                        "ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)",
-                                        (acc_id,)
-                                    )
-                except Exception as _ex_grant:
-                    print(f"[ENTER GAME EXCLUSIVE GRANT ERR] {_ex_grant}")
-                data = get_player_full_data(acc_id)
+                                    if uname in ('meomeophanboi20', 'shiuliuliu') or cname in ('meomeophanboi20', 'shiuliuliu'):
+                                        for _ex_cid in (12458, 40831):
+                                            cur.execute(
+                                                "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, 3) "
+                                                "ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)",
+                                                (acc_id, _ex_cid)
+                                            )
+                                    if uname in ('shiuliuliu', 'vulapro3') or cname in ('shiuliuliu', 'vulapro3'):
+                                        cur.execute(
+                                            "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, 40832, 3) "
+                                            "ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)",
+                                            (acc_id,)
+                                        )
+                    except Exception as _ex_grant:
+                        print(f"[ENTER GAME EXCLUSIVE GRANT ERR] {_ex_grant}")
+                data = get_player_full_data(acc_id, server_id=srv_id)
                 if data:
                     resp = {"code": 200, "msg": "OK", "data": data}
                     acc = data['account']
@@ -2394,10 +2614,16 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 d_name = req.get('deck_name', 'Deck')
                 raw_cards = req.get('cards', [])
                 raw_extra = req.get('extra_cards', [])
-                with get_db() as conn:
-                    with conn.cursor() as cur:
-                        cur.execute("SELECT card_id, count FROM user_cards WHERE account_id = %s", (acc_id,))
-                        owned_counts = {r['card_id']: r['count'] for r in cur.fetchall()}
+                with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                    acc_cur = acc_conn.cursor()
+                    srv_cur = acc_cur if srv_conn is acc_conn else srv_conn.cursor()
+                    try:
+                        if srv_id == SERVER_2_ID:
+                            s2_rows = ensure_s2_full_cards(srv_cur, acc_id)
+                            owned_counts = {int(r['card_id']): int(r['count']) for r in s2_rows}
+                        else:
+                            srv_cur.execute("SELECT card_id, count FROM user_cards WHERE account_id = %s", (acc_id,))
+                            owned_counts = {int(r['card_id']): int(r['count']) for r in srv_cur.fetchall()}
 
                         clean_cards = []
                         clean_extra = []
@@ -2407,6 +2633,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         for c in list(raw_cards or []) + list(raw_extra or []):
                             try: cid = int(c)
                             except: continue
+                            if srv_id == SERVER_2_ID and not is_s2_allowed_card_id(cid, ALL_CARD_MAX_COUNTS):
+                                continue
                             limit = ALL_CARD_MAX_COUNTS.get(cid, 3)
                             if cid in remaining_counts and remaining_counts[cid] > 0 and deck_counts.get(cid, 0) < limit:
                                 if is_extra_deck_card_id(cid):
@@ -2419,41 +2647,66 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         clean_extra = clean_extra[:20]
 
                         req_is_active = req.get('is_active')
-                        cur.execute("SELECT cur_troop FROM accounts WHERE id = %s", (acc_id,))
-                        acc_r = cur.fetchone()
-                        cur_tr = acc_r['cur_troop'] if acc_r and acc_r.get('cur_troop') else 1
+                        if srv_id == SERVER_2_ID:
+                            srv_cur.execute("SELECT deck_slot FROM user_decks WHERE account_id = %s AND is_active = 1 LIMIT 1", (acc_id,))
+                            s2_act = srv_cur.fetchone()
+                            cur_tr = int(s2_act['deck_slot']) if s2_act and s2_act.get('deck_slot') else 1
+                        else:
+                            acc_cur.execute("SELECT cur_troop FROM accounts WHERE id = %s", (acc_id,))
+                            acc_r = acc_cur.fetchone()
+                            cur_tr = acc_r['cur_troop'] if acc_r and acc_r.get('cur_troop') else 1
                         if req_is_active is not None:
                             is_act = 1 if req_is_active else 0
                         else:
                             is_act = 1 if (int(d_slot) == cur_tr) else 0
 
-                        cur.execute("""
+                        srv_cur.execute("""
                             INSERT INTO user_decks (account_id, deck_slot, deck_name, cards, extra_cards, is_active)
                             VALUES (%s, %s, %s, %s, %s, %s)
                             ON DUPLICATE KEY UPDATE deck_name = VALUES(deck_name), cards = VALUES(cards), extra_cards = VALUES(extra_cards), is_active = VALUES(is_active)
                         """, (acc_id, d_slot, d_name, json.dumps(clean_cards), json.dumps(clean_extra), is_act))
 
                         if is_act == 1:
-                            cur.execute("UPDATE accounts SET cur_troop = %s WHERE id = %s", (d_slot, acc_id))
-                            cur.execute("UPDATE user_decks SET is_active = 0 WHERE account_id = %s AND deck_slot != %s", (acc_id, d_slot))
+                            if srv_id == 1:
+                                acc_cur.execute("UPDATE accounts SET cur_troop = %s WHERE id = %s", (d_slot, acc_id))
+                            srv_cur.execute("UPDATE user_decks SET is_active = 0 WHERE account_id = %s AND deck_slot != %s", (acc_id, d_slot))
+                        if srv_conn is not acc_conn:
+                            srv_conn.commit()
+                    finally:
+                        try: acc_cur.close()
+                        except Exception: pass
+                        if srv_cur is not acc_cur:
+                            try: srv_cur.close()
+                            except Exception: pass
 
                 resp = {"code": 200, "msg": "Lưu deck thành công!"}
-                print(f"[SAVE DECK] Saved deck '{d_name}' (slot {d_slot}, is_active={is_act}) for account {acc_id} ({len(clean_cards)} cards, {len(clean_extra)} extra).")
+                print(f"[SAVE DECK S{srv_id}] Saved deck '{d_name}' (slot {d_slot}, is_active={is_act}) for account {acc_id} ({len(clean_cards)} cards, {len(clean_extra)} extra).")
 
             elif self.path in ('/api/set_cur_troop', '/api/set_active_deck'):
                 acc_id = req.get('account_id') or req.get('user_id')
                 cur_troop = int(req.get('cur_troop') or req.get('deck_slot') or 1)
                 if acc_id and cur_troop > 0:
-                    with get_db() as conn:
-                        with conn.cursor() as cur:
-                            cur.execute("UPDATE accounts SET cur_troop = %s WHERE id = %s", (cur_troop, acc_id))
-                            cur.execute("""
+                    with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                        acc_cur = acc_conn.cursor()
+                        srv_cur = acc_cur if srv_conn is acc_conn else srv_conn.cursor()
+                        try:
+                            if srv_id == 1:
+                                acc_cur.execute("UPDATE accounts SET cur_troop = %s WHERE id = %s", (cur_troop, acc_id))
+                            srv_cur.execute("""
                                 UPDATE user_decks 
                                 SET is_active = (CASE WHEN deck_slot = %s THEN 1 ELSE 0 END)
                                 WHERE account_id = %s
                             """, (cur_troop, acc_id))
+                            if srv_conn is not acc_conn:
+                                srv_conn.commit()
+                        finally:
+                            try: acc_cur.close()
+                            except Exception: pass
+                            if srv_cur is not acc_cur:
+                                try: srv_cur.close()
+                                except Exception: pass
                     resp = {"code": 200, "msg": f"Cập nhật bộ bài kích hoạt slot {cur_troop} thành công!", "cur_troop": cur_troop}
-                    print(f"[SET CUR TROOP] Account {acc_id} switched active deck to slot {cur_troop}")
+                    print(f"[SET CUR TROOP S{srv_id}] Account {acc_id} switched active deck to slot {cur_troop}")
                 else:
                     resp = {"code": 400, "msg": "Thiếu thông tin account_id hoặc cur_troop"}
 
@@ -2462,14 +2715,15 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 d_slot = int(req.get('deck_slot', 1))
                 d_name = str(req.get('deck_name', '')).strip()
                 if acc_id and d_name:
-                    with get_db() as conn:
+                    with get_db(srv_id) as conn:
                         with conn.cursor() as cur:
                             cur.execute("""
                                 INSERT INTO user_decks (account_id, deck_slot, deck_name, cards, extra_cards, is_active)
                                 VALUES (%s, %s, %s, '[]', '[]', 0)
                                 ON DUPLICATE KEY UPDATE deck_name = VALUES(deck_name)
                             """, (acc_id, d_slot, d_name))
-                    print(f"[SAVE DECK NAME] Renamed slot {d_slot} to '{d_name}' for account {acc_id}")
+                            conn.commit()
+                    print(f"[SAVE DECK NAME S{srv_id}] Renamed slot {d_slot} to '{d_name}' for account {acc_id}")
                 resp = {"code": 200, "msg": "Đổi tên bộ bài thành công!"}
 
             elif self.path == '/api/online_count':
@@ -2654,10 +2908,12 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 stars = int(req.get('stars', 3))
                 if result == 1 and level_id > 0:
                     difficulty = max(1, min(4, level_id // 10000))
-                    with get_db() as conn:
-                        with conn.cursor() as cur:
-                            cur.execute("SELECT cur_level, max_level FROM user_levels WHERE account_id = %s AND difficulty = %s", (acc_id, difficulty))
-                            row = cur.fetchone()
+                    with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                        cur = acc_conn.cursor()
+                        srv_cur = cur if srv_conn is acc_conn else srv_conn.cursor()
+                        try:
+                            srv_cur.execute("SELECT cur_level, max_level FROM user_levels WHERE account_id = %s AND difficulty = %s", (acc_id, difficulty))
+                            row = srv_cur.fetchone()
                             next_lvl = get_next_level(level_id)
                             if row:
                                 can_advance = False
@@ -2673,11 +2929,13 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     can_advance = True
 
                                 if can_advance:
-                                    cur.execute("UPDATE user_levels SET cur_level = %s, max_level = GREATEST(max_level, %s) WHERE account_id = %s AND difficulty = %s",
-                                                (next_lvl, next_lvl, acc_id, difficulty))
+                                    srv_cur.execute("UPDATE user_levels SET cur_level = %s, max_level = GREATEST(max_level, %s) WHERE account_id = %s AND difficulty = %s",
+                                                    (next_lvl, next_lvl, acc_id, difficulty))
                             else:
-                                cur.execute("INSERT INTO user_levels (account_id, difficulty, cur_level, max_level) VALUES (%s, %s, %s, %s)",
-                                            (acc_id, difficulty, next_lvl, next_lvl))
+                                srv_cur.execute("INSERT INTO user_levels (account_id, difficulty, cur_level, max_level) VALUES (%s, %s, %s, %s)",
+                                                (acc_id, difficulty, next_lvl, next_lvl))
+                            if srv_conn is not acc_conn:
+                                srv_conn.commit()
                             reward_gold = 1000
                             reward_exp = 200
                             cur.execute("UPDATE accounts SET gold = gold + %s, exp = exp + %s WHERE id = %s", (reward_gold, reward_exp, acc_id))
@@ -2686,8 +2944,14 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             new_level = calc_level(acc_stats['exp'])
                             if new_level != acc_stats['level']:
                                 cur.execute("UPDATE accounts SET level = %s WHERE id = %s", (new_level, acc_id))
+                        finally:
+                            try: cur.close()
+                            except Exception: pass
+                            if srv_cur is not cur:
+                                try: srv_cur.close()
+                                except Exception: pass
                     resp = {"code": 200, "msg": "Qua ải thành công!", "next_level": next_lvl, "gold": acc_stats['gold'], "exp": acc_stats['exp'], "level": new_level}
-                    print(f"[COMPLETE LEVEL] Account {acc_id} won level {level_id} (Diff {difficulty}) -> unlocked level {next_lvl}, +{reward_gold} gold, +{reward_exp} exp.")
+                    print(f"[COMPLETE LEVEL S{srv_id}] Account {acc_id} won level {level_id} (Diff {difficulty}) -> unlocked level {next_lvl}, +{reward_gold} gold, +{reward_exp} exp.")
                 else:
                     resp = {"code": 200, "msg": "Trận đấu kết thúc", "result": result}
 
@@ -3312,60 +3576,63 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     resp = {"code": 400, "msg": f"Invalid exchange_id {exchange_id}"}
                 else:
                     cfg = EXCHANGE_CONFIGS[exchange_id]
-                    with get_db() as conn:
-                        with conn.cursor() as cur:
-                            enough = True
-                            for prop_id, need_qty in cfg['req'].items():
-                                total_need = need_qty * count
-                                cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = %s", (acc_id, prop_id))
-                                r = cur.fetchone()
-                                cur_have = r['count'] if r else 0
-                                if cur_have < total_need:
-                                    enough = False
-                                    break
-
-                            if not enough:
-                                resp = {"code": 400, "msg": "Không đủ bảo vật để đổi thưởng!"}
-                            else:
+                    if srv_id == SERVER_2_ID and cfg.get('reward_type') == 'card':
+                        resp = {"code": 403, "msg": "Server 2 không mở đổi thẻ bài — tài khoản đã được cấp full bài cổ điển!"}
+                    else:
+                        with get_db(1) as conn:
+                            with conn.cursor() as cur:
+                                enough = True
                                 for prop_id, need_qty in cfg['req'].items():
                                     total_need = need_qty * count
-                                    cur.execute("UPDATE user_props SET count = count - %s WHERE account_id = %s AND prop_id = %s", (total_need, acc_id, prop_id))
-                                    cur.execute("DELETE FROM user_props WHERE account_id = %s AND prop_id = %s AND count <= 0", (acc_id, prop_id))
+                                    cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = %s", (acc_id, prop_id))
+                                    r = cur.fetchone()
+                                    cur_have = r['count'] if r else 0
+                                    if cur_have < total_need:
+                                        enough = False
+                                        break
 
-                                total_reward = cfg['reward_count'] * count
-                                if cfg['reward_type'] == 'card':
-                                    cur.execute("""
-                                        INSERT INTO user_cards (account_id, card_id, count)
-                                        VALUES (%s, %s, %s)
-                                        ON DUPLICATE KEY UPDATE count = count + %s
-                                    """, (acc_id, cfg['reward_id'], total_reward, total_reward))
-                                elif cfg['reward_type'] == 'prop':
-                                    cur.execute("""
-                                        INSERT INTO user_props (account_id, prop_id, count)
-                                        VALUES (%s, %s, %s)
-                                        ON DUPLICATE KEY UPDATE count = count + %s
-                                    """, (acc_id, cfg['reward_id'], total_reward, total_reward))
-                                elif cfg['reward_type'] == 'ingot':
-                                    cur.execute("UPDATE accounts SET gem = gem + %s WHERE id = %s", (total_reward, acc_id))
+                                if not enough:
+                                    resp = {"code": 400, "msg": "Không đủ bảo vật để đổi thưởng!"}
+                                else:
+                                    for prop_id, need_qty in cfg['req'].items():
+                                        total_need = need_qty * count
+                                        cur.execute("UPDATE user_props SET count = count - %s WHERE account_id = %s AND prop_id = %s", (total_need, acc_id, prop_id))
+                                        cur.execute("DELETE FROM user_props WHERE account_id = %s AND prop_id = %s AND count <= 0", (acc_id, prop_id))
 
-                                cur.execute("SELECT prop_id, count FROM user_props WHERE account_id = %s", (acc_id,))
-                                updated_props = {int(r['prop_id']): int(r['count']) for r in cur.fetchall()}
+                                    total_reward = cfg['reward_count'] * count
+                                    if cfg['reward_type'] == 'card':
+                                        cur.execute("""
+                                            INSERT INTO user_cards (account_id, card_id, count)
+                                            VALUES (%s, %s, %s)
+                                            ON DUPLICATE KEY UPDATE count = count + %s
+                                        """, (acc_id, cfg['reward_id'], total_reward, total_reward))
+                                    elif cfg['reward_type'] == 'prop':
+                                        cur.execute("""
+                                            INSERT INTO user_props (account_id, prop_id, count)
+                                            VALUES (%s, %s, %s)
+                                            ON DUPLICATE KEY UPDATE count = count + %s
+                                        """, (acc_id, cfg['reward_id'], total_reward, total_reward))
+                                    elif cfg['reward_type'] == 'ingot':
+                                        cur.execute("UPDATE accounts SET gem = gem + %s WHERE id = %s", (total_reward, acc_id))
 
-                                cur.execute("SELECT gem, gold FROM accounts WHERE id = %s", (acc_id,))
-                                acc_info = cur.fetchone() or {}
+                                    cur.execute("SELECT prop_id, count FROM user_props WHERE account_id = %s", (acc_id,))
+                                    updated_props = {int(r['prop_id']): int(r['count']) for r in cur.fetchall()}
 
-                                resp = {
-                                    "code": 200,
-                                    "msg": f"Đổi {cfg['name']} thành công!",
-                                    "exchange_id": exchange_id,
-                                    "reward_type": cfg['reward_type'],
-                                    "reward_id": cfg['reward_id'],
-                                    "reward_count": total_reward,
-                                    "props": updated_props,
-                                    "ingot": acc_info.get('gem', 0), "gem": acc_info.get('gem', 0),
-                                    "gold": acc_info.get('gold', 0)
-                                }
-                                print(f"[BAOVAT EXCHANGE] Acc {acc_id} exchanged {cfg['name']} (x{count}) -> received {cfg['reward_type']} {cfg['reward_id']} x{total_reward}")
+                                    cur.execute("SELECT gem, gold FROM accounts WHERE id = %s", (acc_id,))
+                                    acc_info = cur.fetchone() or {}
+
+                                    resp = {
+                                        "code": 200,
+                                        "msg": f"Đổi {cfg['name']} thành công!",
+                                        "exchange_id": exchange_id,
+                                        "reward_type": cfg['reward_type'],
+                                        "reward_id": cfg['reward_id'],
+                                        "reward_count": total_reward,
+                                        "props": updated_props,
+                                        "ingot": acc_info.get('gem', 0), "gem": acc_info.get('gem', 0),
+                                        "gold": acc_info.get('gold', 0)
+                                    }
+                                    print(f"[BAOVAT EXCHANGE] Acc {acc_id} exchanged {cfg['name']} (x{count}) -> received {cfg['reward_type']} {cfg['reward_id']} x{total_reward}")
 
             elif self.path == '/api/reputation' or self.path == '/api/get_reputation':
                 acc_id = req.get('account_id') or req.get('user_id') or req.get('id')
@@ -3662,7 +3929,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             cur_troop_arg = int(req.get('cur_troop'))
                         except Exception:
                             cur_troop_arg = None
-                chosen_slot, deck_name, troop = get_user_visit_deck(uid, req_cur_troop=cur_troop_arg)
+                chosen_slot, deck_name, troop = get_user_visit_deck(uid, req_cur_troop=cur_troop_arg, server_id=srv_id)
                 u_cid, u_cnum = resolve_crown_info(visit_crowns, user.get('gold_cup', 0), user.get('silver_cup', 0), user.get('bronze_cup', 0))
                 u_info_payload = {
                     "id": user['id'],
@@ -3764,87 +4031,90 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             # Parse and aggregate card quantities so RewardPanel shows grouped xN cleanly
                                             card_items = parse_gift_cards(reward_cards)
 
-                                            for cid, cnt in card_items:
-                                                cur.execute("""
-                                                    INSERT INTO user_cards (account_id, card_id, count)
-                                                    VALUES (%s, %s, %s)
-                                                    ON DUPLICATE KEY UPDATE count = count + %s
-                                                """, (acc_id, cid, cnt, cnt))
-
-                                            # Update account balance
-                                            cur.execute("""
-                                                UPDATE accounts
-                                                SET gem = gem + %s, gold = gold + %s
-                                                WHERE id = %s
-                                            """, (reward_gem, reward_gold, acc_id))
-
-                                            # Record redemption
-                                            cur.execute("""
-                                                INSERT INTO gift_code_redemptions
-                                                (code_id, code, account_id, reward_gem, reward_gold, reward_cards)
-                                                VALUES (%s, %s, %s, %s, %s, %s)
-                                            """, (gcode['id'], gcode['code'], acc_id, reward_gem, reward_gold, reward_cards))
-
-                                            # Increment code uses
-                                            cur.execute("""
-                                                UPDATE gift_codes
-                                                SET current_uses = current_uses + 1
-                                                WHERE id = %s
-                                            """, (gcode['id'],))
-                                            conn.commit()
-
-                                            # Fetch updated balances
-                                            cur.execute("SELECT gem, gold FROM accounts WHERE id = %s", (acc_id,))
-                                            updated_acc = cur.fetchone()
-                                            new_gem = updated_acc['gem'] if updated_acc else acc['gem'] + reward_gem
-                                            new_gold = updated_acc['gold'] if updated_acc else acc['gold'] + reward_gold
-
-                                            # Build reward items list for client RewardPanel
-                                            rewards = []
-                                            if reward_gem > 0:
-                                                rewards.append({
-                                                    "info_id": 3,  # Data.ResType.ingot (Gem)
-                                                    "num": reward_gem,
-                                                    "is_fragment": False,
-                                                    "level": 1
-                                                })
-                                            if reward_gold > 0:
-                                                rewards.append({
-                                                    "info_id": 1,  # Data.ResType.gold
-                                                    "num": reward_gold,
-                                                    "is_fragment": False,
-                                                    "level": 1
-                                                })
-                                            for cid, cnt in card_items:
-                                                rewards.append({
-                                                    "info_id": cid,
-                                                    "num": cnt,
-                                                    "is_fragment": False,
-                                                    "level": 1
-                                                })
-
-                                            msg_parts = []
-                                            if reward_gold > 0:
-                                                msg_parts.append(f"{reward_gold:,} Linh Thạch")
-                                            if reward_gem > 0:
-                                                msg_parts.append(f"{reward_gem:,} Gem")
-                                            for cid, cnt in card_items:
-                                                cname = ALL_CARDS_MAP.get(cid, {}).get('name', f'Thẻ bài {cid}')
-                                                msg_parts.append(f"x{cnt} lá [{cname}]")
-
-                                            if msg_parts:
-                                                reward_msg = "Đổi quà thành công! Nhận " + ", ".join(msg_parts) + "!"
+                                            if srv_id == SERVER_2_ID and card_items:
+                                                resp = {"code": 400, "msg": "Mã quà tặng này chứa thẻ bài dành cho Server 1, vui lòng chuyển sang Server 1 để nhận!"}
                                             else:
-                                                reward_msg = "Đổi quà thành công!"
+                                                for cid, cnt in card_items:
+                                                    cur.execute("""
+                                                        INSERT INTO user_cards (account_id, card_id, count)
+                                                        VALUES (%s, %s, %s)
+                                                        ON DUPLICATE KEY UPDATE count = count + %s
+                                                    """, (acc_id, cid, cnt, cnt))
 
-                                            print(f"[GIFT CODE] Account {acc_id} ({acc.get('character_name')}) redeemed '{gcode['code']}': +{reward_gem} gem, +{reward_gold} gold, +{len(card_items)} card types -> new gem: {new_gem}, new gold: {new_gold}")
-                                            resp = {
-                                                "code": 200,
-                                                "msg": reward_msg,
-                                                "rewards": rewards,
-                                                "new_gem": new_gem,
-                                                "new_gold": new_gold
-                                            }
+                                                # Update account balance
+                                                cur.execute("""
+                                                    UPDATE accounts
+                                                    SET gem = gem + %s, gold = gold + %s
+                                                    WHERE id = %s
+                                                """, (reward_gem, reward_gold, acc_id))
+
+                                                # Record redemption
+                                                cur.execute("""
+                                                    INSERT INTO gift_code_redemptions
+                                                    (code_id, code, account_id, reward_gem, reward_gold, reward_cards)
+                                                    VALUES (%s, %s, %s, %s, %s, %s)
+                                                """, (gcode['id'], gcode['code'], acc_id, reward_gem, reward_gold, reward_cards))
+
+                                                # Increment code uses
+                                                cur.execute("""
+                                                    UPDATE gift_codes
+                                                    SET current_uses = current_uses + 1
+                                                    WHERE id = %s
+                                                """, (gcode['id'],))
+                                                conn.commit()
+
+                                                # Fetch updated balances
+                                                cur.execute("SELECT gem, gold FROM accounts WHERE id = %s", (acc_id,))
+                                                updated_acc = cur.fetchone()
+                                                new_gem = updated_acc['gem'] if updated_acc else acc['gem'] + reward_gem
+                                                new_gold = updated_acc['gold'] if updated_acc else acc['gold'] + reward_gold
+
+                                                # Build reward items list for client RewardPanel
+                                                rewards = []
+                                                if reward_gem > 0:
+                                                    rewards.append({
+                                                        "info_id": 3,  # Data.ResType.ingot (Gem)
+                                                        "num": reward_gem,
+                                                        "is_fragment": False,
+                                                        "level": 1
+                                                    })
+                                                if reward_gold > 0:
+                                                    rewards.append({
+                                                        "info_id": 1,  # Data.ResType.gold
+                                                        "num": reward_gold,
+                                                        "is_fragment": False,
+                                                        "level": 1
+                                                    })
+                                                for cid, cnt in card_items:
+                                                    rewards.append({
+                                                        "info_id": cid,
+                                                        "num": cnt,
+                                                        "is_fragment": False,
+                                                        "level": 1
+                                                    })
+
+                                                msg_parts = []
+                                                if reward_gold > 0:
+                                                    msg_parts.append(f"{reward_gold:,} Linh Thạch")
+                                                if reward_gem > 0:
+                                                    msg_parts.append(f"{reward_gem:,} Gem")
+                                                for cid, cnt in card_items:
+                                                    cname = ALL_CARDS_MAP.get(cid, {}).get('name', f'Thẻ bài {cid}')
+                                                    msg_parts.append(f"x{cnt} lá [{cname}]")
+
+                                                if msg_parts:
+                                                    reward_msg = "Đổi quà thành công! Nhận " + ", ".join(msg_parts) + "!"
+                                                else:
+                                                    reward_msg = "Đổi quà thành công!"
+
+                                                print(f"[GIFT CODE] Account {acc_id} ({acc.get('character_name')}) redeemed '{gcode['code']}': +{reward_gem} gem, +{reward_gold} gold, +{len(card_items)} card types -> new gem: {new_gem}, new gold: {new_gold}")
+                                                resp = {
+                                                    "code": 200,
+                                                    "msg": reward_msg,
+                                                    "rewards": rewards,
+                                                    "new_gem": new_gem,
+                                                    "new_gold": new_gold
+                                                }
 
             elif self.path == '/api/checkin':
                 acc_id = req.get('account_id')
@@ -4110,7 +4380,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 my_mode = str(req.get('mode', 'clash')).lower()
                 my_name = req.get('name', 'Duelist')
                 my_level = int(req.get('level', 50))
-                my_cards, my_extra = ensure_deck_cards(acc_id, req.get('cards', []), req.get('extra_cards', []))
+                my_cards, my_extra = ensure_deck_cards(acc_id, req.get('cards', []), req.get('extra_cards', []), server_id=srv_id)
                 my_avatar = int(req.get('avatar', 201))
 
                 my_trophy = 800
@@ -4165,6 +4435,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         matched_oppo = None
                         candidates = []
                         for other_id, other_data in list(PVP_HTTP_WAITING.items()):
+                            if int(other_data.get('server_id', 1)) != srv_id:
+                                continue
                             other_mode = str(other_data.get('mode', 'clash')).lower()
                             is_rank_clash = (my_mode in ('clash', 'clash_ex', 'ladder') and other_mode in ('clash', 'clash_ex', 'ladder'))
                             is_compatible = (other_mode == my_mode) or is_rank_clash
@@ -4271,6 +4543,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             # Add self to queue with trophy and cups
                             PVP_HTTP_WAITING[acc_id] = {
                                 "time": now,
+                                "server_id": srv_id,
                                 "mode": my_mode,
                                 "name": my_name,
                                 "level": my_level,
@@ -4312,27 +4585,61 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             else:
                                 PVP_HTTP_WAITING.pop(acc_id, None)
                         if not matched_during_wait:
-                            with get_db() as conn:
-                                with conn.cursor() as cur:
-                                    cur.execute("""
-                                        SELECT a.id, a.character_name, a.level, a.trophy, a.gold_cup, a.silver_cup, a.bronze_cup, ud.cards, ud.extra_cards
-                                        FROM accounts a
-                                        JOIN user_decks ud ON a.id = ud.account_id
-                                        WHERE a.id != %s AND ud.is_active = 1
-                                        ORDER BY ABS(a.trophy - %s) ASC LIMIT 5
-                                    """, (acc_id, my_trophy))
-                                    real_rows = cur.fetchall()
-                                    real_row = random.choice(real_rows) if real_rows else None
-                                    real_ic = fetch_inter_crowns_map(cur, [real_row['id']]).get(int(real_row['id']), {}) if real_row else {}
+                            real_row = None
+                            real_ic = {}
+                            with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                                acc_cur = acc_conn.cursor()
+                                srv_cur = acc_cur if srv_conn is acc_conn else srv_conn.cursor()
+                                try:
+                                    srv_cur.execute("""
+                                        SELECT account_id, cards, extra_cards
+                                        FROM user_decks
+                                        WHERE is_active = 1 AND account_id != %s
+                                    """, (acc_id,))
+                                    deck_by_acc = {int(r['account_id']): r for r in (srv_cur.fetchall() or [])}
+                                    if deck_by_acc:
+                                        acc_ids_str = ','.join(str(k) for k in list(deck_by_acc.keys())[:200])
+                                        acc_cur.execute(f"""
+                                            SELECT id, character_name, level, trophy, gold_cup, silver_cup, bronze_cup
+                                            FROM accounts
+                                            WHERE id != %s AND status = 1 AND id IN ({acc_ids_str})
+                                            ORDER BY ABS(trophy - %s) ASC LIMIT 10
+                                        """, (acc_id, my_trophy))
+                                        cand_accs = acc_cur.fetchall() or []
+                                        valid_bots = []
+                                        for ar in cand_accs:
+                                            dr = deck_by_acc.get(int(ar['id']))
+                                            if not dr:
+                                                continue
+                                            try:
+                                                rc = json.loads(dr['cards']) if isinstance(dr['cards'], str) else (dr['cards'] or [])
+                                            except Exception:
+                                                rc = []
+                                            try:
+                                                rec = json.loads(dr['extra_cards']) if isinstance(dr['extra_cards'], str) else (dr['extra_cards'] or [])
+                                            except Exception:
+                                                rec = []
+                                            rc, rec = normalize_deck_split(rc, rec)
+                                            if srv_id == SERVER_2_ID:
+                                                rc = filter_s2_cards(rc, ALL_CARD_MAX_COUNTS)
+                                                rec = filter_s2_cards(rec, ALL_CARD_MAX_COUNTS)
+                                            if len(rc) >= 30:
+                                                merged = dict(ar)
+                                                merged['cards'] = rc
+                                                merged['extra_cards'] = rec
+                                                valid_bots.append(merged)
+                                        if valid_bots:
+                                            real_row = random.choice(valid_bots[:5])
+                                            real_ic = fetch_inter_crowns_map(acc_cur, [real_row['id']]).get(int(real_row['id']), {})
+                                finally:
+                                    try: acc_cur.close()
+                                    except Exception: pass
+                                    if srv_cur is not acc_cur:
+                                        try: srv_cur.close()
+                                        except Exception: pass
                             if real_row:
                                 c_list = real_row['cards']
-                                if isinstance(c_list, str):
-                                    try: c_list = json.loads(c_list)
-                                    except: c_list = []
                                 ec_list = real_row['extra_cards']
-                                if isinstance(ec_list, str):
-                                    try: ec_list = json.loads(ec_list)
-                                    except: ec_list = []
                                 r_cid, r_cnum = resolve_crown_info(real_ic, real_row.get('gold_cup', 0), real_row.get('silver_cup', 0), real_row.get('bronze_cup', 0))
                                 oppo_data = {
                                     "name": real_row['character_name'],
@@ -4350,12 +4657,14 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     "is_real_player": False
                                 }
                             else:
+                                fallback_bot_cards = list(S2_STARTER_MAIN_CARDS) if srv_id == SERVER_2_ID else ([10001]*3 + [10002]*3)
+                                fallback_bot_extra = list(S2_STARTER_EXTRA_CARDS) if srv_id == SERVER_2_ID else [40001]
                                 oppo_data = {
                                     "name": "Duelist_Kaiba",
                                     "level": 50,
                                     "trophy": my_trophy,
-                                    "cards": [10001]*3 + [10002]*3,
-                                    "extra_cards": [40001],
+                                    "cards": fallback_bot_cards,
+                                    "extra_cards": fallback_bot_extra,
                                     "avatar": 102,
                                     "is_real_player": False
                                 }
@@ -4381,7 +4690,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 my_name = req.get('name', 'Duelist')
                 my_level = int(req.get('level', 50))
                 my_avatar = int(req.get('avatar', 201))
-                my_cards, my_extra = ensure_deck_cards(acc_id, req.get('cards', []), req.get('extra_cards', []))
+                my_cards, my_extra = ensure_deck_cards(acc_id, req.get('cards', []), req.get('extra_cards', []), server_id=srv_id)
                 room_type = int(req.get('room_type', 1))
                 raw_hp = int(req.get('hp') or req.get('match_hp') or 8000)
                 match_hp = raw_hp if raw_hp in (8000, 12000, 16000) else 8000
@@ -4448,6 +4757,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     CUSTOM_PVP_ROOMS[code] = {
                         "id": int(code),
                         "code": code,
+                        "server_id": srv_id,
                         "type": room_type,
                         "match_hp": match_hp,
                         "creator_id": acc_id,
@@ -4548,16 +4858,17 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     elif room.get('status') == 'battle':
                         resp = {"code": 400, "msg": "Trận đấu đang diễn ra!"}
                     else:
+                        room_srv_id = normalize_server_id(room.get('server_id', 1))
                         def _upd_troop(u):
                             u['cur_troop_id'] = troop_id
                             if isinstance(sel_cards, list) and len(sel_cards) > 0:
-                                c_list, e_list = ensure_deck_cards(acc_id, sel_cards, sel_extra or [])
+                                c_list, e_list = ensure_deck_cards(acc_id, sel_cards, sel_extra or [], server_id=room_srv_id)
                                 u['cards'] = c_list
                                 u['extra_cards'] = e_list
                             elif isinstance(u.get('dark_troops'), dict):
                                 dt = u['dark_troops'].get(str(troop_id)) or u['dark_troops'].get(troop_id)
                                 if isinstance(dt, dict) and dt.get('cards'):
-                                    u['cards'], u['extra_cards'] = ensure_deck_cards(acc_id, dt.get('cards', []), dt.get('extra_cards', []))
+                                    u['cards'], u['extra_cards'] = ensure_deck_cards(acc_id, dt.get('cards', []), dt.get('extra_cards', []), server_id=room_srv_id)
                         _sync_room_member_field(room, acc_id, _upd_troop)
                         room['last_activity'] = time.time()
                         resp = {"code": 200, "room": room}
@@ -4568,7 +4879,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 my_name = req.get('name', 'Duelist')
                 my_level = int(req.get('level', 50))
                 my_avatar = int(req.get('avatar', 201))
-                my_cards, my_extra = ensure_deck_cards(acc_id, req.get('cards', []), req.get('extra_cards', []))
+                my_cards, my_extra = ensure_deck_cards(acc_id, req.get('cards', []), req.get('extra_cards', []), server_id=srv_id)
                 troop_ids = [int(t) for t in (req.get('troop_ids') or []) if str(t).isdigit()]
                 cur_troop_id = req.get('cur_troop_id')
                 dark_troops = req.get('dark_troops') if isinstance(req.get('dark_troops'), dict) else None
@@ -4594,6 +4905,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     room = _find_custom_room(raw_code)
                     if not room:
                         resp = {"code": 404, "msg": "Phòng không tồn tại hoặc đã đóng!"}
+                    elif normalize_server_id(room.get('server_id', 1)) != srv_id:
+                        resp = {"code": 403, "msg": f"Phòng {raw_code} thuộc Server {normalize_server_id(room.get('server_id', 1))}, không thể vào từ Server {srv_id}!"}
                     else:
                         room['last_activity'] = time.time()
                         existing_user = None
@@ -4695,14 +5008,15 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 "first_slot": room.get('first_slot')
                             }
                         else:
+                            room_srv_id = normalize_server_id(room.get('server_id', 1))
                             for duelist in (pA, pB):
                                 if room.get('type') == 2 and isinstance(duelist.get('dark_troops'), dict):
                                     cur_tid = str(duelist.get('cur_troop_id') or 121)
                                     dt = duelist['dark_troops'].get(cur_tid) or duelist['dark_troops'].get(int(cur_tid) if cur_tid.isdigit() else 121)
                                     if isinstance(dt, dict) and dt.get('cards'):
-                                        duelist['cards'], duelist['extra_cards'] = ensure_deck_cards(duelist.get('id'), dt.get('cards', []), dt.get('extra_cards', []))
+                                        duelist['cards'], duelist['extra_cards'] = ensure_deck_cards(duelist.get('id'), dt.get('cards', []), dt.get('extra_cards', []), server_id=room_srv_id)
                                         continue
-                                duelist['cards'], duelist['extra_cards'] = ensure_deck_cards(duelist.get('id'), duelist.get('cards'), duelist.get('extra_cards'))
+                                duelist['cards'], duelist['extra_cards'] = ensure_deck_cards(duelist.get('id'), duelist.get('cards'), duelist.get('extra_cards'), server_id=room_srv_id)
 
                             match_id = f"m_room_{code}_{int(time.time()*1000)}_{random.randint(10, 99)}"
                             seed = random.randint(1, 65535)
@@ -4837,7 +5151,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             rd_obj['opponent']['_trophy'] = int(oppo_tr)
                 rep_data = json.dumps(rd_obj, ensure_ascii=False)
 
-                with get_db() as conn:
+                with get_db(srv_id) as conn:
                     with conn.cursor() as cur:
                         cur.execute("""
                             INSERT INTO match_replays 
@@ -4845,22 +5159,25 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                             ON DUPLICATE KEY UPDATE replay_data = VALUES(replay_data)
                         """, (rep_id, acc_id, oppo_name, oppo_level, oppo_avatar, result, btype, trophy_chg, rep_data))
+                        conn.commit()
                 resp = {"code": 200, "msg": "Lưu trận đấu thành công!", "replay_id": rep_id}
-                print(f"[REPLAY] Saved match replay {rep_id} (type={btype}) for account {acc_id}")
+                print(f"[REPLAY S{srv_id}] Saved match replay {rep_id} (type={btype}) for account {acc_id}")
 
             elif self.path == '/api/get_replays':
                 acc_id = req.get('account_id')
                 btype = req.get('battle_type')
                 filter_sql = _replay_filter_clause(btype)
-                with get_db() as conn:
-                    with conn.cursor() as cur:
-                        cur.execute(f"""
+                with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                    cur = acc_conn.cursor()
+                    srv_cur = cur if srv_conn is acc_conn else srv_conn.cursor()
+                    try:
+                        srv_cur.execute(f"""
                             SELECT replay_id, account_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data, UNIX_TIMESTAMP(created_at) as ts
                             FROM match_replays
                             WHERE account_id = %s AND {filter_sql}
                             ORDER BY id DESC LIMIT 30
                         """, (acc_id,))
-                        rows = cur.fetchall()
+                        rows = srv_cur.fetchall()
 
                         opp_ids = []
                         opp_names = []
@@ -4879,6 +5196,12 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             if r.get('opponent_name'):
                                 opp_names.append(r['opponent_name'])
                         by_id, by_name = _fetch_accounts_lookup(cur, [acc_id] + opp_ids, opp_names)
+                    finally:
+                        try: cur.close()
+                        except Exception: pass
+                        if srv_cur is not cur:
+                            try: srv_cur.close()
+                            except Exception: pass
 
                 acc_row = by_id.get(int(acc_id)) if str(acc_id or '').isdigit() else None
                 default_user_trophy = int(acc_row['trophy']) if acc_row and acc_row.get('trophy') is not None else 800
@@ -4923,14 +5246,20 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 rep_id = str(req.get('replay_id') or req.get('id') or '')
                 viewer_id = req.get('account_id')
                 is_watch = bool(req.get('is_watch'))
-                with get_db() as conn:
+                row = None
+                for cand_srv in (srv_id, 1 if srv_id == SERVER_2_ID else SERVER_2_ID):
+                    with get_db(cand_srv) as r_conn:
+                        with r_conn.cursor() as r_cur:
+                            sel = "SELECT id, replay_id, account_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data, UNIX_TIMESTAMP(created_at) as ts FROM match_replays"
+                            if rep_id.isdigit():
+                                r_cur.execute(f"{sel} WHERE replay_id = %s OR id = %s", (rep_id, int(rep_id)))
+                            else:
+                                r_cur.execute(f"{sel} WHERE replay_id = %s", (rep_id,))
+                            row = r_cur.fetchone()
+                    if row:
+                        break
+                with get_db(1) as conn:
                     with conn.cursor() as cur:
-                        sel = "SELECT id, replay_id, account_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data, UNIX_TIMESTAMP(created_at) as ts FROM match_replays"
-                        if rep_id.isdigit():
-                            cur.execute(f"{sel} WHERE replay_id = %s OR id = %s", (rep_id, int(rep_id)))
-                        else:
-                            cur.execute(f"{sel} WHERE replay_id = %s", (rep_id,))
-                        row = cur.fetchone()
                         if row:
                             rep_data = json.loads(row['replay_data']) if isinstance(row['replay_data'], str) else row['replay_data']
                             if not isinstance(rep_data, dict):
@@ -5018,15 +5347,17 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                 rep_id = str(req.get('replay_id', ''))
                 share_text = str(req.get('text', '')).strip()
 
-                with get_db() as conn:
-                    with conn.cursor() as cur:
-                        cur.execute("""
+                with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                    cur = acc_conn.cursor()
+                    srv_cur = cur if srv_conn is acc_conn else srv_conn.cursor()
+                    try:
+                        srv_cur.execute("""
                             SELECT replay_id, account_id, opponent_name, opponent_level, opponent_avatar,
                                    result, battle_type, trophy_change, replay_data, UNIX_TIMESTAMP(created_at) as ts
                             FROM match_replays
                             WHERE replay_id = %s
                         """, (rep_id,))
-                        rep_row = cur.fetchone()
+                        rep_row = srv_cur.fetchone()
                         if not rep_row:
                             pend = req.get('pending_replay')
                             if isinstance(pend, dict) and isinstance(pend.get('replay_data'), dict):
@@ -5038,12 +5369,14 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 p_olvl = int(pend.get('opponent_level') or 50)
                                 p_oav = int(pend.get('opponent_avatar') or 201)
                                 p_json = json.dumps(p_rd, ensure_ascii=False)
-                                cur.execute("""
+                                srv_cur.execute("""
                                     INSERT INTO match_replays
                                     (replay_id, account_id, opponent_name, opponent_level, opponent_avatar, result, battle_type, trophy_change, replay_data)
                                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                                     ON DUPLICATE KEY UPDATE replay_data = VALUES(replay_data)
                                 """, (rep_id, acc_id, p_oname, p_olvl, p_oav, p_res, p_bt, p_tc, p_json))
+                                if srv_conn is not acc_conn:
+                                    srv_conn.commit()
                                 rep_row = {
                                     "replay_id": rep_id,
                                     "account_id": acc_id,
@@ -5085,6 +5418,12 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         )
                         acc_row = by_id.get(acc_id)
                         opp_acc = (by_id.get(int(o_obj['_id'])) if o_obj.get('_id') and str(o_obj['_id']).isdigit() else None) or by_name.get(rep_row.get('opponent_name'))
+                    finally:
+                        try: cur.close()
+                        except Exception: pass
+                        if srv_cur is not cur:
+                            try: srv_cur.close()
+                            except Exception: pass
 
                 sender_name = ((acc_row.get('character_name') or acc_row.get('username')) if acc_row else None) or p_obj.get('_name') or "Duelist"
                 sender_level = int((acc_row.get('level') if acc_row else None) or p_obj.get('_level') or 50)
@@ -5206,11 +5545,13 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     defeated_list = []
                     lottery_power = 0
 
-                    with get_db() as conn:
-                        with conn.cursor() as cur:
+                    with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                        cur = acc_conn.cursor()
+                        srv_cur = cur if srv_conn is acc_conn else srv_conn.cursor()
+                        try:
                             if acc_id:
-                                cur.execute("SELECT period_key, defeated_ids, lottery_power FROM user_expedition_state WHERE account_id = %s", (acc_id,))
-                                row = cur.fetchone()
+                                srv_cur.execute("SELECT period_key, defeated_ids, lottery_power FROM user_expedition_state WHERE account_id = %s", (acc_id,))
+                                row = srv_cur.fetchone()
                                 if row:
                                     lottery_power = row.get('lottery_power', 0)
                                     if row['period_key'] == period_key:
@@ -5219,11 +5560,11 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                         except:
                                             defeated_list = []
                                     else:
-                                        cur.execute("UPDATE user_expedition_state SET period_key = %s, defeated_ids = '[]' WHERE account_id = %s", (period_key, acc_id))
-                                        conn.commit()
+                                        srv_cur.execute("UPDATE user_expedition_state SET period_key = %s, defeated_ids = '[]' WHERE account_id = %s", (period_key, acc_id))
+                                        srv_conn.commit()
                                 else:
-                                    cur.execute("INSERT INTO user_expedition_state (account_id, period_key, defeated_ids, lottery_power) VALUES (%s, %s, '[]', 0)", (acc_id, period_key))
-                                    conn.commit()
+                                    srv_cur.execute("INSERT INTO user_expedition_state (account_id, period_key, defeated_ids, lottery_power) VALUES (%s, %s, '[]', 0)", (acc_id, period_key))
+                                    srv_conn.commit()
 
                             cur.execute("""
                                 SELECT id, character_name, level, trophy, avatar, character_id, gold_cup, silver_cup, bronze_cup
@@ -5248,8 +5589,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 aid = acc['id']
                                 is_def = (aid in defeated_list) or (idx in defeated_list) or (str(aid) in [str(x) for x in defeated_list]) or (str(idx) in [str(x) for x in defeated_list])
 
-                                cur.execute("SELECT cards, extra_cards FROM user_decks WHERE account_id = %s ORDER BY is_active DESC, deck_slot ASC LIMIT 1", (aid,))
-                                deck_row = cur.fetchone()
+                                srv_cur.execute("SELECT cards, extra_cards FROM user_decks WHERE account_id = %s ORDER BY is_active DESC, deck_slot ASC LIMIT 1", (aid,))
+                                deck_row = srv_cur.fetchone()
                                 deck_cards = []
                                 extra_deck_cards = []
                                 if deck_row and deck_row.get('cards'):
@@ -5265,12 +5606,26 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     except Exception:
                                         pass
                                 deck_cards, extra_deck_cards = normalize_deck_split(deck_cards, extra_deck_cards)
+                                if srv_id == SERVER_2_ID:
+                                    deck_cards = filter_s2_cards(deck_cards, ALL_CARD_MAX_COUNTS)
+                                    extra_deck_cards = filter_s2_cards(extra_deck_cards, ALL_CARD_MAX_COUNTS)
 
-                                if not deck_cards:
-                                    deck_cards = [10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010,
-                                                  20001, 20002, 20003, 20004, 20005, 20006, 20007, 20008, 20009, 20010,
-                                                  30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010,
-                                                  12293, 12299, 12291, 12224, 12151, 11899, 21093, 20621, 30575, 30035]
+                                if len(deck_cards) < 30:
+                                    if srv_id == SERVER_2_ID:
+                                        deck_cards = list(S2_STARTER_MAIN_CARDS)
+                                        if not extra_deck_cards:
+                                            extra_deck_cards = list(S2_STARTER_EXTRA_CARDS)
+                                    else:
+                                        deck_cards = [10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010,
+                                                      20001, 20002, 20003, 20004, 20005, 20006, 20007, 20008, 20009, 20010,
+                                                      30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010,
+                                                      12293, 12299, 12291, 12224, 12151, 11899, 21093, 20621, 30575, 30035]
+                        finally:
+                            try: cur.close()
+                            except Exception: pass
+                            if srv_cur is not cur:
+                                try: srv_cur.close()
+                                except Exception: pass
 
                                 r_count = reward_by_rank.get(idx, 100)
                                 m_lvl = mark_level_by_rank.get(idx, 1)
@@ -5317,12 +5672,14 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     try:
                         now = datetime.datetime.now()
                         period_key = now.strftime('%Y-%m-%d') + ('_am' if now.hour < 12 else '_pm')
-                        with get_db() as conn:
-                            with conn.cursor() as cur:
+                        with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                            cur = acc_conn.cursor()
+                            srv_cur = cur if srv_conn is acc_conn else srv_conn.cursor()
+                            try:
                                 cur.execute("UPDATE accounts SET gem = gem + %s WHERE id = %s", (reward_count, acc_id))
 
-                                cur.execute("SELECT period_key, defeated_ids FROM user_expedition_state WHERE account_id = %s", (acc_id,))
-                                s_row = cur.fetchone()
+                                srv_cur.execute("SELECT period_key, defeated_ids FROM user_expedition_state WHERE account_id = %s", (acc_id,))
+                                s_row = srv_cur.fetchone()
                                 defeated_list = []
                                 if s_row and s_row['period_key'] == period_key:
                                     try:
@@ -5334,12 +5691,14 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 if opp_rank is not None and opp_rank not in defeated_list:
                                     defeated_list.append(opp_rank)
 
-                                cur.execute("""
+                                srv_cur.execute("""
                                     INSERT INTO user_expedition_state (account_id, period_key, defeated_ids)
                                     VALUES (%s, %s, %s)
                                     ON DUPLICATE KEY UPDATE period_key = %s, defeated_ids = %s
                                 """, (acc_id, period_key, json.dumps(defeated_list), period_key, json.dumps(defeated_list)))
-                                conn.commit()
+                                acc_conn.commit()
+                                if srv_conn is not acc_conn:
+                                    srv_conn.commit()
 
                                 cur.execute("SELECT gem FROM accounts WHERE id = %s", (acc_id,))
                                 p_row = cur.fetchone()
@@ -5351,7 +5710,13 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     "count": reward_count,
                                     "defeated_ids": defeated_list
                                 }
-                                print(f"[EXPEDITION REWARD] Acc {acc_id} received {reward_count} Gem -> Total Gem: {total_gem}, Defeated: {defeated_list}")
+                                print(f"[EXPEDITION REWARD S{srv_id}] Acc {acc_id} received {reward_count} Gem -> Total Gem: {total_gem}, Defeated: {defeated_list}")
+                            finally:
+                                try: cur.close()
+                                except Exception: pass
+                                if srv_cur is not cur:
+                                    try: srv_cur.close()
+                                    except Exception: pass
                     except Exception as ex:
                         print(f"[CLAIM EXPEDITION REWARD ERR] {ex}")
                         resp = {"code": 500, "msg": str(ex)}
@@ -5366,8 +5731,10 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                     resp = {"code": 400, "msg": "Invalid request"}
                 else:
                     try:
-                        with get_db() as conn:
-                            with conn.cursor() as cur:
+                        with get_dual_db(srv_id) as (acc_conn, srv_conn):
+                            cur = acc_conn.cursor()
+                            srv_cur = cur if srv_conn is acc_conn else srv_conn.cursor()
+                            try:
                                 cur.execute("SELECT gold, gem FROM accounts WHERE id = %s", (acc_id,))
                                 acc_row = cur.fetchone()
                                 if not acc_row:
@@ -5394,11 +5761,12 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             resp = {"code": 400, "msg": "Không đủ Linh thạch cao cấp (Gem) để quay thưởng!"}
 
                                     if can_pay:
-                                        cur.execute("SELECT lottery_power FROM user_expedition_state WHERE account_id = %s", (acc_id,))
-                                        pow_row = cur.fetchone()
+                                        srv_cur.execute("SELECT lottery_power FROM user_expedition_state WHERE account_id = %s", (acc_id,))
+                                        pow_row = srv_cur.fetchone()
                                         current_power = (pow_row['lottery_power'] if pow_row else 0)
                                         is_chest_spin = (current_power >= 400)
 
+                                        slot10 = (10, 3, 500, 3) if srv_id == SERVER_2_ID else (10, 12313, 1, 3)
                                         wheel_slots = [
                                             (1, 1, 5, 25),
                                             (2, 3, 50, 4),
@@ -5409,7 +5777,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             (7, 1, 100, 10),
                                             (8, 3, 5, 8),
                                             (9, 1, 200, 6),
-                                            (10, 12313, 1, 3),
+                                            slot10,
                                             (11, 1, 300, 4),
                                             (12, 7104, 2, 8)
                                         ]
@@ -5417,12 +5785,17 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
 
                                         awarded_items = []
                                         if is_chest_spin:
-                                            awarded_items.append({"info_id": 12313, "num": 1, "slot": 10})
-                                            cur.execute("""
-                                                INSERT INTO user_cards (account_id, card_id, count)
-                                                VALUES (%s, %s, %s)
-                                                ON DUPLICATE KEY UPDATE count = count + %s
-                                            """, (acc_id, 12313, 1, 1))
+                                            if srv_id == SERVER_2_ID:
+                                                awarded_items.append({"info_id": 3, "num": 500, "slot": 10})
+                                                cur.execute("UPDATE accounts SET gem = gem + 500 WHERE id = %s", (acc_id,))
+                                                cur_gem += 500
+                                            else:
+                                                awarded_items.append({"info_id": 12313, "num": 1, "slot": 10})
+                                                srv_cur.execute("""
+                                                    INSERT INTO user_cards (account_id, card_id, count)
+                                                    VALUES (%s, %s, %s)
+                                                    ON DUPLICATE KEY UPDATE count = count + %s
+                                                """, (acc_id, 12313, 1, 1))
                                         else:
                                             for _ in range(count):
                                                 picked = random.choices(wheel_slots, weights=weights, k=1)[0]
@@ -5436,7 +5809,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                                     cur.execute("UPDATE accounts SET gem = gem + %s WHERE id = %s", (i_num, acc_id))
                                                     cur_gem += i_num
                                                 elif i_id >= 10000:
-                                                    cur.execute("""
+                                                    srv_cur.execute("""
                                                         INSERT INTO user_cards (account_id, card_id, count)
                                                         VALUES (%s, %s, %s)
                                                         ON DUPLICATE KEY UPDATE count = count + %s
@@ -5451,21 +5824,23 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                         now = datetime.datetime.now()
                                         period_key = now.strftime('%Y-%m-%d') + ('_am' if now.hour < 12 else '_pm')
                                         if is_chest_spin:
-                                            cur.execute("""
+                                            srv_cur.execute("""
                                                 UPDATE user_expedition_state
                                                 SET lottery_power = GREATEST(0, lottery_power - 400)
                                                 WHERE account_id = %s
                                             """, (acc_id,))
                                         else:
-                                            cur.execute("""
+                                            srv_cur.execute("""
                                                 INSERT INTO user_expedition_state (account_id, period_key, lottery_power)
                                                 VALUES (%s, %s, %s)
                                                 ON DUPLICATE KEY UPDATE lottery_power = lottery_power + %s
                                             """, (acc_id, period_key, count, count))
-                                        conn.commit()
+                                        acc_conn.commit()
+                                        if srv_conn is not acc_conn:
+                                            srv_conn.commit()
 
-                                        cur.execute("SELECT lottery_power FROM user_expedition_state WHERE account_id = %s", (acc_id,))
-                                        pow_row = cur.fetchone()
+                                        srv_cur.execute("SELECT lottery_power FROM user_expedition_state WHERE account_id = %s", (acc_id,))
+                                        pow_row = srv_cur.fetchone()
                                         tot_power = pow_row['lottery_power'] if pow_row else (0 if is_chest_spin else count)
 
                                         resp = {
@@ -5476,7 +5851,13 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             "new_gold": cur_gold,
                                             "lottery_power": tot_power
                                         }
-                                        print(f"[LOTTERY SPIN] Acc {acc_id} spun {count}x, power: {tot_power}, rewards: {awarded_items}")
+                                        print(f"[LOTTERY SPIN S{srv_id}] Acc {acc_id} spun {count}x, power: {tot_power}, rewards: {awarded_items}")
+                            finally:
+                                try: cur.close()
+                                except Exception: pass
+                                if srv_cur is not cur:
+                                    try: srv_cur.close()
+                                    except Exception: pass
                     except Exception as ex:
                         print(f"[LOTTERY SPIN ERR] {ex}")
                         resp = {"code": 500, "msg": str(ex)}
@@ -7306,6 +7687,13 @@ def main():
                     cur.execute("UPDATE `accounts` SET server = 'S1 - Yugihlor - trading \"Nạp\" game' WHERE server LIKE '%Quyết Chiến%'")
                     cur.execute("SELECT count(*) as cnt FROM accounts")
                     print(f"[DB] Connected successfully! Found {cur.fetchone()['cnt']} accounts in MySQL.")
+
+                    # Startup Server 2 isolated database and classic card catalog
+                    try:
+                        ensure_s2_ready(force_refresh=True)
+                    except Exception as s2_err:
+                        print(f"[DB WARN] Server 2 catalog init warning: {s2_err}")
+
                     db_initialized = True
                     break
         except Exception as e:

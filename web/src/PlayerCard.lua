@@ -42,45 +42,61 @@ function var_0_0.clear(arg_3_0)
 end
 
 function var_0_0.init(arg_4_0, arg_4_1)
+	local isS2 = ClientData and ClientData.isServer2 and ClientData.isServer2()
+	local function isAllowedOnCurrentServer(cid)
+		if not isS2 then
+			return true
+		end
+		return ClientData and ClientData.isS2AllowedCard and ClientData.isS2AllowedCard(cid) or false
+	end
+
 	arg_4_0._extraTroopCount = arg_4_1.extra_troop_count
 
 	for iter_4_0 = 1, #arg_4_1.levels do
 		local var_4_0 = arg_4_1.levels[iter_4_0]
 		local var_4_1 = var_4_0.info_id
 
-		arg_4_0._levels[var_4_1] = var_4_0.level
+		if isAllowedOnCurrentServer(var_4_1) then
+			arg_4_0._levels[var_4_1] = var_4_0.level
 
-		local var_4_2 = Data.getType(var_4_1)
+			local var_4_2 = Data.getType(var_4_1)
 
-		if not arg_4_0._cards[var_4_2] then
-			var_4_2 = Data.getType(var_4_1)
+			if not arg_4_0._cards[var_4_2] then
+				var_4_2 = Data.getType(var_4_1)
+			end
+
+			arg_4_0._cards[var_4_2][var_4_1] = 0
 		end
-
-		arg_4_0._cards[var_4_2][var_4_1] = 0
 	end
 
 	for iter_4_1 = 1, #arg_4_1.cards do
 		local var_4_3 = arg_4_1.cards[iter_4_1].info_id
-		local var_4_4 = Data.getType(var_4_3)
+		if isAllowedOnCurrentServer(var_4_3) then
+			local var_4_4 = Data.getType(var_4_3)
 
-		if not arg_4_0._cards[var_4_4] then
-			local var_4_5
+			if not arg_4_0._cards[var_4_4] then
+				local var_4_5
 
-			Data.getType(var_4_3)
+				Data.getType(var_4_3)
+			end
+
+			arg_4_0._cards[var_4_4][var_4_3] = arg_4_1.cards[iter_4_1].num
+			arg_4_0._levels[var_4_3] = 1
 		end
-
-		arg_4_0._cards[var_4_4][var_4_3] = arg_4_1.cards[iter_4_1].num
-		arg_4_0._levels[var_4_3] = 1
 	end
 
 	for iter_4_2 = 1, #arg_4_1.unlocked do
-		if arg_4_0:getCardCount(arg_4_1.unlocked[iter_4_2]) > 0 then
-			arg_4_0._unlocked[arg_4_1.unlocked[iter_4_2]] = true
+		local ucid = arg_4_1.unlocked[iter_4_2]
+		if isAllowedOnCurrentServer(ucid) and arg_4_0:getCardCount(ucid) > 0 then
+			arg_4_0._unlocked[ucid] = true
 		end
 	end
 
 	for iter_4_3 = 1, #arg_4_1.collected do
-		arg_4_0._collected[arg_4_1.collected[iter_4_3]] = true
+		local ccid = arg_4_1.collected[iter_4_3]
+		if isAllowedOnCurrentServer(ccid) then
+			arg_4_0._collected[ccid] = true
+		end
 	end
 
 	for iter_4_4 = 1, #arg_4_1.skin do
@@ -179,22 +195,24 @@ function var_0_0.init(arg_4_0, arg_4_1)
 		print("@@@@@@@@ GUARD", var_4_20._id, var_4_20._level, var_4_20._guard and var_4_20._guard._infoId)
 	end
 
-	local customCardsList = {
-		30598, 30599, 30600, 30601,
-		12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 12381,
-		30602, 30603, 30604, 30605, 21172, 21173
-	}
-	for _, cid in ipairs(customCardsList) do
-		local ctype = Data.getType(cid)
-		if arg_4_0._cards[ctype] then
-			if (arg_4_0._cards[ctype][cid] or 0) <= 0 then
-				arg_4_0._cards[ctype][cid] = 3
+	if not isS2 then
+		local customCardsList = {
+			30598, 30599, 30600, 30601,
+			12371, 12372, 12373, 12374, 12375, 12376, 12377, 12378, 12379, 12380, 12381,
+			30602, 30603, 30604, 30605, 21172, 21173
+		}
+		for _, cid in ipairs(customCardsList) do
+			local ctype = Data.getType(cid)
+			if arg_4_0._cards[ctype] then
+				if (arg_4_0._cards[ctype][cid] or 0) <= 0 then
+					arg_4_0._cards[ctype][cid] = 3
+				end
 			end
+			if arg_4_0._levels[cid] == nil or arg_4_0._levels[cid] <= 0 then
+				arg_4_0._levels[cid] = 1
+			end
+			arg_4_0._unlocked[cid] = true
 		end
-		if arg_4_0._levels[cid] == nil or arg_4_0._levels[cid] <= 0 then
-			arg_4_0._levels[cid] = 1
-		end
-		arg_4_0._unlocked[cid] = true
 	end
 
 	arg_4_0:initSystemRecommendTroops()
@@ -673,9 +691,12 @@ function var_0_0.getAllCards(arg_29_0, arg_29_1)
 	end
 
 	local var_29_1 = {}
+	local isS2 = ClientData and ClientData.isServer2 and ClientData.isServer2()
 
 	for iter_29_0, iter_29_1 in pairs(var_29_0) do
-		var_29_1[iter_29_0] = P._playerCard:getCardCount(iter_29_0)
+		if not isS2 or (ClientData.isS2AllowedCard and ClientData.isS2AllowedCard(iter_29_0)) then
+			var_29_1[iter_29_0] = P._playerCard:getCardCount(iter_29_0)
+		end
 	end
 
 	return var_29_1
@@ -740,6 +761,11 @@ function var_0_0.changeFragmentCount(arg_35_0, arg_35_1, arg_35_2)
 end
 
 function var_0_0.addCard(arg_36_0, arg_36_1, arg_36_2)
+	if ClientData and ClientData.isServer2 and ClientData.isServer2() then
+		if ClientData.isS2AllowedCard and not ClientData.isS2AllowedCard(arg_36_1) then
+			return false
+		end
+	end
 	local var_36_0, var_36_1, var_36_2 = Data.removeAdditional(arg_36_1)
 	local var_36_3 = Data.getType(arg_36_1)
 

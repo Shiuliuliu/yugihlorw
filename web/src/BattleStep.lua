@@ -47,6 +47,7 @@ function var_0_0.resetWhenBattleStart(arg_1_0)
 	arg_1_0._castedSkillCounts = {}
 	arg_1_0._summonedMonsterCounts = {}
 	arg_1_0._onlySummonOnePieceTurn = nil
+	arg_1_0._onlySummonFairyTailTurn = nil
 	arg_1_0._roundBattleDmgTaken = 0
 	arg_1_0._shank20348Triggered = nil
 	arg_1_0._shank20348InitDone = nil
@@ -898,6 +899,8 @@ function var_0_0.resetWhenRoundBegin(arg_2_0)
 	if arg_2_0._opponent then arg_2_0._opponent._labrynthAllAttackLockedTurn = nil end
 	arg_2_0._onlySummonPvzTurn = nil
 	if arg_2_0._opponent then arg_2_0._opponent._onlySummonPvzTurn = nil end
+	arg_2_0._onlySummonFairyTailTurn = nil
+	if arg_2_0._opponent then arg_2_0._opponent._onlySummonFairyTailTurn = nil end
 	arg_2_0._yakuma20433AttackLockRound = nil
 	if arg_2_0._opponent then arg_2_0._opponent._yakuma20433AttackLockRound = nil end
 	arg_2_0._attackDeclCountInRound = 0
@@ -1013,6 +1016,8 @@ function var_0_0.resetWhenRoundBegin(arg_2_0)
 	arg_2_0._opponent._totemHandProtectTurn = nil
 	arg_2_0._onlySummonMalissTurn = nil
 	if arg_2_0._opponent then arg_2_0._opponent._onlySummonMalissTurn = nil end
+	arg_2_0._onlySummonFairyTailTurn = nil
+	if arg_2_0._opponent then arg_2_0._opponent._onlySummonFairyTailTurn = nil end
 
 
 	arg_2_0._summonedMonsterCounts = {}
@@ -4372,6 +4377,12 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 				end
 				return arg_52_0:abortUseCard()
 			end
+			if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_52_0, arg_52_1) then
+				if ToastManager then
+					ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Fairy Tail'!")
+				end
+				return arg_52_0:abortUseCard()
+			end
 			if B and B.isProMax40830BlockingCard and B.isProMax40830BlockingCard(arg_52_0, arg_52_1) then
 				return arg_52_0:abortUseCard()
 			end
@@ -4444,6 +4455,12 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 				if B and B.isOnlyMalissSummonLocked and B.isOnlyMalissSummonLocked(arg_52_0, arg_52_1) then
 					if ToastManager then
 						ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Maliss'!")
+					end
+					return arg_52_0:abortUseCard()
+				end
+				if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_52_0, arg_52_1) then
+					if ToastManager then
+						ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Fairy Tail'!")
 					end
 					return arg_52_0:abortUseCard()
 				end

@@ -248,7 +248,7 @@ function var_0_0.createBottomArea(arg_13_0)
 	if (var_0_0._operateType == var_0_0.OperateType.operate or var_0_0._operateType == var_0_0.OperateType.recovery) and P._guideID >= 500 and not arg_13_0._isGold then
 		local var_13_3 = Data.getInfo(arg_13_0._infoId)
 
-		if var_0_0._operateType == var_0_0.OperateType.operate then
+		if var_0_0._operateType == var_0_0.OperateType.operate and not (ClientData.isServer2 and ClientData.isServer2()) then
 			local var_13_4 = ClientView.createScale9ShaderButton("img_btn_2", function(arg_14_0)
 				var_0_1.create(arg_13_0._infoId, var_0_1.OperateMode.decompose):show()
 			end, ClientView.CRECT_BUTTON, 120)
@@ -470,8 +470,8 @@ function var_0_0.addPackageLine(arg_22_0, arg_22_1, arg_22_2, arg_22_3)
 
 	lc.addChildToPos(arg_22_2, var_22_0, cc.p(lc.w(var_22_0) / 2 + 10, arg_22_3))
 
-	if arg_22_1._noJump then
-		return
+	if arg_22_1._noJump or (ClientData.isServer2 and ClientData.isServer2()) then
+		return arg_22_3 - 80
 	end
 
 	local var_22_1 = ClientView.createScale9ShaderButton("img_btn_1_s", function(arg_23_0)
@@ -652,6 +652,10 @@ function var_0_0.updateCurrentOwn(arg_32_0)
 end
 
 function var_0_0.onDecomposeAll(arg_33_0)
+	if ClientData.isServer2 and ClientData.isServer2() then
+		ToastManager.push("Server 2 đã cấp full bài, không hỗ trợ phân tách bài!")
+		return
+	end
 	local total, countN, countR, countSR, countUR = P._playerCard:getCanDecomposeCount()
 
 	if total <= 0 then

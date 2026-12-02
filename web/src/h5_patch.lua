@@ -7742,6 +7742,11 @@ end
 local _lastSyncTime = 0
 local _lastSavedCurSlot = nil
 local _savedDeckHashes = {}
+_G._resetSyncDeckCache = function()
+	_lastSyncTime = 0
+	_lastSavedCurSlot = nil
+	_savedDeckHashes = {}
+end
 local function syncPlayerDecksToWeb(force)
 	local now = os.time()
 	if not force and (now - _lastSyncTime < 2) then return end
@@ -7783,15 +7788,17 @@ local function syncPlayerDecksToWeb(force)
 			local eStr = jsonMod.encode(extra)
 			local deckName = (P and P._troopRemarks and P._troopRemarks[slot] and P._troopRemarks[slot] ~= "") and P._troopRemarks[slot] or ("Bộ Bài " .. tostring(slot))
 			local isActive = (slot == curSlot and 1 or 0)
-			local deckHash = deckName .. "|" .. cStr .. "|" .. eStr .. "|" .. tostring(isActive)
+			local srvTag = tostring((ClientData and ClientData._curServerId) or 1)
+			local deckHash = srvTag .. "|" .. deckName .. "|" .. cStr .. "|" .. eStr .. "|" .. tostring(isActive)
 			if _savedDeckHashes[hashKey] ~= deckHash then
 				_savedDeckHashes[hashKey] = deckHash
 				api:saveDeck(accId, slot, deckName, cStr, eStr, isActive)
 			end
 		end
 	end
-	if api and api.post and accId and curSlot and curSlot ~= _lastSavedCurSlot then
-		_lastSavedCurSlot = curSlot
+	local curSrvSlot = tostring((ClientData and ClientData._curServerId) or 1) .. "|" .. tostring(curSlot)
+	if api and api.post and accId and curSlot and curSrvSlot ~= _lastSavedCurSlot then
+		_lastSavedCurSlot = curSrvSlot
 		pcall(function()
 			api:post("set_cur_troop", { account_id = accId, cur_troop = curSlot }, function() end)
 		end)
@@ -11182,6 +11189,13 @@ function patchClientData()
 
 	-- Complete Shop & Tavern functions for Web H5
 	local function doBuyShopCard(shopType, productId, count, onDone)
+		if ClientData.isServer2 and ClientData.isServer2() then
+			if ToastManager and ToastManager.push then
+				ToastManager.push("Server 2 không mở Shop bài — bạn đã được cấp full bài cổ điển!")
+			end
+			if type(onDone) == "function" then onDone(false) end
+			return
+		end
 		count = count or 1
 		local okCall = pcall(function()
 			local cardId = 0
@@ -14090,7 +14104,7 @@ function patchClientData()
 		[59013] = "Mèo Happy",
 		[59014] = "Mèo Happy",
 		[59015] = "Bạn Đồng Hành Lửa Đỏ",
-		[59016] = "Kĩ năng chủ động tay: 1 lượt 1 lần, Triệu hồi Đặc biệt <Natsu Dragneel> từ Bộ bài lên sân, sau đó Triệu hồi Đặc biệt lá bài này lên sân.",
+		[59016] = "Kĩ năng chủ động tay: 1 lượt 1 lần, Triệu hồi Đặc biệt <Natsu Dragneel> từ Bộ bài lên sân, sau đó Triệu hồi Đặc biệt lá bài này lên sân, sau đó lượt này phe ta chỉ có thể triệu hồi quái \"Fairy Tail\".",
 		[59017] = "Cặp Cánh Tìm Bẫy",
 		[59018] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn lấy 1 lá Bẫy có từ khóa \"Fairy Tail\" từ Bộ bài lên tay.",
 		[59019] = "Sorano",
@@ -19996,7 +20010,13 @@ local function patchResSwitchScene(ResSwitchScene)
 				end
 			elseif toId == ClientData.SceneId.tavern then
 				ClientData.replaceCityScene()
-				lc.pushScene(require("TavernScene").create())
+				if ClientData.isServer2 and ClientData.isServer2() then
+					if ToastManager and ToastManager.push then
+						ToastManager.push("Server 2 không mở Shop bài — bạn đã được cấp full bài cổ điển!")
+					end
+				else
+					lc.pushScene(require("TavernScene").create())
+				end
 			else
 				ClientData.replaceCityScene()
 				var_19_0 = true
@@ -20715,6 +20735,12 @@ function M.patchLateClientData()
 		-- CARD LOTTERY / BUY PACKAGE (Late hook to overwrite jdzc mock)
 		-- ==========================================================
 		local function doBuyPackage(count, isTen, resType, packageIdOverride, packCountOverride)
+			if ClientData.isServer2 and ClientData.isServer2() then
+				local ind = ClientView.getActiveIndicator()
+				if ind and ind.hide then ind:hide() end
+				ToastManager.push("Server 2 không mở Shop bài — bạn đã được cấp full bài cổ điển!")
+				return false
+			end
 			pcall(injectPacks)
 			local s = lc._runningScene or ClientView._scene or (lc.Director and lc.Director:getRunningScene())
 			local actualScene = s and (s._layer or s)
@@ -21045,6 +21071,12 @@ function M.patchLateClientData()
 		-- CARD DECOMPOSE & BATCH DECOMPOSE (Late hooks)
 		-- ==========================================================
 		ClientData.sendCardDecompose = function(infoId, count)
+			if ClientData.isServer2 and ClientData.isServer2() then
+				if ToastManager and ToastManager.push then
+					ToastManager.push("Server 2 đã cấp full bài, không hỗ trợ phân tách bài!")
+				end
+				return
+			end
 			local accId = (ClientData._account and ClientData._account.id) or (P and P._id) or 1
 			local api = jsbridge and jsbridge.object("jdzcApi")
 			if api and api.post then
@@ -21065,6 +21097,12 @@ function M.patchLateClientData()
 		end
 
 		ClientData.sendCardDecomposeBatch = function()
+			if ClientData.isServer2 and ClientData.isServer2() then
+				if ToastManager and ToastManager.push then
+					ToastManager.push("Server 2 đã cấp full bài, không hỗ trợ phân tách bài!")
+				end
+				return
+			end
 			local accId = (ClientData._account and ClientData._account.id) or (P and P._id) or 1
 			local api = jsbridge and jsbridge.object("jdzcApi")
 			if api and api.post then

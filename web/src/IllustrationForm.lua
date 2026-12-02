@@ -121,10 +121,21 @@ function var_0_0.createCardArea(arg_8_0)
 		{}
 	}
 
+	local isS2 = ClientData and ClientData.isServer2 and ClientData.isServer2()
+	local function allowCard(cid)
+		if not Data.isUserVisible(cid) then
+			return false
+		end
+		if isS2 and ClientData.isS2AllowedCard and not ClientData.isS2AllowedCard(cid) then
+			return false
+		end
+		return true
+	end
+
 	local var_8_3 = arg_8_0._data[1]
 
 	for iter_8_0, iter_8_1 in pairs(Data._monsterInfo) do
-		if Data.isUserVisible(iter_8_0) then
+		if allowCard(iter_8_0) then
 			var_8_3[#var_8_3 + 1] = iter_8_1
 		end
 	end
@@ -136,7 +147,7 @@ function var_0_0.createCardArea(arg_8_0)
 	local var_8_4 = arg_8_0._data[2]
 
 	for iter_8_2, iter_8_3 in pairs(Data._magicInfo) do
-		if Data.isUserVisible(iter_8_2) then
+		if allowCard(iter_8_2) then
 			var_8_4[#var_8_4 + 1] = iter_8_3
 		end
 	end
@@ -148,7 +159,7 @@ function var_0_0.createCardArea(arg_8_0)
 	local var_8_5 = arg_8_0._data[3]
 
 	for iter_8_4, iter_8_5 in pairs(Data._trapInfo) do
-		if Data.isUserVisible(iter_8_4) then
+		if allowCard(iter_8_4) then
 			var_8_5[#var_8_5 + 1] = iter_8_5
 		end
 	end
@@ -160,7 +171,7 @@ function var_0_0.createCardArea(arg_8_0)
 	local var_8_6 = arg_8_0._data[4]
 
 	for iter_8_6, iter_8_7 in pairs(Data._rareInfo) do
-		if Data.isUserVisible(iter_8_6) then
+		if allowCard(iter_8_6) then
 			var_8_6[#var_8_6 + 1] = iter_8_7
 		end
 	end

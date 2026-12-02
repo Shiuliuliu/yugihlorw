@@ -125,6 +125,11 @@ function var_0_0.initButtons(arg_4_0)
 	if ClientData.isAnotherSkin2Locked() then
 		arg_4_0._btns[6]:setVisible(false)
 	end
+
+	if ClientData.isServer2 and ClientData.isServer2() and arg_4_0._btns[4] then
+		arg_4_0._btns[4]:setVisible(false)
+		arg_4_0._btns[4]:setEnabled(false)
+	end
 end
 
 function var_0_0.initCharacters(arg_7_0)
@@ -653,6 +658,10 @@ function var_0_0.onButton(arg_47_0, arg_47_1)
 			lc.log("[manage_troop] createScene error: " .. tostring(scene))
 		end
 	elseif arg_47_1 == Data.FixityId.tavern then
+		if ClientData.isServer2 and ClientData.isServer2() then
+			ToastManager.push("Server 2 không mở Shop bài — bạn đã được cấp full bài cổ điển!")
+			return
+		end
 		arg_47_0:setAllBtnsEnabled(false)
 		lc.pushScene(require("TavernScene").create())
 	elseif arg_47_1 == Data.FixityId.skin_shop then

@@ -741,10 +741,12 @@ async def battle_ws_handler(websocket):
                 info = pkt.get("info") or {}
                 my_trophy = int(info.get("trophy", 800))
                 my_find_strong = bool(info.get("find_strong", False))
+                my_srv = int(info.get("server_id") or pkt.get("server_id") or 1)
                 valid_candidates = []
                 for idx, item in enumerate(PVP_QUEUE):
                     other_ws, other_deck, other_info = item
-                    if other_ws != websocket:
+                    other_srv = int((other_info or {}).get("server_id") or 1)
+                    if other_ws != websocket and other_srv == my_srv:
                         other_trophy = int((other_info or {}).get("trophy", 800))
                         other_find_strong = bool((other_info or {}).get("find_strong", False))
                         diff = abs(my_trophy - other_trophy)

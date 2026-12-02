@@ -620,3 +620,285 @@ def supplement_cards_map_from_lua(base_dir, cards_map, cards_by_quality, sr_and_
             sr_and_below.append(cobj)
         added += 1
     return added
+
+
+# =========================================================================
+# SERVER 2 (CLASSIC FULL-CARD SERVER) SHARED CATALOG & DB HELPERS
+# =========================================================================
+
+SERVER_2_ID = 2
+
+S2_CARD_RANGES = (
+    (10001, 11904),  # Monsters
+    (20001, 20917),  # Spells
+    (30001, 30489),  # Traps
+    (40001, 40524),  # Extra
+)
+
+# Non-collectible tokens / forbidden placeholders inside S2 numeric ranges
+S2_FORBIDDEN_CARD_IDS = frozenset((
+    10089, 11309, 11753,
+    20233, 20236, 20525,
+    20804, 20805, 20806, 20807, 20808, 20809, 20810,
+    20841, 20842, 20843, 20844, 20845,
+    20961, 20962, 20963, 20964, 20965,
+    20981, 20982, 20983, 20984, 20985,
+    30439,
+))
+
+# GR (and HR) cards inside S2 numeric ranges are excluded from Server 2 ("không dùng bài gr")
+S2_GR_CARD_IDS = frozenset((
+    # Monsters (27)
+    10270, 10293, 10304, 10305, 10306, 10307, 10308, 10407, 10446, 10639,
+    10763, 10790, 10895, 10896, 10902, 10967, 10969, 11083, 11145, 11225,
+    11308, 11338, 11365, 11513, 11662, 11695, 11853,
+    # Spells (12)
+    20142, 20233, 20352, 20549, 20551, 20552, 20566, 20641, 20711, 20742, 20778, 20779,
+    # Traps (1)
+    30383,
+    # Extra (2)
+    40250, 40336,
+))
+
+S2_DYNAMIC_EXCLUDED_IDS = set()
+
+S2_STARTER_MAIN_CARDS = (
+    10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010,
+    10011, 10012, 10013, 10014, 10015, 10016, 10017, 10018, 10019, 10020,
+    20001, 20002, 20003, 20004, 20005, 20006, 20007, 20008, 20009, 20010,
+    30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010,
+)
+S2_STARTER_EXTRA_CARDS = (40001, 40002, 40004, 40005, 40006)
+
+
+def normalize_server_id(raw_server_id):
+    """Normalize arbitrary server_id input into canonical 1 (S1) or 2 (S2)."""
+    try:
+        sid = int(str(raw_server_id or 1).strip())
+    except (ValueError, TypeError):
+        sid = 1
+    return SERVER_2_ID if sid == SERVER_2_ID else 1
+
+
+def is_s2_allowed_card_id(card_id, max_counts_map=None):
+    """Return True iff card_id is within S2 classic ranges, not GR/forbidden/0-limit."""
+    try:
+        cid = int(card_id)
+    except (ValueError, TypeError):
+        return False
+    if cid in S2_FORBIDDEN_CARD_IDS or cid in S2_GR_CARD_IDS or cid in S2_DYNAMIC_EXCLUDED_IDS:
+        return False
+    in_range = any(lo <= cid <= hi for lo, hi in S2_CARD_RANGES)
+    if not in_range:
+        return False
+    if max_counts_map and cid in max_counts_map:
+        try:
+            if int(max_counts_map[cid]) <= 0:
+                return False
+        except (ValueError, TypeError):
+            pass
+    return True
+
+
+def filter_s2_cards(card_ids, max_counts_map=None):
+    """Keep only S2-allowed card IDs as integers in order."""
+    out = []
+    for raw_c in (card_ids or ()):
+        try:
+            cid = int(raw_c)
+        except (ValueError, TypeError):
+            continue
+        if is_s2_allowed_card_id(cid, max_counts_map):
+            out.append(cid)
+    return out
+
+
+def init_s2_database_and_catalog(s1_db_config, s2_db_config, pymysql_mod, max_counts_map=None):
+    """Create yugioh_game_s2 database/tables idempotently and sync classic card catalog.
+
+    Returns a list of (card_id, grant_count) pairs for all allowed S2 cards.
+    """
+    s1_db = s1_db_config['database']
+    s2_db = s2_db_config['database']
+    root_cfg = {
+        k: v for k, v in s1_db_config.items()
+        if k not in ('database',)
+    }
+    conn = pymysql_mod.connect(**root_cfg, cursorclass=pymysql_mod.cursors.DictCursor)
+    try:
+        conn.autocommit(True)
+        with conn.cursor() as cur:
+            cur.execute(
+                f"CREATE DATABASE IF NOT EXISTS `{s2_db}` "
+                "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            )
+            cur.execute(f"USE `{s2_db}`")
+
+            # Card catalog tables cloned from S1 schema
+            for tbl in ('card_monsters', 'card_spells', 'card_traps', 'card_extra'):
+                cur.execute(f"CREATE TABLE IF NOT EXISTS `{s2_db}`.`{tbl}` LIKE `{s1_db}`.`{tbl}`")
+
+            # Isolated player data tables (account_id references shared yugioh_game.accounts)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS `user_cards` (
+                    `id` INT NOT NULL AUTO_INCREMENT,
+                    `account_id` INT NOT NULL,
+                    `card_id` INT NOT NULL,
+                    `count` INT NOT NULL DEFAULT 1,
+                    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`id`),
+                    UNIQUE KEY `uk_acc_card` (`account_id`, `card_id`),
+                    KEY `idx_acc` (`account_id`),
+                    KEY `idx_card` (`card_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS `user_decks` (
+                    `id` INT NOT NULL AUTO_INCREMENT,
+                    `account_id` INT NOT NULL,
+                    `deck_slot` INT NOT NULL DEFAULT 1,
+                    `deck_name` VARCHAR(100) NOT NULL DEFAULT 'Bộ Bài Cổ Điển',
+                    `cards` LONGTEXT NOT NULL,
+                    `extra_cards` LONGTEXT DEFAULT NULL,
+                    `is_active` TINYINT NOT NULL DEFAULT 0,
+                    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`id`),
+                    UNIQUE KEY `uq_acc_slot` (`account_id`, `deck_slot`),
+                    KEY `idx_acc` (`account_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS `user_levels` (
+                    `account_id` INT NOT NULL,
+                    `difficulty` INT NOT NULL,
+                    `cur_level` INT NOT NULL DEFAULT 10101,
+                    `max_level` INT NOT NULL DEFAULT 10101,
+                    PRIMARY KEY (`account_id`, `difficulty`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS `user_expedition_state` (
+                    `account_id` INT NOT NULL,
+                    `period_key` VARCHAR(32) NOT NULL DEFAULT '',
+                    `defeated_ids` TEXT DEFAULT NULL,
+                    `lottery_power` INT NOT NULL DEFAULT 0,
+                    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`account_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS `match_replays` (
+                    `id` INT NOT NULL AUTO_INCREMENT,
+                    `replay_id` VARCHAR(64) NOT NULL,
+                    `account_id` INT NOT NULL,
+                    `opponent_name` VARCHAR(64) NOT NULL DEFAULT '',
+                    `opponent_level` INT NOT NULL DEFAULT 1,
+                    `opponent_avatar` INT NOT NULL DEFAULT 201,
+                    `result` TINYINT NOT NULL DEFAULT 1,
+                    `battle_type` INT NOT NULL DEFAULT 17,
+                    `trophy_change` INT NOT NULL DEFAULT 0,
+                    `replay_data` LONGTEXT NOT NULL,
+                    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`id`),
+                    UNIQUE KEY `replay_id` (`replay_id`),
+                    KEY `acc_idx` (`account_id`),
+                    KEY `rep_idx` (`replay_id`),
+                    KEY `idx_acc_btype` (`account_id`, `battle_type`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS `match_replay_reactions` (
+                    `replay_id` VARCHAR(64) NOT NULL,
+                    `account_id` INT NOT NULL,
+                    `reaction_type` TINYINT NOT NULL DEFAULT 1,
+                    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`replay_id`, `account_id`, `reaction_type`),
+                    KEY `rep_react_idx` (`replay_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+            """)
+
+            # Collect all GR/HR quality cards from S1 DB so S2 excludes them everywhere
+            S2_DYNAMIC_EXCLUDED_IDS.clear()
+            for q_tbl in ('card_monsters', 'card_spells', 'card_traps', 'card_extra'):
+                cur.execute(
+                    f"SELECT id FROM `{s1_db}`.`{q_tbl}` WHERE UPPER(COALESCE(quality, '')) IN ('GR', 'HR')"
+                )
+                for qrow in cur.fetchall():
+                    try:
+                        S2_DYNAMIC_EXCLUDED_IDS.add(int(qrow['id']))
+                    except (ValueError, TypeError, KeyError):
+                        pass
+
+            # Sync S2 allowed card catalog from S1 DB (strict numeric bounds & exclusions, no GR/HR)
+            all_excluded = S2_FORBIDDEN_CARD_IDS | S2_GR_CARD_IDS | S2_DYNAMIC_EXCLUDED_IDS
+            forb_sql = ','.join(str(int(x)) for x in sorted(all_excluded))
+            sync_specs = [
+                ('card_monsters', S2_CARD_RANGES[0][0], S2_CARD_RANGES[0][1], True),
+                ('card_spells', S2_CARD_RANGES[1][0], S2_CARD_RANGES[1][1], True),
+                ('card_traps', S2_CARD_RANGES[2][0], S2_CARD_RANGES[2][1], True),
+                ('card_extra', S2_CARD_RANGES[3][0], S2_CARD_RANGES[3][1], False),
+            ]
+            for tbl, lo, hi, has_max in sync_specs:
+                max_filter = " AND max_count > 0" if has_max else ""
+                cur.execute(
+                    f"DELETE FROM `{s2_db}`.`{tbl}` WHERE id < %s OR id > %s OR id IN ({forb_sql}) "
+                    + "OR UPPER(COALESCE(quality, '')) IN ('GR', 'HR')"
+                    + (" OR max_count <= 0" if has_max else ""),
+                    (lo, hi),
+                )
+                cur.execute(
+                    f"REPLACE INTO `{s2_db}`.`{tbl}` "
+                    f"SELECT * FROM `{s1_db}`.`{tbl}` "
+                    f"WHERE id BETWEEN %s AND %s AND id NOT IN ({forb_sql}) "
+                    f"AND UPPER(COALESCE(quality, '')) NOT IN ('GR', 'HR'){max_filter}",
+                    (lo, hi),
+                )
+
+            # Prune any existing user_cards and user_decks in S2 that fall outside rules (incl. GR cards)
+            range_conds = " OR ".join(f"(card_id BETWEEN {int(lo)} AND {int(hi)})" for lo, hi in S2_CARD_RANGES)
+            cur.execute(
+                f"DELETE FROM `{s2_db}`.`user_cards` WHERE NOT ({range_conds}) OR card_id IN ({forb_sql})"
+            )
+
+            cur.execute(f"SELECT id, cards, extra_cards FROM `{s2_db}`.`user_decks`")
+            for drow in cur.fetchall():
+                try:
+                    raw_cards = json.loads(drow.get('cards') or '[]')
+                except Exception:
+                    raw_cards = []
+                try:
+                    raw_extra = json.loads(drow.get('extra_cards') or '[]')
+                except Exception:
+                    raw_extra = []
+                clean_cards = filter_s2_cards(raw_cards, max_counts_map)
+                clean_extra = filter_s2_cards(raw_extra, max_counts_map)
+                if clean_cards != raw_cards or clean_extra != raw_extra:
+                    cur.execute(
+                        f"UPDATE `{s2_db}`.`user_decks` SET cards = %s, extra_cards = %s WHERE id = %s",
+                        (json.dumps(clean_cards), json.dumps(clean_extra), drow['id']),
+                    )
+
+            cur.execute(f"""
+                SELECT id, max_count FROM (
+                    SELECT id, max_count FROM `{s2_db}`.`card_monsters`
+                    UNION ALL SELECT id, max_count FROM `{s2_db}`.`card_spells`
+                    UNION ALL SELECT id, max_count FROM `{s2_db}`.`card_traps`
+                    UNION ALL SELECT id, 3 AS max_count FROM `{s2_db}`.`card_extra`
+                ) AS s2_cards
+                ORDER BY id ASC
+            """)
+            grants = []
+            for row in cur.fetchall():
+                cid = int(row['id'])
+                if not is_s2_allowed_card_id(cid, max_counts_map):
+                    continue
+                cnt = int(row.get('max_count') or 3)
+                if max_counts_map and cid in max_counts_map:
+                    cnt = min(cnt, int(max_counts_map[cid]))
+                cnt = max(1, min(3, cnt))
+                grants.append((cid, cnt))
+            return grants
+    finally:
+        conn.close()
+

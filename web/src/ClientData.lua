@@ -1508,38 +1508,168 @@ function var_0_0.disconnect(arg_63_0)
 	end
 end
 
-function var_0_0.userLogout()
-	print("[AUTH] ClientData.userLogout: logging out and switching to RegionScene")
-	ClientView.getActiveIndicator():hide()
+function var_0_0.isServer2()
+	local cid = tonumber(var_0_0._curServerId) or (var_0_0._userRegion and tonumber(var_0_0._userRegion._id)) or 1
+	return cid == 2
+end
 
-	var_0_0.disconnect(false)
+local S2_FORBIDDEN_CARD_SET = {
+	[10089] = true, [11309] = true, [11753] = true,
+	[20233] = true, [20236] = true, [20525] = true,
+	[20804] = true, [20805] = true, [20806] = true, [20807] = true,
+	[20808] = true, [20809] = true, [20810] = true,
+	[20841] = true, [20842] = true, [20843] = true, [20844] = true, [20845] = true,
+	[20961] = true, [20962] = true, [20963] = true, [20964] = true, [20965] = true,
+	[20981] = true, [20982] = true, [20983] = true, [20984] = true, [20985] = true,
+	[30439] = true,
+}
 
-	var_0_0._regions = {}
-	var_0_0._userRegion = {}
-	var_0_0._account = nil
-	var_0_0._loginMode = nil
+-- GR/HR cards inside S2 numeric bounds (excluded on Server 2)
+local S2_GR_CARD_SET = {
+	[10270] = true, [10293] = true, [10304] = true, [10305] = true, [10306] = true,
+	[10307] = true, [10308] = true, [10407] = true, [10446] = true, [10639] = true,
+	[10763] = true, [10790] = true, [10895] = true, [10896] = true, [10902] = true,
+	[10967] = true, [10969] = true, [11083] = true, [11145] = true, [11225] = true,
+	[11308] = true, [11338] = true, [11365] = true, [11513] = true, [11662] = true,
+	[11695] = true, [11853] = true,
+	[20142] = true, [20233] = true, [20352] = true, [20549] = true, [20551] = true,
+	[20552] = true, [20566] = true, [20641] = true, [20711] = true, [20742] = true,
+	[20778] = true, [20779] = true,
+	[30383] = true,
+	[40250] = true, [40336] = true,
+}
+
+function var_0_0.isS2AllowedCard(infoId)
+	local cid = tonumber(infoId)
+	if not cid or S2_FORBIDDEN_CARD_SET[cid] or S2_GR_CARD_SET[cid] then
+		return false
+	end
+	local inRange = (cid >= 10001 and cid <= 11904)
+		or (cid >= 20001 and cid <= 20917)
+		or (cid >= 30001 and cid <= 30489)
+		or (cid >= 40001 and cid <= 40524)
+	if not inRange then
+		return false
+	end
+	local dataTbl = rawget(_G, "Data")
+	if type(dataTbl) == "table" and type(dataTbl.getInfo) == "function" then
+		local info = dataTbl.getInfo(cid)
+		local q = info and tonumber(info._quality)
+		if q and q >= 5 then
+			return false
+		end
+	end
+	return true
+end
+
+local function resetToPreGameScene(clearAccount)
+	print(string.format("[AUTH] ClientData.resetToPreGameScene(clearAccount=%s)", tostring(clearAccount)))
+
+	pcall(function() ClientView.getActiveIndicator():hide() end)
+	pcall(function() var_0_0.disconnect(false) end)
+
+	if _G._resetSyncDeckCache then
+		pcall(_G._resetSyncDeckCache)
+	end
+
+	var_0_0._curServerId = 1
+	var_0_0._serverRules = nil
+	var_0_0._savedDeckHashes = nil
+	var_0_0._lastSavedCurSlot = nil
+	var_0_0._cachedReplays = nil
+	var_0_0._cachedLeaderboard = nil
+	var_0_0._claimedCheckinsList = nil
+	var_0_0._cloneTroops = nil
 	var_0_0._isWorking = false
-	var_0_0.saveUserRegion()
 
+	if clearAccount then
+		var_0_0._account = nil
+		var_0_0._loginUsername = nil
+		var_0_0._loginPassword = nil
+		var_0_0._loginMode = nil
+		var_0_0._regions = {}
+		var_0_0._historyRegion = {}
+		var_0_0._userRegion = {}
+		var_0_0.saveUserRegion()
+	else
+		if type(var_0_0._regions) ~= "table" then
+			var_0_0._regions = {}
+		end
+		if type(var_0_0._userRegion) ~= "table" then
+			var_0_0._userRegion = {}
+		end
+		if var_0_0._account == nil then
+			var_0_0._regions = {}
+			var_0_0._historyRegion = {}
+			var_0_0._userRegion = {}
+			var_0_0.saveUserRegion()
+		end
+	end
+
+	local api = jsbridge and jsbridge.object("jdzcApi")
+	if api then
+		if api.setServerId then
+			pcall(function() api:setServerId(1) end)
+		end
+		if api.pvpLeave then
+			pcall(function() api:pvpLeave() end)
+		end
+		if api.onLogout then
+			pcall(function() api:onLogout() end)
+		end
+	end
+
+	if P and P.stopPlayerScheduler then
+		pcall(function() P:stopPlayerScheduler() end)
+	end
 	var_0_0._player = require("Player").new()
 	P = var_0_0._player
 
+	if BasePanel and BasePanel.Panels then
+		for i = #BasePanel.Panels, 1, -1 do
+			local pnl = BasePanel.Panels[i]
+			if pnl and pnl.removeFromParent then
+				pcall(function() pnl:removeFromParent() end)
+			end
+		end
+		BasePanel._topMostPanel = nil
+		BasePanel._blurredBg = nil
+		BasePanel._isBlurring = false
+	end
+
 	local curScene = lc._runningScene
 	if curScene then
-		if curScene._sceneId == var_0_0.SceneId.city and curScene.clearCity then
-			curScene:clearCity()
-		end
 		ClientView.removeResourceFromParent()
 		ClientView.removeMenuFromParent()
 		ClientView.removeChatPanelFromParent()
 	end
 
-	GuideManager.stopGuide()
-	GuideManager.releaseLayer()
-	NoticeManager.hideAll()
-	lc.Audio.stopMusic()
+	pcall(ClientView.releaseResourceUI)
+	pcall(ClientView.releaseMenuUI)
+	pcall(ClientView.releaseChatPanel)
+	pcall(ClientView.releaseActiveIndicator)
+	if ClientView.releaseEnvelopePanel then
+		pcall(ClientView.releaseEnvelopePanel)
+	end
+	ClientView._cityScene = nil
+	ClientView._worldScene = nil
 
-	lc.replaceScene(require("RegionScene").create())
+	pcall(GuideManager.stopGuide)
+	pcall(GuideManager.releaseLayer)
+	pcall(NoticeManager.hideAll)
+	pcall(function()
+		if lc and lc.Audio and lc.Audio.stopAllAudio then
+			lc.Audio.stopAllAudio()
+		end
+	end)
+
+	local nextScene = require("RegionScene").create()
+	ClientView._scene = nextScene
+	lc.replaceScene(nextScene)
+end
+
+function var_0_0.userLogout()
+	resetToPreGameScene(true)
 end
 
 function var_0_0.switchToUpdateScene()
@@ -1547,28 +1677,7 @@ function var_0_0.switchToUpdateScene()
 end
 
 function var_0_0.switchToRegionScene()
-	ClientView.getActiveIndicator():hide()
-	var_0_0.disconnect(false)
-
-	var_0_0._regions = {}
-	var_0_0.saveUserRegion()
-
-	local curScene = lc._runningScene
-	if curScene then
-		if curScene._sceneId == var_0_0.SceneId.city and curScene.clearCity then
-			curScene:clearCity()
-		end
-		ClientView.removeResourceFromParent()
-		ClientView.removeMenuFromParent()
-		ClientView.removeChatPanelFromParent()
-	end
-
-	GuideManager.stopGuide()
-	GuideManager.releaseLayer()
-	NoticeManager.hideAll()
-	lc.Audio.stopMusic()
-
-	lc.replaceScene(require("RegionScene").create())
+	resetToPreGameScene(false)
 end
 
 function var_0_0.saveUserRegion()
@@ -6023,6 +6132,12 @@ function var_0_0.sendCardCompose(arg_329_0, arg_329_1, arg_329_2)
 end
 
 function var_0_0.sendCardDecompose(arg_330_0, arg_330_1)
+	if var_0_0.isServer2 and var_0_0.isServer2() then
+		if ToastManager and ToastManager.push then
+			ToastManager.push("Server 2 đã cấp full bài, không hỗ trợ phân tách bài!")
+		end
+		return
+	end
 	local var_330_0 = SglMsg_pb.SglReqMsg()
 
 	var_330_0.type = SglMsgType_pb.PB_TYPE_CARD_DECOMPOSE
@@ -6068,6 +6183,12 @@ function var_0_0.sendCardSmelt(arg_332_0, arg_332_1)
 end
 
 function var_0_0.sendCardDecomposeBatch()
+	if var_0_0.isServer2 and var_0_0.isServer2() then
+		if ToastManager and ToastManager.push then
+			ToastManager.push("Server 2 đã cấp full bài, không hỗ trợ phân tách bài!")
+		end
+		return
+	end
 	local var_333_0 = SglMsg_pb.SglReqMsg()
 
 	var_333_0.type = SglMsgType_pb.PB_TYPE_CARD_DECOMPOSE_BATCH

@@ -9,7 +9,7 @@ var_0_0.Reloads = {
 var_0_0._sceneList = {}
 
 function var_0_0.init(arg_1_0, arg_1_1)
-	if lc._runningScene ~= nil and lc._runningScene._sceneId == arg_1_1 then
+	if lc._runningScene ~= nil and lc._runningScene._sceneId == arg_1_1 and arg_1_1 ~= ClientData.SceneId.region then
 		return false
 	end
 
@@ -207,8 +207,10 @@ function var_0_0.onCleanup(arg_7_0)
 		end
 	end
 
-	if sceneId == ClientData.SceneId.city then
+	if arg_7_0._sceneId == ClientData.SceneId.city then
 		ClientView._cityScene = nil
+	elseif arg_7_0._sceneId == ClientData.SceneId.world then
+		ClientView._worldScene = nil
 	end
 end
 

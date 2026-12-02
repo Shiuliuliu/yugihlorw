@@ -993,6 +993,10 @@ function var_0_0.onCompose(arg_42_0)
 end
 
 function var_0_0.onDecompose(arg_44_0)
+	if ClientData.isServer2 and ClientData.isServer2() then
+		ToastManager.push("Server 2 đã cấp full bài, không hỗ trợ phân tách bài!")
+		return
+	end
 	local var_44_0 = Data.getType(arg_44_0._infoId)
 
 	if arg_44_0._count == 0 then

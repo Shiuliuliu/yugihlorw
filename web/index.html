@@ -11,7 +11,7 @@
 
 	<meta charset="utf-8">
 
-	<script>window.JDZC_CONFIG = { version: '20261202v215000' };</script>
+	<script>window.JDZC_CONFIG = { version: '20261203v015200' };</script>
 
 	<title>Yugihlor - Trading "Nạp" Game</title>
 
@@ -560,7 +560,7 @@
 
 	<script>
 
-	window.JDZC_ASSET_VERSION = '20261202v215000';
+	window.JDZC_ASSET_VERSION = '20261203v015200';
 
 	document.ccConfig = {
 
@@ -982,7 +982,13 @@
 
 		},
 
-		getServers: function (callback) {
+		getServers: function () {
+
+			var args = Array.prototype.slice.call(arguments);
+
+			if (typeof args[0] === 'object' && typeof args[1] === 'function') args.shift();
+
+			var callback = args[0];
 
 			fetch('/api/get_servers', {
 
@@ -998,9 +1004,41 @@
 
 			.catch(function (err) {
 
-				if (callback) callback(JSON.stringify({ code: 500, msg: "Lá»—i káº¿t ná»‘i: " + (err.message || err) }));
+				if (callback) callback(JSON.stringify({ code: 500, msg: "Lỗi kết nối: " + (err.message || err) }));
 
 			});
+
+		},
+
+		onLogout: function () {
+
+			window.CURRENT_SERVER_ID = 1;
+
+			window._chatWsLoggedOut = true;
+
+			if (window._chatWs) {
+
+				try { window._chatWs.onclose = null; window._chatWs.close(); } catch (e) {}
+
+				window._chatWs = null;
+
+			}
+
+			if (window.jdzcPvp && window.jdzcPvp.leave) {
+
+				try { window.jdzcPvp.leave(); } catch (e) {}
+
+			}
+
+		},
+
+		setServerId: function () {
+
+			var args = Array.prototype.slice.call(arguments);
+
+			if (typeof args[0] === 'object' && args.length >= 1) args.shift();
+
+			window.CURRENT_SERVER_ID = (Number(args[0]) === 2) ? 2 : 1;
 
 		},
 
@@ -1011,6 +1049,8 @@
 			if (typeof args[0] === 'object' && args.length >= 3) args.shift();
 
 			var accountId = args[0], serverId = args[1], callback = args[2];
+			var srvNum = (Number(serverId) === 2) ? 2 : 1;
+			window.CURRENT_SERVER_ID = srvNum;
 
 			fetch('/api/enter_game', {
 
@@ -1018,13 +1058,17 @@
 
 				headers: { 'Content-Type': 'application/json' },
 
-				body: JSON.stringify({ account_id: accountId, server_id: serverId })
+				body: JSON.stringify({ account_id: accountId, server_id: srvNum })
 
 			})
 
 			.then(function (r) { return r.json(); })
 
 			.then(function (data) {
+
+				if (data && data.data && data.data.server_id) {
+					window.CURRENT_SERVER_ID = (Number(data.data.server_id) === 2) ? 2 : 1;
+				}
 
 				if (window.initChatWs) window.initChatWs();
 
@@ -1076,7 +1120,7 @@
 
 			if (typeof extraCards === 'string') { try { extraCards = JSON.parse(extraCards); } catch(e){} }
 
-			var payload = { account_id: accountId, deck_slot: deckSlot, deck_name: deckName, cards: cards, extra_cards: extraCards };
+			var payload = { account_id: accountId, deck_slot: deckSlot, deck_name: deckName, cards: cards, extra_cards: extraCards, server_id: (window.CURRENT_SERVER_ID || 1) };
 			if (isActive !== null) payload.is_active = isActive;
 
 			fetch('/api/save_deck', {
@@ -1121,7 +1165,7 @@
 
 				headers: { 'Content-Type': 'application/json' },
 
-				body: JSON.stringify({ account_id: accountId, card_id: cardId, effect_id: effectId })
+				body: JSON.stringify({ account_id: accountId, card_id: cardId, effect_id: effectId, server_id: (window.CURRENT_SERVER_ID || 1) })
 
 			})
 
@@ -1157,7 +1201,7 @@
 
 				headers: { 'Content-Type': 'application/json' },
 
-				body: JSON.stringify({ account_id: accountId, card_id: cardId, effect_id: effectId, effect_type: effectType })
+				body: JSON.stringify({ account_id: accountId, card_id: cardId, effect_id: effectId, effect_type: effectType, server_id: (window.CURRENT_SERVER_ID || 1) })
 
 			})
 
@@ -1188,6 +1232,10 @@
 			var endpoint = args[0], payload = args[1], callback = args[2];
 
 			if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch(e){} }
+			if (!payload || typeof payload !== 'object') payload = {};
+			if (payload.server_id === undefined || payload.server_id === null) {
+				payload.server_id = window.CURRENT_SERVER_ID || 1;
+			}
 
 			if (payload && payload.cards && typeof payload.cards === 'object' && !Array.isArray(payload.cards)) {
 
@@ -1776,6 +1824,8 @@
 
 	window.initChatWs = function () {
 
+		window._chatWsLoggedOut = false;
+
 		if (window._chatWs && (window._chatWs.readyState === WebSocket.OPEN || window._chatWs.readyState === WebSocket.CONNECTING)) return;
 
 		var chatPort = (window.JDZC_CONFIG && window.JDZC_CONFIG.chatWsPort) ? window.JDZC_CONFIG.chatWsPort : 9193;
@@ -1856,7 +1906,7 @@
 
 		ws.onclose = function () {
 
-			setTimeout(window.initChatWs, 5000);
+			if (!window._chatWsLoggedOut) setTimeout(window.initChatWs, 5000);
 
 		};
 

@@ -32,6 +32,8 @@ from shop_catalog_helper import (
     resolve_fairy_hero_series,
     supplement_cards_map_from_lua,
     LIMITED_NON_PACK_CARD_IDS,
+    SERVER_2_ID,
+    normalize_server_id,
 )
 
 try:
@@ -771,6 +773,27 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
             return
 
         resp = {"code": 404, "msg": "Unknown shop endpoint"}
+        srv_id = normalize_server_id(req.get('server_id', 1))
+
+        if srv_id == SERVER_2_ID and self.path in (
+            '/api/buy_package',
+            '/api/buy_card',
+            '/api/buy_depot',
+            '/api/decompose_card',
+            '/api/decompose_all',
+        ):
+            resp = {
+                "code": 403,
+                "msg": "Server 2 không mở Shop bài hoặc Phân tách — tài khoản đã được cấp full bài cổ điển!",
+            }
+            body = json.dumps(resp, ensure_ascii=False).encode('utf-8')
+            self.send_response(403)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_cors_headers()
+            self.end_headers()
+            self.wfile.write(body)
+            return
 
         # -------------------------------------------------------------
         # 1. Rút Gói Bài / Mua Bài (Tavern / Gacha / Lottery)
@@ -814,66 +837,69 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
                 resp = {"code": 400, "msg": f"Invalid exchange_id {exchange_id}"}
             else:
                 cfg = EXCHANGE_CONFIGS[exchange_id]
-                with get_db() as conn:
-                    with conn.cursor() as cur:
-                        enough = True
-                        for prop_id, need_qty in cfg['req'].items():
-                            total_need = need_qty * count
-                            cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = %s", (acc_id, prop_id))
-                            r = cur.fetchone()
-                            cur_have = r['count'] if r else 0
-                            if cur_have < total_need:
-                                enough = False
-                                break
-
-                        if not enough:
-                            resp = {"code": 400, "msg": "Không đủ bảo vật để đổi thưởng!"}
-                        else:
+                if srv_id == SERVER_2_ID and cfg.get('reward_type') == 'card':
+                    resp = {"code": 403, "msg": "Server 2 không mở đổi thẻ bài — tài khoản đã được cấp full bài cổ điển!"}
+                else:
+                    with get_db() as conn:
+                        with conn.cursor() as cur:
+                            enough = True
                             for prop_id, need_qty in cfg['req'].items():
                                 total_need = need_qty * count
-                                cur.execute("UPDATE user_props SET count = count - %s WHERE account_id = %s AND prop_id = %s", (total_need, acc_id, prop_id))
-                                cur.execute("DELETE FROM user_props WHERE account_id = %s AND prop_id = %s AND count <= 0", (acc_id, prop_id))
+                                cur.execute("SELECT count FROM user_props WHERE account_id = %s AND prop_id = %s", (acc_id, prop_id))
+                                r = cur.fetchone()
+                                cur_have = r['count'] if r else 0
+                                if cur_have < total_need:
+                                    enough = False
+                                    break
 
-                            total_reward = cfg['reward_count'] * count
-                            if cfg['reward_type'] == 'card':
-                                cur.execute("""
-                                    INSERT INTO user_cards (account_id, card_id, count)
-                                    VALUES (%s, %s, %s)
-                                    ON DUPLICATE KEY UPDATE count = count + %s
-                                """, (acc_id, cfg['reward_id'], total_reward, total_reward))
-                            elif cfg['reward_type'] == 'prop':
-                                cur.execute("""
-                                    INSERT INTO user_props (account_id, prop_id, count)
-                                    VALUES (%s, %s, %s)
-                                    ON DUPLICATE KEY UPDATE count = count + %s
-                                """, (acc_id, cfg['reward_id'], total_reward, total_reward))
-                            elif cfg['reward_type'] == 'ingot':
-                                cur.execute("UPDATE accounts SET gem = gem + %s WHERE id = %s", (total_reward, acc_id))
-
-                            cur.execute("SELECT prop_id, count FROM user_props WHERE account_id = %s", (acc_id,))
-                            updated_props = {int(r['prop_id']): int(r['count']) for r in cur.fetchall()}
-
-                            cur.execute("SELECT gem, gold FROM accounts WHERE id = %s", (acc_id,))
-                            row = cur.fetchone()
-                            if isinstance(row, dict):
-                                acc_info = row
-                            elif row:
-                                acc_info = {'gem': row[0], 'gold': row[1]}
+                            if not enough:
+                                resp = {"code": 400, "msg": "Không đủ bảo vật để đổi thưởng!"}
                             else:
-                                acc_info = {}
+                                for prop_id, need_qty in cfg['req'].items():
+                                    total_need = need_qty * count
+                                    cur.execute("UPDATE user_props SET count = count - %s WHERE account_id = %s AND prop_id = %s", (total_need, acc_id, prop_id))
+                                    cur.execute("DELETE FROM user_props WHERE account_id = %s AND prop_id = %s AND count <= 0", (acc_id, prop_id))
 
-                            resp = {
-                                "code": 200,
-                                "msg": f"Đổi {cfg['name']} thành công!",
-                                "exchange_id": exchange_id,
-                                "reward_type": cfg['reward_type'],
-                                'reward_id': cfg['reward_id'],
-                                'reward_count': total_reward,
-                                'props': updated_props,
-                                'ingot': acc_info.get('ingot', 0),
-                                'gold': acc_info.get('gold', 0)
-                            }
-                            print(f"[BAOVAT EXCHANGE (SHOP)] Acc {acc_id} exchanged {cfg['name']} (x{count}) -> {cfg['reward_type']} {cfg['reward_id']} x{total_reward}")
+                                total_reward = cfg['reward_count'] * count
+                                if cfg['reward_type'] == 'card':
+                                    cur.execute("""
+                                        INSERT INTO user_cards (account_id, card_id, count)
+                                        VALUES (%s, %s, %s)
+                                        ON DUPLICATE KEY UPDATE count = count + %s
+                                    """, (acc_id, cfg['reward_id'], total_reward, total_reward))
+                                elif cfg['reward_type'] == 'prop':
+                                    cur.execute("""
+                                        INSERT INTO user_props (account_id, prop_id, count)
+                                        VALUES (%s, %s, %s)
+                                        ON DUPLICATE KEY UPDATE count = count + %s
+                                    """, (acc_id, cfg['reward_id'], total_reward, total_reward))
+                                elif cfg['reward_type'] == 'ingot':
+                                    cur.execute("UPDATE accounts SET gem = gem + %s WHERE id = %s", (total_reward, acc_id))
+
+                                cur.execute("SELECT prop_id, count FROM user_props WHERE account_id = %s", (acc_id,))
+                                updated_props = {int(r['prop_id']): int(r['count']) for r in cur.fetchall()}
+
+                                cur.execute("SELECT gem, gold FROM accounts WHERE id = %s", (acc_id,))
+                                row = cur.fetchone()
+                                if isinstance(row, dict):
+                                    acc_info = row
+                                elif row:
+                                    acc_info = {'gem': row[0], 'gold': row[1]}
+                                else:
+                                    acc_info = {}
+
+                                resp = {
+                                    "code": 200,
+                                    "msg": f"Đổi {cfg['name']} thành công!",
+                                    "exchange_id": exchange_id,
+                                    "reward_type": cfg['reward_type'],
+                                    'reward_id': cfg['reward_id'],
+                                    'reward_count': total_reward,
+                                    'props': updated_props,
+                                    'ingot': acc_info.get('ingot', 0),
+                                    'gold': acc_info.get('gold', 0)
+                                }
+                                print(f"[BAOVAT EXCHANGE (SHOP)] Acc {acc_id} exchanged {cfg['name']} (x{count}) -> {cfg['reward_type']} {cfg['reward_id']} x{total_reward}")
 
 
         elif self.path == '/api/buy_package':
@@ -1150,72 +1176,78 @@ class ShopHTTPHandler(SimpleHTTPRequestHandler):
                                         # Parse and aggregate card quantities so RewardPanel shows grouped xN cleanly
                                         card_items = parse_gift_cards(reward_cards)
 
-                                        for cid, cnt in card_items:
-                                            cur.execute("""
-                                                INSERT INTO user_cards (account_id, card_id, count)
-                                                VALUES (%s, %s, %s)
-                                                ON DUPLICATE KEY UPDATE count = count + %s
-                                            """, (acc_id, cid, cnt, cnt))
-
-                                        cur.execute("""
-                                            UPDATE accounts
-                                            SET gem = gem + %s, gold = gold + %s
-                                            WHERE id = %s
-                                        """, (reward_gem, reward_gold, acc_id))
-
-                                        cur.execute("""
-                                            INSERT INTO gift_code_redemptions
-                                            (code_id, code, account_id, reward_gem, reward_gold, reward_cards)
-                                            VALUES (%s, %s, %s, %s, %s, %s)
-                                        """, (gcode['id'], gcode['code'], acc_id, reward_gem, reward_gold, reward_cards))
-
-                                        cur.execute("""
-                                            UPDATE gift_codes
-                                            SET current_uses = current_uses + 1
-                                            WHERE id = %s
-                                        """, (gcode['id'],))
-                                        conn.commit()
-
-                                        cur.execute("SELECT gem, gold FROM accounts WHERE id = %s", (acc_id,))
-                                        updated_acc = cur.fetchone()
-                                        new_gem = updated_acc['gem'] if updated_acc else acc['gem'] + reward_gem
-                                        new_gold = updated_acc['gold'] if updated_acc else acc['gold'] + reward_gold
-
-                                        rewards = []
-                                        if reward_gem > 0:
-                                            rewards.append({"info_id": 3, "num": reward_gem, "is_fragment": False, "level": 1})
-                                        if reward_gold > 0:
-                                            rewards.append({"info_id": 1, "num": reward_gold, "is_fragment": False, "level": 1})
-                                        for cid, cnt in card_items:
-                                            rewards.append({
-                                                "info_id": cid,
-                                                "num": cnt,
-                                                "is_fragment": False,
-                                                "level": 1
-                                            })
-
-                                        msg_parts = []
-                                        if reward_gold > 0:
-                                            msg_parts.append(f"{reward_gold:,} Linh Thạch")
-                                        if reward_gem > 0:
-                                            msg_parts.append(f"{reward_gem:,} Gem")
-                                        for cid, cnt in card_items:
-                                            cname = ALL_CARDS_MAP.get(cid, {}).get('name', f'Thẻ bài {cid}')
-                                            msg_parts.append(f"x{cnt} lá [{cname}]")
-
-                                        if msg_parts:
-                                            reward_msg = "Đổi quà thành công! Nhận " + ", ".join(msg_parts) + "!"
+                                        if srv_id == SERVER_2_ID and card_items:
+                                            resp = {
+                                                "code": 400,
+                                                "msg": "Mã quà tặng này chứa thẻ bài dành cho Server 1, vui lòng chuyển sang Server 1 để nhận!",
+                                            }
                                         else:
-                                            reward_msg = "Đổi quà thành công!"
+                                            for cid, cnt in card_items:
+                                                cur.execute("""
+                                                    INSERT INTO user_cards (account_id, card_id, count)
+                                                    VALUES (%s, %s, %s)
+                                                    ON DUPLICATE KEY UPDATE count = count + %s
+                                                """, (acc_id, cid, cnt, cnt))
 
-                                        print(f"[SHOP GIFT CODE] Account {acc_id} redeemed '{gcode['code']}': +{reward_gem} gem, +{reward_gold} gold, +{len(card_items)} card types")
-                                        resp = {
-                                            "code": 200,
-                                            "msg": reward_msg,
-                                            "rewards": rewards,
-                                            "new_gem": new_gem,
-                                            "new_gold": new_gold
-                                        }
+                                            cur.execute("""
+                                                UPDATE accounts
+                                                SET gem = gem + %s, gold = gold + %s
+                                                WHERE id = %s
+                                            """, (reward_gem, reward_gold, acc_id))
+
+                                            cur.execute("""
+                                                INSERT INTO gift_code_redemptions
+                                                (code_id, code, account_id, reward_gem, reward_gold, reward_cards)
+                                                VALUES (%s, %s, %s, %s, %s, %s)
+                                            """, (gcode['id'], gcode['code'], acc_id, reward_gem, reward_gold, reward_cards))
+
+                                            cur.execute("""
+                                                UPDATE gift_codes
+                                                SET current_uses = current_uses + 1
+                                                WHERE id = %s
+                                            """, (gcode['id'],))
+                                            conn.commit()
+
+                                            cur.execute("SELECT gem, gold FROM accounts WHERE id = %s", (acc_id,))
+                                            updated_acc = cur.fetchone()
+                                            new_gem = updated_acc['gem'] if updated_acc else acc['gem'] + reward_gem
+                                            new_gold = updated_acc['gold'] if updated_acc else acc['gold'] + reward_gold
+
+                                            rewards = []
+                                            if reward_gem > 0:
+                                                rewards.append({"info_id": 3, "num": reward_gem, "is_fragment": False, "level": 1})
+                                            if reward_gold > 0:
+                                                rewards.append({"info_id": 1, "num": reward_gold, "is_fragment": False, "level": 1})
+                                            for cid, cnt in card_items:
+                                                rewards.append({
+                                                    "info_id": cid,
+                                                    "num": cnt,
+                                                    "is_fragment": False,
+                                                    "level": 1
+                                                })
+
+                                            msg_parts = []
+                                            if reward_gold > 0:
+                                                msg_parts.append(f"{reward_gold:,} Linh Thạch")
+                                            if reward_gem > 0:
+                                                msg_parts.append(f"{reward_gem:,} Gem")
+                                            for cid, cnt in card_items:
+                                                cname = ALL_CARDS_MAP.get(cid, {}).get('name', f'Thẻ bài {cid}')
+                                                msg_parts.append(f"x{cnt} lá [{cname}]")
+
+                                            if msg_parts:
+                                                reward_msg = "Đổi quà thành công! Nhận " + ", ".join(msg_parts) + "!"
+                                            else:
+                                                reward_msg = "Đổi quà thành công!"
+
+                                            print(f"[SHOP GIFT CODE] Account {acc_id} redeemed '{gcode['code']}': +{reward_gem} gem, +{reward_gold} gold, +{len(card_items)} card types")
+                                            resp = {
+                                                "code": 200,
+                                                "msg": reward_msg,
+                                                "rewards": rewards,
+                                                "new_gem": new_gem,
+                                                "new_gold": new_gold
+                                            }
 
         # -------------------------------------------------------------
         # 5. Điểm Danh Hàng Ngày (/api/checkin)

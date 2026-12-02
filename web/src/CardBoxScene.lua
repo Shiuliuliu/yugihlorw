@@ -126,6 +126,10 @@ function var_0_4.createCardList(arg_8_0)
 	end, ClientView.CRECT_BUTTON, 180)
 	btnDecomposeAll:addLabel("Phân Tách Tất Cả")
 	lc.addChildToPos(var_8_4, btnDecomposeAll, cc.p(lc.w(var_8_4) - lc.w(btnDecomposeAll) / 2 - 20, lc.h(var_8_4) / 2))
+	if ClientData.isServer2 and ClientData.isServer2() then
+		btnDecomposeAll:setVisible(false)
+		btnDecomposeAll:setEnabled(false)
+	end
 	arg_8_0._btnDecomposeAll = btnDecomposeAll
 end
 

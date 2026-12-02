@@ -9,19 +9,19 @@ cd /d "%~dp0"
 echo ===================================================================
 echo     YU-GI-OH ONLINE - KHOI DONG HE THONG SERVERS + CLOUDFLARE TUNNEL
 echo ===================================================================
-echo   1. Database MySQL (XAMPP)       : Port 3306 (DB: yugioh_game)
-echo   2. Battle Server Chinh (PvP)    : WS Port 9192
+echo   1. Database MySQL (XAMPP)       : Port 3306 (S1: yugioh_game + S2: yugioh_game_s2)
+echo   2. Battle Server Chinh (PvP)    : WS Port 9192 (S1 & S2)
 echo   3. Sinh Tu Chien Server         : Port 8085
 echo   4. Chat Server                  : Port 8084 va WS 9193
-echo   5. Shop Server                  : Port 8082
+echo   5. Shop Server                  : Port 8082 (S1 & S2)
 echo   6. APK Native TCP Proto Server  : Port 9191
 echo   7. Cloudflare Tunnel            : https://yugihlor.online
-echo   8. Gateway / Lobby / API Server : Port 8080 (Mo pack, Rank, Deck)
+echo   8. Gateway / Lobby / API Server : Port 8080 (Server 1 & Server 2)
 echo ===================================================================
 echo   * Domain Online (Web) : https://yugihlor.online
 echo   * Local Game (Web)    : http://localhost:8080
 echo   * APK Native (Android): D:\yugitauapk (Port 9191)
-echo   * Database            : yugioh_game @ 127.0.0.1:3306
+echo   * Database            : yugioh_game (S1) + yugioh_game_s2 (S2) @ 127.0.0.1:3306
 echo ===================================================================
 echo.
 

@@ -41,6 +41,12 @@ function var_0_1.create(arg_1_0, arg_1_1)
 end
 
 function var_0_1.init(arg_2_0, arg_2_1, arg_2_2)
+	if ClientData and ClientData.isServer2 and ClientData.isServer2() then
+		if ToastManager and ToastManager.push then
+			ToastManager.push("Server 2 không mở Shop bài — bạn đã được cấp full bài cổ điển!")
+		end
+		return false
+	end
 	if not var_0_1.super.init(arg_2_0, ClientData.SceneId.tavern, STR.SID_FIXITY_NAME_1007, var_0_0.STYLE_SIMPLE, true) then
 		return false
 	end

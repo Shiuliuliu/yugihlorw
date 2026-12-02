@@ -22,11 +22,15 @@ function OnlineBridge.buildLoginData(acc, cards, decks, cur_levels, checkins, ef
 	local card_unlocked = {}
 	local card_collected = {}
 
+	local isS2 = ClientData and ClientData.isServer2 and ClientData.isServer2()
 	for _, c in ipairs(cards or {}) do
-		table.insert(card_list, pbMock({ info_id = c.card_id, num = c.count }))
-		table.insert(card_levels, pbMock({ info_id = c.card_id, level = 1 }))
-		table.insert(card_unlocked, c.card_id)
-		table.insert(card_collected, c.card_id)
+		local cid = tonumber(c.card_id)
+		if cid and (not isS2 or (ClientData.isS2AllowedCard and ClientData.isS2AllowedCard(cid))) then
+			table.insert(card_list, pbMock({ info_id = cid, num = c.count }))
+			table.insert(card_levels, pbMock({ info_id = cid, level = 1 }))
+			table.insert(card_unlocked, cid)
+			table.insert(card_collected, cid)
+		end
 	end
 
 	-- Build troops and deck marks (custom names) from decks with aggregated card counts
@@ -50,7 +54,7 @@ function OnlineBridge.buildLoginData(acc, cards, decks, cur_levels, checkins, ef
 			local counts, order = {}, {}
 			for _, cid in ipairs(d.cards or {}) do
 				cid = tonumber(cid)
-				if cid and cid > 0 and not BANNED_DECK_CARDS[cid] then
+				if cid and cid > 0 and not BANNED_DECK_CARDS[cid] and (not isS2 or (ClientData.isS2AllowedCard and ClientData.isS2AllowedCard(cid))) then
 					if not counts[cid] then
 						counts[cid] = 0
 						table.insert(order, cid)
@@ -61,7 +65,7 @@ function OnlineBridge.buildLoginData(acc, cards, decks, cur_levels, checkins, ef
 			local extra_counts, extra_order = {}, {}
 			for _, cid in ipairs(d.extra_cards or {}) do
 				cid = tonumber(cid)
-				if cid and cid > 0 and not BANNED_DECK_CARDS[cid] then
+				if cid and cid > 0 and not BANNED_DECK_CARDS[cid] and (not isS2 or (ClientData.isS2AllowedCard and ClientData.isS2AllowedCard(cid))) then
 					if not extra_counts[cid] then
 						extra_counts[cid] = 0
 						table.insert(extra_order, cid)

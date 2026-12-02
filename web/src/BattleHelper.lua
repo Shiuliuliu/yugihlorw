@@ -5047,6 +5047,9 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 	if var_0_0.isOnlyMalissSummonLocked and var_0_0.isOnlyMalissSummonLocked(arg_241_0, arg_241_1) then
 		return false
 	end
+	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_241_0, arg_241_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_241_0, arg_241_1) then
 		return false
 	end
@@ -5660,6 +5663,9 @@ function var_0_0.isValidSyncComponents(arg_249_0, arg_249_1, arg_249_2, arg_249_
 	if var_0_0.isOnlyMalissSummonLocked and var_0_0.isOnlyMalissSummonLocked(arg_249_0, arg_249_1) then
 		return false
 	end
+	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_249_0, arg_249_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_249_0, arg_249_1) then
 		return false
 	end
@@ -6143,6 +6149,9 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 	if var_0_0.isOnlyMalissSummonLocked and var_0_0.isOnlyMalissSummonLocked(arg_255_0, arg_255_1) then
 		return false
 	end
+	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_255_0, arg_255_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_255_0, arg_255_1) then
 		return false
 	end
@@ -6624,6 +6633,14 @@ function var_0_0.isOnlyMalissSummonLocked(arg_player, arg_card)
 	return arg_player._onlySummonMalissTurn == turnId and not (var_0_0.isMalissCard and var_0_0.isMalissCard(arg_card))
 end
 
+function var_0_0.isOnlyFairyTailSummonLocked(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	local turnId = var_0_0.getBattleTurnId(arg_player)
+	return arg_player._onlySummonFairyTailTurn == turnId and not (var_0_0.isFairyTailCard and var_0_0.isFairyTailCard(arg_card))
+end
+
 function var_0_0.isLockedByMalissTb11(arg_card)
 	if not arg_card or not arg_card._owner then
 		return false
@@ -6797,6 +6814,9 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 		return false
 	end
 	if var_0_0.isOnlyMalissSummonLocked and var_0_0.isOnlyMalissSummonLocked(arg_261_0, arg_261_1) then
+		return false
+	end
+	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_261_0, arg_261_1) then
 		return false
 	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_261_0, arg_261_1) then
@@ -8117,6 +8137,9 @@ function var_0_0.canSpecialSummon(arg_293_0, arg_293_1, arg_293_2, arg_293_3)
 	if var_0_0.isOnlyMalissSummonLocked and var_0_0.isOnlyMalissSummonLocked(arg_293_0, arg_293_1) then
 		return false
 	end
+	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_293_0, arg_293_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_293_0, arg_293_1) then
 		return false
 	end
@@ -8910,6 +8933,9 @@ function var_0_0.canSummonRareCard(arg_294_0, arg_294_1, arg_294_2, arg_294_3)
 		return false
 	end
 	if var_0_0.isOnlyMalissSummonLocked and var_0_0.isOnlyMalissSummonLocked(arg_294_0, arg_294_1) then
+		return false
+	end
+	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_294_0, arg_294_1) then
 		return false
 	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_294_0, arg_294_1) then
@@ -21947,6 +21973,7 @@ function var_0_0.executeHappy20434(arg_player, arg_card, arg_mode)
 	arg_card._saved = arg_card._saved or {}
 	arg_card._saved._pos = slots[2]
 	arg_player:setCardStatus(arg_card, BattleData.CardStatus.board, arg_card._id, 20434, useMode, BattleData.CardStatusVal.h2b_special)
+	arg_player._onlySummonFairyTailTurn = var_0_0.getBattleTurnId(arg_player)
 	return true
 end
 
@@ -39549,6 +39576,9 @@ local function isMje20761BlockedByTurnLocks(arg_player, arg_card)
 		return true
 	end
 	if arg_player._onlySummonMalissTurn == turnId and not (var_0_0.isMalissCard and var_0_0.isMalissCard(arg_card)) then
+		return true
+	end
+	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_player, arg_card) then
 		return true
 	end
 	return false

@@ -75000,6 +75000,9 @@ function var_0_0.canUseMonster(arg_15_0, arg_15_1, arg_15_2)
 	if B and B.isOnlyMalissSummonLocked and B.isOnlyMalissSummonLocked(arg_15_0, arg_15_1) then
 		return false
 	end
+	if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_15_0, arg_15_1) then
+		return false
+	end
 	if B and B.isProMax40830BlockingCard and B.isProMax40830BlockingCard(arg_15_0, arg_15_1) then
 		return false
 	end
@@ -75124,6 +75127,9 @@ function var_0_0.canUseMonsterNormal(arg_16_0, arg_16_1, arg_16_2, arg_16_3, arg
 		return false
 	end
 	if B and B.isOnlyMalissSummonLocked and B.isOnlyMalissSummonLocked(arg_16_0, arg_16_1) then
+		return false
+	end
+	if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_16_0, arg_16_1) then
 		return false
 	end
 	if arg_16_0._onlySummonOnePieceTurn == turnId and not B.isOnePieceCard(arg_16_1) then
@@ -75359,6 +75365,9 @@ function var_0_0.canUseMonsterNormalToOppo(arg_17_0, arg_17_1, arg_17_2)
 	if arg_17_0._onlySummonOnePieceTurn == turnId and not B.isOnePieceCard(arg_17_1) then
 		return false
 	end
+	if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_17_0, arg_17_1) then
+		return false
+	end
 	if arg_17_1._infoId == 12415 or arg_17_1:hasSkillFast(20336) then
 		return false
 	end
@@ -75484,6 +75493,9 @@ function var_0_0.canUseMonsterSpecial(arg_19_0, arg_19_1, arg_19_2)
 		return false
 	end
 	if B and B.isOnlyMalissSummonLocked and B.isOnlyMalissSummonLocked(arg_19_0, arg_19_1) then
+		return false
+	end
+	if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_19_0, arg_19_1) then
 		return false
 	end
 	if arg_19_0._onlyLabrynthSpecialTurn == turnId and not (arg_19_1:isKeyword(308) or (arg_19_1._info and arg_19_1._info._keyword == 308)) then
@@ -96300,7 +96312,7 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 			return false
 		end
 		local turnId = (arg_37_0._round or 0) * 1000 + (arg_37_0._opponent and arg_37_0._opponent._round or 0)
-		if arg_37_0._onlyLabrynthSpecialTurn == turnId or arg_37_0._lockThienKhongHoangOnly == turnId or arg_37_0._onlySummonMaskedRiderTurn == turnId or arg_37_0._onlySummonDbTurn == turnId or (arg_37_0._onlySummonTienNghichTurn == turnId and not (arg_37_1 and (arg_37_1:isKeyword(301) or (arg_37_1._info and arg_37_1._info._keyword == 301)))) or (arg_37_0._onlySummonPvzTurn == turnId and not (B and B.isPvzCard and B.isPvzCard(arg_37_1))) then
+		if arg_37_0._onlyLabrynthSpecialTurn == turnId or arg_37_0._lockThienKhongHoangOnly == turnId or arg_37_0._onlySummonMaskedRiderTurn == turnId or arg_37_0._onlySummonDbTurn == turnId or (arg_37_0._onlySummonTienNghichTurn == turnId and not (arg_37_1 and (arg_37_1:isKeyword(301) or (arg_37_1._info and arg_37_1._info._keyword == 301)))) or (arg_37_0._onlySummonPvzTurn == turnId and not (B and B.isPvzCard and B.isPvzCard(arg_37_1))) or (B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_37_0, arg_37_1)) then
 			return false
 		end
 		return true
