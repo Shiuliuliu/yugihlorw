@@ -210,7 +210,8 @@ function var_0_0.addCardToHand(arg_12_0, arg_12_1, arg_12_2, arg_12_3)
 		var_12_0:setPosition(cc.p(ClientView.SCR_CW, ClientView.SCR_CH))
 		var_12_0:setScale(1 / CardSprite.Scale.normal)
 
-		arg_12_2, arg_12_3 = var_12_0:playRetrievToHand(arg_12_3)
+		arg_12_3 = var_12_0:playRetrievToHand(arg_12_3)
+		arg_12_2 = arg_12_3
 	elseif arg_12_1._statusVal == BattleData.CardStatusVal.p2h_show or arg_12_1._statusVal == BattleData.CardStatusVal.p2h_deal_show then
 		arg_12_2, arg_12_3 = var_12_0:playToHand(arg_12_3, true)
 	else
@@ -293,11 +294,13 @@ function var_0_0.addCardToBoard(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 		var_13_0:updateActive(false)
 		var_13_0:setVisible(false)
 		local handled = false
+		battleUi._waitingSpecialVideo = true
 		_G._onNatsu40832VideoFinished = function()
 			if handled then
 				return
 			end
 			handled = true
+			battleUi._waitingSpecialVideo = nil
 			if battleUi._exited then
 				return
 			end
@@ -343,6 +346,7 @@ function var_0_0.addCardToBoard(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 		if ok and started then
 			return nil, nil
 		end
+		battleUi._waitingSpecialVideo = nil
 		_G._onNatsu40832VideoFinished = nil
 		if var_13_0.setVisible then
 			var_13_0:setVisible(true)

@@ -251,6 +251,7 @@ end
 
 function var_0_0.onExit(arg_17_0)
 	arg_17_0._exited = true
+	arg_17_0._waitingSpecialVideo = nil
 	_G._onNatsu40832VideoFinished = nil
 	local api = jsbridge and jsbridge.object and jsbridge.object("jdzcApi")
 	if api and api.stopSpecialVideo then
@@ -1239,6 +1240,7 @@ function var_0_0.resetWhenBattleStart(arg_36_0)
 	end
 	arg_36_0._isOperating = false
 	arg_36_0._isAddingBoardCard = false
+	arg_36_0._waitingSpecialVideo = nil
 	arg_36_0._isBattleFinished = false
 	arg_36_0._isBattleEndSended = false
 	arg_36_0._isWaitting = false
@@ -1798,7 +1800,7 @@ function var_0_0.onBattleEvent(arg_60_0, arg_60_1)
 		var_60_3:updateBoardCardsInitialSkills()
 		arg_60_0:syncFortressShields()
 
-		if var_60_5 == nil then
+		if arg_60_0._waitingSpecialVideo then
 			arg_60_0._battleEvent = {}
 			arg_60_0._battleEvent._type = arg_60_1._type
 			arg_60_0._battleEvent._sender = arg_60_1._sender
