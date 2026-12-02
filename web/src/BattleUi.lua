@@ -2024,6 +2024,7 @@ end
 function var_0_0.resetWhenRoundEnd(arg_67_0)
 	local var_67_0 = arg_67_0._player
 
+	arg_67_0._isAddingBoardCard = false
 	arg_67_0._isOperating = false
 	arg_67_0._isEndOperating = true
 

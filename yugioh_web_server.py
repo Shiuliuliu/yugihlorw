@@ -1482,7 +1482,9 @@ def ensure_deck_cards(acc_id, raw_cards=None, raw_extra=None):
 
     cards, extra = normalize_deck_split(raw_main_list, raw_extra_list)
 
-    if len(cards) < 40 and acc_id:
+    # Preserve intentionally submitted decks (< 40 cards, e.g. valid 30-card Room decks);
+    # only query DB user_decks as fallback when no deck cards were submitted at all.
+    if len(cards) == 0 and acc_id:
         try:
             with get_db() as conn:
                 with conn.cursor() as cur:
@@ -4252,6 +4254,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 "p1_user": p1_uid, "p2_user": p2_uid,
                                 "p1_reconnect_token": 0, "p2_reconnect_token": 0,
                                 "turn_bonus": 0, "pending_actions": [],
+                                "pending_actions_by_slot": {},
+                                "watchers": set(),
                                 "last_action_time": time.time(),
                                 "created_at": time.time()
                             }
@@ -4301,6 +4305,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 matched_during_wait = True
                             else:
                                 PVP_HTTP_WAITING.pop(acc_id, None)
+                        if not matched_during_wait:
                             with get_db() as conn:
                                 with conn.cursor() as cur:
                                     cur.execute("""
@@ -4697,6 +4702,19 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             seed = random.randint(1, 65535)
                             first_slot = random.choice(["A", "B"])
                             first_player_id = pA.get('id') if first_slot == "A" else pB.get('id')
+                            second_player_id = pB.get('id') if first_slot == "A" else pA.get('id')
+
+                            ACTIVE_MATCHES[match_id] = {
+                                "p1": None, "p2": None,
+                                "p1_user": str(first_player_id or ""), "p2_user": str(second_player_id or ""),
+                                "p1_reconnect_token": 0, "p2_reconnect_token": 0,
+                                "turn_bonus": 0, "pending_actions": [],
+                                "pending_actions_by_slot": {},
+                                "watchers": set(),
+                                "action_history": [],
+                                "last_action_time": time.time(),
+                                "created_at": time.time()
+                            }
 
                             room['status'] = "battle"
                             room['match_id'] = match_id
@@ -6382,12 +6400,12 @@ async def ws_handler(websocket):
             elif t == "bind_match":
                 match_id = str(pkt.get("match_id", ""))
                 user_id = str(pkt.get("user_id", ""))
+                is_watcher = bool(pkt.get("is_watcher"))
                 is_attacker = bool(pkt.get("first") or pkt.get("is_attacker"))
                 reconnected = False
                 if match_id:
-                    WS_CLIENT_META[websocket] = {"match_id": match_id, "user_id": user_id, "is_attacker": is_attacker}
                     if match_id not in ACTIVE_MATCHES:
-                        slot = "p1" if is_attacker else "p2"
+                        slot = None if is_watcher else ("p1" if is_attacker else "p2")
                         ACTIVE_MATCHES[match_id] = {
                             "p1": websocket if slot == "p1" else None,
                             "p2": websocket if slot == "p2" else None,
@@ -6395,79 +6413,107 @@ async def ws_handler(websocket):
                             "p2_user": user_id if slot == "p2" else None,
                             "p1_reconnect_token": 0, "p2_reconnect_token": 0,
                             "turn_bonus": 0, "pending_actions": [],
+                            "pending_actions_by_slot": {},
+                            "watchers": {websocket} if is_watcher else set(),
+                            "action_history": [],
                             "last_action_time": time.time(),
                             "created_at": time.time()
                         }
-                        print(f"[PVP WS] Match {match_id}: {slot} bound (user {user_id}, is_attacker={is_attacker})")
+                        WS_CLIENT_META[websocket] = {"match_id": match_id, "user_id": user_id, "is_attacker": is_attacker, "is_watcher": is_watcher}
+                        if is_watcher:
+                            print(f"[PVP WS] Match {match_id}: watcher bound (user {user_id})")
+                        else:
+                            print(f"[PVP WS] Match {match_id}: {slot} bound (user {user_id}, is_attacker={is_attacker})")
                     else:
                         match = ACTIVE_MATCHES[match_id]
-                        # Determine slot strictly based on role or existing user assignment
-                        if is_attacker:
-                            slot = "p1"
-                        elif pkt.get("is_attacker") is False or pkt.get("first") is False:
-                            slot = "p2"
-                        elif match.get("p1_user") == user_id and user_id != "":
-                            slot = "p1"
-                        elif match.get("p2_user") == user_id and user_id != "":
-                            slot = "p2"
-                        elif match.get("p1") is None:
-                            slot = "p1"
-                        elif match.get("p2") is None:
-                            slot = "p2"
-                        else:
-                            slot = "p1"
+                        p1_uid = str(match.get("p1_user") or "")
+                        p2_uid = str(match.get("p2_user") or "")
+                        slot = None
+                        if is_watcher:
+                            slot = None
+                        elif user_id != "" and (p1_uid != "" or p2_uid != ""):
+                            if p1_uid == user_id:
+                                slot = "p1"
+                            elif p2_uid == user_id:
+                                slot = "p2"
+                            elif p1_uid != "" and p2_uid != "":
+                                # Both player slots belong to other user_ids; do not kick an active player
+                                is_watcher = True
+                                slot = None
+                        if not is_watcher and slot is None:
+                            if is_attacker:
+                                slot = "p1"
+                            elif pkt.get("is_attacker") is False or pkt.get("first") is False:
+                                slot = "p2"
+                            elif match.get("p1") is None:
+                                slot = "p1"
+                            elif match.get("p2") is None:
+                                slot = "p2"
+                            else:
+                                is_watcher = True
 
-                        old_ws = match.get(slot)
-                        if old_ws != websocket:
-                            if old_ws is not None:
-                                reconnected = True
-                            match[slot] = websocket
-                            if match.get("turn_ws") == old_ws:
-                                match["turn_ws"] = websocket
-                            if user_id:
-                                match[f"{slot}_user"] = user_id
-                            token_key = f"{slot}_reconnect_token"
-                            match[token_key] = match.get(token_key, 0) + 1
-                            print(f"[PVP WS] Match {match_id}: {slot} {'reconnected' if reconnected else 'connected'} (user {user_id}, token={match[token_key]})")
-                            
-                            peer_ws = match.get("p2" if slot == "p1" else "p1")
-                            if peer_ws and reconnected:
+                        WS_CLIENT_META[websocket] = {"match_id": match_id, "user_id": user_id, "is_attacker": is_attacker, "is_watcher": is_watcher}
+
+                        if is_watcher:
+                            watchers = match.setdefault("watchers", set())
+                            watchers.add(websocket)
+                            print(f"[PVP WS] Match {match_id}: watcher bound (user {user_id}, total watchers={len(watchers)})")
+                            for hist_pkt in list(match.get("action_history") or []):
                                 try:
-                                    asyncio.create_task(peer_ws.send(make_pvp_frame({
-                                        "t": "peer_resumed",
-                                        "match_id": match_id,
-                                        "msg": "Đối thủ đã kết nối lại trận đấu!"
-                                    })))
-                                except Exception:
-                                    pass
+                                    await websocket.send(make_pvp_frame(hist_pkt))
+                                except Exception as e:
+                                    print(f"[PVP WATCHER HIST ERR] {e}")
                         else:
-                            print(f"[PVP WS] Match {match_id}: {slot} confirmed (user {user_id})")
+                            old_ws = match.get(slot)
+                            if old_ws != websocket:
+                                if old_ws is not None:
+                                    reconnected = True
+                                match[slot] = websocket
+                                if match.get("turn_ws") == old_ws:
+                                    match["turn_ws"] = websocket
+                                if user_id:
+                                    match[f"{slot}_user"] = user_id
+                                token_key = f"{slot}_reconnect_token"
+                                match[token_key] = match.get(token_key, 0) + 1
+                                print(f"[PVP WS] Match {match_id}: {slot} {'reconnected' if reconnected else 'connected'} (user {user_id}, token={match[token_key]})")
 
-                        p1 = match.get("p1")
-                        p2 = match.get("p2")
-                        if p1 and p2 and not match.get("ready_sent"):
-                            match["ready_sent"] = True
-                            ready_msg = make_pvp_frame({"t": "peer_ready"})
-                            try: asyncio.create_task(p1.send(ready_msg))
-                            except: pass
-                            try: asyncio.create_task(p2.send(ready_msg))
-                            except: pass
+                                peer_ws = match.get("p2" if slot == "p1" else "p1")
+                                if peer_ws and reconnected:
+                                    try:
+                                        asyncio.create_task(peer_ws.send(make_pvp_frame({
+                                            "t": "peer_resumed",
+                                            "match_id": match_id,
+                                            "msg": "Đối thủ đã kết nối lại trận đấu!"
+                                        })))
+                                    except Exception:
+                                        pass
+                            else:
+                                print(f"[PVP WS] Match {match_id}: {slot} confirmed (user {user_id})")
 
-                    # Flush pending actions for this connected player's slot in strict order
-                    match = ACTIVE_MATCHES.get(match_id, {})
-                    pending_by_slot = match.get("pending_actions_by_slot")
-                    if isinstance(pending_by_slot, dict):
-                        pending = pending_by_slot.pop(slot, [])
-                    else:
-                        pending = match.pop("pending_actions", []) if match.get("pending_actions") else []
-                    if pending:
-                        for act in list(pending):
-                            try:
-                                await websocket.send(make_pvp_frame(act))
-                            except Exception as e:
-                                print(f"[PVP FLUSH ERR] {e}")
+                            p1 = match.get("p1")
+                            p2 = match.get("p2")
+                            if p1 and p2 and not match.get("ready_sent"):
+                                match["ready_sent"] = True
+                                ready_msg = make_pvp_frame({"t": "peer_ready"})
+                                try: asyncio.create_task(p1.send(ready_msg))
+                                except: pass
+                                try: asyncio.create_task(p2.send(ready_msg))
+                                except: pass
 
-                    await websocket.send(make_pvp_frame({"t": "bind_ok", "match_id": match_id, "reconnected": reconnected}))
+                            # Flush pending actions for this connected player's slot in strict order
+                            pending_by_slot = match.get("pending_actions_by_slot")
+                            if isinstance(pending_by_slot, dict):
+                                pending = pending_by_slot.pop(slot, [])
+                            else:
+                                pending = match.pop("pending_actions", []) if match.get("pending_actions") else []
+                            if pending:
+                                for act in list(pending):
+                                    try:
+                                        await websocket.send(make_pvp_frame(act))
+                                    except Exception as e:
+                                        print(f"[PVP FLUSH ERR] {e}")
+
+                    await websocket.send(make_pvp_frame({"t": "bind_ok", "match_id": match_id, "reconnected": reconnected, "slot": slot or "watcher"}))
 
             elif t == "create":
                 code = str(pkt.get("code") or random.randint(1000, 9999))
@@ -6634,11 +6680,15 @@ async def ws_handler(websocket):
                 if match_id and match_id in ACTIVE_MATCHES:
                     match = ACTIVE_MATCHES[match_id]
                     if match.get("p1") == websocket:
+                        sender_slot = "p1"
                         peer_ws = match.get("p2")
+                        peer_slot = "p2"
                     elif match.get("p2") == websocket:
+                        sender_slot = "p2"
                         peer_ws = match.get("p1")
+                        peer_slot = "p1"
                     else:
-                        peer_ws = None
+                        continue
 
                     # Update activity timestamp and turn
                     match["last_action_time"] = time.time()
@@ -6669,22 +6719,29 @@ async def ws_handler(websocket):
                                 pass
                         print(f"[PVP TIME] Match {match_id}: +{add_sec}s round time added on server for action card {card_id} (bonus={match['turn_bonus']}/150, time_left={pkt.get('time_left')})")
 
+                    pkt["from"] = sender_slot
+                    match.setdefault("action_history", []).append(pkt)
+                    frame = make_pvp_frame(pkt)
+
                     if peer_ws:
                         try:
-                            await peer_ws.send(make_pvp_frame(pkt))
-                            print(f"[PVP ACTION] Match {match_id}: relayed ints len={len(ints)} {ints[:4] if len(ints)>=4 else ints} seq={pkt.get('seq')}")
+                            await peer_ws.send(frame)
+                            print(f"[PVP ACTION] Match {match_id}: relayed {sender_slot}->{peer_slot} ints len={len(ints)} {ints[:4] if len(ints)>=4 else ints} seq={pkt.get('seq')}")
                         except Exception as e:
                             print(f"[PVP ACTION ERR] {e}")
                     else:
-                        peer_slot = "p2" if match.get("p1") == websocket else ("p1" if match.get("p2") == websocket else None)
-                        if peer_slot:
-                            by_slot = match.setdefault("pending_actions_by_slot", {})
-                            buf = by_slot.setdefault(peer_slot, [])
-                            buf.append(pkt)
-                            print(f"[PVP ACTION BUFFER] Match {match_id}: {peer_slot} not connected yet, buffered action (total {len(buf)})")
-                        else:
-                            match.setdefault("pending_actions", []).append(pkt)
-                            print(f"[PVP ACTION BUFFER] Match {match_id}: peer not connected yet, buffered action (total {len(match['pending_actions'])})")
+                        by_slot = match.setdefault("pending_actions_by_slot", {})
+                        buf = by_slot.setdefault(peer_slot, [])
+                        buf.append(pkt)
+                        print(f"[PVP ACTION BUFFER] Match {match_id}: {peer_slot} not connected yet, buffered action (total {len(buf)})")
+
+                    watchers = match.get("watchers")
+                    if watchers:
+                        for w_ws in list(watchers):
+                            try:
+                                await w_ws.send(frame)
+                            except Exception:
+                                watchers.discard(w_ws)
 
 
             elif t == "end":
@@ -6712,11 +6769,11 @@ async def ws_handler(websocket):
                             reason = str(pkt.get("reason", "")).lower()
                             if sender_won and reason == "timeout":
                                 print(f"[PVP END BLOCKED] Match {match_id}: claim victory via timeout blocked (both players connected)")
-                                return
+                                continue
                             timeout_threshold = 90.0
                             if sender_won and turn_ws and websocket != turn_ws and (time.time() - last_action < timeout_threshold):
                                 print(f"[PVP END BLOCKED] Match {match_id}: non-turn player claimed victory (reason={reason}) while turn player is actively playing ({time.time()-last_action:.1f}s ago). Blocked!")
-                                return
+                                continue
 
                             peer_res = "2" if sender_won else "1"
                             peer_pkt = dict(pkt)
@@ -6727,6 +6784,11 @@ async def ws_handler(websocket):
                             print(f"[PVP END] Match {match_id}: sender_res={raw_res} (sender_won={sender_won}) -> peer_res={peer_res} (peer_won={not sender_won})")
                         except Exception as e:
                             print(f"[PVP END ERR] {e}")
+                        for w_ws in list(match.get("watchers") or ()):
+                            try:
+                                await w_ws.send(make_pvp_frame(pkt))
+                            except Exception:
+                                pass
                         match["ended"] = True
                         ACTIVE_MATCHES.pop(match_id, None)
                         if websocket in WS_CLIENT_META:
@@ -6738,6 +6800,10 @@ async def ws_handler(websocket):
                 match_id = WS_CLIENT_META.get(websocket, {}).get("match_id")
                 if match_id and match_id in ACTIVE_MATCHES:
                     match = ACTIVE_MATCHES[match_id]
+                    if websocket in (match.get("watchers") or ()):
+                        match["watchers"].discard(websocket)
+                        WS_CLIENT_META.get(websocket, {}).pop("match_id", None)
+                        continue
                     if match.get("p1") == websocket:
                         peer_ws = match.get("p2")
                         match["p1"] = None
@@ -6750,6 +6816,11 @@ async def ws_handler(websocket):
                         try:
                             await peer_ws.send(make_pvp_frame({"t": "peer_left"}))
                         except:
+                            pass
+                    for w_ws in list(match.get("watchers") or ()):
+                        try:
+                            await w_ws.send(make_pvp_frame({"t": "peer_left"}))
+                        except Exception:
                             pass
                     if match.get("p1") is None and match.get("p2") is None:
                         ACTIVE_MATCHES.pop(match_id, None)
@@ -6766,6 +6837,8 @@ async def ws_handler(websocket):
         match_id = WS_CLIENT_META.get(websocket, {}).get("match_id")
         if match_id and match_id in ACTIVE_MATCHES:
             match = ACTIVE_MATCHES[match_id]
+            if isinstance(match.get("watchers"), set):
+                match["watchers"].discard(websocket)
             is_p1 = (match.get("p1") == websocket)
             is_p2 = (match.get("p2") == websocket)
             slot_key = "p1" if is_p1 else ("p2" if is_p2 else None)

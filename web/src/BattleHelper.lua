@@ -36118,7 +36118,7 @@ function var_0_0.executeAdmin20691(arg_player, arg_card, arg_choiceVal, arg_mode
 	local bonus = math.floor(targetAtk / 2)
 	local mode = arg_mode or Data.SkillMode.initiative_bcs
 	arg_player._castedSkillCounts[20691] = (arg_player._castedSkillCounts[20691] or 0) + 1
-	var_0_0.runWithPvzPierce(target, true, true, function()
+	runWithPvzPierce(target, true, true, function()
 		target._saved = target._saved or {}
 		target._saved._pos = emptyPos
 		flushSetCardStatus(arg_player, target, BattleData.CardStatus.board, arg_card._id, 20691, mode, BattleData.CardStatusVal.b2b_oppo_forever)

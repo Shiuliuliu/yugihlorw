@@ -1913,8 +1913,10 @@
 			}
 
 			var self = this;
+			var nextMatchId = String(matchId || '');
+			var isNewMatch = (self.matchId !== nextMatchId);
 
-			self.matchId = String(matchId || '');
+			self.matchId = nextMatchId;
 
 			self.userId = String(userId || '');
 
@@ -1922,7 +1924,10 @@
 
 			self.isWatcher = isWatcher;
 
-			self.seq = 0;
+			if (isNewMatch || !self._lastPeerSeqByFrom) {
+				self.seq = 0;
+				self._lastPeerSeqByFrom = {};
+			}
 
 			self.onActionCallback = onAction;
 
@@ -2123,6 +2128,24 @@
 					};
 
 					if (pkt.t === "action" && pkt.ints) {
+
+						if (typeof pkt.seq === 'number' && pkt.seq > 0) {
+
+							var seqKey = String(pkt.from || "_");
+
+							self._lastPeerSeqByFrom = self._lastPeerSeqByFrom || {};
+
+							var prevSeq = self._lastPeerSeqByFrom[seqKey] || 0;
+
+							if (pkt.seq <= prevSeq) {
+
+								return;
+
+							}
+
+							self._lastPeerSeqByFrom[seqKey] = pkt.seq;
+
+						}
 
 						luaStateSync(pkt);
 

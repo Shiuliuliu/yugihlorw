@@ -2653,6 +2653,14 @@ function var_0_0.use(arg_28_0)
 		return arg_28_0:step()
 	end
 
+	if arg_28_0._forceRoundEndByAsuna20677 then
+		arg_28_0._cardInAction = nil
+		arg_28_0._actionCard = nil
+		arg_28_0._actionStep = 1
+
+		return arg_28_0:startAction()
+	end
+
 	local var_28_1
 	local var_28_2
 	local var_28_3
@@ -4198,6 +4206,29 @@ function var_0_0.waitObserveUseCard(arg_51_0)
 	return arg_51_0:sendEvent(BattleData.Status.wait_observe_use_card)
 end
 
+function var_0_0.abortUseCard(arg_52_0)
+	if arg_52_0._isOnlinePvp and arg_52_0._playerType ~= BattleData.PlayerType.player then
+		local cid = arg_52_0._actionCard and arg_52_0._actionCard._id or 0
+		local cinfo = arg_52_0._actionCard and arg_52_0._actionCard._infoId or 0
+		B._pvpLastOpInvalid = true
+		arg_52_0:battleLog("[PVP DESYNC] Remote abortUseCard cid=%s info=%s", tostring(cid), tostring(cinfo))
+		print("[PVP DESYNC] Remote abortUseCard cid=" .. tostring(cid) .. " info=" .. tostring(cinfo))
+	end
+	arg_52_0._useCardTarget = nil
+	arg_52_0._actionCard = nil
+	arg_52_0._roundUseCardCount = math.max(0, (arg_52_0._roundUseCardCount or 1) - 1)
+	arg_52_0._stepStatus = BattleData.Status.use
+	arg_52_0._normalStatus = BattleData.Status.default
+
+	if arg_52_0._playerType == BattleData.PlayerType.player and not (arg_52_0._isClient and arg_52_0._isAuto) then
+		return arg_52_0:tryUseCard()
+	elseif arg_52_0._playerType == BattleData.PlayerType.replay or arg_52_0._playerType == BattleData.PlayerType.observe then
+		return arg_52_0:step()
+	end
+
+	return arg_52_0:startAction()
+end
+
 function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 	if arg_52_0._battleType == Data.BattleType.PVP_room and arg_52_0._round == 1 and arg_52_1 and not arg_52_1:isInfoId(20236) and arg_52_3 ~= BattleData.ChoiceId.drop then
 		return arg_52_0:tryUseCard()
@@ -4279,7 +4310,7 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 
 		if var_52_5 > 0 and arg_52_1:hasSkillInMode(Data.SkillMode.initiative_hand) then
 			if B and B.isHandSkillBlockedByVuongLamPT and B.isHandSkillBlockedByVuongLamPT(arg_52_0) then
-				return
+				return arg_52_0:abortUseCard()
 			end
 			arg_52_0._actionCard = arg_52_1
 
@@ -4299,9 +4330,9 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 			end
 		elseif arg_52_1._type == Data.CardType.trap then
 			if (arg_52_1:isInfoId(30613) or arg_52_1._infoId == 30613 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20472))) and B and B.hasSangenKaihoOnField and B.hasSangenKaihoOnField(arg_52_0, arg_52_1) then
-				return
+				return arg_52_0:abortUseCard()
 			elseif B and B.isMaiHoa30615Card and B.isMaiHoa30615Card(arg_52_1) and B.hasMaiHoaOnField and B.hasMaiHoaOnField(arg_52_0, arg_52_1) then
-				return
+				return arg_52_0:abortUseCard()
 			elseif arg_52_1._info._type == Data.MagicTrapType.once or (arg_52_1._infoId >= 30599 and arg_52_1._infoId <= 30605 and arg_52_1._infoId ~= 30603) or arg_52_1._infoId == 30608 or arg_52_1._infoId == 30616 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20588)) or (B and B.isMalissActiveTrap and B.isMalissActiveTrap(arg_52_1)) then
 				arg_52_0:changeCardStatus(arg_52_1, BattleData.CardStatus.hand, BattleData.CardStatus.grave, BattleData.CardStatusVal.h2g_trap)
 			elseif arg_52_1._info._type == Data.MagicTrapType.show or arg_52_1._infoId == 30596 or arg_52_1._infoId == 30597 or arg_52_1._infoId == 30603 then
@@ -4315,34 +4346,34 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 				if ToastManager then
 					ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Hiệp sĩ mặt nạ'!")
 				end
-				return
+				return arg_52_0:abortUseCard()
 			end
 			if arg_52_0._onlySummonDbTurn == turnId and not (arg_52_1:isKeyword(306) or (arg_52_1._info and arg_52_1._info._keyword == 306)) then
 				if ToastManager then
 					ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa '7 viên ngọc rồng'!")
 				end
-				return
+				return arg_52_0:abortUseCard()
 			end
 			if arg_52_0._onlySummonTienNghichTurn == turnId and not (arg_52_1:isKeyword(301) or (arg_52_1._info and arg_52_1._info._keyword == 301)) then
 				if ToastManager then
 					ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Tiên nghịch'!")
 				end
-				return
+				return arg_52_0:abortUseCard()
 			end
 			if arg_52_0._onlySummonPvzTurn == turnId and not (B and B.isPvzCard and B.isPvzCard(arg_52_1)) then
 				if ToastManager then
 					ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'pvz'!")
 				end
-				return
+				return arg_52_0:abortUseCard()
 			end
 			if B and B.isOnlyMalissSummonLocked and B.isOnlyMalissSummonLocked(arg_52_0, arg_52_1) then
 				if ToastManager then
 					ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Maliss'!")
 				end
-				return
+				return arg_52_0:abortUseCard()
 			end
 			if B and B.isProMax40830BlockingCard and B.isProMax40830BlockingCard(arg_52_0, arg_52_1) then
-				return
+				return arg_52_0:abortUseCard()
 			end
 
 			local var_52_7 = arg_52_3 % BattleData.ChoiceId.stage_size_1
@@ -4408,16 +4439,16 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 					if ToastManager then
 						ToastManager.push("Trong lượt này chỉ có thể triệu hồi đặc biệt quái có từ khóa 'Labrynth'!")
 					end
-					return
+					return arg_52_0:abortUseCard()
 				end
 				if B and B.isOnlyMalissSummonLocked and B.isOnlyMalissSummonLocked(arg_52_0, arg_52_1) then
 					if ToastManager then
 						ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Maliss'!")
 					end
-					return
+					return arg_52_0:abortUseCard()
 				end
 				if B and B.isProMax40830BlockingCard and B.isProMax40830BlockingCard(arg_52_0, arg_52_1) then
-					return
+					return arg_52_0:abortUseCard()
 				end
 				if (not arg_52_0._isClient or not GuideManager.isGuideEnabled() and arg_52_0._playerType == BattleData.PlayerType.replay or lc.PLATFORM == cc.PLATFORM_OS_WINDOWS and arg_52_0._battleType == Data.BattleType.unittest) and not arg_52_0:canUseMonsterSpecial(arg_52_1) then
 					arg_52_0:battleLog("[BATTLE] <BYPASS CHEAT> canUseMonsterSpecial")
@@ -4547,7 +4578,7 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 
 			else
 				if (var_52_7 == 1 or var_52_7 == 4 or var_52_7 == 5) and (arg_52_1:isInfoId(40825) or arg_52_1._infoId == 40825 or arg_52_1:hasSkillFast(20761)) then
-					return false
+					return arg_52_0:abortUseCard()
 				end
 				if (not arg_52_0._isClient or not GuideManager.isGuideEnabled() and arg_52_0._playerType == BattleData.PlayerType.replay or lc.PLATFORM == cc.PLATFORM_OS_WINDOWS and arg_52_0._battleType == Data.BattleType.unittest) and (var_52_7 == 1 and not arg_52_0:canUseMonsterNormal(arg_52_1) or var_52_7 == 4 and not arg_52_0:canUseMonsterNormalToOppo(arg_52_1)) then
 					arg_52_0:battleLog("[BATTLE] <BYPASS CHEAT> canUseMonsterNormalToOppo")
@@ -4671,7 +4702,7 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 			var_52_4 = BattleData.Status.before_account_spell
 		elseif arg_52_1 ~= arg_52_2 then
 			if B and B.isMje20762AttackCapReached and B.isMje20762AttackCapReached(arg_52_0) then
-				return false
+				return arg_52_0:abortUseCard()
 			end
 			if (not arg_52_0._isClient or not GuideManager.isGuideEnabled() and arg_52_0._playerType == BattleData.PlayerType.replay or lc.PLATFORM == cc.PLATFORM_OS_WINDOWS and arg_52_0._battleType == Data.BattleType.unittest) and not arg_52_1:canAction() then
 				arg_52_0:battleLog("[BATTLE] <BYPASS CHEAT> canAction")
@@ -4709,13 +4740,13 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 		end
 	elseif arg_52_1._status == BattleData.CardStatus.cover then
 		if (arg_52_1:isInfoId(30613) or arg_52_1._infoId == 30613 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20472))) and B and B.hasSangenKaihoOnField and B.hasSangenKaihoOnField(arg_52_0, arg_52_1) then
-			return
+			return arg_52_0:abortUseCard()
 		end
 		if B and B.isMaiHoa30615Card and B.isMaiHoa30615Card(arg_52_1) and B.hasMaiHoaOnField and B.hasMaiHoaOnField(arg_52_0, arg_52_1) then
-			return
+			return arg_52_0:abortUseCard()
 		end
 		if (arg_52_1:isTrap() or arg_52_1._type == Data.CardType.trap) and B and B.isTrapUseBlockedByLyNguyen and B.isTrapUseBlockedByLyNguyen(arg_52_1._owner or arg_52_0) then
-			return
+			return arg_52_0:abortUseCard()
 		end
 		if arg_52_1._info and (arg_52_1._info._type == Data.MagicTrapType.show or (arg_52_1._infoId >= 30596 and arg_52_1._infoId <= 30605) or arg_52_1._infoId == 30608 or arg_52_1._infoId == 30616 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20588)) or (B and B.isMalissActiveTrap and B.isMalissActiveTrap(arg_52_1))) then
 			arg_52_0:changeCardStatus(arg_52_1, BattleData.CardStatus.cover, BattleData.CardStatus.show)
@@ -4833,8 +4864,15 @@ function var_0_0.replayUseCard(arg_53_0)
 
 			if var_53_2 then
 				var_53_2._opInfoId = var_53_0._cardInfoId
-			elseif arg_53_0._isReplayMode then
-				return arg_53_0:replayUseCard()
+			else
+				if arg_53_0._isOnlinePvp and arg_53_0._playerType ~= BattleData.PlayerType.player then
+					B._pvpLastOpInvalid = true
+					arg_53_0:battleLog("[PVP DESYNC] replayUseCard missing card id=%s", tostring(var_53_0._card))
+					print("[PVP DESYNC] replayUseCard missing card id=" .. tostring(var_53_0._card))
+				end
+				if arg_53_0._isReplayMode then
+					return arg_53_0:replayUseCard()
+				end
 			end
 
 			return var_53_2, var_53_3, var_53_0._choice, var_53_0._extra, nil

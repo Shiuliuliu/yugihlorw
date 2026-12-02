@@ -1606,7 +1606,8 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 								end
 							end
 							if #sacCands > 0 then
-								local rIdx = (#sacCands == 1) and 1 or math.min(#sacCands, math.floor((labOppo.getRandom and labOppo:getRandom() or math.random()) * #sacCands) + 1)
+								local rRand = (labOppo and labOppo.getRandom and labOppo:getRandom()) or (arg_15_0 and arg_15_0.getRandom and arg_15_0:getRandom()) or math.random()
+								local rIdx = (#sacCands == 1) and 1 or math.min(#sacCands, math.floor(rRand * #sacCands) + 1)
 								local sacCard = sacCands[rIdx]
 								labOppo._castedSkillCounts[20180] = 1
 								labOppo:changeCardStatus(sacCard, sacCard._status, BattleData.CardStatus.grave, BattleData.CardStatusVal.b2g_sacrifice, lovely12380)
@@ -3103,8 +3104,10 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				local pickCount = math.min(2, #eligible)
 				for _ = 1, pickCount do
 					local rIdx
-					if pOwner and pOwner.getRandom and B._randomSeed ~= nil then
-						rIdx = math.min(math.floor(pOwner:getRandom() * #eligible + 1), #eligible)
+					if pOwner and pOwner.getRandom then
+						rIdx = math.min(#eligible, math.max(1, math.floor(pOwner:getRandom() * #eligible) + 1))
+					elseif oppo and oppo.getRandom then
+						rIdx = math.min(#eligible, math.max(1, math.floor(oppo:getRandom() * #eligible) + 1))
 					else
 						rIdx = math.random(#eligible)
 					end

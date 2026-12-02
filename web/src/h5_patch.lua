@@ -10380,6 +10380,169 @@ function patchClientData()
 	end
 
 	-- Arena Matchmaking
+	local function resolvePvpSeed(seedVal, matchId, isOnlinePvp)
+		local n = tonumber(seedVal)
+		if n and n > 0 then
+			return n
+		end
+		if isOnlinePvp and matchId and tostring(matchId) ~= "" then
+			local h = 1315423911
+			local s = tostring(matchId)
+			for i = 1, #s do
+				h = (h * 33 + string.byte(s, i)) % 65535
+			end
+			return math.max(1, h)
+		end
+		return math.random(1, 65535)
+	end
+
+	local function schedulePvpRetryWatchdog(bUi)
+		if not bUi or bUi._isBattleFinished or bUi._pvpRetryWatchdogScheduled then
+			return
+		end
+		bUi._pvpRetryWatchdogScheduled = true
+		local tries = 0
+		local function tick()
+			if not bUi or bUi._isBattleFinished or not bUi._opponent then
+				if bUi then bUi._pvpRetryWatchdogScheduled = false end
+				return
+			end
+			tries = tries + 1
+			local opp = bUi._opponent
+			local hasPending = (#(ClientData._usedCardsToAdd or {}) > 0) or (opp._ops and opp._replayIndex <= #opp._ops)
+			if not hasPending then
+				bUi._pvpRetryWatchdogScheduled = false
+				return
+			end
+			if opp._stepStatus == BattleData.Status.wait_oppo_use_card then
+				bUi._isWaitting = true
+				pcall(function() bUi:oppoTryUseCard() end)
+			end
+			local stillPending = (#(ClientData._usedCardsToAdd or {}) > 0) or (opp._ops and opp._replayIndex <= #opp._ops)
+			if stillPending and tries < 40 then
+				lc.performWithDelay(bUi, tick, 0.15)
+			else
+				bUi._pvpRetryWatchdogScheduled = false
+			end
+		end
+		lc.performWithDelay(bUi, tick, 0.15)
+	end
+
+	local function handleIncomingPvpAction(intsJson, addTime, maxTime, timeLeft, fromSlot, isWatcher)
+		local ok, ints = pcall(json.decode, intsJson)
+		if not ok or type(ints) ~= "table" or #ints == 0 then
+			return
+		end
+		local card_val = tonumber(ints[1]) or 0
+		local isCardAction = (card_val ~= BattleData.UseCardId.round and card_val ~= BattleData.UseCardId.retreat and card_val ~= BattleData.UseCardId.finish and card_val ~= 0)
+		local bonusSec = tonumber(addTime) or (isCardAction and 6 or 0)
+		local maxSec = math.min(240, tonumber(maxTime) or 240)
+		local exactTime = tonumber(timeLeft)
+
+		local scene = lc._runningScene or ClientView._scene
+		local bUi = scene and scene._battleUi
+
+		if isWatcher then
+			local slot = fromSlot
+			if not slot or slot == "" then
+				if bUi and bUi._player and bUi._player._isUsing then
+					slot = "p1"
+				else
+					slot = "p2"
+				end
+			end
+			if isCardAction and bUi then
+				bUi._oppoTimeOutTimes = 0
+				if exactTime and exactTime > 0 and type(bUi.syncPvpRoundSeconds) == "function" then
+					bUi:syncPvpRoundSeconds(exactTime)
+				elseif bonusSec > 0 and type(bUi.addPvpRoundSeconds) == "function" then
+					bUi:addPvpRoundSeconds(bonusSec, maxSec)
+				end
+			elseif card_val == BattleData.UseCardId.round and (tonumber(ints[3]) or 0) ~= -1 and bUi then
+				bUi._oppoTimeOutTimes = 0
+			end
+			if slot == "p1" then
+				ClientData._observeUsedCards = ClientData._observeUsedCards or {}
+				for _, val in ipairs(ints) do
+					table.insert(ClientData._observeUsedCards, tonumber(val) or 0)
+				end
+				local handled = false
+				if bUi and type(bUi.observeTryUseCard) == "function" then
+					handled = bUi:observeTryUseCard()
+				end
+				if card_val == BattleData.UseCardId.round and not handled and bUi and bUi._player and bUi._player._playerType == BattleData.PlayerType.observe then
+					pcall(function() bUi._player:startAction() end)
+				end
+			else
+				ClientData._usedCardsToAdd = ClientData._usedCardsToAdd or {}
+				for _, val in ipairs(ints) do
+					table.insert(ClientData._usedCardsToAdd, tonumber(val) or 0)
+				end
+				local handled = false
+				if bUi and type(bUi.oppoTryUseCard) == "function" then
+					handled = bUi:oppoTryUseCard()
+				end
+				if not handled then
+					schedulePvpRetryWatchdog(bUi)
+				end
+			end
+			return
+		end
+
+		local opp = bUi and bUi._opponent
+		local preQueueEmpty = (opp == nil) or ((not opp._ops or opp._replayIndex > #opp._ops) and #(ClientData._usedCardsToAdd or {}) == 0)
+
+		ClientData._usedCardsToAdd = ClientData._usedCardsToAdd or {}
+		for _, val in ipairs(ints) do
+			table.insert(ClientData._usedCardsToAdd, tonumber(val) or 0)
+		end
+
+		if B then
+			B._pvpLastOpInvalid = false
+		end
+
+		local handled = false
+		if bUi and type(bUi.oppoTryUseCard) == "function" then
+			handled = bUi:oppoTryUseCard()
+		end
+
+		local opInvalid = (B and B._pvpLastOpInvalid == true) or false
+		if not opInvalid and isCardAction and card_val > 0 and preQueueEmpty and opp and type(opp.getCardById) == "function" then
+			local lookupCardId = (card_val >= 10000) and (card_val % 10000) or card_val
+			local foundCard = opp:getCardById(lookupCardId)
+			if not foundCard and opp._opponent and type(opp._opponent.getCardById) == "function" then
+				foundCard = opp._opponent:getCardById(lookupCardId)
+			end
+			if not foundCard then
+				opInvalid = true
+				print("[PVP DESYNC] Blocked timer sync for unmapped card_val=" .. tostring(card_val) .. " lookup=" .. tostring(lookupCardId))
+			end
+		end
+
+		if opInvalid then
+			if B then B._pvpLastOpInvalid = false end
+		elseif isCardAction and bUi then
+			local isOppoTurn = (bUi._pvpPlayer == nil) or (bUi._pvpPlayer == bUi._opponent)
+			if isOppoTurn then
+				bUi._oppoTimeOutTimes = 0
+				if exactTime and exactTime > 0 and type(bUi.syncPvpRoundSeconds) == "function" then
+					bUi:syncPvpRoundSeconds(exactTime)
+				elseif bonusSec > 0 and type(bUi.addPvpRoundSeconds) == "function" then
+					bUi:addPvpRoundSeconds(bonusSec, maxSec)
+				end
+			end
+		elseif card_val == BattleData.UseCardId.round and (tonumber(ints[3]) or 0) ~= -1 and bUi then
+			bUi._oppoTimeOutTimes = 0
+		end
+
+		if not handled then
+			schedulePvpRetryWatchdog(bUi)
+		end
+	end
+
+	ClientData.resolvePvpSeed = resolvePvpSeed
+	ClientData.handleIncomingPvpAction = handleIncomingPvpAction
+
 	ClientData.sendWorldFindEx = function(troopIndex, battleType)
 		local matchType = Data.FindMatchType.clash
 		local offlineKind = "clash"
@@ -10534,24 +10697,38 @@ function patchClientData()
 		end
 
 		local pList = (type(pTroop) == "table" and (pTroop._cards or pTroop)) or {}
+		local isSurvivalMode = (battleType == Battle_pb.PB_BATTLE_SURVIVAL or battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX)
+		local mySurvivalCharId = nil
 		local mySurvivalCharCards = nil
-		if battleType == Battle_pb.PB_BATTLE_SURVIVAL or battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX then
-			local myChar = (battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX and P and P._playerFindSurvivalEx and P._playerFindSurvivalEx._characterId) or (battleType == Battle_pb.PB_BATTLE_SURVIVAL and P and P._playerFindSurvival and P._playerFindSurvival._characterId) or 2
-			mySurvivalCharCards = (myChar and CHAR_CARDS_MAP[tonumber(myChar)]) or (myChar and CHAR_CARDS_MAP[tostring(myChar)])
+		if isSurvivalMode then
+			mySurvivalCharId = (battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX and P and P._playerFindSurvivalEx and P._playerFindSurvivalEx._characterId) or (battleType == Battle_pb.PB_BATTLE_SURVIVAL and P and P._playerFindSurvival and P._playerFindSurvival._characterId) or 2
+			mySurvivalCharCards = (mySurvivalCharId and CHAR_CARDS_MAP and (CHAR_CARDS_MAP[tonumber(mySurvivalCharId)] or CHAR_CARDS_MAP[tostring(mySurvivalCharId)]))
+				or (mySurvivalCharId and ClientData._charCardsMap and (ClientData._charCardsMap[tonumber(mySurvivalCharId)] or ClientData._charCardsMap[tostring(mySurvivalCharId)]))
 		end
 		local playerCards, playerLevels, playerSkins, rawCardIds, rawExtraCardIds = buildCanonicalPvpDeck(pList, nil, false, mySurvivalCharCards)
 
 		local grade = (P and P._playerFindClash and P._playerFindClash._grade) or 1
 		local sceneType = 10 + math.max(1, math.min(6, tonumber(grade) or 1))
 
+		local function hasAnyExtraCid(list)
+			for _, cid in ipairs(extractOrderedCardList(list)) do
+				local isExtra = (Data and Data.isExtraCardId and Data.isExtraCardId(cid)) or (cid >= 40000 and cid ~= 40825)
+				if isExtra then return true end
+			end
+			return false
+		end
+
 		local function startWithOppo(oppoName, oppoLevel, oppoAvatar, oppoCardIds, seed, isRealHuman, matchId, isAttacker, isOppoOnline, oppoCrown, oppoTrophy, oppoExtraCardIds, myServerCards, myServerExtraCards, serverHp)
 			if myServerCards or myServerExtraCards then
-				playerCards, playerLevels, playerSkins = buildCanonicalPvpDeck(myServerCards or rawCardIds, myServerExtraCards or rawExtraCardIds, false, mySurvivalCharCards)
+				local serverHasMyExtra = myServerExtraCards and #extractOrderedCardList(myServerExtraCards) > 0
+				local myCharFallback = (not serverHasMyExtra and not hasAnyExtraCid(myServerCards)) and mySurvivalCharCards or nil
+				playerCards, playerLevels, playerSkins = buildCanonicalPvpDeck(myServerCards or rawCardIds, myServerExtraCards or rawExtraCardIds, false, myCharFallback)
 			end
 			local oSurvivalCharCards = nil
-			if battleType == Battle_pb.PB_BATTLE_SURVIVAL or battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX then
+			if isSurvivalMode and not hasAnyExtraCid(oppoExtraCardIds) and not hasAnyExtraCid(oppoCardIds) then
 				local oppoCharId = math.floor((oppoAvatar or 201) / 100)
-				oSurvivalCharCards = (oppoCharId and CHAR_CARDS_MAP[tonumber(oppoCharId)]) or (oppoCharId and CHAR_CARDS_MAP[tostring(oppoCharId)])
+				oSurvivalCharCards = (oppoCharId and CHAR_CARDS_MAP and (CHAR_CARDS_MAP[tonumber(oppoCharId)] or CHAR_CARDS_MAP[tostring(oppoCharId)]))
+					or (oppoCharId and ClientData._charCardsMap and (ClientData._charCardsMap[tonumber(oppoCharId)] or ClientData._charCardsMap[tostring(oppoCharId)]))
 			end
 			local oppoCards, oppoLevels, oppoSkins = buildCanonicalPvpDeck(oppoCardIds, oppoExtraCardIds, true, oSurvivalCharCards)
 
@@ -10585,7 +10762,7 @@ function patchClientData()
 				_battleType = sType,
 				_sceneType = sceneType,
 				_timestamp = math.floor(ClientData.getCurrentTime() * 1000),
-				_randomSeed = seed or math.random(1, 65535),
+				_randomSeed = resolvePvpSeed(seed, matchId, isOnlinePvp),
 				_ruleType = Data.BattleRuleType.normal,
 				_offlineKind = offlineKind,
 				_clashGrade = grade,
@@ -10611,9 +10788,8 @@ function patchClientData()
 					_id = (P and P._id) or 1,
 					_name = (P and P._name) or "Player",
 					_avatar = (function()
-						local myChar = (battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX and P and P._playerFindSurvivalEx and P._playerFindSurvivalEx._characterId) or (battleType == Battle_pb.PB_BATTLE_SURVIVAL and P and P._playerFindSurvival and P._playerFindSurvival._characterId)
-						if myChar and myChar > 0 then
-							return myChar * 100 + 1
+						if isSurvivalMode and mySurvivalCharId and tonumber(mySurvivalCharId) > 0 then
+							return tonumber(mySurvivalCharId) * 100 + 1
 						end
 						local av = (P and P._avatar) or 301
 						if av < 100 then av = av * 100 + 1 end
@@ -10663,53 +10839,8 @@ function patchClientData()
 				local pvpNet = jsbridge and jsbridge.object("jdzcPvp")
 				if pvpNet then
 					local myId = tonumber((ClientData._account and ClientData._account.id) or (P and P._id) or 1)
-					pvpNet:connect(matchId, myId, myIsAttacker, function(intsJson, addTime, maxTime, timeLeft)
-						local ok, ints = pcall(json.decode, intsJson)
-						if ok and type(ints) == "table" and #ints > 0 then
-							local card_val = tonumber(ints[1]) or 0
-							local isCardAction = (card_val ~= BattleData.UseCardId.round and card_val ~= BattleData.UseCardId.retreat and card_val ~= 0)
-							local bonusSec = tonumber(addTime) or (isCardAction and 6 or 0)
-							local maxSec = math.min(240, tonumber(maxTime) or 240)
-							local exactTime = tonumber(timeLeft)
-
-							local scene = lc._runningScene or ClientView._scene
-							local bUi = scene and scene._battleUi
-
-							-- Đồng bộ cơ chế tối ưu thời gian: Màn hình đối thủ tăng time ngay lập tức khi nhận action từ server!
-							if isCardAction and bUi then
-								bUi._oppoTimeOutTimes = 0
-								if exactTime and exactTime > 0 and type(bUi.syncPvpRoundSeconds) == "function" then
-									bUi:syncPvpRoundSeconds(exactTime)
-								elseif bonusSec > 0 and type(bUi.addPvpRoundSeconds) == "function" then
-									bUi:addPvpRoundSeconds(bonusSec, maxSec)
-								end
-							elseif card_val == BattleData.UseCardId.round and (tonumber(ints[3]) or 0) ~= -1 and bUi then
-								bUi._oppoTimeOutTimes = 0
-							end
-
-							ClientData._usedCardsToAdd = ClientData._usedCardsToAdd or {}
-							for _, val in ipairs(ints) do
-								table.insert(ClientData._usedCardsToAdd, tonumber(val) or 0)
-							end
-							local handled = false
-							if bUi and type(bUi.oppoTryUseCard) == "function" then
-								handled = bUi:oppoTryUseCard()
-							end
-							if not handled and bUi and not bUi._isBattleFinished and bUi._opponent then
-								-- Never interrupt initialDeal or ongoing card animations by forcing _isWaitting or forceOppoTurnEnd.
-								-- BattleStep automatically transitions to wait_oppo_use_card -> waitOppoUseCard() -> oppoTryUseCard()
-								-- when the current animation finishes. Only nudge if already in wait_oppo_use_card with pending ops.
-								lc.performWithDelay(bUi, function()
-									if bUi and not bUi._isBattleFinished and bUi._opponent then
-										local opp = bUi._opponent
-										if opp._stepStatus == BattleData.Status.wait_oppo_use_card and opp._ops and opp._replayIndex <= #opp._ops then
-											bUi._isWaitting = true
-											bUi:oppoTryUseCard()
-										end
-									end
-								end, 0.15)
-							end
-						end
+					pvpNet:connect(matchId, myId, myIsAttacker, function(intsJson, addTime, maxTime, timeLeft, fromSlot)
+						handleIncomingPvpAction(intsJson, addTime, maxTime, timeLeft, fromSlot, false)
 					end, function()
 						local scene = lc._runningScene or ClientView._scene
 						local bUi = scene and scene._battleUi
@@ -10779,9 +10910,8 @@ function patchClientData()
 		ClientData._findMatchSeq = (ClientData._findMatchSeq or 0) + 1
 		local curSeq = ClientData._findMatchSeq
 		local myAvatar = (function()
-			local myChar = (battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX and P and P._playerFindSurvivalEx and P._playerFindSurvivalEx._characterId) or (battleType == Battle_pb.PB_BATTLE_SURVIVAL and P and P._playerFindSurvival and P._playerFindSurvival._characterId)
-			if myChar and myChar > 0 then
-				return myChar * 100 + 1
+			if isSurvivalMode and mySurvivalCharId and tonumber(mySurvivalCharId) > 0 then
+				return tonumber(mySurvivalCharId) * 100 + 1
 			end
 			local av = (P and P._avatar) or 301
 			if av < 100 then av = av * 100 + 1 end
@@ -10793,7 +10923,7 @@ function patchClientData()
 		-- SURVIVAL EX & SURVIVAL (Sinh Tử Chiến - Dedicated Port 8085 Room)
 		if battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX or battleType == Battle_pb.PB_BATTLE_SURVIVAL then
 			local myId = tonumber((ClientData._account and ClientData._account.id) or (P and P._id) or 1)
-			local myChar = (battleType == Battle_pb.PB_BATTLE_SURVIVAL_EX and P and P._playerFindSurvivalEx and P._playerFindSurvivalEx._characterId) or (battleType == Battle_pb.PB_BATTLE_SURVIVAL and P and P._playerFindSurvival and P._playerFindSurvival._characterId) or 2
+			local myChar = mySurvivalCharId or 2
 			local reqPayload = {
 				account_id = myId,
 				name = (P and P._name) or "Player",
@@ -17434,7 +17564,7 @@ ClientData.unloadLCRes = function(names)
 			isAttacker = (tostring(firstPlayer.id) == tostring(pB.id))
 		end
 
-		local seed = tonumber(serverRoom.seed) or math.random(1, 65535)
+		local seed = ClientData.resolvePvpSeed(serverRoom.seed, matchId, true)
 
 		local fallbackCids = { 10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010, 20001, 20002, 20003, 20004, 20005, 30001, 30002, 30003 }
 		local defaultExtra = { 40001, 40002, 40008, 40022, 40025, 40039, 40159, 40207, 40259, 40386, 40399, 40534, 40588, 40605, 40672 }
@@ -17642,93 +17772,7 @@ ClientData.unloadLCRes = function(names)
 		local pvpNet = jsbridge and jsbridge.object("jdzcPvp")
 		if pvpNet then
 			pvpNet:connect(matchId, myAccId, isAttacker, function(intsJson, addTime, maxTime, timeLeft, fromSlot)
-				local ok, ints = pcall(json.decode, intsJson)
-				if ok and type(ints) == "table" and #ints > 0 then
-					local card_val = tonumber(ints[1]) or 0
-					local isCardAction = (card_val ~= BattleData.UseCardId.round and card_val ~= BattleData.UseCardId.retreat and card_val ~= 0)
-					local bonusSec = tonumber(addTime) or (isCardAction and 6 or 0)
-					local maxSec = math.min(240, tonumber(maxTime) or 240)
-					local exactTime = tonumber(timeLeft)
-
-					local scene = lc._runningScene or ClientView._scene
-					local bUi = scene and scene._battleUi
-
-					-- Đồng bộ cơ chế tối ưu thời gian: Màn hình đối thủ tăng time ngay lập tức khi nhận action từ server!
-					if isCardAction and bUi then
-						bUi._oppoTimeOutTimes = 0
-						if exactTime and exactTime > 0 and type(bUi.syncPvpRoundSeconds) == "function" then
-							bUi:syncPvpRoundSeconds(exactTime)
-						elseif bonusSec > 0 and type(bUi.addPvpRoundSeconds) == "function" then
-							bUi:addPvpRoundSeconds(bonusSec, maxSec)
-						end
-					elseif card_val == BattleData.UseCardId.round and (tonumber(ints[3]) or 0) ~= -1 and bUi then
-						bUi._oppoTimeOutTimes = 0
-					end
-
-					if isWatcher then
-						local slot = fromSlot
-						if not slot or slot == "" then
-							if bUi and bUi._player and bUi._player._isUsing then
-								slot = "p1"
-							else
-								slot = "p2"
-							end
-						end
-						if slot == "p1" then
-							ClientData._observeUsedCards = ClientData._observeUsedCards or {}
-							for _, val in ipairs(ints) do
-								table.insert(ClientData._observeUsedCards, tonumber(val) or 0)
-							end
-							local handled = false
-							if bUi and type(bUi.observeTryUseCard) == "function" then
-								handled = bUi:observeTryUseCard()
-							end
-							if card_val == BattleData.UseCardId.round and not handled and bUi and bUi._player and bUi._player._playerType == BattleData.PlayerType.observe then
-								pcall(function() bUi._player:startAction() end)
-							end
-						else
-							ClientData._usedCardsToAdd = ClientData._usedCardsToAdd or {}
-							for _, val in ipairs(ints) do
-								table.insert(ClientData._usedCardsToAdd, tonumber(val) or 0)
-							end
-							local handled = false
-							if bUi and type(bUi.oppoTryUseCard) == "function" then
-								handled = bUi:oppoTryUseCard()
-							end
-							if not handled and bUi and not bUi._isBattleFinished and bUi._opponent then
-								lc.performWithDelay(bUi, function()
-									if bUi and not bUi._isBattleFinished and bUi._opponent then
-										local opp = bUi._opponent
-										if opp._stepStatus == BattleData.Status.wait_oppo_use_card and opp._ops and opp._replayIndex <= #opp._ops then
-											bUi._isWaitting = true
-											bUi:oppoTryUseCard()
-										end
-									end
-								end, 0.15)
-							end
-						end
-					else
-						ClientData._usedCardsToAdd = ClientData._usedCardsToAdd or {}
-						for _, val in ipairs(ints) do
-							table.insert(ClientData._usedCardsToAdd, tonumber(val) or 0)
-						end
-						local handled = false
-						if bUi and type(bUi.oppoTryUseCard) == "function" then
-							handled = bUi:oppoTryUseCard()
-						end
-						if not handled and bUi and not bUi._isBattleFinished and bUi._opponent then
-							lc.performWithDelay(bUi, function()
-								if bUi and not bUi._isBattleFinished and bUi._opponent then
-									local opp = bUi._opponent
-									if opp._stepStatus == BattleData.Status.wait_oppo_use_card and opp._ops and opp._replayIndex <= #opp._ops then
-										bUi._isWaitting = true
-										bUi:oppoTryUseCard()
-									end
-								end
-							end, 0.15)
-						end
-					end
-				end
+				ClientData.handleIncomingPvpAction(intsJson, addTime, maxTime, timeLeft, fromSlot, isWatcher)
 			end, function()
 				local scene = lc._runningScene or ClientView._scene
 				local bUi = scene and scene._battleUi
