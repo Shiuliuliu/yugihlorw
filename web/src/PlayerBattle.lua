@@ -1229,7 +1229,7 @@ function var_0_0.incAtk(arg_10_0, arg_10_1, arg_10_2, arg_10_3, arg_10_4, arg_10
 			return
 		end
 	end
-	local isIgnore = (arg_10_5 == 14673 or arg_10_5 == 14787 or arg_10_5 == 20377 or arg_10_5 == 20471 or arg_10_4 == arg_10_1._id)
+	local isIgnore = (arg_10_5 == 14673 or arg_10_5 == 14787 or arg_10_5 == 20377 or arg_10_4 == arg_10_1._id)
 	table.insert(arg_10_1._underSkills, {
 		_cid = arg_10_4,
 		_sid = arg_10_5,

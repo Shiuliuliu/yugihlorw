@@ -1988,7 +1988,7 @@ function var_0_0.getSkillType(arg_13_0)
 		return var_0_0.SkillType.trapSpell
 	end
 
-	if arg_13_0 == 20269 or arg_13_0 == 20270 or arg_13_0 == 20293 or arg_13_0 == 20294 or arg_13_0 == 20329 or arg_13_0 == 20346 or arg_13_0 == 20347 or (arg_13_0 >= 20352 and arg_13_0 <= 20357) or arg_13_0 == 20412 or arg_13_0 == 20414 or (arg_13_0 >= 20421 and arg_13_0 <= 20424) or arg_13_0 == 20433 or arg_13_0 == 20445 or arg_13_0 == 20447 or arg_13_0 == 20448 or (arg_13_0 >= 20461 and arg_13_0 <= 20466) or (arg_13_0 >= 20468 and arg_13_0 <= 20471) or (arg_13_0 >= 20512 and arg_13_0 <= 20515) or arg_13_0 == 20562 or arg_13_0 == 20563 or arg_13_0 == 20565 or arg_13_0 == 20642 or arg_13_0 == 20645 or arg_13_0 == 20732 or arg_13_0 == 20735 or arg_13_0 == 20736 or arg_13_0 == 20746 or arg_13_0 == 20756 then
+	if arg_13_0 == 20269 or arg_13_0 == 20270 or arg_13_0 == 20293 or arg_13_0 == 20294 or arg_13_0 == 20329 or arg_13_0 == 20346 or arg_13_0 == 20347 or (arg_13_0 >= 20352 and arg_13_0 <= 20357) or arg_13_0 == 20412 or arg_13_0 == 20414 or (arg_13_0 >= 20421 and arg_13_0 <= 20424) or arg_13_0 == 20433 or arg_13_0 == 20445 or arg_13_0 == 20447 or arg_13_0 == 20448 or (arg_13_0 >= 20461 and arg_13_0 <= 20466) or (arg_13_0 >= 20468 and arg_13_0 <= 20470) or (arg_13_0 >= 20512 and arg_13_0 <= 20515) or arg_13_0 == 20562 or arg_13_0 == 20563 or arg_13_0 == 20565 or arg_13_0 == 20642 or arg_13_0 == 20645 or arg_13_0 == 20732 or arg_13_0 == 20735 or arg_13_0 == 20736 or arg_13_0 == 20746 or arg_13_0 == 20756 then
 		return var_0_0.SkillType.magicSpell
 	end
 

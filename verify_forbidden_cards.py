@@ -17,6 +17,7 @@ forbidden_cids = {
     12458,                              # Nguyệt tinh Long (Độc quyền Hphuc - Không mở bán)
     40831,                              # Selene (Độc quyền Hphuc - Không mở bán)
     12459,                              # Quang Minh Valentine - D4C (Độc quyền LGBT - Không mở bán)
+    40832,                              # Natsu Dragneel Fire Fury (Độc quyền TranPhu - Không mở bán)
 }
 
 files = ['char_cards_map.json', 'liya_cards_map.json', 'extra_cards_map.json', 'expansion_cards_map.json', 'fairy_hero_cards_map.json']

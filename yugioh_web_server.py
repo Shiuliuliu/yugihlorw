@@ -2372,6 +2372,12 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             "ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)",
                                             (acc_id, _ex_cid)
                                         )
+                                if uname in ('shiuliuliu', 'vulapro3') or cname in ('shiuliuliu', 'vulapro3'):
+                                    cur.execute(
+                                        "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, 40832, 3) "
+                                        "ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)",
+                                        (acc_id,)
+                                    )
                 except Exception as _ex_grant:
                     print(f"[ENTER GAME EXCLUSIVE GRANT ERR] {_ex_grant}")
                 data = get_player_full_data(acc_id)

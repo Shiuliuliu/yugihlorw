@@ -3969,13 +3969,6 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 21196 },
 					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1 }
 				}
-				Data._skillInfo[20471] = {
-					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
-					_descSid = 59112, _effectVal = { 0 }, _targetType = 0, _id = 20471, _isIgnoreDefend = 9,
-					_modes = { 11 }, _nameSid = 59111, _needExtraGem = 0, _needNoGem = 0,
-					_option = { 1 }, _priority = 2, _quality = 4, _refCards = { 21196 },
-					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 2 }
-				}
 				Data._skillInfo[20472] = {
 					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
 					_descSid = 59116, _effectVal = { 0 }, _targetType = 0, _id = 20472, _isIgnoreDefend = 0,
@@ -6034,6 +6027,12 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_modes = { 1 }, _nameSid = 59864, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
 						_quality = 4, _refCards = { 0 }, _refSkills = { 9348, 13033, 2794, 12002, 12003, 12004, 12001, 12006 }, _sourceStatus = 0, _target = 1, _val = { 1 }
 					}
+					Data._skillInfo[20778] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59869, _effectVal = { 0 }, _targetType = 0, _id = 20778, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 59868, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 312 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
 				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
@@ -6516,7 +6515,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_id = 21196, _isHide = 0, _isSummon = 0, _keyword = 313, _maxCount = 3,
 				_nameSid = 59101, _option = 4, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "sangensummoning", _quality = 4, _recruitable = 1,
-				_skillId = { 20467, 20468, 20469, 20470, 20471 }, _targetType = 0, _type = 13
+				_skillId = { 20467, 20468, 20469, 20470 }, _targetType = 0, _type = 13
 			}
 			Data._magicInfo[21197] = {
 				_available = 1, _briefNameSid = 59221, _descSid = 0, _guideSid = 0,
@@ -7072,6 +7071,15 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_maxCount = 3, _nameSid = 59832, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "selene", _quality = 6, _recruitable = 0,
 				_skillId = { 9298, 20766, 20767, 20768, 20769 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40832] = {
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59866, _category = 1,
+				_cost = 0, _descSid = 59867, _guideSid = 0, _hp = { 0 }, _id = 40832, _isHide = 0,
+				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 1, 3, 7, 9 },
+				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "#>=3", _linkSelectedCandidates = "0.0",
+				_maxCount = 3, _nameSid = 59866, _nature = 4, _option = 8194, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "natsudragneelfirefury", _quality = 6, _recruitable = 0,
+				_skillId = { 9298, 20634, 20638, 20637, 20667, 20510, 6014, 20778 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -12730,7 +12738,7 @@ function patchClientData()
 				[20525] = true, [20804] = true, [20805] = true, [20806] = true, [20807] = true,
 				[20808] = true, [20809] = true, [20810] = true, [30439] = true, [11309] = true,
 				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true,
-				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true
+				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true, [40832] = true
 			}
 			local cardPackMap = {}
 			local cardPackSeen = {}
@@ -14177,8 +14185,6 @@ function patchClientData()
 		[59108] = "Kỹ năng chủ động: Mỗi lượt chỉ 1 lần. Chọn và Triệu hồi Đặc biệt 1 quái thú có từ khóa \"Tenpai Dragon\" từ tay.",
 		[59109] = "Uy Lực Chấn Thiên",
 		[59110] = "Kỹ năng chủ động: Sau khi phe ta đã tấn công từ 3 lần trở lên trong lượt, mỗi lượt 1 lần có thể kích hoạt: chọn và đưa 1 lá bài trên sân đối thủ vào Mộ (bỏ qua Tường Chắn Phép).",
-		[59111] = "Cuồng Nộ Tenpai",
-		[59112] = "Khi quái thú có từ khóa \"Tenpai Dragon\" tấn công hoặc bị tấn công, quái thú đó nhận x2 ATK.",
 		[59113] = "Sangen Kaiho",
 		[59114] = "Sangen Kaiho",
 		[59115] = "Khai Mở Sangen",
@@ -14243,7 +14249,7 @@ function patchClientData()
 		[59174] = "Chấn Động Cưỡng Bức",
 		[59175] = "Chủ động: Chuyển tất cả quái thú ở thế thủ trên sân đối thủ sang thế công (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).",
 		[59176] = "Thiên Hỏa Phán Quyết",
-		[59177] = "Chủ động: Mỗi lượt chỉ 1 lần. Chọn và phá hủy 1 quái thú trên sân đối thủ (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), sau đó tăng ATK bằng sức tấn công gốc của lá bị phá hủy đó.",
+		[59177] = "Chủ động: Mỗi lượt chỉ 1 lần. Chọn và phá hủy 1 quái thú trên sân đối thủ (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), sau đó tăng ATK bằng 1/2 sức tấn công gốc của lá bị phá hủy đó.",
 		[59178] = "Thu Hồn Tam Đao",
 		[59179] = "Kỹ năng kích hoạt: Mỗi lượt chỉ 1 lần. Khi có từ 3 đòn tấn công trở lên được tuyên bố trong lượt này có thể kích hoạt: chọn tối đa 2 lá bài trong Mộ đối thủ đưa vào Mộ phe ta.",
 		[59180] = "Kết Giới Hộ Mệnh",
@@ -14972,7 +14978,11 @@ function patchClientData()
 		[59862] = "Hành Trình Chiều Không Gian",
 		[59863] = "Khi lá bài này trong Bộ bài, bắt đầu lượt phe ta, lập tức Triệu hồi Đặc biệt lá bài này lên sân vô điều kiện, phe ta nhận 1 tầng “Khiên Sinh Mệnh”, sau đó rút 1 lá bài.",
 		[59864] = "Tình Ái Bất Bại",
-		[59865] = "Khi lên sân, nhận “Từ Chối Hi Sinh”, “Từ Chối Hi Sinh Dung Hợp”, “Khiên Chắn Quái”, “Khiên Chắn Phép”, “Khiên Chắn Bẫy”, “Tường Chắn Chiến Đấu” và “Khiên Chắn Phá Hủy”.",
+		[59865] = "Khi lên sân, nhận “Từ Chối Hi Sinh”, “Từ Chối Hi Sinh Dung Hợp”, “Khiên Chắn Quái”, “Khiên Chắn Phép”, “Khiên Chắn Bẫy”, “Tường Chắn Chiến Đấu” và “Khiên Chắn Phá Hủy” trong 1 lượt.",
+		[59866] = "Natsu Dragneel Fire Fury",
+		[59867] = "[Phù Thủy / Hiệu Ứng / Link 4]\nNguyên liệu: 3+ quái thú, trong đó có ít nhất 1 quái thú có từ khóa \"Fairy Tail\".\nđộc quyền TranPhu",
+		[59868] = "Hỏa Long Tầm Phép",
+		[59869] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn lấy 1 lá bài phép từ UR trở xuống có từ khóa \"Fairy Tail\" từ Bộ bài lên tay.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",
@@ -15992,7 +16002,7 @@ function patchClientData()
 		[58066] = "Trap Holic",
 		[58067] = "",
 		[58068] = "Nghiện Bẫy",
-		[58069] = "Chọn mục tiêu là 1 lá bài Phép/Bẫy phe ta đang điều khiển: Phá hủy nó; chọn lấy 1 bài Bẫy thông thường từ bộ bài lên tay (ngoại trừ Trap Holic). Nếu có >= 3 bẫy trong mộ: 1 lượt 1 lần.",
+		[58069] = "Chọn mục tiêu là 1 lá bài Phép/Bẫy phe ta đang điều khiển: Phá hủy nó; chọn lấy 1 lá bài Bẫy (ngoại trừ Trap Holic và Bẫy vĩnh cửu) từ bộ bài lên tay. Nếu có >= 3 bẫy trong mộ: 1 lượt 1 lần.",
 		-- Shin đi bơi (12367)
 		[58070] = "Shin đi bơi",
 		[58071] = "[Chiến Binh / Hiệu Ứng / Điều Chỉnh / UR]",
@@ -16022,7 +16032,7 @@ function patchClientData()
 		[58127] = "[Quỷ / Hiệu Ứng / UR]",
 		[58128] = "LABRYNTH CHANDRAGLIER",
 		[58129] = "Đèn Chùm Mê Cung",
-		[58130] = "Kỹ năng tay/sân chủ động. Mỗi lượt chỉ 1 lần. Hi sinh bản thân bài này;Chọn 1 lá bài trên tay phe ta đưa vào mộ. Sau đó lấy 1 lá bài Bẫy từ bộ bài phe ta vào tay.",
+		[58130] = "Kỹ năng tay/sân chủ động. Mỗi lượt chỉ 1 lần. Hi sinh bản thân bài này;Chọn 1 lá bài trên tay phe ta đưa vào mộ. Sau đó lấy 1 lá bài Bẫy (ngoại trừ Bẫy vĩnh cửu) từ bộ bài phe ta vào tay.",
 		[58131] = "Ánh Nến Phản Phép",
 		[58132] = "Mỗi lượt chỉ 1 lần. Khi bài này nằm trong mộ, khi trong mộ phe ta có lá Bẫy từ khóa “Labrynth”, khi đối thủ dùng bài Phép sẽ kích hoạt. Loại bỏ bản thân bài này, vô hiệu hóa và phá hủy bài của đối thủ.",
 		[58133] = "Thắp Lại Ánh Đèn",
@@ -16102,7 +16112,7 @@ function patchClientData()
 		[58207] = "Phán Quyết Bạch Ngân",
 		[58208] = "Chủ động. Mỗi lượt chỉ 1 lần. Chọn tối đa 1 lá bài trên sân đối thủ và đưa vào mộ (bỏ qua \"Tường Chắn Quái\").",
 		[58209] = "Thiết Lập Mê Cung",
-		[58210] = "Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 lá Bẫy từ bộ bài phe ta vào tay.",
+		[58210] = "Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 lá Bẫy (ngoại trừ Bẫy vĩnh cửu) từ bộ bài phe ta vào tay.",
 		[58211] = "Hoàng Tộc Tương Trợ",
 		[58212] = "1 lần trong một vòng. Khi ở trên sân, khi phe của bạn triệu hồi một Quái Vật 8 sao có từ khóa “Labrynth” ngoại trừ “Lady Labrynth of the Silver Castle”, hãy rút một lá bài.",
 		[58213] = "Phong Ấn Ngoại Điện",
@@ -16144,7 +16154,7 @@ function patchClientData()
 		[58249] = "Bất Khả Xâm Phạm",
 		[58250] = "Khi lên sân: Nhận Tường Chắn Quái/Phép/Bẫy. Trong lượt lá bài này được triệu hồi, phe ta chỉ có thể triệu hồi đặc biệt quái có từ khóa \"Labrynth\".",
 		[58251] = "Kho Tàng Cạm Bẫy",
-		[58252] = "Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 2 lá Bẫy từ bộ bài/mộ/mộ loại bỏ phe ta vào tay.",
+		[58252] = "Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 2 lá Bẫy (ngoại trừ Bẫy vĩnh cửu) từ bộ bài/mộ/mộ loại bỏ phe ta vào tay.",
 		[58253] = "Lệnh Triệu Tập Hoàng Gia",
 		[58254] = "Chủ động: Mỗi lượt chỉ 1 lần. Chọn và lấy 1 lá quái vật có từ khóa “Labrynth” từ bộ bài phe ta vào tay.",
 		[58255] = "Hủy Diệt Triệu Hồi Phụ",

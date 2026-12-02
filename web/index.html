@@ -11,7 +11,7 @@
 
 	<meta charset="utf-8">
 
-	<script>window.JDZC_CONFIG = { version: '20261202v073500' };</script>
+	<script>window.JDZC_CONFIG = { version: '20261202v215000' };</script>
 
 	<title>Yugihlor - Trading "Nạp" Game</title>
 
@@ -560,7 +560,7 @@
 
 	<script>
 
-	window.JDZC_ASSET_VERSION = '20261202v073500';
+	window.JDZC_ASSET_VERSION = '20261202v215000';
 
 	document.ccConfig = {
 
@@ -1647,10 +1647,28 @@
 			return false;
 		};
 
-		window.jdzcApi.playSpecialVideo = function (videoSrc) {
+		window.jdzcApi.stopSpecialVideo = function () {
 			try {
+				if (typeof window._specialWinVideoCleanup === 'function') {
+					window._specialWinVideoCleanup();
+					return true;
+				}
 				var old = document.getElementById('specialWinVideoOverlay');
-				if (old) return true;
+				if (old && old.parentNode) old.parentNode.removeChild(old);
+				return true;
+			} catch (e) {
+				return false;
+			}
+		};
+
+		window.jdzcApi.playSpecialVideo = function (videoSrc, luaCallbackName) {
+			try {
+				if (typeof window._specialWinVideoCleanup === 'function') {
+					try { window._specialWinVideoCleanup(); } catch (e0) {}
+				} else {
+					var old = document.getElementById('specialWinVideoOverlay');
+					if (old && old.parentNode) old.parentNode.removeChild(old);
+				}
 				var ver = (window.JDZC_CONFIG && window.JDZC_CONFIG.version) || '';
 				var src = String(videoSrc || 'res/new/thumb/liqi/haya.mp4');
 				if (ver && src.indexOf('?') === -1) src += '?v=' + encodeURIComponent(ver);
@@ -1672,10 +1690,31 @@
 				skipBtn.textContent = 'Bỏ qua';
 				skipBtn.style.cssText = 'position:fixed;top:16px;right:16px;z-index:100001;padding:8px 16px;background:rgba(20,24,38,0.82);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;';
 
+				var finished = false;
+				var safetyTimer = null;
 				var cleanup = function () {
+					if (finished) return;
+					finished = true;
+					if (safetyTimer !== null) {
+						window.clearTimeout(safetyTimer);
+						safetyTimer = null;
+					}
+					if (window._specialWinVideoCleanup === cleanup) {
+						window._specialWinVideoCleanup = null;
+					}
 					try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {}
 					if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+					if (luaCallbackName && window.jdzcLua && typeof window.jdzcLua.run === 'function') {
+						try {
+							var cbKey = JSON.stringify(String(luaCallbackName));
+							window.jdzcLua.run('pcall(function() local fn = _G[' + cbKey + ']; _G[' + cbKey + '] = nil; if type(fn) == "function" then fn() end end)');
+						} catch (cbErr) {
+							console.error('[jdzcApi] playSpecialVideo callback error:', cbErr);
+						}
+					}
 				};
+				window._specialWinVideoCleanup = cleanup;
+				safetyTimer = window.setTimeout(cleanup, 10000);
 				skipBtn.onclick = cleanup;
 				vid.onended = cleanup;
 				vid.onerror = cleanup;
@@ -1687,8 +1726,13 @@
 				var p = vid.play();
 				if (p && typeof p.catch === 'function') {
 					p.catch(function () {
+						if (finished) return;
 						vid.muted = true;
-						vid.play().catch(function () {});
+						var mp = vid.play();
+						if (mp && typeof mp.catch === 'function') {
+							mp.catch(function () { cleanup(); });
+						}
+						if (finished) return;
 						var unmuteBtn = document.createElement('button');
 						unmuteBtn.textContent = 'Bật âm thanh';
 						unmuteBtn.style.cssText = 'position:fixed;top:16px;right:112px;z-index:100001;padding:8px 14px;background:rgba(234,179,8,0.9);color:#111;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;';

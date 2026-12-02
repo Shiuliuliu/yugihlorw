@@ -448,10 +448,15 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 		B.refreshRedRansom20719BoardStats(arg_6_0)
 	end
 	arg_6_1._thanhthuyEnterDone = nil
+	arg_6_1._diaLiet20510Done = nil
 	arg_6_1._thuthanEnterDone = nil
 	if (arg_6_1._infoId == 12459 or (arg_6_1.isInfoId and arg_6_1:isInfoId(12459))) and arg_6_1._destStatus ~= BattleData.CardStatus.board then
-		for _, gsid in ipairs({ 9348, 13033, 2794, 12001, 12002, 12003, 12004, 12006 }) do
-			arg_6_1:removeSkill(gsid, BattleData.SkillProvider.given)
+		if B and B.expireD4C20777TurnShields then
+			B.expireD4C20777TurnShields(arg_6_1, arg_6_0, true)
+		else
+			for _, gsid in ipairs({ 9348, 13033, 2794, 12001, 12002, 12003, 12004, 12006 }) do
+				arg_6_1:removeSkill(gsid, BattleData.SkillProvider.given)
+			end
 		end
 		arg_6_1._d4cEnterShieldsDone = nil
 		arg_6_1._d4cEnter12445Done = nil
@@ -1371,7 +1376,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 		if isUniqueBlocked then
 			var_15_0 = nil
-		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
+		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
 			var_15_0 = arg_15_1._saved._pos and (arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) or arg_15_0:isBoardPosEmpty(arg_15_1._saved._pos)) and arg_15_1._saved._pos or (arg_15_0:getEmptyLinkPos(arg_15_1) or arg_15_0:getEmptyBoardPos(arg_15_1))
 		elseif arg_15_1:isStatusValLinkSummon() then
 			var_15_0 = arg_15_1._saved._pos and arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) and arg_15_1._saved._pos or arg_15_0:getEmptyLinkPos(arg_15_1)
@@ -2802,6 +2807,9 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	end
 	if B.onThanhThuy40810EnterBoard then
 		B.onThanhThuy40810EnterBoard(arg_15_0, arg_15_1)
+	end
+	if B.onDiaLiet20510EnterBoard then
+		B.onDiaLiet20510EnterBoard(arg_15_0, arg_15_1)
 	end
 	if B.onDaiHoi21193ApplyBoardEffects then
 		B.onDaiHoi21193ApplyBoardEffects(arg_15_0, arg_15_1, not (arg_15_1.isStatusValNotSummon and arg_15_1:isStatusValNotSummon()))

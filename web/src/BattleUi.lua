@@ -250,6 +250,12 @@ function var_0_0.onEnter(arg_5_0)
 end
 
 function var_0_0.onExit(arg_17_0)
+	arg_17_0._exited = true
+	_G._onNatsu40832VideoFinished = nil
+	local api = jsbridge and jsbridge.object and jsbridge.object("jdzcApi")
+	if api and api.stopSpecialVideo then
+		pcall(function() api:stopSpecialVideo() end)
+	end
 	if not arg_17_0._playVideo then
 		GuideManager.stopGuide()
 		lc.Dispatcher:removeEventListener(arg_17_0._battleListener)
@@ -1791,6 +1797,17 @@ function var_0_0.onBattleEvent(arg_60_0, arg_60_1)
 
 		var_60_3:updateBoardCardsInitialSkills()
 		arg_60_0:syncFortressShields()
+
+		if var_60_5 == nil then
+			arg_60_0._battleEvent = {}
+			arg_60_0._battleEvent._type = arg_60_1._type
+			arg_60_0._battleEvent._sender = arg_60_1._sender
+			if arg_60_0._statusScheduler ~= nil then
+				lc.Scheduler:unscheduleScriptEntry(arg_60_0._statusScheduler)
+				arg_60_0._statusScheduler = nil
+			end
+			return
+		end
 	elseif var_60_1 == BattleData.Status.account_halo then
 		var_60_5 = var_60_3:accountHalo(var_60_5, var_60_1, var_60_2)
 		var_60_5 = var_60_3:accountAction(var_60_5, var_60_1, var_60_2)

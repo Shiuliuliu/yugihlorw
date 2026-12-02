@@ -220,6 +220,46 @@ function var_0_0.addCardToHand(arg_12_0, arg_12_1, arg_12_2, arg_12_3)
 	return arg_12_2, arg_12_3
 end
 
+local function isNatsu40832EnterBoardEntry(arg_card, arg_destStatus, arg_sourceStatus)
+	if not arg_card or arg_destStatus ~= BattleData.CardStatus.board or arg_sourceStatus == BattleData.CardStatus.board then
+		return false
+	end
+	return arg_card._infoId == 40832 or (arg_card.isInfoId and arg_card:isInfoId(40832)) or false
+end
+
+local function peekNextNatsu40832EnterBoard(arg_player)
+	if not arg_player then
+		return false
+	end
+	local s1 = arg_player._saved and arg_player._saved._cardStatusToChange
+	if s1 and #s1 > 0 and isNatsu40832EnterBoardEntry(s1[1]._card, s1[1]._destStatus, s1[1]._sourceStatus or s1[1]._card._status) then
+		return true
+	end
+	local s2 = arg_player._opponent and arg_player._opponent._saved and arg_player._opponent._saved._cardStatusToChange
+	if s2 and #s2 > 0 and isNatsu40832EnterBoardEntry(s2[1]._card, s2[1]._destStatus, s2[1]._sourceStatus or s2[1]._card._status) then
+		return true
+	end
+	return false
+end
+
+local function runBoardEnterAnim(arg_sprite, arg_card, arg_delay)
+	if arg_card._statusVal == BattleData.CardStatusVal.e2x_fast or arg_card._statusVal == BattleData.CardStatusVal.e2x_fast_def then
+		return arg_sprite:fastToBoard(arg_delay)
+	elseif arg_card._sourceStatus == BattleData.CardStatus.leave then
+		return arg_sprite:playEmptyToBoard(arg_delay)
+	elseif arg_card._sourceStatus == BattleData.CardStatus.rare then
+		return arg_sprite:playToBoard(arg_delay)
+	elseif arg_card._sourceStatus == BattleData.CardStatus.grave then
+		arg_sprite:setScale(1)
+		arg_delay = arg_sprite:playGraveRetriev(arg_delay)
+		return arg_sprite:playToBoard(arg_delay)
+	elseif arg_card._sourceStatus == BattleData.CardStatus.board then
+		return arg_sprite:playBoardToBoard(arg_delay)
+	else
+		return arg_sprite:playToBoard(arg_delay)
+	end
+end
+
 function var_0_0.addCardToBoard(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 	local var_13_0 = arg_13_0:getCardSprite(arg_13_1)
 
@@ -247,21 +287,69 @@ function var_0_0.addCardToBoard(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 		end
 	end
 
-	if arg_13_1._statusVal == BattleData.CardStatusVal.e2x_fast or arg_13_1._statusVal == BattleData.CardStatusVal.e2x_fast_def then
-		arg_13_3 = var_13_0:fastToBoard(arg_13_3)
-	elseif arg_13_1._sourceStatus == BattleData.CardStatus.leave then
-		arg_13_3 = var_13_0:playEmptyToBoard(arg_13_3)
-	elseif arg_13_1._sourceStatus == BattleData.CardStatus.rare then
-		arg_13_3 = var_13_0:playToBoard(arg_13_3)
-	elseif arg_13_1._sourceStatus == BattleData.CardStatus.grave then
-		var_13_0:setScale(1)
-		arg_13_3 = var_13_0:playGraveRetriev(arg_13_3)
-		arg_13_3 = var_13_0:playToBoard(arg_13_3)
-	elseif arg_13_1._sourceStatus == BattleData.CardStatus.board then
-		arg_13_3 = var_13_0:playBoardToBoard(arg_13_3)
-	else
-		arg_13_3 = var_13_0:playToBoard(arg_13_3)
+	local battleUi = arg_13_0._battleUi
+	local api = jsbridge and jsbridge.object and jsbridge.object("jdzcApi")
+	if isNatsu40832EnterBoardEntry(arg_13_1, BattleData.CardStatus.board, arg_13_1._sourceStatus) and not (arg_13_0._player and arg_13_0._player._isReviewing) and battleUi and not battleUi._exited and api and api.playSpecialVideo then
+		var_13_0:updateActive(false)
+		var_13_0:setVisible(false)
+		local handled = false
+		_G._onNatsu40832VideoFinished = function()
+			if handled then
+				return
+			end
+			handled = true
+			if battleUi._exited then
+				return
+			end
+			local animDur = 0
+			pcall(function()
+				if var_13_0.setVisible then
+					var_13_0:setVisible(true)
+				end
+				local d = runBoardEnterAnim(var_13_0, arg_13_1, 0)
+				animDur = tonumber(d) or 0
+				if var_13_0.updatePositiveStatus then
+					var_13_0:updatePositiveStatus()
+				elseif var_13_0.updateAtkHp then
+					var_13_0:updateAtkHp()
+				end
+				if arg_13_0.updateBoardCardsInitialSkills then
+					arg_13_0:updateBoardCardsInitialSkills()
+				end
+				if battleUi._playerUi and battleUi._playerUi ~= arg_13_0 and battleUi._playerUi.updateBoardCardsInitialSkills then
+					battleUi._playerUi:updateBoardCardsInitialSkills()
+				end
+				if battleUi.syncFortressShields then
+					battleUi:syncFortressShields()
+				end
+			end)
+			if battleUi._statusScheduler ~= nil then
+				lc.Scheduler:unscheduleScriptEntry(battleUi._statusScheduler)
+				battleUi._statusScheduler = nil
+			end
+			if animDur <= 0 then
+				battleUi:onBattleEventFinished()
+			else
+				battleUi._statusScheduler = lc.Scheduler:scheduleScriptFunc(function()
+					if not battleUi._exited then
+						battleUi:onBattleEventFinished()
+					end
+				end, animDur, false)
+			end
+		end
+		local ok, started = pcall(function()
+			return api:playSpecialVideo("res/new/thumb/ft/sum.mp4", "_onNatsu40832VideoFinished")
+		end)
+		if ok and started then
+			return nil, nil
+		end
+		_G._onNatsu40832VideoFinished = nil
+		if var_13_0.setVisible then
+			var_13_0:setVisible(true)
+		end
 	end
+
+	arg_13_3 = runBoardEnterAnim(var_13_0, arg_13_1, arg_13_3)
 
 	return arg_13_3, arg_13_3
 end
@@ -443,8 +531,14 @@ function var_0_0.accountStatus(arg_20_0, arg_20_1, arg_20_2)
 		arg_20_0:updateGem()
 	end
 
-	if arg_20_0._player._saved and arg_20_0._player._saved._cardStatusToChange and #arg_20_0._player._saved._cardStatusToChange > 0 or arg_20_0._player._opponent._saved and arg_20_0._player._opponent._saved._cardStatusToChange and #arg_20_0._player._opponent._saved._cardStatusToChange > 0 then
-		arg_20_2 = var_20_0
+	if arg_20_2 ~= nil then
+		if arg_20_0._player._saved and arg_20_0._player._saved._cardStatusToChange and #arg_20_0._player._saved._cardStatusToChange > 0 or arg_20_0._player._opponent._saved and arg_20_0._player._opponent._saved._cardStatusToChange and #arg_20_0._player._opponent._saved._cardStatusToChange > 0 then
+			if not (arg_20_0._player and arg_20_0._player._isReviewing) and peekNextNatsu40832EnterBoard(arg_20_0._player) then
+				arg_20_2 = math.max(arg_20_2 or 0, 0.55)
+			else
+				arg_20_2 = var_20_0
+			end
+		end
 	end
 
 	if var_20_3 == BattleData.CardStatus.board or var_20_2 == BattleData.CardStatus.board or var_20_3 == BattleData.CardStatus.show or var_20_2 == BattleData.CardStatus.show then

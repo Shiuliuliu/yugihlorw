@@ -13717,7 +13717,7 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 		local iCard = var_4_1 or arg_4_1
 		local pOwner = (iCard and iCard._owner) or arg_4_0
 		var_4_13 = B and B.executeSageIrene20458 and B.executeSageIrene20458(pOwner, iCard, var_4_15 ~= 0 and var_4_15 or var_4_14, arg_4_3) or false
-	elseif var_4_4 == 20476 or var_4_4 == 20477 or var_4_4 == 20480 or var_4_4 == 20482 or var_4_4 == 20484 or var_4_4 == 20485 or var_4_4 == 20486 or var_4_4 == 20487 or var_4_4 == 20489 or var_4_4 == 20490 or var_4_4 == 20491 or var_4_4 == 20493 or var_4_4 == 20494 or var_4_4 == 20495 or var_4_4 == 20498 or var_4_4 == 20499 or var_4_4 == 20500 or var_4_4 == 20501 or var_4_4 == 20502 or var_4_4 == 20508 or var_4_4 == 20509 or var_4_4 == 20524 or var_4_4 == 20529 or var_4_4 == 20530 or var_4_4 == 20531 or var_4_4 == 20532 or var_4_4 == 20533 or var_4_4 == 20535 or var_4_4 == 20541 or var_4_4 == 20543 or var_4_4 == 20544 or var_4_4 == 20545 or var_4_4 == 20549 or var_4_4 == 20550 or var_4_4 == 20551 or var_4_4 == 20552 or var_4_4 == 20553 or var_4_4 == 20556 or var_4_4 == 20559 or var_4_4 == 20560 or var_4_4 == 20566 or var_4_4 == 20569 or var_4_4 == 20570 or var_4_4 == 20571 or var_4_4 == 20577 or var_4_4 == 20578 or var_4_4 == 20579 or var_4_4 == 20587 or var_4_4 == 20590 or var_4_4 == 20606 or var_4_4 == 20611 or var_4_4 == 20612 or var_4_4 == 20614 or var_4_4 == 20615 or var_4_4 == 20619 or var_4_4 == 20620 or var_4_4 == 20622 or var_4_4 == 20623 or var_4_4 == 20625 or var_4_4 == 20626 or var_4_4 == 20627 or var_4_4 == 20628 or var_4_4 == 20629 or var_4_4 == 20630 or var_4_4 == 20631 or var_4_4 == 20632 or var_4_4 == 20635 or var_4_4 == 20636 or var_4_4 == 20637 or var_4_4 == 20639 or var_4_4 == 20640 or var_4_4 == 20646 or var_4_4 == 20648 or var_4_4 == 20649 or var_4_4 == 20650 or var_4_4 == 20651 or var_4_4 == 20654 or var_4_4 == 20660 or var_4_4 == 20661 or var_4_4 == 20663 or var_4_4 == 20666 or var_4_4 == 20668 or var_4_4 == 20669 or var_4_4 == 20670 or var_4_4 == 20671 or var_4_4 == 20673 or var_4_4 == 20675 or var_4_4 == 20676 or var_4_4 == 20678 or var_4_4 == 20679 or var_4_4 == 20680 or var_4_4 == 20681 or var_4_4 == 20682 or var_4_4 == 20683 or var_4_4 == 20686 or var_4_4 == 20689 or var_4_4 == 20691 or var_4_4 == 20693 or var_4_4 == 20694 or var_4_4 == 20695 or var_4_4 == 20697 or var_4_4 == 20699 or var_4_4 == 20705 or var_4_4 == 20706 or var_4_4 == 20708 or var_4_4 == 20709 or var_4_4 == 20711 or var_4_4 == 20712 or var_4_4 == 20714 or var_4_4 == 20715 or (var_4_4 >= 20717 and var_4_4 <= 20726 and var_4_4 ~= 20719) or var_4_4 == 20730 or var_4_4 == 20732 or var_4_4 == 20735 or var_4_4 == 20736 or var_4_4 == 20738 or var_4_4 == 20740 or var_4_4 == 20742 or var_4_4 == 20744 or var_4_4 == 20746 or (var_4_4 >= 20748 and var_4_4 <= 20757) or var_4_4 == 20761 or var_4_4 == 20762 or var_4_4 == 20763 or var_4_4 == 20767 or var_4_4 == 20771 then
+	elseif var_4_4 == 20476 or var_4_4 == 20477 or var_4_4 == 20480 or var_4_4 == 20482 or var_4_4 == 20484 or var_4_4 == 20485 or var_4_4 == 20486 or var_4_4 == 20487 or var_4_4 == 20489 or var_4_4 == 20490 or var_4_4 == 20491 or var_4_4 == 20493 or var_4_4 == 20494 or var_4_4 == 20495 or var_4_4 == 20498 or var_4_4 == 20499 or var_4_4 == 20500 or var_4_4 == 20501 or var_4_4 == 20502 or var_4_4 == 20508 or var_4_4 == 20509 or var_4_4 == 20524 or var_4_4 == 20529 or var_4_4 == 20530 or var_4_4 == 20531 or var_4_4 == 20532 or var_4_4 == 20533 or var_4_4 == 20535 or var_4_4 == 20541 or var_4_4 == 20543 or var_4_4 == 20544 or var_4_4 == 20545 or var_4_4 == 20549 or var_4_4 == 20550 or var_4_4 == 20551 or var_4_4 == 20552 or var_4_4 == 20553 or var_4_4 == 20556 or var_4_4 == 20559 or var_4_4 == 20560 or var_4_4 == 20566 or var_4_4 == 20569 or var_4_4 == 20570 or var_4_4 == 20571 or var_4_4 == 20577 or var_4_4 == 20578 or var_4_4 == 20579 or var_4_4 == 20587 or var_4_4 == 20590 or var_4_4 == 20606 or var_4_4 == 20611 or var_4_4 == 20612 or var_4_4 == 20614 or var_4_4 == 20615 or var_4_4 == 20619 or var_4_4 == 20620 or var_4_4 == 20622 or var_4_4 == 20623 or var_4_4 == 20625 or var_4_4 == 20626 or var_4_4 == 20627 or var_4_4 == 20628 or var_4_4 == 20629 or var_4_4 == 20630 or var_4_4 == 20631 or var_4_4 == 20632 or var_4_4 == 20635 or var_4_4 == 20636 or var_4_4 == 20637 or var_4_4 == 20639 or var_4_4 == 20640 or var_4_4 == 20646 or var_4_4 == 20648 or var_4_4 == 20649 or var_4_4 == 20650 or var_4_4 == 20651 or var_4_4 == 20654 or var_4_4 == 20660 or var_4_4 == 20661 or var_4_4 == 20663 or var_4_4 == 20666 or var_4_4 == 20668 or var_4_4 == 20669 or var_4_4 == 20670 or var_4_4 == 20671 or var_4_4 == 20673 or var_4_4 == 20675 or var_4_4 == 20676 or var_4_4 == 20678 or var_4_4 == 20679 or var_4_4 == 20680 or var_4_4 == 20681 or var_4_4 == 20682 or var_4_4 == 20683 or var_4_4 == 20686 or var_4_4 == 20689 or var_4_4 == 20691 or var_4_4 == 20693 or var_4_4 == 20694 or var_4_4 == 20695 or var_4_4 == 20697 or var_4_4 == 20699 or var_4_4 == 20705 or var_4_4 == 20706 or var_4_4 == 20708 or var_4_4 == 20709 or var_4_4 == 20711 or var_4_4 == 20712 or var_4_4 == 20714 or var_4_4 == 20715 or (var_4_4 >= 20717 and var_4_4 <= 20726 and var_4_4 ~= 20719) or var_4_4 == 20730 or var_4_4 == 20732 or var_4_4 == 20735 or var_4_4 == 20736 or var_4_4 == 20738 or var_4_4 == 20740 or var_4_4 == 20742 or var_4_4 == 20744 or var_4_4 == 20746 or (var_4_4 >= 20748 and var_4_4 <= 20757) or var_4_4 == 20761 or var_4_4 == 20762 or var_4_4 == 20763 or var_4_4 == 20767 or var_4_4 == 20771 or var_4_4 == 20778 then
 		local tCard = var_4_1 or arg_4_1
 		local pOwner = (tCard and tCard._owner) or arg_4_0
 		local choiceVal = var_4_15 ~= 0 and var_4_15 or var_4_14
@@ -13819,6 +13819,7 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			[20762] = function() return B.executeMje20762(pOwner, tCard, choiceVal, arg_4_3) end,
 			[20763] = function() return B.executeNguyetTinhLong20763(pOwner, tCard, arg_4_3) end,
 			[20767] = function() return B.executeSelene20767(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20778] = function() return B.executeNatsu20778(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20689] = function() return B.executeAdmin20689(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20691] = function() return B.executeAdmin20691(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20693] = function() return B.executeKirito20693(pOwner, tCard, arg_4_3) end,
@@ -32549,7 +32550,7 @@ function var_0_0.castMonster2HaloSkill(arg_6_0, arg_6_1, arg_6_2, arg_6_3)
 					var_6_191[#var_6_191 + 1] = matchedById
 				end
 			end
-			if arg_6_1._infoId == 40731 or (B and B.isSelene40831Card and B.isSelene40831Card(arg_6_1)) or (B and B.isMalissLink3 and B.isMalissLink3(arg_6_1)) or (B and B.isMalissLinkProMax and B.isMalissLinkProMax(arg_6_1)) then
+			if arg_6_1._infoId == 40731 or (B and B.isSelene40831Card and B.isSelene40831Card(arg_6_1)) or (B and B.isNatsu40832Card and B.isNatsu40832Card(arg_6_1)) or (B and B.isMalissLink3 and B.isMalissLink3(arg_6_1)) or (B and B.isMalissLinkProMax and B.isMalissLinkProMax(arg_6_1)) then
 				if not arg_6_0:isValidLinkComponents(arg_6_1, var_6_191, true) then
 					return false
 				end
@@ -49648,7 +49649,7 @@ function var_0_0.castTrapSkill(arg_9_0, arg_9_1, arg_9_2, arg_9_3)
 			end
 			trapOwner._trapActivatedRound = trapOwner._round
 			trapOwner._trapActivatedTurnId = tostring(trapOwner._round or 0) .. ":" .. tostring(trapOwner._opponent and trapOwner._opponent._round or 0)
-			if (var_9_1:isKeyword(308) or (var_9_1._info and var_9_1._info._keyword == 308)) or (var_9_1._info and var_9_1._info._type == Data.MagicTrapType.normal) then
+			if (var_9_1:isKeyword(308) or (var_9_1._info and var_9_1._info._keyword == 308)) or var_9_1:isNormalTrap() then
 				trapOwner._labOrNormalTrapUsedRound = trapOwner._round
 			end
 			-- Lovely 20181: Banish random 1 card from oppo hand
@@ -52779,21 +52780,32 @@ function var_0_0.castTrapSkill(arg_9_0, arg_9_1, arg_9_2, arg_9_3)
 		if #trapsInGrave >= 3 then
 			arg_9_0._castedSkillCounts[var_9_4] = (arg_9_0._castedSkillCounts[var_9_4] or 0) + 1
 		end
-		local targetST = var_9_12 or (var_9_15 and arg_9_0:getCardById(var_9_15))
+		local s1 = var_9_15 % BattleData.UseCardId.id_group
+		local s2 = math.floor(var_9_15 / BattleData.UseCardId.id_group) % BattleData.UseCardId.id_group
+		arg_9_1._labStage1Id = nil
+		arg_9_1._labStage2Id = nil
+		local targetST = var_9_12 or (s1 > 0 and arg_9_0:getCardById(s1) or nil)
+		if not targetST and s1 == 0 then
+			targetST = arg_9_0:randomOne(B.getTrapHolic20120Targets(arg_9_0, arg_9_1))
+		end
 		if targetST and B.isAlive(targetST) then
 			arg_9_0:setCardStatus(targetST, BattleData.CardStatus.grave, var_9_5, var_9_4, arg_9_3, BattleData.CardStatusVal.x2gl_cost)
 		end
-		local deckNormalTraps = {}
-		for _, c in ipairs(arg_9_0:getBattleCards("P")) do
-			if c._type == Data.CardType.trap and c._info and c._info._type == 12 and c._infoId ~= 30601 then
-				table.insert(deckNormalTraps, c)
+		local deckTraps = B.getTrapHolic20120DeckTraps(arg_9_0)
+		local chosenTrap = nil
+		if s2 > 0 then
+			for _, c in ipairs(deckTraps) do
+				if c._id == s2 then
+					chosenTrap = c
+					break
+				end
 			end
 		end
-		if #deckNormalTraps > 0 then
-			local chosenTrap = arg_9_0:randomOne(deckNormalTraps)
-			if chosenTrap then
-				arg_9_0:setCardStatus(chosenTrap, BattleData.CardStatus.hand, var_9_5, var_9_4, arg_9_3, BattleData.CardStatusVal.p2h_normal)
-			end
+		if not chosenTrap and #deckTraps > 0 then
+			chosenTrap = arg_9_0:randomOne(deckTraps)
+		end
+		if chosenTrap then
+			arg_9_0:setCardStatus(chosenTrap, BattleData.CardStatus.hand, var_9_5, var_9_4, arg_9_3, BattleData.CardStatusVal.p2h_draw)
 		end
 		arg_9_0:setCardStatus(arg_9_1, BattleData.CardStatus.grave, var_9_5, var_9_4, arg_9_3, BattleData.CardStatusVal.x2gl_cost)
 		var_9_13 = true
@@ -74927,32 +74939,6 @@ function var_0_0.castOtherSkill(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 			var_13_13 = B and B.executeSucThon20515 and B.executeSucThon20515(pOwner, magicCard, choiceVal, arg_13_3, extraIds) or false
 		end
 		if magicCard then magicCard._extra = nil end
-	elseif var_13_4 == 20471 then
-		local fc = var_13_1 or (arg_13_2 and arg_13_2._owner)
-		if arg_13_3 == Data.SkillMode.before_attack and fc and fc._owner and B and B.hasActiveSangenSummoning and B.hasActiveSangenSummoning(fc._owner) == fc and B.isTenpaiDragonMonster then
-			local atkCard = var_13_3 or arg_13_1
-			local defCard = var_13_9
-			if atkCard and atkCard._owner == fc._owner and B.isAlive(atkCard) and atkCard._status == BattleData.CardStatus.board and B.isTenpaiDragonMonster(atkCard) and defCard ~= nil then
-				if not (defCard.hasDisableMagicBeforeAttackSkills and defCard:hasDisableMagicBeforeAttackSkills(true)) then
-					local atkHolder = atkCard._owner or arg_13_0
-					atkHolder:incAtk(atkCard, math.max(0, atkCard._atk or 0), true, fc._id, 20471, arg_13_3)
-					B._mark20471Cards = B._mark20471Cards or {}
-					table.insert(B._mark20471Cards, atkCard)
-					atkCard._needAccount = true
-					var_13_13 = true
-				end
-			elseif defCard and defCard ~= atkCard and defCard._owner == fc._owner and B.isAlive(defCard) and defCard._status == BattleData.CardStatus.board and B.isTenpaiDragonMonster(defCard) and atkCard ~= nil and not atkCard:hasSiegeSkill() and (atkCard:isMonsterRare() or atkCard._type == Data.CardType.boss) then
-				if not (atkCard.hasDisableMagicBeforeAttackSkills and atkCard:hasDisableMagicBeforeAttackSkills(true)) then
-					local defHolder = defCard._owner or arg_13_0
-					defHolder:incAtk(defCard, math.max(0, defCard._atk or 0), true, fc._id, 20471, arg_13_3)
-					B._mark20471Cards = B._mark20471Cards or {}
-					table.insert(B._mark20471Cards, defCard)
-					defCard._needAccount = true
-					atkCard._needAccount = true
-					var_13_13 = true
-				end
-			end
-		end
 	end
 
 	return var_13_13
@@ -83741,26 +83727,7 @@ function var_0_0.canUseTrap(arg_27_0, arg_27_1, arg_27_2)
 		end
 		return false
 	elseif var_27_1 == 20120 then
-		local trapsInGrave = arg_27_0:getBattleCardsByType("G", Data.CardType.trap)
-		if #trapsInGrave >= 3 and (arg_27_0._castedSkillCounts[20120] or 0) > 0 then return false end
-		local hasTarget = false
-		for _, c in ipairs(B.mergeTable({ arg_27_0:getBattleCards("C"), arg_27_0:getBattleCards("S") })) do
-			if c ~= arg_27_1 and (c:isMagic() or c:isTrap() or c._type == Data.CardType.magic or c._type == Data.CardType.trap) and c:canChangeToGrave() then
-				hasTarget = true
-				break
-			end
-		end
-		if not hasTarget then
-			return false
-		end
-		local hasNormalTrapInDeck = false
-		for _, c in ipairs(arg_27_0:getBattleCards("P")) do
-			if c._type == Data.CardType.trap and c._info and c._info._type == 12 and c._infoId ~= 30601 then
-				hasNormalTrapInDeck = true
-				break
-			end
-		end
-		return hasNormalTrapInDeck
+		return B.canUseTrapHolic20120(arg_27_0, arg_27_1)
 	elseif var_27_1 == 20472 then
 		if arg_27_1._status == BattleData.CardStatus.show then
 			return false
@@ -83896,29 +83863,8 @@ function var_0_0.canUseTrap(arg_27_0, arg_27_1, arg_27_2)
 		-- Farewelcome Labrynth (30602)
 		return true
 	elseif var_27_1 == 20120 then
-		-- Trap Holic (30601): chon 1 la Phep/Bay phe ta de pha huy, lay 1 Bay thuong tu bo bai
-		local trapsInGrave = arg_27_0:getBattleCardsByType("G", Data.CardType.trap)
-		if #trapsInGrave >= 3 and (arg_27_0._castedSkillCounts[20120] or 0) > 0 then
-			return false
-		end
-		local hasTarget = false
-		for _, c in ipairs(B.mergeTable({ arg_27_0:getBattleCards("C"), arg_27_0:getBattleCards("S") })) do
-			if c ~= arg_27_1 and (c:isMagic() or c:isTrap() or c._type == Data.CardType.magic or c._type == Data.CardType.trap) and c:canChangeToGrave() then
-				hasTarget = true
-				break
-			end
-		end
-		if not hasTarget then
-			return false
-		end
-		local hasNormalTrapInDeck = false
-		for _, c in ipairs(arg_27_0:getBattleCards("P")) do
-			if c._type == Data.CardType.trap and c._info and c._info._type == 12 and c._infoId ~= 30601 then
-				hasNormalTrapInDeck = true
-				break
-			end
-		end
-		return hasNormalTrapInDeck
+		-- Trap Holic (30601): chon 1 la Phep/Bay phe ta de pha huy, lay 1 Bay tu bo bai
+		return B.canUseTrapHolic20120(arg_27_0, arg_27_1)
 	elseif var_27_1 == 5004 then
 		return #arg_27_0:filterCanChangeToHandCards(arg_27_0:getBattleCards("P")) > 0
 	elseif var_27_1 == 5005 then
@@ -87550,7 +87496,7 @@ function var_0_0.canUseInitiativeSkill(arg_36_0, arg_36_1, arg_36_2)
 	-- The chain below ends in an `else` which answers false for every id it
 	-- does not name - so an id >= 20001 was never offered at all, however
 	-- well its effect was written. Keyword modules answer for their own ids.
-	if arg_36_2._id == 20219 or arg_36_2._id == 20222 or arg_36_2._id == 20223 or arg_36_2._id == 20224 or arg_36_2._id == 20225 or arg_36_2._id == 20230 or arg_36_2._id == 20231 or arg_36_2._id == 20232 or arg_36_2._id == 20233 or arg_36_2._id == 20235 or arg_36_2._id == 20238 or arg_36_2._id == 20239 or arg_36_2._id == 20240 or arg_36_2._id == 20241 or arg_36_2._id == 20242 or arg_36_2._id == 20247 or arg_36_2._id == 20250 or arg_36_2._id == 20252 or arg_36_2._id == 20255 or arg_36_2._id == 20256 or arg_36_2._id == 20257 or arg_36_2._id == 20258 or arg_36_2._id == 20259 or arg_36_2._id == 20260 or arg_36_2._id == 20262 or arg_36_2._id == 20266 or arg_36_2._id == 20270 or arg_36_2._id == 20271 or arg_36_2._id == 20272 or arg_36_2._id == 20274 or arg_36_2._id == 20278 or arg_36_2._id == 20281 or arg_36_2._id == 20282 or arg_36_2._id == 20284 or arg_36_2._id == 20286 or arg_36_2._id == 20288 or arg_36_2._id == 20289 or arg_36_2._id == 20290 or arg_36_2._id == 20291 or arg_36_2._id == 20294 or arg_36_2._id == 20296 or arg_36_2._id == 20297 or arg_36_2._id == 20298 or arg_36_2._id == 20303 or arg_36_2._id == 20304 or arg_36_2._id == 20306 or arg_36_2._id == 20307 or arg_36_2._id == 20310 or arg_36_2._id == 20311 or arg_36_2._id == 20313 or arg_36_2._id == 20317 or arg_36_2._id == 20319 or arg_36_2._id == 20321 or arg_36_2._id == 20322 or arg_36_2._id == 20325 or arg_36_2._id == 20328 or arg_36_2._id == 20331 or arg_36_2._id == 20332 or arg_36_2._id == 20333 or arg_36_2._id == 20335 or arg_36_2._id == 20338 or arg_36_2._id == 20339 or arg_36_2._id == 20341 or arg_36_2._id == 20342 or arg_36_2._id == 20344 or arg_36_2._id == 20347 or arg_36_2._id == 20349 or arg_36_2._id == 20352 or arg_36_2._id == 20353 or arg_36_2._id == 20355 or arg_36_2._id == 20356 or arg_36_2._id == 20357 or arg_36_2._id == 20359 or arg_36_2._id == 20360 or arg_36_2._id == 20361 or arg_36_2._id == 20362 or arg_36_2._id == 20363 or arg_36_2._id == 20364 or arg_36_2._id == 20365 or arg_36_2._id == 20366 or arg_36_2._id == 20367 or arg_36_2._id == 20368 or arg_36_2._id == 20370 or arg_36_2._id == 20371 or arg_36_2._id == 20372 or arg_36_2._id == 20373 or arg_36_2._id == 20377 or arg_36_2._id == 20379 or arg_36_2._id == 20383 or arg_36_2._id == 20384 or arg_36_2._id == 20392 or arg_36_2._id == 20393 or arg_36_2._id == 20394 or arg_36_2._id == 20395 or arg_36_2._id == 20396 or arg_36_2._id == 20397 or arg_36_2._id == 20398 or arg_36_2._id == 20399 or arg_36_2._id == 20402 or arg_36_2._id == 20403 or arg_36_2._id == 20407 or arg_36_2._id == 20409 or arg_36_2._id == 20412 or arg_36_2._id == 20421 or arg_36_2._id == 20422 or arg_36_2._id == 20424 or arg_36_2._id == 20425 or arg_36_2._id == 20426 or arg_36_2._id == 20429 or arg_36_2._id == 20430 or arg_36_2._id == 20434 or arg_36_2._id == 20435 or arg_36_2._id == 20436 or arg_36_2._id == 20438 or arg_36_2._id == 20439 or arg_36_2._id == 20442 or arg_36_2._id == 20453 or arg_36_2._id == 20455 or arg_36_2._id == 20458 or arg_36_2._id == 20461 or arg_36_2._id == 20463 or arg_36_2._id == 20464 or arg_36_2._id == 20465 or arg_36_2._id == 20466 or arg_36_2._id == 20468 or arg_36_2._id == 20469 or arg_36_2._id == 20470 or arg_36_2._id == 20472 or arg_36_2._id == 20473 or arg_36_2._id == 20474 or arg_36_2._id == 20475 or arg_36_2._id == 20476 or arg_36_2._id == 20477 or arg_36_2._id == 20480 or arg_36_2._id == 20482 or arg_36_2._id == 20484 or arg_36_2._id == 20485 or arg_36_2._id == 20486 or arg_36_2._id == 20487 or arg_36_2._id == 20489 or arg_36_2._id == 20490 or arg_36_2._id == 20491 or arg_36_2._id == 20493 or arg_36_2._id == 20494 or arg_36_2._id == 20495 or arg_36_2._id == 20498 or arg_36_2._id == 20499 or arg_36_2._id == 20500 or arg_36_2._id == 20501 or arg_36_2._id == 20502 or arg_36_2._id == 20508 or arg_36_2._id == 20509 or arg_36_2._id == 20512 or arg_36_2._id == 20513 or arg_36_2._id == 20514 or arg_36_2._id == 20515 or arg_36_2._id == 20518 or arg_36_2._id == 20524 or arg_36_2._id == 20529 or arg_36_2._id == 20530 or arg_36_2._id == 20531 or arg_36_2._id == 20532 or arg_36_2._id == 20533 or arg_36_2._id == 20535 or arg_36_2._id == 20541 or arg_36_2._id == 20543 or arg_36_2._id == 20544 or arg_36_2._id == 20545 or arg_36_2._id == 20549 or arg_36_2._id == 20550 or arg_36_2._id == 20551 or arg_36_2._id == 20552 or arg_36_2._id == 20553 or arg_36_2._id == 20556 or arg_36_2._id == 20559 or arg_36_2._id == 20560 or arg_36_2._id == 20562 or arg_36_2._id == 20563 or arg_36_2._id == 20565 or arg_36_2._id == 20566 or arg_36_2._id == 20569 or arg_36_2._id == 20570 or arg_36_2._id == 20571 or arg_36_2._id == 20577 or arg_36_2._id == 20578 or arg_36_2._id == 20579 or arg_36_2._id == 20587 or arg_36_2._id == 20588 or arg_36_2._id == 20589 or arg_36_2._id == 20590 or arg_36_2._id == 20598 or arg_36_2._id == 20599 or arg_36_2._id == 20606 or arg_36_2._id == 20611 or arg_36_2._id == 20612 or arg_36_2._id == 20614 or arg_36_2._id == 20615 or arg_36_2._id == 20619 or arg_36_2._id == 20620 or arg_36_2._id == 20622 or arg_36_2._id == 20625 or arg_36_2._id == 20626 or arg_36_2._id == 20627 or arg_36_2._id == 20628 or arg_36_2._id == 20629 or arg_36_2._id == 20630 or arg_36_2._id == 20631 or arg_36_2._id == 20632 or arg_36_2._id == 20635 or arg_36_2._id == 20636 or arg_36_2._id == 20637 or arg_36_2._id == 20639 or arg_36_2._id == 20640 or arg_36_2._id == 20642 or arg_36_2._id == 20645 or arg_36_2._id == 20646 or (arg_36_2._id >= 20648 and arg_36_2._id <= 20651) or arg_36_2._id == 20654 or arg_36_2._id == 20658 or arg_36_2._id == 20660 or arg_36_2._id == 20661 or arg_36_2._id == 20663 or arg_36_2._id == 20666 or arg_36_2._id == 20668 or arg_36_2._id == 20669 or arg_36_2._id == 20670 or arg_36_2._id == 20671 or arg_36_2._id == 20673 or arg_36_2._id == 20675 or (arg_36_2._id >= 20676 and arg_36_2._id <= 20775) then
+	if arg_36_2._id == 20219 or arg_36_2._id == 20222 or arg_36_2._id == 20223 or arg_36_2._id == 20224 or arg_36_2._id == 20225 or arg_36_2._id == 20230 or arg_36_2._id == 20231 or arg_36_2._id == 20232 or arg_36_2._id == 20233 or arg_36_2._id == 20235 or arg_36_2._id == 20238 or arg_36_2._id == 20239 or arg_36_2._id == 20240 or arg_36_2._id == 20241 or arg_36_2._id == 20242 or arg_36_2._id == 20247 or arg_36_2._id == 20250 or arg_36_2._id == 20252 or arg_36_2._id == 20255 or arg_36_2._id == 20256 or arg_36_2._id == 20257 or arg_36_2._id == 20258 or arg_36_2._id == 20259 or arg_36_2._id == 20260 or arg_36_2._id == 20262 or arg_36_2._id == 20266 or arg_36_2._id == 20270 or arg_36_2._id == 20271 or arg_36_2._id == 20272 or arg_36_2._id == 20274 or arg_36_2._id == 20278 or arg_36_2._id == 20281 or arg_36_2._id == 20282 or arg_36_2._id == 20284 or arg_36_2._id == 20286 or arg_36_2._id == 20288 or arg_36_2._id == 20289 or arg_36_2._id == 20290 or arg_36_2._id == 20291 or arg_36_2._id == 20294 or arg_36_2._id == 20296 or arg_36_2._id == 20297 or arg_36_2._id == 20298 or arg_36_2._id == 20303 or arg_36_2._id == 20304 or arg_36_2._id == 20306 or arg_36_2._id == 20307 or arg_36_2._id == 20310 or arg_36_2._id == 20311 or arg_36_2._id == 20313 or arg_36_2._id == 20317 or arg_36_2._id == 20319 or arg_36_2._id == 20321 or arg_36_2._id == 20322 or arg_36_2._id == 20325 or arg_36_2._id == 20328 or arg_36_2._id == 20331 or arg_36_2._id == 20332 or arg_36_2._id == 20333 or arg_36_2._id == 20335 or arg_36_2._id == 20338 or arg_36_2._id == 20339 or arg_36_2._id == 20341 or arg_36_2._id == 20342 or arg_36_2._id == 20344 or arg_36_2._id == 20347 or arg_36_2._id == 20349 or arg_36_2._id == 20352 or arg_36_2._id == 20353 or arg_36_2._id == 20355 or arg_36_2._id == 20356 or arg_36_2._id == 20357 or arg_36_2._id == 20359 or arg_36_2._id == 20360 or arg_36_2._id == 20361 or arg_36_2._id == 20362 or arg_36_2._id == 20363 or arg_36_2._id == 20364 or arg_36_2._id == 20365 or arg_36_2._id == 20366 or arg_36_2._id == 20367 or arg_36_2._id == 20368 or arg_36_2._id == 20370 or arg_36_2._id == 20371 or arg_36_2._id == 20372 or arg_36_2._id == 20373 or arg_36_2._id == 20377 or arg_36_2._id == 20379 or arg_36_2._id == 20383 or arg_36_2._id == 20384 or arg_36_2._id == 20392 or arg_36_2._id == 20393 or arg_36_2._id == 20394 or arg_36_2._id == 20395 or arg_36_2._id == 20396 or arg_36_2._id == 20397 or arg_36_2._id == 20398 or arg_36_2._id == 20399 or arg_36_2._id == 20402 or arg_36_2._id == 20403 or arg_36_2._id == 20407 or arg_36_2._id == 20409 or arg_36_2._id == 20412 or arg_36_2._id == 20421 or arg_36_2._id == 20422 or arg_36_2._id == 20424 or arg_36_2._id == 20425 or arg_36_2._id == 20426 or arg_36_2._id == 20429 or arg_36_2._id == 20430 or arg_36_2._id == 20434 or arg_36_2._id == 20435 or arg_36_2._id == 20436 or arg_36_2._id == 20438 or arg_36_2._id == 20439 or arg_36_2._id == 20442 or arg_36_2._id == 20453 or arg_36_2._id == 20455 or arg_36_2._id == 20458 or arg_36_2._id == 20461 or arg_36_2._id == 20463 or arg_36_2._id == 20464 or arg_36_2._id == 20465 or arg_36_2._id == 20466 or arg_36_2._id == 20468 or arg_36_2._id == 20469 or arg_36_2._id == 20470 or arg_36_2._id == 20472 or arg_36_2._id == 20473 or arg_36_2._id == 20474 or arg_36_2._id == 20475 or arg_36_2._id == 20476 or arg_36_2._id == 20477 or arg_36_2._id == 20480 or arg_36_2._id == 20482 or arg_36_2._id == 20484 or arg_36_2._id == 20485 or arg_36_2._id == 20486 or arg_36_2._id == 20487 or arg_36_2._id == 20489 or arg_36_2._id == 20490 or arg_36_2._id == 20491 or arg_36_2._id == 20493 or arg_36_2._id == 20494 or arg_36_2._id == 20495 or arg_36_2._id == 20498 or arg_36_2._id == 20499 or arg_36_2._id == 20500 or arg_36_2._id == 20501 or arg_36_2._id == 20502 or arg_36_2._id == 20508 or arg_36_2._id == 20509 or arg_36_2._id == 20512 or arg_36_2._id == 20513 or arg_36_2._id == 20514 or arg_36_2._id == 20515 or arg_36_2._id == 20518 or arg_36_2._id == 20524 or arg_36_2._id == 20529 or arg_36_2._id == 20530 or arg_36_2._id == 20531 or arg_36_2._id == 20532 or arg_36_2._id == 20533 or arg_36_2._id == 20535 or arg_36_2._id == 20541 or arg_36_2._id == 20543 or arg_36_2._id == 20544 or arg_36_2._id == 20545 or arg_36_2._id == 20549 or arg_36_2._id == 20550 or arg_36_2._id == 20551 or arg_36_2._id == 20552 or arg_36_2._id == 20553 or arg_36_2._id == 20556 or arg_36_2._id == 20559 or arg_36_2._id == 20560 or arg_36_2._id == 20562 or arg_36_2._id == 20563 or arg_36_2._id == 20565 or arg_36_2._id == 20566 or arg_36_2._id == 20569 or arg_36_2._id == 20570 or arg_36_2._id == 20571 or arg_36_2._id == 20577 or arg_36_2._id == 20578 or arg_36_2._id == 20579 or arg_36_2._id == 20587 or arg_36_2._id == 20588 or arg_36_2._id == 20589 or arg_36_2._id == 20590 or arg_36_2._id == 20598 or arg_36_2._id == 20599 or arg_36_2._id == 20606 or arg_36_2._id == 20611 or arg_36_2._id == 20612 or arg_36_2._id == 20614 or arg_36_2._id == 20615 or arg_36_2._id == 20619 or arg_36_2._id == 20620 or arg_36_2._id == 20622 or arg_36_2._id == 20625 or arg_36_2._id == 20626 or arg_36_2._id == 20627 or arg_36_2._id == 20628 or arg_36_2._id == 20629 or arg_36_2._id == 20630 or arg_36_2._id == 20631 or arg_36_2._id == 20632 or arg_36_2._id == 20635 or arg_36_2._id == 20636 or arg_36_2._id == 20637 or arg_36_2._id == 20639 or arg_36_2._id == 20640 or arg_36_2._id == 20642 or arg_36_2._id == 20645 or arg_36_2._id == 20646 or (arg_36_2._id >= 20648 and arg_36_2._id <= 20651) or arg_36_2._id == 20654 or arg_36_2._id == 20658 or arg_36_2._id == 20660 or arg_36_2._id == 20661 or arg_36_2._id == 20663 or arg_36_2._id == 20666 or arg_36_2._id == 20668 or arg_36_2._id == 20669 or arg_36_2._id == 20670 or arg_36_2._id == 20671 or arg_36_2._id == 20673 or arg_36_2._id == 20675 or (arg_36_2._id >= 20676 and arg_36_2._id <= 20775) or arg_36_2._id == 20778 then
 		return arg_36_0:canUseInitiativeSkill1(arg_36_1, arg_36_2)
 	end
 
@@ -97116,6 +97062,8 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 		return B.canNguyetTinhLong20763Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20767 then
 		return B.canSelene20767Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20778 then
+		return B.canNatsu20778Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20579 then
 		return B.canDuaHau20579Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20587 then
@@ -118696,7 +118644,7 @@ function var_0_lab.canUse(arg_cu_0, arg_cu_1, arg_cu_2)
 		return hasOtherHand
 
 	elseif sid == 20140 then
-		-- LABRYNTH CHANDRAGLIER (12373): Kỹ năng tay/sân chủ động. Hi sinh bản thân; Chọn 1 lá trên tay đưa vào mộ. Sau đó lấy 1 lá Bẫy từ bộ bài vào tay.
+		-- LABRYNTH CHANDRAGLIER (12373): Kỹ năng tay/sân chủ động. Hi sinh bản thân; Chọn 1 lá trên tay đưa vào mộ. Sau đó lấy 1 lá Bẫy (không phải Bẫy vĩnh cửu) từ bộ bài vào tay.
 		if (arg_cu_1._status ~= BattleData.CardStatus.hand and arg_cu_1._status ~= BattleData.CardStatus.board) or not arg_cu_1:canChangeToGrave() then
 			return false
 		end
@@ -118707,7 +118655,7 @@ function var_0_lab.canUse(arg_cu_0, arg_cu_1, arg_cu_2)
 				break
 			end
 		end
-		return hasOtherHand
+		return hasOtherHand and #B.getNonEternalDeckTraps(arg_cu_0) > 0
 
 	elseif sid == 20143 then
 		-- ARIANNA (12374): Kỹ năng tay chủ động: Hi sinh bản thân lấy 1 quái "Labrynth" 4 sao trở xuống từ bộ bài vào tay
@@ -118918,16 +118866,11 @@ function var_0_lab.canUse(arg_cu_0, arg_cu_1, arg_cu_2)
 		return oppo and #oppo:getBoardCards() > 0
 
 	elseif sid == 20171 then
-		-- LADY (12379): Chủ động: Chọn và lấy 1 lá Bẫy từ bộ bài phe ta vào tay
+		-- LADY (12379): Chủ động: Chọn và lấy 1 lá Bẫy (không phải Bẫy vĩnh cửu) từ bộ bài phe ta vào tay
 		if arg_cu_1._status ~= BattleData.CardStatus.board then
 			return false
 		end
-		for _, pc in ipairs(arg_cu_0:filterCanChangeToHandCards(arg_cu_0:getBattleCards("P"))) do
-			if pc:isTrap() or pc._type == Data.CardType.trap then
-				return true
-			end
-		end
-		return false
+		return #B.getNonEternalDeckTraps(arg_cu_0) > 0
 
 	elseif sid == 20173 then
 		-- LADY (12379): Kỹ năng kích hoạt: Chỉ một lần mỗi vòng, nếu lượt này phe ta đã kích hoạt bài Bẫy; ngẫu nhiên loại bỏ tạm thời tối đa 2 quái vật từ bộ bài phụ đối thủ và đối phương nhận LP bằng tổng ATK / 2
@@ -119042,21 +118985,11 @@ function var_0_lab.canUse(arg_cu_0, arg_cu_1, arg_cu_2)
 		return true
 
 	elseif sid == 20189 then
-		-- PRINCESS (12381): Chủ động: Chọn và lấy 2 lá bài Bẫy từ bộ bài/mộ/loại bỏ vào tay
+		-- PRINCESS (12381): Chủ động: Chọn và lấy 2 lá bài Bẫy (không phải Bẫy vĩnh cửu) từ bộ bài/mộ/loại bỏ vào tay
 		if arg_cu_1._status ~= BattleData.CardStatus.board then
 			return false
 		end
-		local trapCount = 0
-		for _, c in ipairs(arg_cu_0:getBattleCards("P")) do
-			if c:isTrap() or c._type == Data.CardType.trap then trapCount = trapCount + 1 end
-		end
-		for _, c in ipairs(arg_cu_0:getBattleCards("G")) do
-			if (c:isTrap() or c._type == Data.CardType.trap) and c:canChangeToHand() then trapCount = trapCount + 1 end
-		end
-		for _, c in ipairs(arg_cu_0:getBattleCards("L")) do
-			if (c:isTrap() or c._type == Data.CardType.trap) and c:canChangeToHand() then trapCount = trapCount + 1 end
-		end
-		return trapCount >= 2
+		return #B.getNonEternalPoolTraps20189(arg_cu_0) >= 2
 
 	elseif sid == 20190 then
 		-- PRINCESS (12381): Chủ động: Chọn và lấy 1 quái vật "Labrynth" từ bộ bài vào tay
@@ -119347,18 +119280,16 @@ var_0_lab.handlers[140] = function(ks_fc)
 	end
 
 	local searchCard = nil
-	for _, pc in ipairs(ks_player:filterCanChangeToHandCards(ks_player:getBattleCards("P"))) do
-		if pc._type == Data.CardType.trap then
-			if pc._id == deckId then
-				searchCard = pc
-				break
-			elseif not searchCard then
-				searchCard = pc
-			end
+	for _, pc in ipairs(B.getNonEternalDeckTraps(ks_player)) do
+		if pc._id == deckId then
+			searchCard = pc
+			break
+		elseif not searchCard then
+			searchCard = pc
 		end
 	end
 	if searchCard then
-		ks_battle:setCardStatus(searchCard, BattleData.CardStatus.hand, ks_cid, ks_sid, ks_mode)
+		ks_battle:setCardStatus(searchCard, BattleData.CardStatus.hand, ks_cid, ks_sid, ks_mode, BattleData.CardStatusVal.p2h_draw)
 	end
 	return true
 end
@@ -119762,7 +119693,7 @@ var_0_lab.handlers[171] = function(ks_fc)
 	ks_player._castedSkillCounts[20171] = (ks_player._castedSkillCounts[20171] or 0) + 1
 	local chosenId = decodeLabSingleChoice(ks_fc)
 	local targetCard = ks_battle:getCardById(chosenId)
-	if targetCard then
+	if targetCard and B.isFetchableNonEternalTrap(targetCard) then
 		ks_battle:setCardStatus(targetCard, BattleData.CardStatus.hand, ks_cid, ks_sid, ks_mode, BattleData.CardStatusVal.p2h_draw)
 	end
 	return true
@@ -119943,7 +119874,7 @@ var_0_lab.handlers[189] = function(ks_fc)
 	local chosenIds = decodeLabMultiChoice(ks_fc)
 	for _, id in ipairs(chosenIds) do
 		local tc = ks_battle:getCardById(id)
-		if tc then
+		if tc and B.isFetchableNonEternalTrap(tc) then
 			if tc._status == BattleData.CardStatus.pile then
 				ks_battle:setCardStatus(tc, BattleData.CardStatus.hand, ks_cid, ks_sid, ks_mode, BattleData.CardStatusVal.p2h_draw)
 			elseif tc._status == BattleData.CardStatus.grave then
