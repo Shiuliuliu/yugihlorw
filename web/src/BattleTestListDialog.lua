@@ -461,7 +461,8 @@ function var_0_0.createCardItem(arg_21_0, arg_21_1, arg_21_2)
 	var_21_0:setContentSize(var_0_0.ITEM_SIZE)
 	var_21_0:setAnchorPoint(cc.p(0.5, 0.5))
 
-	local var_21_1 = require("CardThumbnail").create(arg_21_1._infoId)
+	local var_21_bg = (B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(arg_21_1) or nil
+	local var_21_1 = require("CardThumbnail").create(arg_21_1._infoId, nil, nil, var_21_bg)
 
 	lc.addChildToCenter(var_21_0, var_21_1)
 	var_21_1:setScale(0.7)

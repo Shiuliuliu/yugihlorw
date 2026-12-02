@@ -1647,6 +1647,10 @@ function var_0_0.incShield(arg_25_0, arg_25_1, arg_25_2, arg_25_3, arg_25_4, arg
 			local var_25_0 = B.getShieldTypeBySkillId(arg_25_2[iter_25_0], arg_25_4)
 			local var_25_1 = (var_25_0 == BattleData.PositiveType.shieldHp or var_25_0 == BattleData.PositiveType.shieldExHp) and arg_25_0._fortress or arg_25_1
 
+			if var_25_0 == BattleData.PositiveType.shieldHp and var_25_1 then
+				var_25_1._shieldHpStacks = (var_25_1:hasBuff(true, BattleData.PositiveType.shieldHp) and math.max(1, var_25_1._shieldHpStacks or 1) or 0) + 1
+			end
+
 			if arg_25_3 ~= true or arg_25_4 ~= false or not var_25_1:hasBuff(true, var_25_0) then
 				arg_25_0:incPositiveStatus(var_25_1, {
 					var_25_0

@@ -449,6 +449,13 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	end
 	arg_6_1._thanhthuyEnterDone = nil
 	arg_6_1._thuthanEnterDone = nil
+	if (arg_6_1._infoId == 12459 or (arg_6_1.isInfoId and arg_6_1:isInfoId(12459))) and arg_6_1._destStatus ~= BattleData.CardStatus.board then
+		for _, gsid in ipairs({ 9348, 13033, 2794, 12001, 12002, 12003, 12004, 12006 }) do
+			arg_6_1:removeSkill(gsid, BattleData.SkillProvider.given)
+		end
+		arg_6_1._d4cEnterShieldsDone = nil
+		arg_6_1._d4cEnter12445Done = nil
+	end
 	if B and B.markThanhThuy20511OnRemoveFromBoard then
 		B.markThanhThuy20511OnRemoveFromBoard(arg_6_0, arg_6_1)
 	end
@@ -2220,8 +2227,14 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B and B.tryTriggerSelene20768OnOppoExtraSS then
 		B.tryTriggerSelene20768OnOppoExtraSS(arg_15_1._owner or arg_15_0, arg_15_1)
 	end
+	if B and B.grantD4C12459EnterBoardShields then
+		B.grantD4C12459EnterBoardShields(arg_15_0, arg_15_1)
+	end
 	if B and B.tryTriggerNguyetTinhLong20764OnOppoSS then
 		B.tryTriggerNguyetTinhLong20764OnOppoSS(arg_15_1._owner or arg_15_0, arg_15_1)
+	end
+	if B and B.triggerD4C12459HiddenOppoOsiris then
+		B.triggerD4C12459HiddenOppoOsiris(arg_15_1._owner or arg_15_0, arg_15_1)
 	end
 	arg_15_1._handledBy20764 = nil
 	arg_15_1._handledBy20768 = nil

@@ -282,7 +282,7 @@ end
 local var_0_10 = cc.rect(91, 0, 1, 88)
 local var_0_11 = cc.size(340, 88)
 
-function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
+function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3, arg_2_4)
 	local var_2_0, var_2_1, var_2_2, var_2_3 = Data.removeAdditional(arg_2_0)
 	local var_2_4, var_2_5 = Data.getInfo(arg_2_0)
 	local var_2_6 = cc.ShaderSprite:createWithFramename(var_0_0.getCardFrameName(var_2_4 and var_2_4._quality or 1, arg_2_0))
@@ -294,13 +294,14 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
 	var_2_7._backId = (type(arg_2_1) == "number" and arg_2_1 > 0) and arg_2_1 or 7600
 	var_2_7._skinId = arg_2_2
 	var_2_7._effectId = arg_2_3
+	var_2_7._bgOverride = (type(arg_2_4) == "number" and arg_2_4 > 0) and arg_2_4 or nil
 
 	var_2_7:setCascadeOpacityEnabled(true)
 	lc.addChildToCenter(var_2_7, var_2_6, 1)
 
 	var_2_7._frame = var_2_6
 
-	local var_2_8 = cc.ShaderSprite:createWithFramename(var_0_0.getCardBgName(var_2_5, var_2_4))
+	local var_2_8 = cc.ShaderSprite:createWithFramename(var_0_0.getCardBgName(var_2_5, var_2_4, var_2_7._bgOverride))
 
 	lc.addChildToCenter(var_2_7, var_2_8, 0)
 
@@ -476,7 +477,7 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
 		arg_4_0:setPosition(arg_4_0._defaultPos)
 	end
 
-	function var_2_7.update(arg_5_0, arg_5_1, arg_5_2, arg_5_3)
+	function var_2_7.update(arg_5_0, arg_5_1, arg_5_2, arg_5_3, arg_5_4)
 		local var_5_0, var_5_1, var_5_2, var_5_3 = Data.removeAdditional(arg_5_1)
 
 		arg_5_0._infoId = arg_5_1
@@ -485,6 +486,13 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
 		arg_5_0._extraSid = var_5_3
 		arg_5_0._skinId = arg_5_2
 		arg_5_0._card = card
+		if arg_5_4 ~= nil then
+			if arg_5_4 == false or arg_5_4 == 0 then
+				arg_5_0._bgOverride = nil
+			elseif type(arg_5_4) == "number" and arg_5_4 > 0 then
+				arg_5_0._bgOverride = arg_5_4
+			end
+		end
 
 		local var_5_4, var_5_5 = Data.getInfo(arg_5_1)
 
@@ -625,7 +633,7 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
 		end
 
 		arg_5_0._center:setVisible(arg_5_0._showFg)
-		arg_5_0._center:setSpriteFrame(var_0_0.getCardBgName(var_5_5, var_5_4))
+		arg_5_0._center:setSpriteFrame(var_0_0.getCardBgName(var_5_5, var_5_4, arg_5_0._bgOverride))
 		arg_5_0._bottom:setVisible(arg_5_0._showFg and not arg_5_0._showInBattle)
 		arg_5_0._bottom:setSpriteFrame(var_0_0.getCardBottomName(var_5_5, var_5_4))
 
@@ -1305,6 +1313,10 @@ end
 function var_0_0.getCardFrameName(arg_30_0, arg_30_1)
 	local var_30_0, var_30_1, var_30_2 = Data.removeAdditional(arg_30_1)
 
+	if var_30_0 == 12459 then
+		return "card_frame_quality_4"
+	end
+
 	if not var_30_2 then
 		return "card_frame_quality_0" .. arg_30_0
 	else
@@ -1336,8 +1348,8 @@ function var_0_0.getCardBottomName(arg_32_0, arg_32_1)
 	end
 end
 
-function var_0_0.getCardBgName(arg_32_0, arg_32_1)
-	local var_32_0 = arg_32_1 and arg_32_1._bgId or 0
+function var_0_0.getCardBgName(arg_32_0, arg_32_1, arg_32_2)
+	local var_32_0 = (type(arg_32_2) == "number" and arg_32_2 > 0) and arg_32_2 or (arg_32_1 and arg_32_1._bgId or 0)
 	local var_32_1 = arg_32_1 and arg_32_1._id or 0
 
 	if var_32_0 == 0 then
@@ -1500,7 +1512,7 @@ do
 		[30623] = {0, 0, 82, 82, true},
 	}
 
-	for _, id_sao in ipairs({ 12451, 12452, 12453, 12454, 12455, 12456, 12457, 40825, 40826, 40827, 40828, 40829, 40830, 21205, 21206, 21207, 21208, 21209, 21210, 21211, 21212, 21213, 30620, 30621, 30622, 30623 }) do
+	for _, id_sao in ipairs({ 12451, 12452, 12453, 12454, 12455, 12456, 12457, 12458, 12459, 40825, 40826, 40827, 40828, 40829, 40830, 40831, 21205, 21206, 21207, 21208, 21209, 21210, 21211, 21212, 21213, 30620, 30621, 30622, 30623 }) do
 		var_sky_icons[id_sao] = true
 	end
 

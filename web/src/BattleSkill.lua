@@ -13952,7 +13952,7 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			end
 		end
 	elseif var_4_4 == 3134 then
-		if not arg_4_1:isStatusValNormalSummon() then
+		if not arg_4_1:isStatusValNormalSummon() and not (arg_4_1.isStatusValNotSummon and arg_4_1:isStatusValNotSummon()) then
 			arg_4_0:incPositiveStatus(arg_4_1, {
 				BattleData.PositiveType.extraSkill
 			}, true, var_4_5, var_4_4, arg_4_3)
@@ -58455,9 +58455,11 @@ function var_0_0.castTrapSkill2(arg_11_0, arg_11_1, arg_11_2, arg_11_3)
 			var_11_13 = true
 		end
 	elseif var_11_4 == 8121 then
-		arg_11_0:setCardStatus(arg_11_1, BattleData.CardStatus.show, var_11_5, var_11_4, arg_11_3)
+		if arg_11_1._status == BattleData.CardStatus.show or (arg_11_0._rareSummonCountInRound or 0) <= 3 then
+			arg_11_0:setCardStatus(arg_11_1, BattleData.CardStatus.show, var_11_5, var_11_4, arg_11_3)
 
-		var_11_13 = true
+			var_11_13 = true
+		end
 	elseif var_11_4 == 8122 then
 		if arg_11_3 == Data.SkillMode.under_spell_damage then
 			local var_11_140 = B.filterMergeCards(arg_11_0:getBattleCardsByKeyword("B", var_11_6._refCards[1]))
@@ -73831,9 +73833,14 @@ function var_0_0.castOtherSkill(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 			var_13_946:removeUnderSkillByDamage()
 
 			if var_13_4 == 11005 then
-				arg_13_0:decPositiveStatus(var_13_946, {
-					var_13_945
-				}, false, var_13_5, var_13_4, arg_13_3)
+				local stacks = math.max(1, var_13_946._shieldHpStacks or 1) - 1
+				var_13_946._shieldHpStacks = stacks
+				if stacks <= 0 then
+					var_13_946._shieldHpStacks = nil
+					arg_13_0:decPositiveStatus(var_13_946, {
+						var_13_945
+					}, false, var_13_5, var_13_4, arg_13_3)
+				end
 			end
 
 			var_13_13 = true
@@ -83786,6 +83793,10 @@ function var_0_0.canUseTrap(arg_27_0, arg_27_1, arg_27_2)
 		return false
 	end
 
+	if (var_27_1 == 8121 or (arg_27_1.isInfoId and arg_27_1:isInfoId(30508))) and (arg_27_0._rareSummonCountInRound or 0) > 3 then
+		return false
+	end
+
 	if arg_27_1._info._type ~= Data.MagicTrapType.once then
 		if arg_27_0:getEmptyGroundPos() == nil then
 			return false
@@ -86657,6 +86668,12 @@ function var_0_0.canTrapEffect(arg_30_0, arg_30_1)
 end
 
 function var_0_0.canTriggerTrap(arg_31_0, arg_31_1)
+	if arg_31_1 and arg_31_1._status ~= BattleData.CardStatus.show and ((arg_31_1.isInfoId and arg_31_1:isInfoId(30508)) or (arg_31_1.hasSkillFast and arg_31_1:hasSkillFast(8121))) then
+		local gateOwner = arg_31_1._owner or arg_31_0
+		if gateOwner and (gateOwner._rareSummonCountInRound or 0) > 3 then
+			return false
+		end
+	end
 	if arg_31_1._owner and B and B.isTrapUseBlockedByLyNguyen and B.isTrapUseBlockedByLyNguyen(arg_31_1._owner) then
 		return false
 	end

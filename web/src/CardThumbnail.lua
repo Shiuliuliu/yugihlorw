@@ -2,13 +2,13 @@ local var_0_0 = class("CardThumbnail", lc.ExtendUIWidget)
 
 var_0_0.pool = {}
 
-function var_0_0.create(arg_1_0, arg_1_1, arg_1_2)
+function var_0_0.create(arg_1_0, arg_1_1, arg_1_2, arg_1_3)
 	local var_1_0 = var_0_0.new(lc.EXTEND_LAYOUT)
 
 	var_1_0:setAnchorPoint(0.5, 0.5)
 	var_1_0:setContentSize(ClientView.CARD_SIZE)
 	var_1_0:setTouchEnabled(false)
-	var_1_0:createComponent(arg_1_0, arg_1_2)
+	var_1_0:createComponent(arg_1_0, arg_1_2, arg_1_3)
 	var_1_0:setScaleFactor(arg_1_1)
 	var_1_0:setTouchEndCancelRange(lc.Gesture.BUDGE_LIMIT)
 	var_1_0:setCascadeOpacityEnabled(true)
@@ -16,7 +16,7 @@ function var_0_0.create(arg_1_0, arg_1_1, arg_1_2)
 	return var_1_0
 end
 
-function var_0_0.createComponent(arg_2_0, arg_2_1, arg_2_2)
+function var_0_0.createComponent(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
 	arg_2_0._infoId = arg_2_1
 
 	local var_2_0, var_2_1, var_2_2 = Data.removeAdditional(arg_2_1)
@@ -32,7 +32,8 @@ function var_0_0.createComponent(arg_2_0, arg_2_1, arg_2_2)
 		end
 	end
 	arg_2_0._skinId = (type(rawSkin) == "number" and rawSkin > 0) and rawSkin or nil
-	arg_2_0._frame = ClientView.createCardFrame(arg_2_0._infoId, nil, arg_2_0._skinId)
+	arg_2_0._bgOverride = (type(arg_2_3) == "number" and arg_2_3 > 0) and arg_2_3 or nil
+	arg_2_0._frame = ClientView.createCardFrame(arg_2_0._infoId, nil, arg_2_0._skinId, nil, arg_2_0._bgOverride)
 
 	lc.addChildToCenter(arg_2_0, arg_2_0._frame, 1)
 
@@ -41,7 +42,7 @@ function var_0_0.createComponent(arg_2_0, arg_2_1, arg_2_2)
 	arg_2_0._frame:addChild(arg_2_0._shadow, -1)
 end
 
-function var_0_0.updateComponent(arg_3_0, arg_3_1, arg_3_2)
+function var_0_0.updateComponent(arg_3_0, arg_3_1, arg_3_2, arg_3_3)
 	arg_3_0._infoId = arg_3_1
 
 	local var_3_0, var_3_1, var_3_2 = Data.removeAdditional(arg_3_1)
@@ -57,8 +58,9 @@ function var_0_0.updateComponent(arg_3_0, arg_3_1, arg_3_2)
 		end
 	end
 	arg_3_0._skinId = (type(rawSkin) == "number" and rawSkin > 0) and rawSkin or nil
+	arg_3_0._bgOverride = (type(arg_3_3) == "number" and arg_3_3 > 0) and arg_3_3 or nil
 
-	arg_3_0._frame:update(arg_3_0._infoId, arg_3_0._skinId)
+	arg_3_0._frame:update(arg_3_0._infoId, arg_3_0._skinId, nil, arg_3_0._bgOverride or false)
 	arg_3_0._shadow:update(arg_3_0._infoId)
 end
 

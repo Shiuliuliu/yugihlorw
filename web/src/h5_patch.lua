@@ -6022,6 +6022,18 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_modes = { 1 }, _nameSid = 59858, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 1,
 						_quality = 4, _refCards = { 318 }, _refSkills = { 12008 }, _sourceStatus = 0, _target = 2, _val = { 100 }
 					}
+					Data._skillInfo[20776] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59863, _effectVal = { 0 }, _targetType = 0, _id = 20776, _isIgnoreDefend = 0,
+						_modes = { 21 }, _nameSid = 59862, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 11005 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
+					Data._skillInfo[20777] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59865, _effectVal = { 0 }, _targetType = 0, _id = 20777, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 59864, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 9348, 13033, 2794, 12002, 12003, 12004, 12001, 12006 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
 				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
@@ -7521,7 +7533,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 59497, _guideSid = 0, _hp = { 0 }, _id = 12445, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 0, _maxCount = 3, _nameSid = 59496, _nature = 7, _option = 196610,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "osirit", _quality = 5, _recruitable = 1,
-				_skillId = { 3131, 3043, 6061, 20624, 3134, 9678, 12007 }, _skin = { 0 }, _star = 10
+				_skillId = { 3131, 3043, 6061, 20624, 9678, 12007 }, _skin = { 0 }, _star = 10
 			}
 			Data._monsterInfo[12446] = {
 				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59500, _category = 18,
@@ -7632,6 +7644,15 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_packageId = { 0 }, _picId = 0, _py = "nguyettinhlong", _quality = 6, _recruitable = 0,
 				_skillId = { 20763, 20764, 20765 },
 				_skin = { 0 }, _star = 7
+			}
+			Data._monsterInfo[12459] = {
+				_atk = { 0 }, _attackEffect = 2, _available = 1, _bgId = 104, _briefNameSid = 59860,
+				_category = 11, _cost = 0, _descSid = 59861, _guideSid = 0, _hp = { 0 },
+				_id = 12459, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 0,
+				_maxCount = 3, _nameSid = 59860, _nature = 2, _option = 2, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "quangminhvalentined4c", _quality = 4, _recruitable = 0,
+				_skillId = { 20776, 20777 },
+				_skin = { 0 }, _star = 14
 			}
 			Data._monsterInfo[40825] = {
 				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59640,
@@ -12579,7 +12600,7 @@ function patchClientData()
 				[20525] = true, [20804] = true, [20805] = true, [20806] = true, [20807] = true,
 				[20808] = true, [20809] = true, [20810] = true, [30439] = true, [11309] = true,
 				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true,
-				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true
+				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true
 			}
 			local cardPackMap = {}
 			local cardPackSeen = {}
@@ -13801,7 +13822,7 @@ function patchClientData()
 		[58883] = "Erza Scarlet - Kim Cương Giáp",
 		[58884] = "[Chiến Binh / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Erza Scarlet>.",
 		[58885] = "Kim Cương Thủ Hộ",
-		[58886] = "Khi lá bài này trên sân, tất cả quái có từ khóa \"Fairy Tail\" nhận Tường Chắn (12008, 12009, 12010).",
+		[58886] = "Khi lá bài này trên sân, tất cả quái có từ khóa \"Fairy Tail\" nhận “Tường Chắn Quái”, “Tường Chắn Phép” và “Tường Chắn Bẫy”.",
 		[58887] = "Erza Scarlet - Hồng Liên Giáp",
 		[58888] = "Erza Scarlet - Hồng Liên Giáp",
 		[58889] = "[Chiến Binh / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Erza Scarlet>.",
@@ -14556,7 +14577,7 @@ function patchClientData()
 		[59617] = "Ánh Sáng Tinh Linh",
 		[59618] = "Kỹ năng chủ động mộ: Triệu hồi Đặc biệt lá bài này từ Mộ lên sân, phe ta nhận 300 LP với mỗi quái thú có từ khóa \"liqi\" trên sân, và lá bài này nhận <Khi rời khỏi sân sẽ bị loại bỏ>.",
 		[59619] = "Phát Bắn Phục Kích",
-		[59620] = "Mỗi lượt 1 lần, khi lá bài này ở trên tay, đối phương triệu hồi quái thú lên sân và trên sân phe ta có quái thú có từ khóa \"liqi\" sẽ kích hoạt: Phá hủy quái thú đó (xuyên qua 12008; nếu mục tiêu bị phá hủy: rút 1 lá), sau đó Triệu hồi Đặc biệt lá bài này lên sân ở Thế Thủ.",
+		[59620] = "Mỗi lượt 1 lần, khi lá bài này ở trên tay, đối phương triệu hồi quái thú lên sân và trên sân phe ta có quái thú có từ khóa \"liqi\" sẽ kích hoạt: Phá hủy quái thú đó (xuyên qua Tường Chắn Quái; nếu mục tiêu bị phá hủy: rút 1 lá), sau đó Triệu hồi Đặc biệt lá bài này lên sân ở Thế Thủ.",
 		[59621] = "Hoa Rơi Mộ Phần",
 		[59622] = "Kỹ năng chủ động Bộ bài Thêm: Chỉ có thể kích hoạt khi trên sân đối thủ có từ 2 quái thú trở lên. Chọn tối đa 2 quái thú trên sân đối phương và 2 quái thú có từ khóa \"liqi\" trên sân phe ta đưa vào Mộ, sau đó Triệu hồi Đặc biệt lá bài này lên sân.",
 		[59623] = "Dư Âm Tàn Hoa",
@@ -14714,7 +14735,7 @@ function patchClientData()
 		[59756] = "Thu Hoạch Mã Độc",
 		[59757] = "Khi sử dụng <Maliss <Q> Red Ransom> làm nguyên liệu Triệu hồi Link: lấy ngẫu nhiên 1 lá bài Bẫy có từ khóa \"Maliss\" từ Bộ bài lên tay.",
 		[59758] = "Tái Khởi Tạo ProMax",
-		[59759] = "Kỹ năng chủ động Mộ loại bỏ: 1 lượt 1 lần, nhận 1500 LP; chọn loại bỏ 1 quái thú Cyberse từ Bộ bài, Triệu hồi Đặc biệt lá bài này, sau đó nhận 1 tầng Khiên Kiếm (11002), Khiên Phép (11003), Khiên Bẫy (11004).",
+		[59759] = "Kỹ năng chủ động Mộ loại bỏ: 1 lượt 1 lần, nhận 1500 LP; chọn loại bỏ 1 quái thú Cyberse từ Bộ bài, Triệu hồi Đặc biệt lá bài này, sau đó nhận 1 tầng “Khiên Quái”, “Khiên Phép Thuật”, “Khiên Bẫy”.",
 		[59760] = "Hạn Chế Song Trùng",
 		[59761] = "Khi lá bài này trên sân, bạn không thể triệu hồi <Maliss <Q> Red Ransom> lên sân.",
 		[59762] = "Maliss in Underground",
@@ -14751,7 +14772,7 @@ function patchClientData()
 		[59793] = "Kỹ năng chủ động Mộ: 1 lượt 1 lần, chọn loại bỏ 1 quái thú \"Maliss\" trên sân phe ta (xuyên qua Tường Chắn Quái).",
 		-- Maliss Buffs & Extensions (20745..20751)
 		[59794] = "Mạng Lưới Bảo Vệ Ngầm",
-		[59795] = "Quái thú có từ khóa \"Maliss\" trên sân phe ta nhận Khiên Chắn Quái (12008), Khiên Chắn Phép (12009) và Khiên Chắn Bẫy (12010).",
+		[59795] = "Quái thú có từ khóa \"Maliss\" trên sân phe ta nhận “Tường Chắn Quái”, “Tường Chắn Phép” và “Tường Chắn Bẫy”.",
 		[59796] = "Triệu Hồi Mạng Ngầm",
 		[59797] = "Kỹ năng chủ động: 1 lượt 1 lần, chọn Triệu hồi Đặc biệt 1 quái thú có từ khóa \"Maliss\" từ Bộ bài lên sân, sau đó lượt này phe ta chỉ có thể triệu hồi quái thú có từ khóa \"Maliss\".",
 		[59798] = "Cộng Hưởng Dữ Liệu Loại Bỏ",
@@ -14816,6 +14837,12 @@ function patchClientData()
 		[59857] = "Quái thú có từ khóa \"Maliss\" trên sân phe ta tăng 100 ATK ứng với mỗi lá bài trong Mộ phe ta.",
 		[59858] = "Bào Mòn Giáp Liên Kết",
 		[59859] = "Khi lá bài này có mặt trên sân, toàn bộ quái thú trên sân đối phương giảm DEF bằng tổng số lá bài có từ khóa \"Maliss\" trong Mộ phe ta x100 (xuyên qua Tường Chắn Quái).",
+		[59860] = "Quang Minh Valentine - D4C",
+		[59861] = "độc quyền: LGBT",
+		[59862] = "Hành Trình Chiều Không Gian",
+		[59863] = "Khi lá bài này trong Bộ bài, bắt đầu lượt phe ta, lập tức Triệu hồi Đặc biệt lá bài này lên sân vô điều kiện, phe ta nhận 1 tầng “Khiên Sinh Mệnh”, sau đó rút 1 lá bài.",
+		[59864] = "Tình Ái Bất Bại",
+		[59865] = "Khi lên sân, nhận “Từ Chối Hi Sinh”, “Từ Chối Hi Sinh Dung Hợp”, “Khiên Chắn Quái”, “Khiên Chắn Phép”, “Khiên Chắn Bẫy”, “Tường Chắn Chiến Đấu” và “Khiên Chắn Phá Hủy”.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",
@@ -14859,6 +14886,7 @@ function patchClientData()
 		[43192] = "Cửu Thiên Huyền Sát",
 		[36383] = "mắt đỏ-Rồng đen toàn thép",
 		[36386] = "mắt đỏ-Rồng đen toàn thép",
+		[47997] = "Điều kiện kích hoạt: Lượt này phe ta Triệu Hồi Đặc Biệt quái từ bộ bài thêm chưa quá 3 lần. Khi có mặt; tổng số lần cả hai người chơi Triệu Hồi Đặc Biệt quái từ bộ bài thêm trong mỗi lượt tối đa là [1] lần.",
 		[51457] = "Chủ động: Xóa 2 Chỉ Thị XYZ đang có; tất cả quái có từ khóa “Ánh Sáng” và “Ngân Hà” trên sân phe ta nhận được “Khiên Chắn Quái/Phép/Bẫy”. Kỹ năng chỉ kích hoạt 1 lần.",
 		[52113] = "Khi có mặt; khiến tất cả quái có từ khóa “Amazon” trên sân phe ta ngoài bản thân bài này nhận được “Khiên Chắn Quái/Phép/Bẫy”/“Khiên Chắn Hiệu Quả”.",
 		[46091] = "Khi có mặt; quái có từ khóa “Amazon” phe ta nhận thêm kỹ năng “Tấn Công Tăng Cường”, đồng thời nhận thêm 100 công cho mỗi quái “Amazon” trên sân và trong mộ phe ta.",

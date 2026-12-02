@@ -371,7 +371,8 @@ function var_0_0.createCardItem(arg_24_0, arg_24_1)
 			skinId = sid
 		end
 	end
-	local var_24_1 = require("CardThumbnail").create(arg_24_1._infoId, nil, skinId)
+	local var_24_bg = (B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(arg_24_1) or nil
+	local var_24_1 = require("CardThumbnail").create(arg_24_1._infoId, nil, skinId, var_24_bg)
 
 	if not arg_24_1:isXYZ() and not arg_24_1:isLink() and arg_24_1._infoId ~= 40776 then
 		var_24_1._frame._starArea:update(arg_24_1:getStar(), arg_24_1._infoId)

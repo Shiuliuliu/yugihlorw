@@ -179,6 +179,7 @@ function var_0_0.resetWhenBattleStart(arg_1_0)
 
 	arg_1_0._hasExodiaDeck = false
 	arg_1_0._hasHaraktiDeck = false
+	arg_1_0._hasD4CBg104 = false
 
 	for iter_1_8 = 1, #var_1_7 do
 		local var_1_10 = var_1_7[iter_1_8]
@@ -192,6 +193,8 @@ function var_0_0.resetWhenBattleStart(arg_1_0)
 			arg_1_0._hasExodiaDeck = true
 		elseif var_1_10._infoId == 10895 then
 			arg_1_0._hasHaraktiDeck = true
+		elseif var_1_10._infoId == 12459 then
+			arg_1_0._hasD4CBg104 = true
 		end
 	end
 
@@ -2245,6 +2248,9 @@ function var_0_0.roundBegin(arg_26_0)
 				if B and B.tryTriggerHuongDuongRoundBegin then
 					B.tryTriggerHuongDuongRoundBegin(arg_26_0)
 				end
+				if B and B.tryTriggerD4C12459RoundBegin then
+					B.tryTriggerD4C12459RoundBegin(arg_26_0)
+				end
 			end
 		end
 
@@ -3916,7 +3922,6 @@ function var_0_0.afterAccountStatus(arg_33_0)
 	end
 
 	if next(arg_33_0._cardStatusToChange) ~= nil then
-		arg_33_0._normalStatus = BattleData.Status.default
 		arg_33_0._stepStatus = BattleData.Status.before_account_status
 
 		return arg_33_0:step()

@@ -357,7 +357,8 @@ function var_0_0.createCard(arg_18_0)
 		var_18_1 = P._playerCard:getSkinId(arg_18_0._infoId)
 	end
 
-	local var_18_2 = require("CardThumbnail").create(arg_18_0._infoId, nil, var_18_1)
+	local var_18_bg = (arg_18_0._card and type(arg_18_0._card) == "table" and arg_18_0._card._owner ~= nil and B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(arg_18_0._card) or nil
+	local var_18_2 = require("CardThumbnail").create(arg_18_0._infoId, nil, var_18_1, var_18_bg)
 
 	var_18_2:setTouchEnabled(false)
 	var_18_2:setPosition(var_18_0.width / 2 + 230 + lc.w(var_18_2) / 2, lc.bottom(arg_18_0._topArea) - 30 - lc.h(var_18_2) / 2)

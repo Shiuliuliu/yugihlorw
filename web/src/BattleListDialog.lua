@@ -234,7 +234,8 @@ function var_0_0.confirm6401(arg_9_0)
 						skinId = sid
 					end
 				end
-				local var_10_0 = require("CardThumbnail").create(var_9_0._infoId, nil, skinId)
+				local var_10_bg = (B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(var_9_0) or nil
+				local var_10_0 = require("CardThumbnail").create(var_9_0._infoId, nil, skinId, var_10_bg)
 
 				var_10_0:setScale(0.7)
 				lc.addChildToCenter(var_9_1, var_10_0)
@@ -327,7 +328,8 @@ function var_0_0.createCardItem(arg_15_0, arg_15_1, arg_15_2)
 				skinId = sid
 			end
 		end
-		var_15_1 = require("CardThumbnail").create(arg_15_1._srcInfoId or arg_15_1._infoId, nil, skinId)
+		local var_15_bg = (B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(arg_15_1) or nil
+		var_15_1 = require("CardThumbnail").create(arg_15_1._srcInfoId or arg_15_1._infoId, nil, skinId, var_15_bg)
 
 		if (arg_15_0._mode == var_0_0.Mode.sync or arg_15_0._mode == var_0_0.Mode.xyz) and not arg_15_1:isXYZ() and not arg_15_1:isLink() and arg_15_1._infoId ~= 40776 then
 			var_15_1._frame._starArea:update(arg_15_1:getStar(), arg_15_1._infoId)

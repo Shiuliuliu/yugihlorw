@@ -11768,7 +11768,7 @@ function var_0_0.isStatusValLinkSummon(arg_301_0)
 end
 
 function var_0_0.isStatusValNotSummon(arg_302_0)
-	return arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_forever or arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_forever_attack_frozen or arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_forever_using or arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_once or arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_once_attack_frozen or arg_302_0._statusVal == BattleData.CardStatusVal.e2b_5039 or arg_302_0._statusVal == BattleData.CardStatusVal.l2b_2281 or arg_302_0._statusVal == BattleData.CardStatusVal.e2b_from_temp_leave or arg_302_0._statusVal == BattleData.CardStatusVal.e2b_from_temp_leave_def
+	return arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_forever or arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_forever_attack_frozen or arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_forever_using or arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_once or arg_302_0._statusVal == BattleData.CardStatusVal.b2b_oppo_once_attack_frozen or arg_302_0._statusVal == BattleData.CardStatusVal.e2b_5039 or arg_302_0._statusVal == BattleData.CardStatusVal.l2b_2281 or arg_302_0._statusVal == BattleData.CardStatusVal.e2b_from_temp_leave or arg_302_0._statusVal == BattleData.CardStatusVal.e2b_from_temp_leave_def or arg_302_0._statusVal == BattleData.CardStatusVal.e2b_d4c_12445
 end
 
 function var_0_0.isStatusValSacrifice(arg_303_0)

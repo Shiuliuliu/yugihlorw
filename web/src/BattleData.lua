@@ -175,6 +175,7 @@ var_0_0.CardStatusVal = {
 	h2b_oppo_special_def = 48,
 	b2b_oppo_forever = 12,
 	h2g_3415 = 55,
+	e2b_d4c_12445 = 128,
 	g2b_4111 = 111
 }
 var_0_0.PositiveType = {

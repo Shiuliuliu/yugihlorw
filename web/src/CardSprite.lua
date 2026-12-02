@@ -2546,6 +2546,10 @@ function var_0_0.setPlayerUi(arg_44_0, arg_44_1)
 	arg_44_0._ownerUi = arg_44_1
 	arg_44_0._isAttacker = arg_44_1._isAttacker
 	arg_44_0._isController = arg_44_0._isAttacker == arg_44_0._battleUi._isAttacker
+	if arg_44_0._pFrame and arg_44_0._pFrame.update and arg_44_0._card then
+		local bgOverride = (B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(arg_44_0._card) or false
+		arg_44_0._pFrame:update(arg_44_0._pFrame._infoId or arg_44_0._card._srcInfoId or arg_44_0._card._infoId, arg_44_0._pFrame._skinId, arg_44_0._pFrame._effectId, bgOverride)
+	end
 end
 
 function var_0_0.initCard(arg_45_0, arg_45_1)
@@ -2558,7 +2562,8 @@ function var_0_0.initCard(arg_45_0, arg_45_1)
 	local var_45_2 = arg_45_0:getEffectByType(Data.SkinEffectType.onBoard)
 
 	if arg_45_0._pFrame == nil then
-		arg_45_0._pFrame = ClientView.createCardFrame(arg_45_0._card._srcInfoId, arg_45_0._ownerUi._cardBackId, var_45_1, var_45_2)
+		local var_45_bg = (B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(arg_45_0._card) or nil
+		arg_45_0._pFrame = ClientView.createCardFrame(arg_45_0._card._srcInfoId, arg_45_0._ownerUi._cardBackId, var_45_1, var_45_2, var_45_bg)
 
 		arg_45_0._pCardArea:addChild(arg_45_0._pFrame, 1)
 
@@ -3668,8 +3673,9 @@ function var_0_0.updateAtkHp(arg_70_0)
 
 			local var_70_8 = arg_70_0._card._infoId
 			local var_70_9 = arg_70_0._card._originOwner._skins[var_70_8]
+			local var_70_bg = (B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(arg_70_0._card) or false
 
-			arg_70_0._pFrame:update(var_70_8, var_70_9)
+			arg_70_0._pFrame:update(var_70_8, var_70_9, nil, var_70_bg)
 		end
 
 		arg_70_0._pAtkSpr:setString(arg_70_0._card:isAtkHide() and arg_70_0._status ~= var_0_0.Status.fight and "?" or var_70_3)

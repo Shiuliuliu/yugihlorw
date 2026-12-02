@@ -40111,3 +40111,156 @@ function var_0_0.trySubstituteSelene20769Destroy(arg_callerPlayer, arg_card, arg
 	end
 	return true
 end
+
+-- =====================================================================
+-- Quang Minh Valentine - D4C (12459): Skills 20776, 20777 & Hidden 12445
+-- =====================================================================
+
+function var_0_0.isD4C12459Card(arg_card)
+	return arg_card ~= nil and (arg_card._infoId == 12459 or (arg_card.isInfoId and arg_card:isInfoId(12459))) or false
+end
+
+function var_0_0.playerHasD4CBg104(arg_player)
+	if not arg_player then
+		return false
+	end
+	if arg_player._hasD4CBg104 == true then
+		return true
+	end
+	for _, c in ipairs(arg_player._cards or {}) do
+		if var_0_0.isD4C12459Card(c) then
+			arg_player._hasD4CBg104 = true
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.getBattleCardBgOverride(arg_card)
+	if not arg_card then
+		return nil
+	end
+	if var_0_0.isD4C12459Card(arg_card) then
+		return 104
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	if owner and var_0_0.playerHasD4CBg104(owner) then
+		return 104
+	end
+	return nil
+end
+
+function var_0_0.grantD4C12459EnterBoardShields(arg_player, arg_card)
+	if not arg_player or not arg_card or not var_0_0.isD4C12459Card(arg_card) then
+		return false
+	end
+	if arg_card._status ~= BattleData.CardStatus.board or arg_card._d4cEnterShieldsDone then
+		return false
+	end
+	arg_card._d4cEnterShieldsDone = true
+	local owner = arg_card._owner or arg_player
+	for _, gsid in ipairs({ 9348, 13033, 2794, 12002, 12003, 12004, 12001, 12006 }) do
+		if arg_card.addSkill and (not arg_card.hasSkillFast or not arg_card:hasSkillFast(gsid)) then
+			arg_card:addSkill(gsid, 1, BattleData.SkillProvider.given)
+		end
+	end
+	local shieldIds = { 12002, 12003, 12004, 12001, 12006 }
+	local needed = {}
+	arg_card._positiveStatus = arg_card._positiveStatus or {}
+	for _, ssid in ipairs(shieldIds) do
+		local st = var_0_0.getShieldTypeBySkillId(ssid, false)
+		if st and not (arg_card.hasBuff and arg_card:hasBuff(true, st)) then
+			arg_card._positiveStatus[st] = true
+			table.insert(needed, ssid)
+		end
+	end
+	if #needed > 0 and owner and owner.incShield then
+		owner:incShield(arg_card, needed, false, false, arg_card._id, 20777, Data.SkillMode.using)
+		arg_card._needAccount = true
+		if owner.accountTarget then
+			owner:accountTarget(arg_card)
+		end
+	end
+	return true
+end
+
+function var_0_0.triggerD4C12459HiddenOppoOsiris(arg_player, arg_card)
+	if not arg_card or not var_0_0.isD4C12459Card(arg_card) then
+		return false
+	end
+	if arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_card._d4cEnter12445Done or var_0_0._inD4CHidden12445 then
+		return false
+	end
+	local owner = arg_card._owner or arg_player
+	local oppo = owner and owner._opponent
+	if not oppo or not oppo.getEmptyBoardPos then
+		return false
+	end
+	local emptyPos = oppo:getEmptyBoardPos(nil)
+	if emptyPos == nil then
+		arg_card._d4cEnter12445Done = true
+		return false
+	end
+	arg_card._d4cEnter12445Done = true
+	var_0_0._inD4CHidden12445 = true
+	local osirisCard = var_0_0.createCard(12445, 1, oppo)
+	if osirisCard then
+		osirisCard._originOwner = oppo
+		osirisCard._isTroopCard = false
+		osirisCard._saved = { _pos = emptyPos }
+		osirisCard._needAccount = true
+		oppo:addCardToCards(osirisCard)
+		flushSetCardStatus(oppo, osirisCard, BattleData.CardStatus.board, arg_card._id, 0, Data.SkillMode.once, BattleData.CardStatusVal.e2b_d4c_12445)
+	end
+	var_0_0._inD4CHidden12445 = nil
+	return osirisCard ~= nil
+end
+
+function var_0_0.tryTriggerD4C12459RoundBegin(arg_turnPlayer)
+	if not arg_turnPlayer or not arg_turnPlayer.getBattleCards or (arg_turnPlayer._round or 0) <= 0 then
+		return false
+	end
+	if var_0_0._inD4CRoundBegin then
+		return false
+	end
+	var_0_0._inD4CRoundBegin = true
+	local turnId = var_0_0.getBattleTurnId(arg_turnPlayer)
+	local triggered = false
+	local deckSnap = {}
+	for _, pc in ipairs(arg_turnPlayer:getBattleCards("P")) do
+		table.insert(deckSnap, pc)
+	end
+	for _, dc in ipairs(deckSnap) do
+		if dc and dc._status == BattleData.CardStatus.pile
+			and (var_0_0.isD4C12459Card(dc) or (dc.hasSkillFast and dc:hasSkillFast(20776)))
+			and dc._d4c20776RoundTurn ~= turnId
+			and (not dc.canChangeToBoard or dc:canChangeToBoard()) then
+			local emptyPos = arg_turnPlayer:getEmptyBoardPos(dc)
+			if emptyPos ~= nil then
+				dc._d4c20776RoundTurn = turnId
+				dc._saved = dc._saved or {}
+				dc._saved._pos = emptyPos
+				flushSetCardStatus(arg_turnPlayer, dc, BattleData.CardStatus.board, dc._id, 20776, Data.SkillMode.round_begin, BattleData.CardStatusVal.p2b_normal)
+				if arg_turnPlayer._fortress and arg_turnPlayer.incShield then
+					arg_turnPlayer:incShield(arg_turnPlayer._fortress, { 11005 }, false, false, dc._id, 20776, Data.SkillMode.round_begin)
+					arg_turnPlayer._fortress._needAccount = true
+					if arg_turnPlayer.accountTarget then
+						arg_turnPlayer:accountTarget(arg_turnPlayer._fortress)
+					end
+				end
+				if arg_turnPlayer.drawCards then
+					arg_turnPlayer:drawCards(1, dc._id, 20776, Data.SkillMode.round_begin, BattleData.CardStatusVal.p2h_draw)
+					if arg_turnPlayer.account then
+						arg_turnPlayer:account()
+					end
+				end
+				triggered = true
+			end
+		end
+	end
+	var_0_0._inD4CRoundBegin = nil
+	return triggered
+end
