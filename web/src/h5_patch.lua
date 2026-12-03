@@ -6772,7 +6772,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 58843, _nature = 1, _option = 6, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "edwardnewgate", _quality = 5, _recruitable = 1,
-				_skillId = { 13850, 3043, 20376, 20377, 20378, 20629 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
+				_skillId = { 13850, 3043, 20376, 20377, 20378, 20629, 6018 }, _skin = { 0 }, _star = 10, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40798] = {
 				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 102, _briefNameSid = 58863, _category = 2,
@@ -14074,7 +14074,7 @@ function patchClientData()
 		[58983] = "Cổng Cung Hoàng Đạo",
 		[58984] = "Cổng Cung Hoàng Đạo",
 		[58985] = "Triệu Hoán Tinh Linh",
-		[58986] = "Chọn Triệu hồi Đặc biệt 1 quái thú tộc Thiên Sứ có từ khóa \"Fairy Tail\" từ Bộ bài, Mộ hoặc trên tay phe ta lên sân.",
+		[58986] = "Chọn Triệu hồi Đặc biệt 1 quái thú tộc Thiên Sứ có từ khóa \"Fairy Tail\" từ Bộ bài, Mộ hoặc trên tay phe ta lên sân, sau khi sử dụng lượt này phe ta chỉ có thể triệu hồi quái \"Fairy Tail\".",
 		[58987] = "Khế Ước Hoàng Đạo",
 		[58988] = "Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ bản thân và hy sinh 1 quái thú tộc Thiên Sứ có từ khóa \"Fairy Tail\" trên sân phe ta, chọn Triệu hồi Đặc biệt 1 quái thú có từ khóa \"Fairy Tail\" không thuộc tộc Thiên Sứ 7 sao trở lên từ Bộ bài phe ta lên sân.",
 		[58989] = "Ấn Ký Hội Fairy Tail",

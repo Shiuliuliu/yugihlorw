@@ -5113,11 +5113,12 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 		end
 	end
 
+	local var_241_4 = nil
 	if arg_241_1:hasSkills({
 		6018,
 		7156
 	}) then
-		local var_241_4 = arg_241_0:getBattleCardsBySpecifiedInfoId("B", arg_241_1._infoId)
+		var_241_4 = arg_241_0:getBattleCardsBySpecifiedInfoId("B", arg_241_1._infoId)
 
 		for iter_241_2 = 1, #var_241_4 do
 			local var_241_5 = var_241_4[iter_241_2]
@@ -5135,6 +5136,33 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 				return false
 			end
 		end
+	end
+
+	local uniqueBoardIdSet = nil
+	local uniqueBoardCount = 0
+	if var_241_4 and #var_241_4 > 0 then
+		uniqueBoardIdSet = {}
+		for _, bc in ipairs(var_241_4) do
+			if not uniqueBoardIdSet[bc._id] then
+				uniqueBoardIdSet[bc._id] = true
+				uniqueBoardCount = uniqueBoardCount + 1
+			end
+		end
+		if uniqueBoardCount > #var_241_0 then
+			return false
+		end
+	end
+
+	local function hasAllExistingUnique(usedMap)
+		if uniqueBoardCount == 0 then
+			return true
+		end
+		for bcId, _ in pairs(uniqueBoardIdSet) do
+			if not usedMap[bcId] then
+				return false
+			end
+		end
+		return true
 	end
 
 	local var_241_7 = {}
@@ -5158,18 +5186,20 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 
 	local var_241_8 = 0
 	if #var_241_0 > 3 then
-		local function searchMerge(compIdx, usedIds, totalSubst, boardCount, chosenCards)
+		local function searchMerge(compIdx, usedIds, totalSubst, boardCount, chosenCards, missingUnique)
 			if compIdx > #var_241_0 then
-				if not var_241_2 or boardCount > 0 then
+				if (not var_241_2 or boardCount > 0) and missingUnique == 0 then
 					return B.getChoiceByCandidatePos(arg_241_2, chosenCards)
 				end
 				return 0
 			end
+			local slotsLeft = #var_241_0 - compIdx + 1
 			local cands = var_241_7[compIdx]
 			for iter_c = 1, #cands do
 				local cand = cands[iter_c]
 				local cid = cand._id
-				if not usedIds[cid] then
+				local takeUnique = (uniqueBoardIdSet and uniqueBoardIdSet[cid]) and 1 or 0
+				if not usedIds[cid] and (missingUnique < slotsLeft or takeUnique == 1) then
 					local isSubst = cand:hasSkills({ 3072 }) and (arg_241_1._infoId ~= 40274 or compIdx ~= 2) and 1 or 0
 					local nameOk = true
 					if arg_241_4 then
@@ -5184,7 +5214,7 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 						usedIds[cid] = true
 						chosenCards[compIdx] = cand
 						local isBoard = (cand._status == BattleData.CardStatus.board and cand._owner == arg_241_1._owner) and 1 or 0
-						local ch = searchMerge(compIdx + 1, usedIds, totalSubst + isSubst, boardCount + isBoard, chosenCards)
+						local ch = searchMerge(compIdx + 1, usedIds, totalSubst + isSubst, boardCount + isBoard, chosenCards, missingUnique - takeUnique)
 						if ch and ch > 0 then
 							return ch
 						end
@@ -5195,7 +5225,7 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 			end
 			return 0
 		end
-		var_241_8 = searchMerge(1, {}, 0, 0, {})
+		var_241_8 = searchMerge(1, {}, 0, 0, {}, uniqueBoardCount)
 	else
 		local var_241_9 = {}
 		local var_241_10 = {}
@@ -5217,7 +5247,7 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 
 				if var_241_9[1]._id ~= var_241_9[2]._id and var_241_10[1] + var_241_10[2] <= 1 and (not arg_241_4 or not var_241_9[1]:isSameNameWith(var_241_9[2])) then
 					if #var_241_0 == 2 then
-						if var_241_11[1] + var_241_11[2] > 0 or not var_241_2 then
+						if (var_241_11[1] + var_241_11[2] > 0 or not var_241_2) and hasAllExistingUnique({ [var_241_9[1]._id] = true, [var_241_9[2]._id] = true }) then
 							var_241_8 = B.getChoiceByCandidatePos(arg_241_2, var_241_9)
 
 							break
@@ -5230,7 +5260,7 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 							}) and 1 or 0
 							var_241_11[3] = var_241_9[3]._status == BattleData.CardStatus.board and var_241_9[3]._owner == arg_241_1._owner and 1 or 0
 
-							if var_241_9[1]._id ~= var_241_9[3]._id and var_241_9[2]._id ~= var_241_9[3]._id and var_241_10[1] + var_241_10[2] + var_241_10[3] <= 1 and (var_241_11[1] + var_241_11[2] + var_241_11[3] > 0 or not var_241_2) and (not arg_241_4 or not var_241_9[1]:isSameNameWith(var_241_9[3]) and not var_241_9[2]:isSameNameWith(var_241_9[3])) then
+							if var_241_9[1]._id ~= var_241_9[3]._id and var_241_9[2]._id ~= var_241_9[3]._id and var_241_10[1] + var_241_10[2] + var_241_10[3] <= 1 and (var_241_11[1] + var_241_11[2] + var_241_11[3] > 0 or not var_241_2) and (not arg_241_4 or not var_241_9[1]:isSameNameWith(var_241_9[3]) and not var_241_9[2]:isSameNameWith(var_241_9[3])) and hasAllExistingUnique({ [var_241_9[1]._id] = true, [var_241_9[2]._id] = true, [var_241_9[3]._id] = true }) then
 								var_241_8 = B.getChoiceByCandidatePos(arg_241_2, var_241_9)
 
 								break
@@ -21560,6 +21590,7 @@ function var_0_0.executeZodiacGate20423(arg_player, arg_magicCard, arg_choiceVal
 	if arg_magicCard and arg_magicCard._status ~= BattleData.CardStatus.grave and arg_magicCard._status ~= BattleData.CardStatus.leave then
 		arg_player:setCardStatus(arg_magicCard, BattleData.CardStatus.grave, arg_magicCard._id, 20423, useMode)
 	end
+	arg_player._onlySummonFairyTailTurn = var_0_0.getBattleTurnId(arg_player)
 	return true
 end
 

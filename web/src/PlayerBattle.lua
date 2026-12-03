@@ -942,10 +942,21 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 		if B and B.isProMax40830BlockingCard and B.isProMax40830BlockingCard(pOwner, arg_7_1) then
 			return
 		end
-		if arg_7_1._infoId == 12381 or (arg_7_1.isInfoId and arg_7_1:isInfoId(12381)) then
+		if arg_7_1._infoId == 12381 or (arg_7_1.isInfoId and arg_7_1:isInfoId(12381)) or (arg_7_1.hasSkillFast and arg_7_1:hasSkillFast(6018)) then
 			for _, bc in ipairs(pOwner:getBoardCards()) do
-				if bc and bc ~= arg_7_1 and bc:isAlive() and bc._destStatus ~= BattleData.CardStatus.grave and bc._destStatus ~= BattleData.CardStatus.leave and (bc._infoId == 12381 or (bc.isInfoId and bc:isInfoId(12381))) then
-					return
+				if bc and bc ~= arg_7_1 and bc:isAlive() and bc._destStatus ~= BattleData.CardStatus.grave and bc._destStatus ~= BattleData.CardStatus.leave and (bc._infoId == arg_7_1._infoId or (bc.isInfoId and bc:isInfoId(arg_7_1._infoId))) then
+					local isLeavingBoard = false
+					if bc._underSkills then
+						for _, us in ipairs(bc._underSkills) do
+							if us and us._status and us._status ~= BattleData.CardStatus.board then
+								isLeavingBoard = true
+								break
+							end
+						end
+					end
+					if not isLeavingBoard then
+						return
+					end
 				end
 			end
 		end
