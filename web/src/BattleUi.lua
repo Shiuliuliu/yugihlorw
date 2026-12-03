@@ -3,11 +3,11 @@ local var_0_0 = class("BattleUi", function()
 end)
 
 BattleUi = var_0_0
-var_0_0.PVP_ROUND_DURATION = 45
+var_0_0.PVP_ROUND_DURATION = 90
 var_0_0.PVP_ROUND_OFFLINE_DURATION = 2
 var_0_0.PVP_ROPE_DURATION = 15
 var_0_0.PVP_ROUND_DISCONNECT_DURATION = 15
-var_0_0.PVP_RETREAT_DURATION = 45
+var_0_0.PVP_RETREAT_DURATION = 90
 var_0_0.BattleSpeed = {
 	1.5,
 	2.5,
@@ -155,10 +155,11 @@ function var_0_0.onEnter(arg_5_0)
 		arg_5_0:setBattleSpeed()
 
 		if arg_5_0._isOnlinePvp then
-			arg_5_0:setOppoOnline(false)
+			arg_5_0:setOppoOnline(not arg_5_0._isOppoDisconnected)
 		end
 
-		arg_5_0:runAction(lc.sequence(arg_5_0._battleType == Data.BattleType.unittest and 0 or 1, function()
+		local enterDelay = (arg_5_0._battleType == Data.BattleType.unittest) and 0 or ((arg_5_0._input and arg_5_0._input._isRecover) and 0.25 or 1)
+		arg_5_0:runAction(lc.sequence(enterDelay, function()
 			arg_5_0:resetWhenBattleStart()
 
 			if arg_5_0._needForward then
@@ -485,7 +486,16 @@ function var_0_0.initData(arg_22_0, arg_22_1)
 	arg_22_0._slotOffline = { p1 = false, p2 = false }
 	arg_22_0._pendingServerTurnSlot = nil
 	arg_22_0._pendingServerTurnDur = nil
-	arg_22_0._roundBaseDuration = 60
+	arg_22_0._pendingServerTimeLeft = nil
+	arg_22_0._pendingServerSyncAt = nil
+	arg_22_0._pendingServerTurnId = nil
+	arg_22_0._pvpServerTurnId = nil
+	arg_22_0._lastServerSyncAt = os.time()
+	arg_22_0._pvpTurnSeq = 0
+	arg_22_0._forceTurnEndedRound = nil
+	arg_22_0._sentRoundEndForTurnKey = nil
+	arg_22_0._isAwaitingForward = (arg_22_0._needForward == true)
+	arg_22_0._roundBaseDuration = var_0_0.PVP_ROUND_DURATION
 	ClientData._isPlayerOnline = true
 	arg_22_0._autoConfig = ClientData._isAutoBattle
 
@@ -611,7 +621,7 @@ function var_0_0.initData(arg_22_0, arg_22_1)
 		_reviewType = ClientData._cfg and ClientData._cfg.battleReview or 0,
 		_monthCardType = arg_22_1._player._monthCardType,
 		_isNewRound = isRealOnlinePvp and arg_22_1._player._isNewRound or false,
-		_roundTimeInit = isRealOnlinePvp and (arg_22_1._player._roundTimeInit or 60) or 0,
+		_roundTimeInit = isRealOnlinePvp and (arg_22_1._player._roundTimeInit or var_0_0.PVP_ROUND_DURATION) or 0,
 		_roundTimeMax = isRealOnlinePvp and (arg_22_1._player._roundTimeMax or 120) or 0,
 		_roundTimeDelta = isRealOnlinePvp and (arg_22_1._player._roundTimeDelta or 6) or 0,
 		_isOnlinePvp = isRealOnlinePvp,
@@ -644,7 +654,7 @@ function var_0_0.initData(arg_22_0, arg_22_1)
 		_reviewType = ClientData._cfg and ClientData._cfg.battleReview or 0,
 		_monthCardType = arg_22_1._opponent._monthCardType,
 		_isNewRound = isRealOnlinePvp and arg_22_1._opponent._isNewRound or false,
-		_roundTimeInit = isRealOnlinePvp and (arg_22_1._opponent._roundTimeInit or 60) or 0,
+		_roundTimeInit = isRealOnlinePvp and (arg_22_1._opponent._roundTimeInit or var_0_0.PVP_ROUND_DURATION) or 0,
 		_roundTimeMax = isRealOnlinePvp and (arg_22_1._opponent._roundTimeMax or 120) or 0,
 		_roundTimeDelta = isRealOnlinePvp and (arg_22_1._opponent._roundTimeDelta or 6) or 0,
 		_isOnlinePvp = isRealOnlinePvp,
@@ -750,6 +760,29 @@ function var_0_0.initData(arg_22_0, arg_22_1)
 	if arg_22_0._isOnlinePvp then
 		arg_22_0:stopPvpTiming()
 		arg_22_0:removePvpTimingRope()
+
+		if arg_22_1 and arg_22_1._isRecover then
+			local function seedRecOps(pObj, rawList)
+				if not pObj or type(rawList) ~= "table" or #rawList == 0 then return end
+				pObj._recordedUsedCards = {}
+				for i = 1, #rawList do
+					local val = tonumber(rawList[i])
+					if val ~= nil then
+						table.insert(pObj._recordedUsedCards, val)
+					end
+				end
+			end
+			seedRecOps(arg_22_0._player, arg_22_1._player and arg_22_1._player._usedCards)
+			seedRecOps(arg_22_0._opponent, arg_22_1._opponent and arg_22_1._opponent._usedCards)
+		end
+
+		local initState = (arg_22_1 and arg_22_1._recoverServerState) or nil
+		if initState == nil and ClientData and ClientData._pendingPvpStateSync and tostring(ClientData._pendingPvpStateSync.matchId or "") == tostring(ClientData._currentMatchId or "") then
+			initState = ClientData._pendingPvpStateSync
+		end
+		if type(initState) == "table" then
+			arg_22_0:onPvpStateSync(initState.time_left or initState.timeLeft, initState.turn_slot or initState.turnSlot, initState.turn_duration or initState.turnDur, initState.p1_offline ~= nil and initState.p1_offline or initState.p1Off, initState.p2_offline ~= nil and initState.p2_offline or initState.p2Off, initState.p1_timeouts ~= nil and initState.p1_timeouts or initState.p1To, initState.p2_timeouts ~= nil and initState.p2_timeouts or initState.p2To, initState.turn_id or initState.turnId)
+		end
 	end
 end
 
@@ -1636,13 +1669,17 @@ function var_0_0.forwardToRound(arg_52_0, arg_52_1, arg_52_2)
 end
 
 function var_0_0.forwardToCurRound(arg_53_0)
+	arg_53_0._isAwaitingForward = true
 	arg_53_0._player:beginForward()
 	arg_53_0._opponent:beginForward()
 	arg_53_0:startBattle()
 	arg_53_0._player:endForward()
 	arg_53_0._opponent:endForward()
+	arg_53_0._isAwaitingForward = nil
 	arg_53_0._playerUi:forward()
 	arg_53_0._opponentUi:forward()
+	arg_53_0:syncFortressShields()
+	arg_53_0:resetWhenRoundBegin()
 	arg_53_0:updateRound()
 
 	local var_53_0 = arg_53_0._player:getActionPlayer()
@@ -1651,6 +1688,26 @@ function var_0_0.forwardToCurRound(arg_53_0)
 		arg_53_0:finish()
 
 		return arg_53_0:sendBattleEnd()
+	end
+
+	if arg_53_0._battleType == Data.BattleType.PVP_room then
+		if var_53_0._round == 1 and var_53_0 == arg_53_0._player then
+			if arg_53_0._exchangeDialog == nil then
+				arg_53_0._exchangeDialog = arg_53_0:showDialog(BattleDialog.Type.exchange)
+			end
+		elseif arg_53_0._exchangeDialog ~= nil then
+			arg_53_0._exchangeDialog:removeFromParent()
+			arg_53_0._exchangeDialog = nil
+		end
+	end
+
+	if arg_53_0._isOnlinePvp then
+		local ps = ClientData and ClientData._pendingPvpStateSync
+		if type(ps) == "table" and tostring(ps.matchId or "") == tostring(ClientData._currentMatchId or "") then
+			arg_53_0:onPvpStateSync(ps.timeLeft, ps.turnSlot, ps.turnDur, ps.p1Off, ps.p2Off, ps.p1To, ps.p2To, ps.turnId)
+		end
+		arg_53_0:setOppoOnline(not arg_53_0._isOppoDisconnected)
+		arg_53_0:pvpTimingWhenRoundBegin(var_53_0)
 	end
 
 	var_53_0:step()
@@ -1970,13 +2027,7 @@ function var_0_0.tryUseCard(arg_63_0, arg_63_1)
 
 		return arg_63_1:doUseCard(var_63_0, var_63_1, var_63_2)
 	elseif arg_63_0._isPvpTimeout then
-		if arg_63_0._needSendRound and arg_63_0._needSendEvent then
-			arg_63_0._isWaitting = true
-
-			return ClientData.sendBattleUseCard(arg_63_0._player, BattleData.UseCardId.round, arg_63_1._round, -1)
-		else
-			return arg_63_1:doUseCard()
-		end
+		return arg_63_0:useRoundEnd()
 	else
 		if arg_63_0._isOperating then
 			arg_63_0:addBoardCardEnded(arg_63_1)
@@ -2081,18 +2132,36 @@ function var_0_0.resetWhenRoundEnd(arg_67_0)
 end
 
 function var_0_0.useRoundEnd(arg_68_0)
+	local p = arg_68_0._player
+	local curRound = (p and p._round) or 0
+	local turnKey = tostring(curRound) .. "_" .. tostring(arg_68_0._pvpTurnSeq or 0)
+	local alreadyActioning = p and (p._macroStatus == BattleData.Status.action or p._macroStatus == BattleData.Status.round_end or p._stepStatus == BattleData.Status.wait_opponent)
+
 	if arg_68_0._isPvpTimeout then
-		if arg_68_0._isOnlinePvp or (arg_68_0._needSendRound and arg_68_0._needSendEvent) then
-			ClientData.sendBattleUseCard(arg_68_0._player, BattleData.UseCardId.round, arg_68_0._player._round, -1)
+		if (arg_68_0._isOnlinePvp or (arg_68_0._needSendRound and arg_68_0._needSendEvent)) and arg_68_0._sentRoundEndForTurnKey ~= turnKey then
+			arg_68_0._sentRoundEndForTurnKey = turnKey
+			ClientData.sendBattleUseCard(p, BattleData.UseCardId.round, curRound, -1)
 		end
-		return arg_68_0._player:doUseCard()
+		if alreadyActioning then
+			return
+		end
+		return p:doUseCard()
 	elseif arg_68_0._isAuto then
-		return arg_68_0:tryUseCard(arg_68_0._player)
+		return arg_68_0:tryUseCard(p)
 	elseif arg_68_0._isOnlinePvp or (arg_68_0._needSendRound and arg_68_0._needSendEvent) then
-		ClientData.sendBattleUseCard(arg_68_0._player, BattleData.UseCardId.round, arg_68_0._player._round, BattleData.UseCardId.none)
-		return arg_68_0._player:doUseCard()
+		if arg_68_0._sentRoundEndForTurnKey ~= turnKey then
+			arg_68_0._sentRoundEndForTurnKey = turnKey
+			ClientData.sendBattleUseCard(p, BattleData.UseCardId.round, curRound, BattleData.UseCardId.none)
+		end
+		if alreadyActioning then
+			return
+		end
+		return p:doUseCard()
 	else
-		return arg_68_0._player:doUseCard()
+		if alreadyActioning then
+			return
+		end
+		return p:doUseCard()
 	end
 end
 
@@ -3369,6 +3438,9 @@ function var_0_0.isGuideWorldBattle(arg_101_0, arg_101_1)
 end
 
 function var_0_0.oppoTryUseCard(arg_102_0)
+	if arg_102_0._isAwaitingForward then
+		return false
+	end
 	if #ClientData._usedCardsToAdd > 0 then
 		local var_102_0 = B.parseOperations(arg_102_0._opponent._isAttacker, ClientData._usedCardsToAdd, false)
 
@@ -3409,6 +3481,9 @@ function var_0_0.oppoTryUseCard(arg_102_0)
 end
 
 function var_0_0.observeTryUseCard(arg_103_0)
+	if arg_103_0._isAwaitingForward then
+		return false
+	end
 	if not ClientData._observeUsedCards then
 		ClientData._observeUsedCards = {}
 	end
@@ -3520,9 +3595,17 @@ function var_0_0.getPvpSlotForPlayer(arg_107_0, arg_107_1)
 	return arg_107_0:getOppoPvpSlot()
 end
 
-function var_0_0.onPvpStateSync(arg_107_0, arg_107_1, arg_107_2, arg_107_3, arg_107_4, arg_107_5, arg_107_6, arg_107_7)
+function var_0_0.onPvpStateSync(arg_107_0, arg_107_1, arg_107_2, arg_107_3, arg_107_4, arg_107_5, arg_107_6, arg_107_7, arg_107_8)
 	if not arg_107_0._isOnlinePvp or arg_107_0._isBattleFinished then
 		return
+	end
+	arg_107_0._lastServerSyncAt = os.time()
+	local sTurnId = tonumber(arg_107_8)
+	if sTurnId and sTurnId > 0 then
+		if arg_107_0._pvpServerTurnId and sTurnId < arg_107_0._pvpServerTurnId then
+			return
+		end
+		arg_107_0._pvpServerTurnId = sTurnId
 	end
 	arg_107_0._slotOffline = arg_107_0._slotOffline or { p1 = false, p2 = false }
 	if arg_107_4 ~= nil then
@@ -3556,9 +3639,15 @@ function var_0_0.onPvpStateSync(arg_107_0, arg_107_1, arg_107_2, arg_107_3, arg_
 
 	local tSlot = tostring(arg_107_2 or "")
 	local tDur = tonumber(arg_107_3)
+	local tLeft = tonumber(arg_107_1)
 	if tSlot ~= "" and tDur and tDur > 0 then
 		arg_107_0._pendingServerTurnSlot = tSlot
 		arg_107_0._pendingServerTurnDur = tDur
+		arg_107_0._pendingServerTimeLeft = (tLeft and tLeft >= 0) and tLeft or nil
+		arg_107_0._pendingServerSyncAt = os.time()
+		if sTurnId and sTurnId > 0 then
+			arg_107_0._pendingServerTurnId = sTurnId
+		end
 	end
 end
 
@@ -3621,7 +3710,7 @@ function var_0_0.onPvpPeerResumed(arg_107_0, arg_107_1, arg_107_2, arg_107_3, ar
 	local sTime = tonumber(arg_107_2)
 	local sDur = tonumber(arg_107_3)
 	if curActiveSlot ~= "" and tostring(arg_107_4 or "") == curActiveSlot and sTime and sTime > 0 then
-		arg_107_0:syncPvpRoundSeconds(sTime, sDur or 60)
+		arg_107_0:syncPvpRoundSeconds(sTime, sDur or var_0_0.PVP_ROUND_DURATION)
 	end
 end
 
@@ -3629,8 +3718,6 @@ function var_0_0.getPvpRoundDurationForPlayer(arg_107_0, arg_107_1)
 	local activeSlot = arg_107_0:getPvpSlotForPlayer(arg_107_1)
 	if arg_107_0._pendingServerTurnSlot == activeSlot and arg_107_0._pendingServerTurnDur then
 		local dur = tonumber(arg_107_0._pendingServerTurnDur)
-		arg_107_0._pendingServerTurnSlot = nil
-		arg_107_0._pendingServerTurnDur = nil
 		if dur and dur > 0 then
 			return dur
 		end
@@ -3647,7 +3734,7 @@ function var_0_0.getPvpRoundDurationForPlayer(arg_107_0, arg_107_1)
 			return var_0_0.PVP_ROUND_DISCONNECT_DURATION
 		end
 	end
-	return 60
+	return var_0_0.PVP_ROUND_DURATION
 end
 
 function var_0_0.pvpTimingWhenRoundBegin(arg_107_0, arg_107_1)
@@ -3663,13 +3750,32 @@ function var_0_0.pvpTimingWhenRoundBegin(arg_107_0, arg_107_1)
 	arg_107_0:stopPvpTiming()
 	arg_107_0:removePvpTimingRope()
 
+	local activeSlot = arg_107_0:getPvpSlotForPlayer(arg_107_1)
 	local roundDur = arg_107_0:getPvpRoundDurationForPlayer(arg_107_1)
+	local initRemaining = roundDur
+	local curNow = os.time()
+	if arg_107_0._pendingServerTurnSlot == activeSlot then
+		if arg_107_0._pendingServerTimeLeft and arg_107_0._pendingServerSyncAt and (curNow - arg_107_0._pendingServerSyncAt) <= 15 then
+			local adj = math.max(0, arg_107_0._pendingServerTimeLeft - math.max(0, curNow - arg_107_0._pendingServerSyncAt))
+			initRemaining = math.min(240, adj)
+		end
+		arg_107_0._pendingServerTurnSlot = nil
+		arg_107_0._pendingServerTurnDur = nil
+		arg_107_0._pendingServerTimeLeft = nil
+		arg_107_0._pendingServerSyncAt = nil
+		arg_107_0._pendingServerTurnId = nil
+	end
+	roundDur = math.max(roundDur, initRemaining)
+
+	arg_107_0._pvpTurnSeq = (arg_107_0._pvpTurnSeq or 0) + 1
+	arg_107_0._forceTurnEndedRound = nil
+	arg_107_0._sentRoundEndForTurnKey = nil
 	arg_107_0._isPvpTimeout = false
 	arg_107_0._pvpPlayer = arg_107_1
-	arg_107_0._roundRealStartTime = os.time()
+	arg_107_0._roundRealStartTime = curNow
 	arg_107_0._roundBaseDuration = roundDur
-	arg_107_0._roundDuration = roundDur
-	arg_107_0._roundEndTime = arg_107_0._roundRealStartTime + roundDur
+	arg_107_0._roundDuration = initRemaining
+	arg_107_0._roundEndTime = curNow + initRemaining
 	arg_107_0._accumulatedBonusSeconds = 0
 
 	local var_107_0 = ClientData.getCurrentTime()
@@ -3678,8 +3784,8 @@ function var_0_0.pvpTimingWhenRoundBegin(arg_107_0, arg_107_1)
 	ClientData._battleRoundStartInfo = {
 		_round = (ClientData._battleRoundStartInfo and ClientData._battleRoundStartInfo._round or 0) + 1,
 		_isAttacker = arg_107_1 == arg_107_0._player,
-		_beginTime = var_107_0,
-		_endTime = var_107_0 + roundDur
+		_beginTime = var_107_0 - math.max(0, roundDur - initRemaining),
+		_endTime = var_107_0 + initRemaining
 	}
 
 	local var_107_1 = roundDur
@@ -3697,10 +3803,10 @@ function var_0_0.pvpTimingWhenRoundBegin(arg_107_0, arg_107_1)
 		var_107_4._survivalCountDown:stopAllActions()
 	end
 
-	arg_107_0:updateRoundTimer(roundDur)
-	if roundDur <= var_0_0.PVP_ROPE_DURATION then
+	arg_107_0:updateRoundTimer(initRemaining)
+	if initRemaining <= var_0_0.PVP_ROPE_DURATION then
 		arg_107_0:showPvpTimingRope()
-		arg_107_0:updatePvpTimingRope(roundDur)
+		arg_107_0:updatePvpTimingRope(initRemaining)
 	end
 
 	arg_107_0:startPvpTiming()
@@ -3722,7 +3828,7 @@ function var_0_0.addPvpRoundSeconds(arg_108_0, arg_108_1, arg_108_2)
 
 	local maxTime = math.min(240, tonumber(arg_108_2) or 240)
 	local curNow = os.time()
-	local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 60))
+	local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or var_0_0.PVP_ROUND_DURATION))
 	local curRemaining = math.max(0, curEnd - curNow)
 	local newRemaining = math.min(maxTime, curRemaining + delta)
 	arg_108_0._roundEndTime = curNow + newRemaining
@@ -3764,7 +3870,7 @@ function var_0_0.syncPvpRoundSeconds(arg_108_0, arg_108_1, arg_108_2)
 	end
 end
 
-function var_0_0.onServerTimeSync(arg_108_0, arg_108_1, arg_108_2, arg_108_3, arg_108_4, arg_108_5, arg_108_6, arg_108_7)
+function var_0_0.onServerTimeSync(arg_108_0, arg_108_1, arg_108_2, arg_108_3, arg_108_4, arg_108_5, arg_108_6, arg_108_7, arg_108_8)
 	if not arg_108_0._isOnlinePvp or arg_108_0._isBattleFinished then
 		return
 	end
@@ -3773,7 +3879,12 @@ function var_0_0.onServerTimeSync(arg_108_0, arg_108_1, arg_108_2, arg_108_3, ar
 		return
 	end
 
-	arg_108_0:onPvpStateSync(arg_108_1, arg_108_2, arg_108_3, arg_108_4, arg_108_5, arg_108_6, arg_108_7)
+	local sTurnId = tonumber(arg_108_8)
+	if sTurnId and sTurnId > 0 and arg_108_0._pvpServerTurnId and sTurnId < arg_108_0._pvpServerTurnId then
+		return
+	end
+
+	arg_108_0:onPvpStateSync(arg_108_1, arg_108_2, arg_108_3, arg_108_4, arg_108_5, arg_108_6, arg_108_7, arg_108_8)
 
 	local sSlot = tostring(arg_108_2 or "")
 	local sDur = tonumber(arg_108_3)
@@ -3787,11 +3898,11 @@ function var_0_0.onServerTimeSync(arg_108_0, arg_108_1, arg_108_2, arg_108_3, ar
 	end
 
 	local curNow = os.time()
-	local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 60))
+	local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or var_0_0.PVP_ROUND_DURATION))
 	local curRemaining = math.max(0, curEnd - curNow)
-	local curBase = arg_108_0._roundBaseDuration or 60
+	local curBase = arg_108_0._roundBaseDuration or var_0_0.PVP_ROUND_DURATION
 
-	-- Nếu server báo lượt hiện tại là lượt rút gọn 15s (do mất kết nối / timeout) mà client vẫn đang đếm 60s -> đồng bộ ngay
+	-- Nếu server báo lượt hiện tại là lượt rút gọn 15s (do mất kết nối / timeout) mà client vẫn đang đếm >15s -> đồng bộ ngay
 	if sDur and sDur > 0 and sDur <= var_0_0.PVP_ROUND_DISCONNECT_DURATION and curBase > var_0_0.PVP_ROUND_DISCONNECT_DURATION and sTime <= sDur then
 		arg_108_0:syncPvpRoundSeconds(sTime, sDur)
 		return
@@ -3818,15 +3929,15 @@ function var_0_0.startPvpTiming(arg_108_0)
 		arg_108_0._roundRealStartTime = initNow
 	end
 	if arg_108_0._roundDuration == nil then
-		arg_108_0._roundDuration = 60
+		arg_108_0._roundDuration = var_0_0.PVP_ROUND_DURATION
 	end
 	if arg_108_0._roundEndTime == nil then
 		arg_108_0._roundEndTime = arg_108_0._roundRealStartTime + arg_108_0._roundDuration
 	end
 	arg_108_0._pvpTimingScheduler = lc.Scheduler:scheduleScriptFunc(function(arg_109_0)
-		-- Strictly unscaled real wall-clock countdown (60s base, +6s per action, capped at 240s total)
+		-- Strictly unscaled real wall-clock countdown (90s base, +6s per action, capped at 240s total)
 		local curNow = os.time()
-		local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or 60))
+		local curEnd = arg_108_0._roundEndTime or ((arg_108_0._roundRealStartTime or curNow) + (arg_108_0._roundDuration or var_0_0.PVP_ROUND_DURATION))
 		local var_109_0 = math.max(0, curEnd - curNow)
 
 		arg_108_0:updateRoundTimer(var_109_0)
@@ -3921,7 +4032,7 @@ function var_0_0.updateRoundTimer(arg_114_0, arg_114_1)
 		var_114_1._opponentUi._roundTimerBg:setVisible(false)
 	end
 
-	local var_114_2 = arg_114_0._roundDuration or 60
+	local var_114_2 = arg_114_0._roundDuration or var_0_0.PVP_ROUND_DURATION
 	if ClientData._battleRoundStartInfo and ClientData._battleRoundStartInfo._endTime and ClientData._battleRoundStartInfo._beginTime then
 		var_114_2 = math.max(1, ClientData._battleRoundStartInfo._endTime - ClientData._battleRoundStartInfo._beginTime)
 	end
@@ -3957,6 +4068,16 @@ function var_0_0.forceTurnEnd(arg_115_0)
 	if arg_115_0._pvpPlayer and arg_115_0._pvpPlayer ~= arg_115_0._player then
 		return
 	end
+	local p = arg_115_0._player
+	local actPlayer = p and p:getActionPlayer()
+	if actPlayer and actPlayer ~= p then
+		return
+	end
+	local curRound = (p and p._round) or 0
+	if arg_115_0._forceTurnEndedRound == curRound and arg_115_0._isPvpTimeout then
+		return
+	end
+	local alreadyTransitioning = arg_115_0._isEndOperating or (p and (p._macroStatus == BattleData.Status.action or p._macroStatus == BattleData.Status.round_end or p._stepStatus == BattleData.Status.wait_opponent))
 	if arg_115_0._oppoTimeoutFallbackAction then
 		arg_115_0:stopAction(arg_115_0._oppoTimeoutFallbackAction)
 		arg_115_0._oppoTimeoutFallbackAction = nil
@@ -3964,6 +4085,7 @@ function var_0_0.forceTurnEnd(arg_115_0)
 	arg_115_0:removePvpTimingRope()
 	arg_115_0:stopPvpTiming()
 
+	arg_115_0._forceTurnEndedRound = curRound
 	arg_115_0._isPvpTimeout = true
 	arg_115_0._timeOutTimes = (arg_115_0._timeOutTimes or 0) + 1
 	arg_115_0._isAddingBoardCard = false
@@ -3974,7 +4096,7 @@ function var_0_0.forceTurnEnd(arg_115_0)
 		arg_115_0._btnAuto:setTouchEnabled(false)
 	end
 
-	-- Cancel all active drags / choice dialogs
+	-- Cancel all active drags / choice dialogs cleanly (tryUseCard with _isPvpTimeout delegates safely to useRoundEnd)
 	if arg_115_0._choicePosDialog then
 		pcall(function() arg_115_0._choicePosDialog:cancel() end)
 	end
@@ -3992,14 +4114,24 @@ function var_0_0.forceTurnEnd(arg_115_0)
 	end
 
 	ToastManager.push("Hết thời gian lượt đi! Đang chuyển lượt...")
-	arg_115_0:useRoundEnd()
+	if not alreadyTransitioning then
+		arg_115_0:useRoundEnd()
+	end
 end
 
 function var_0_0.forceOppoTurnEnd(arg_115_0)
 	if not arg_115_0._isOnlinePvp or arg_115_0._isBattleFinished then
 		return
 	end
-	if arg_115_0._pvpPlayer and arg_115_0._pvpPlayer == arg_115_0._player and not arg_115_0._isWaitting then
+	if arg_115_0._pvpPlayer == arg_115_0._player then
+		return
+	end
+	local oppo = arg_115_0._opponent
+	local actPlayer = arg_115_0._player and arg_115_0._player:getActionPlayer()
+	if actPlayer and actPlayer == arg_115_0._player then
+		return
+	end
+	if oppo and (oppo._macroStatus == BattleData.Status.action or oppo._macroStatus == BattleData.Status.round_end or oppo._stepStatus == BattleData.Status.wait_opponent) then
 		return
 	end
 	if arg_115_0._oppoTimeoutFallbackAction then
@@ -4076,7 +4208,7 @@ function var_0_0.pvpTimeout(arg_115_0)
 	if isLocalTurn then
 		arg_115_0:forceTurnEnd()
 	else
-		-- Opponent's turn expired on local machine clock.
+		-- Lượt đối thủ về 0 trên đồng hồ cục bộ: chờ lệnh force_oppo_turn_end hoặc action chuẩn từ server.
 		if arg_115_0._opponentUi and arg_115_0._opponentUi._roundTimerLabel then
 			arg_115_0._opponentUi._roundTimerLabel:setString("0")
 		end
@@ -4084,7 +4216,7 @@ function var_0_0.pvpTimeout(arg_115_0)
 			arg_115_0._opponentUi._roundTimerBg:setVisible(true)
 		end
 
-		-- Fail-safe: Nếu đối thủ hoặc server ngắt kết nối hoàn toàn, sau 45 giây mới cưỡng chế chuyển lượt
+		-- Fail-safe thực sự 45s: chỉ cưỡng chế chuyển lượt nếu mất liên lạc server hoàn toàn (>= 12s không có time_sync)
 		if arg_115_0._oppoTimeoutFallbackAction then
 			arg_115_0:stopAction(arg_115_0._oppoTimeoutFallbackAction)
 			arg_115_0._oppoTimeoutFallbackAction = nil
@@ -4093,11 +4225,12 @@ function var_0_0.pvpTimeout(arg_115_0)
 			arg_115_0._oppoTimeoutFallbackAction = nil
 			if arg_115_0._isBattleFinished then return end
 			local curActiveIsMe = (arg_115_0._pvpPlayer == arg_115_0._player)
-			if not curActiveIsMe and not arg_115_0._isBattleFinished then
-				print("[PVP] Opponent timeout fail-safe (45s) executed")
+			local serverSilent = (os.time() - (arg_115_0._lastServerSyncAt or 0)) >= 12
+			if not curActiveIsMe and not arg_115_0._isBattleFinished and (serverSilent or not ClientData._isOppoOnline) then
+				print("[PVP] Opponent timeout fail-safe (45s) executed after server silence")
 				arg_115_0:forceOppoTurnEnd()
 			end
-		end, 5.0)
+		end, 45.0)
 	end
 end
 

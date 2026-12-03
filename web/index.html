@@ -1964,6 +1964,212 @@
 
 
 
+		setConnectContext: function () {
+
+			var args = Array.prototype.slice.call(arguments);
+
+			if (typeof args[0] === 'object' && args.length >= 2) args.shift();
+
+			var matchId = String(args[0] || '');
+
+			var metaRaw = args[1];
+
+			var recoverSeq = args[2];
+
+			this._nextMetaMatchId = matchId;
+
+			if (metaRaw) {
+
+				try {
+
+					this._nextMatchMeta = (typeof metaRaw === 'string') ? JSON.parse(metaRaw) : metaRaw;
+
+				} catch (e) {
+
+					this._nextMatchMeta = null;
+
+				}
+
+			} else {
+
+				this._nextMatchMeta = null;
+
+			}
+
+			this._nextRecoverSeq = (recoverSeq !== undefined && recoverSeq !== null && Number(recoverSeq) >= 0) ? Number(recoverSeq) : null;
+
+		},
+
+		checkRecover: function () {
+
+			var args = Array.prototype.slice.call(arguments);
+
+			if (typeof args[0] === 'object' && args.length >= 2) args.shift();
+
+			var userId = String(args[0] || '');
+
+			var serverId = 1;
+
+			var cb = null;
+
+			if (typeof args[1] === 'function') {
+
+				cb = args[1];
+
+			} else {
+
+				serverId = Number(args[1] || 1);
+
+				cb = args[2];
+
+			}
+
+			if (!userId) {
+
+				if (cb) cb(JSON.stringify({ has_match: false }));
+
+				return;
+
+			}
+
+			var wsUrl = (window.JDZC_CONFIG && window.JDZC_CONFIG.wsUrl) ? window.JDZC_CONFIG.wsUrl : ((window.location.protocol === 'https:' ? 'wss://' : 'ws://') + (window.location.hostname || '127.0.0.1') + ':9192/ws');
+
+			var done = false;
+
+			var probeWs = null;
+
+			var finish = function (resObj) {
+
+				if (done) return;
+
+				done = true;
+
+				try { if (probeWs) probeWs.close(); } catch (e) {}
+
+				if (cb) cb(JSON.stringify(resObj || { has_match: false }));
+
+			};
+
+			var timer = setTimeout(function () {
+
+				finish({ has_match: false, reason: 'timeout' });
+
+			}, 4000);
+
+			try {
+
+				probeWs = new WebSocket(wsUrl);
+
+				probeWs.binaryType = 'arraybuffer';
+
+				probeWs.onopen = function () {
+
+					try {
+
+						var body = JSON.stringify({ t: 'check_recover', user_id: userId, server_id: serverId });
+
+						var enc = new TextEncoder().encode(body);
+
+						var buf = new Uint8Array(4 + enc.length);
+
+						buf[0] = (enc.length >> 24) & 0xff;
+
+						buf[1] = (enc.length >> 16) & 0xff;
+
+						buf[2] = (enc.length >> 8) & 0xff;
+
+						buf[3] = enc.length & 0xff;
+
+						buf.set(enc, 4);
+
+						probeWs.send(buf.buffer);
+
+					} catch (sendErr) {
+
+						clearTimeout(timer);
+
+						finish({ has_match: false });
+
+					}
+
+				};
+
+				probeWs.onmessage = function (e) {
+
+					try {
+
+						var raw = e.data;
+
+						var text = '';
+
+						if (typeof raw === 'string') {
+
+							text = raw;
+
+						} else if (raw instanceof ArrayBuffer) {
+
+							var u8 = new Uint8Array(raw);
+
+							if (u8.length >= 4) {
+
+								var len = ((u8[0] << 24) | (u8[1] << 16) | (u8[2] << 8) | u8[3]) >>> 0;
+
+								if (u8.length >= 4 + len && len > 0) {
+
+									text = new TextDecoder('utf-8').decode(u8.subarray(4, 4 + len));
+
+								}
+
+							}
+
+						}
+
+						if (!text) return;
+
+						var pkt = JSON.parse(text);
+
+						if (pkt && pkt.t === 'recover_info') {
+
+							clearTimeout(timer);
+
+							finish(pkt);
+
+						}
+
+					} catch (parseErr) {}
+
+				};
+
+				probeWs.onerror = function () {
+
+					clearTimeout(timer);
+
+					finish({ has_match: false });
+
+				};
+
+				probeWs.onclose = function () {
+
+					if (!done) {
+
+						clearTimeout(timer);
+
+						finish({ has_match: false });
+
+					}
+
+				};
+
+			} catch (wsErr) {
+
+				clearTimeout(timer);
+
+				finish({ has_match: false });
+
+			}
+
+		},
+
 		connect: function () {
 
 			var args = Array.prototype.slice.call(arguments);
@@ -2017,6 +2223,17 @@
 			self.isAttacker = isAttacker;
 
 			self.isWatcher = isWatcher;
+
+			if (self._nextMetaMatchId === nextMatchId) {
+				self.matchMeta = self._nextMatchMeta || null;
+				self.recoverSeq = self._nextRecoverSeq;
+				self._nextMetaMatchId = null;
+				self._nextMatchMeta = null;
+				self._nextRecoverSeq = null;
+			} else if (isNewMatch) {
+				self.matchMeta = null;
+				self.recoverSeq = null;
+			}
 
 			if (isNewMatch || !self._lastPeerSeqByFrom) {
 				self.seq = 0;
@@ -2075,7 +2292,7 @@
 
 			if (self.ws && self.ws.readyState === WebSocket.OPEN) {
 
-				self._sendPacket({
+				var bindPktAlready = {
 
 					t: "bind_match",
 
@@ -2089,7 +2306,10 @@
 
 					is_watcher: self.isWatcher
 
-				});
+				};
+				if (self.matchMeta) bindPktAlready.meta = self.matchMeta;
+				if (self.recoverSeq !== undefined && self.recoverSeq !== null) bindPktAlready.recover_seq = self.recoverSeq;
+				self._sendPacket(bindPktAlready);
 
 				return;
 
@@ -2125,7 +2345,7 @@
 
 				self._reconnectAttempts = 0;
 
-				self._sendPacket({
+				var bindPkt = {
 
 					t: "bind_match",
 
@@ -2139,7 +2359,10 @@
 
 					is_watcher: self.isWatcher
 
-				});
+				};
+				if (self.matchMeta) bindPkt.meta = self.matchMeta;
+				if (self.recoverSeq !== undefined && self.recoverSeq !== null) bindPkt.recover_seq = self.recoverSeq;
+				self._sendPacket(bindPkt);
 
 				while (self._pendingQueue && self._pendingQueue.length > 0) {
 
@@ -2199,7 +2422,7 @@
 
 						if (!window.jdzcLua || !window.jdzcLua.run || !p) return;
 
-						var hasState = (p.turn_duration !== undefined || p.turn_slot || p.p1_offline !== undefined || p.p2_offline !== undefined || p.p1_timeouts !== undefined || p.p2_timeouts !== undefined);
+						var hasState = (p.turn_duration !== undefined || p.turn_slot || p.turn_id !== undefined || p.p1_offline !== undefined || p.p2_offline !== undefined || p.p1_timeouts !== undefined || p.p2_timeouts !== undefined);
 
 						if (!hasState) return;
 
@@ -2217,7 +2440,11 @@
 
 						var p2To = (p.p2_timeouts === undefined) ? "nil" : String(Number(p.p2_timeouts) || 0);
 
-						window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpStateSync) == "function" then bUi:onPvpStateSync(' + tLeft + ', ' + tSlot + ', ' + tDur + ', ' + p1Off + ', ' + p2Off + ', ' + p1To + ', ' + p2To + ') end end)');
+						var tTurnId = (p.turn_id !== undefined && p.turn_id !== null) ? String(Number(p.turn_id) || 0) : "nil";
+
+						var mIdStr = JSON.stringify(String(p.match_id || self.matchId || ""));
+
+						window.jdzcLua.run('pcall(function() if ClientData then ClientData._pendingPvpStateSync = { matchId = ' + mIdStr + ', timeLeft = ' + tLeft + ', turnSlot = ' + tSlot + ', turnDur = ' + tDur + ', p1Off = ' + p1Off + ', p2Off = ' + p2Off + ', p1To = ' + p1To + ', p2To = ' + p2To + ', turnId = ' + tTurnId + ', syncAt = os.time() } end; local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpStateSync) == "function" then bUi:onPvpStateSync(' + tLeft + ', ' + tSlot + ', ' + tDur + ', ' + p1Off + ', ' + p2Off + ', ' + p1To + ', ' + p2To + ', ' + tTurnId + ') end end)');
 
 					};
 
@@ -2257,6 +2484,10 @@
 
 					} else if (pkt.t === "bind_ok" || pkt.t === "peer_ready") {
 
+						if (pkt.t === "bind_ok") {
+							self.recoverSeq = null;
+						}
+
 						luaStateSync(pkt);
 
 						if (pkt.t === "bind_ok" && pkt.reconnected && window.jdzcLua && window.jdzcLua.run) {
@@ -2273,7 +2504,9 @@
 
 							var bp2 = (pkt.p2_offline === undefined) ? "nil" : (pkt.p2_offline ? "true" : "false");
 
-							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpPeerResumed) == "function" then bUi:onPvpPeerResumed(' + bSlot + ', ' + bLeft + ', ' + bDur + ', ' + bTurn + ', ' + bp1 + ', ' + bp2 + ') elseif ToastManager and ToastManager.push then ToastManager.push("Đã kết nối lại trận đấu!") end end)');
+							var bTurnId = (pkt.turn_id !== undefined && pkt.turn_id !== null) ? String(Number(pkt.turn_id) || 0) : "nil";
+
+							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpPeerResumed) == "function" then bUi:onPvpPeerResumed(' + bSlot + ', ' + bLeft + ', ' + bDur + ', ' + bTurn + ', ' + bp1 + ', ' + bp2 + ', nil, ' + bTurnId + ') elseif ToastManager and ToastManager.push then ToastManager.push("Đã kết nối lại trận đấu!") end end)');
 
 						}
 
@@ -2295,7 +2528,9 @@
 
 							var p2To = (pkt.p2_timeouts === undefined) ? "nil" : String(Number(pkt.p2_timeouts) || 0);
 
-							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onServerTimeSync) == "function" then bUi:onServerTimeSync(' + tLeft + ', ' + tSlot + ', ' + tDur + ', ' + p1Off + ', ' + p2Off + ', ' + p1To + ', ' + p2To + ') end end)');
+							var sTurnId = (pkt.turn_id !== undefined && pkt.turn_id !== null) ? String(Number(pkt.turn_id) || 0) : "nil";
+
+							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onServerTimeSync) == "function" then bUi:onServerTimeSync(' + tLeft + ', ' + tSlot + ', ' + tDur + ', ' + p1Off + ', ' + p2Off + ', ' + p1To + ', ' + p2To + ', ' + sTurnId + ') end end)');
 
 						}
 
@@ -2348,6 +2583,12 @@
 					} else if (pkt.t === "peer_resumed") {
 
 						console.log('[PVP JS] Peer resumed connection!');
+
+						if (self._lastPeerSeqByFrom && pkt.slot) {
+							self._lastPeerSeqByFrom[String(pkt.slot)] = 0;
+						}
+
+						luaStateSync(pkt);
 
 						if (window.jdzcLua && window.jdzcLua.run) {
 
@@ -2734,6 +2975,10 @@
 	};
 
 	window.jdzcApi.pvpConnect = function () { return window.jdzcPvp.connect.apply(window.jdzcPvp, arguments); };
+
+	window.jdzcApi.pvpSetConnectContext = function () { return window.jdzcPvp.setConnectContext.apply(window.jdzcPvp, arguments); };
+
+	window.jdzcApi.pvpCheckRecover = function () { return window.jdzcPvp.checkRecover.apply(window.jdzcPvp, arguments); };
 
 	window.jdzcApi.pvpSendAction = function () { return window.jdzcPvp.sendAction.apply(window.jdzcPvp, arguments); };
 

@@ -113,6 +113,7 @@ def build_match_state_fields(match):
     return {
         "turn_slot": match.get("turn_slot", "p1"),
         "turn_duration": int(round(float(match.get("turn_duration", NORMAL_TURN_DURATION)))),
+        "turn_id": int(match.get("turn_id", 1)),
         "p1_offline": bool(match.get("p1_offline", False)),
         "p2_offline": bool(match.get("p2_offline", False)),
         "p1_timeouts": int(match.get("p1_timeouts", 0)),
@@ -123,6 +124,82 @@ def clear_dc_saved_turn(match):
     match.pop("dc_saved_slot", None)
     match.pop("dc_saved_deadline", None)
     match.pop("dc_saved_bonus", None)
+
+def merge_match_meta(match, incoming_meta):
+    """Lưu và bổ sung metadata trận đấu (deck, skin, mode, seed...) để phục hồi khi F5."""
+    if not isinstance(match, dict) or not isinstance(incoming_meta, dict):
+        return
+    meta = match.setdefault("match_meta", {})
+    for k in (
+        "match_id", "battle_type", "pb_type", "scene_type", "random_seed", "rule_type",
+        "timestamp", "is_rank_ladder", "clash_grade", "clash_oppo_type", "offline_kind",
+        "battle_from_find_index", "room_id", "server_id", "fortress_hp",
+        "event_ids", "oppo_event_ids"
+    ):
+        v = incoming_meta.get(k)
+        if v is not None and (meta.get(k) is None or meta.get(k) == "" or meta.get(k) == 0):
+            meta[k] = v
+    for slot_key in ("p1", "p2"):
+        in_p = incoming_meta.get(slot_key)
+        if not isinstance(in_p, dict):
+            continue
+        cur_p = meta.setdefault(slot_key, {})
+        for pk, pv in in_p.items():
+            if pv is None:
+                continue
+            # Ưu tiên giữ card_ids / skin_map từ chính chủ slot đó nếu đã có
+            if pk not in cur_p or not cur_p[pk]:
+                cur_p[pk] = pv
+            elif pk == "skin_map" and isinstance(pv, dict) and isinstance(cur_p[pk], dict) and len(pv) > len(cur_p[pk]):
+                cur_p[pk] = pv
+            elif pk == "id" and (not cur_p.get("id")) and pv:
+                cur_p["id"] = pv
+        if cur_p.get("id") and not match.get(f"{slot_key}_user"):
+            match[f"{slot_key}_user"] = str(cur_p["id"])
+    if meta.get("server_id") is not None and match.get("server_id") is None:
+        match["server_id"] = int(meta["server_id"])
+
+def build_recover_payload(match, match_id, target_slot):
+    """Tạo snapshot khôi phục trận đấu đầy đủ cho target_slot (p1 hoặc p2)."""
+    now = time.time()
+    turn_slot = match.get("turn_slot", "p1")
+    turn_dur = float(match.get("turn_duration", NORMAL_TURN_DURATION))
+    turn_start = float(match.get("turn_start_time", now))
+    if match.get("dc_saved_slot") == target_slot and match.get("dc_saved_deadline") is not None and turn_slot == target_slot:
+        time_left = max(1, int(round(max(float(OFFLINE_TURN_DURATION), float(match["dc_saved_deadline"]) - now))))
+    elif match.get("both_paused_left") is not None:
+        time_left = max(1, int(round(float(match["both_paused_left"]))))
+    else:
+        time_left = max(0, int(round(turn_dur - max(0.0, now - turn_start))))
+
+    oppo_slot = "p2" if target_slot == "p1" else "p1"
+    history = list(match.get("action_history") or [])
+    my_used = []
+    oppo_used = []
+    for entry in history:
+        if not isinstance(entry, dict):
+            continue
+        ints = entry.get("ints") or []
+        if not ints:
+            continue
+        if entry.get("slot") == target_slot:
+            my_used.extend(int(x) for x in ints)
+        elif entry.get("slot") == oppo_slot:
+            oppo_used.extend(int(x) for x in ints)
+
+    payload = {
+        "has_match": True,
+        "match_id": match_id,
+        "slot": target_slot,
+        "is_attacker": (target_slot == "p1"),
+        "time_left": time_left,
+        "recover_seq": len(history),
+        "my_used_cards": my_used,
+        "oppo_used_cards": oppo_used,
+        "meta": match.get("match_meta") or {},
+    }
+    payload.update(build_match_state_fields(match))
+    return payload
 
 async def battle_ws_handler(websocket):
     client_ip = websocket.remote_address
@@ -141,6 +218,50 @@ async def battle_ws_handler(websocket):
             t = pkt.get("t")
 
             # -------------------------------------------------------------
+            # 0. CHECK RECOVER: Kiểm tra trận đấu đang dở cho user sau F5 / đăng nhập lại
+            # -------------------------------------------------------------
+            if t == "check_recover":
+                req_uid = str(pkt.get("user_id") or "")
+                req_srv = pkt.get("server_id")
+                found_id = None
+                found_match = None
+                found_slot = None
+                if req_uid:
+                    # Tìm trận đấu còn sống mới nhất của user_id (bỏ qua bot match vì chỉ WS PvP thực mới có)
+                    best_ts = -1.0
+                    for m_id, m_obj in list(ACTIVE_MATCHES.items()):
+                        if not isinstance(m_obj, dict) or m_obj.get("ended"):
+                            continue
+                        if str(m_id).startswith("m_bot_") or str(m_id).startswith("m_ai_"):
+                            continue
+                        if req_srv is not None and m_obj.get("server_id") is not None:
+                            try:
+                                if int(m_obj["server_id"]) != int(req_srv):
+                                    continue
+                            except Exception:
+                                pass
+                        slot_hit = None
+                        if str(m_obj.get("p1_user") or "") == req_uid:
+                            slot_hit = "p1"
+                        elif str(m_obj.get("p2_user") or "") == req_uid:
+                            slot_hit = "p2"
+                        if slot_hit and m_obj.get("match_meta"):
+                            ts_val = float(m_obj.get("last_action_time") or m_obj.get("turn_start_time") or 0.0)
+                            if ts_val >= best_ts:
+                                best_ts = ts_val
+                                found_id = m_id
+                                found_match = m_obj
+                                found_slot = slot_hit
+                if found_match and found_id and found_slot:
+                    rec_pkt = {"t": "recover_info"}
+                    rec_pkt.update(build_recover_payload(found_match, found_id, found_slot))
+                    await safe_send(websocket, make_pvp_frame(rec_pkt))
+                    print(f"[BATTLE RECOVER] Match {found_id}: sent snapshot to user {req_uid} (slot={found_slot}, seq={rec_pkt.get('recover_seq')}, turn={rec_pkt.get('turn_slot')}, left={rec_pkt.get('time_left')}s)")
+                else:
+                    await safe_send(websocket, make_pvp_frame({"t": "recover_info", "has_match": False}))
+                continue
+
+            # -------------------------------------------------------------
             # 1. BIND MATCH: Kết nối đấu thủ vào trận đấu (Hỗ trợ Reconnect)
             # -------------------------------------------------------------
             if t == "bind_match":
@@ -153,6 +274,18 @@ async def battle_ws_handler(websocket):
                     is_first = bool(is_first)
                 is_watcher = bool(pkt.get("is_watcher") or pkt.get("is_spectator"))
                 reconnected = False
+                recover_seq = pkt.get("recover_seq")
+                if recover_seq is not None:
+                    try:
+                        recover_seq = int(recover_seq)
+                    except (ValueError, TypeError):
+                        recover_seq = None
+                incoming_meta = pkt.get("meta")
+                if isinstance(incoming_meta, str):
+                    try:
+                        incoming_meta = json.loads(incoming_meta)
+                    except Exception:
+                        incoming_meta = None
 
                 if match_id:
                     if is_watcher:
@@ -231,6 +364,10 @@ async def battle_ws_handler(websocket):
                             "p1_offline": False, "p2_offline": False,
                             "p1_timeouts": 0, "p2_timeouts": 0,
                             "p1_offline_timeouts": 0, "p2_offline_timeouts": 0,
+                            "p1_round": 1, "p2_round": 1,
+                            "turn_id": 1,
+                            "action_seq": 0,
+                            "action_history": [],
                             "pending_actions_by_slot": {"p1": [], "p2": []},
                             "turn_slot": "p1",
                             "turn_ws": websocket if slot == "p1" else None,
@@ -239,9 +376,13 @@ async def battle_ws_handler(websocket):
                             "last_action_time": time.time(),
                             "spectators": set()
                         }
+                        if isinstance(incoming_meta, dict):
+                            merge_match_meta(ACTIVE_MATCHES[match_id], incoming_meta)
                         print(f"[BATTLE WS] Match {match_id}: {slot} bound (user {user_id}, first={is_first})")
                     else:
                         match = ACTIVE_MATCHES[match_id]
+                        if isinstance(incoming_meta, dict):
+                            merge_match_meta(match, incoming_meta)
                         slot = None
                         is_reconnect = False
                         if match.get("p1_user") == user_id and user_id != "":
@@ -277,6 +418,10 @@ async def battle_ws_handler(websocket):
                             reconnected = True
                             now_r = time.time()
                             match[slot] = websocket
+                            paused_rem = match.pop("both_paused_left", None)
+                            if paused_rem is not None:
+                                match["turn_duration"] = max(float(OFFLINE_TURN_DURATION), float(paused_rem))
+                                match["turn_start_time"] = now_r
                             if match.get("turn_slot") == slot:
                                 match["turn_ws"] = websocket
                                 # Nếu người chơi ngắt kết nối giữa lượt của mình và kết nối lại kịp, khôi phục phần thời gian còn lại trước khi rớt mạng
@@ -359,7 +504,42 @@ async def battle_ws_handler(websocket):
                     # Flush mọi action đã diễn ra trong lúc người chơi tạm mất kết nối
                     if cur_m and cur_slot_name:
                         pending_map = cur_m.get("pending_actions_by_slot")
-                        if isinstance(pending_map, dict):
+                        if recover_seq is not None:
+                            # F5 Recovery: đã nạp action_history[:recover_seq] vào battleInput._usedCards,
+                            # chỉ bù đúng những action phát sinh từ sau recover_seq (tránh lặp lệnh cũ).
+                            if isinstance(pending_map, dict):
+                                pending_map[cur_slot_name] = []
+                            history = list(cur_m.get("action_history") or [])
+                            if recover_seq < len(history):
+                                for h_entry in history[recover_seq:]:
+                                    if not isinstance(h_entry, dict):
+                                        continue
+                                    h_slot = h_entry.get("slot")
+                                    h_ints = list(h_entry.get("ints") or [])
+                                    if not h_ints:
+                                        continue
+                                    if h_slot != cur_slot_name:
+                                        catch_pkt = {
+                                            "t": "action",
+                                            "match_id": match_id,
+                                            "ints": h_ints,
+                                            "from": h_slot,
+                                            "seq": int(h_entry.get("seq") or 0),
+                                            "time_left": int(round(cur_tl_bind)),
+                                        }
+                                        catch_pkt.update(build_match_state_fields(cur_m))
+                                        await safe_send(websocket, make_pvp_frame(catch_pkt))
+                                    elif h_entry.get("auto_timeout"):
+                                        force_catch = {
+                                            "t": "force_turn_end",
+                                            "match_id": match_id,
+                                            "reason": "timeout",
+                                            "timed_out_slot": cur_slot_name,
+                                            "time_left": int(round(cur_tl_bind)),
+                                        }
+                                        force_catch.update(build_match_state_fields(cur_m))
+                                        await safe_send(websocket, make_pvp_frame(force_catch))
+                        elif isinstance(pending_map, dict):
                             queued = pending_map.get(cur_slot_name, [])
                             if queued:
                                 pending_map[cur_slot_name] = []
@@ -409,10 +589,13 @@ async def battle_ws_handler(websocket):
                                     print(f"[BATTLE ACTION BLOCKED] Match {match_id}: non-turn player {sender_slot} sent end turn (curr={curr_turn_slot}); dropped to prevent desync")
                                     continue
 
-                                # Kết thúc lượt chủ động (choice != -1) thì reset đếm timeout của người gửi; timeout cục bộ (-1) giữ penalty
+                                # Kết thúc lượt chủ động (choice != -1) thì reset đếm timeout của người gửi;
+                                # timeout cục bộ (choice == -1) phải tăng đếm timeout đồng bộ với server_timeout_monitor.
                                 if choice_val != -1:
                                     match[f"{sender_slot}_timeouts"] = 0
                                     match[f"{sender_slot}_offline_timeouts"] = 0
+                                else:
+                                    match[f"{sender_slot}_timeouts"] = int(match.get(f"{sender_slot}_timeouts", 0)) + 1
 
                                 next_slot = "p2" if sender_slot == "p1" else "p1"
                                 next_ws = match.get(next_slot)
@@ -423,17 +606,24 @@ async def battle_ws_handler(websocket):
                                 match["turn_start_time"] = now_ts
                                 match["turn_duration"] = next_dur
                                 match["turn_bonus"] = 0.0
+                                match["turn_id"] = int(match.get("turn_id", 1)) + 1
                                 match["round"] = match.get("round", 1) + 1
+                                try:
+                                    end_r_val = int(ints[1]) if len(ints) > 1 and int(ints[1]) > 0 else int(match.get(f"{sender_slot}_round", 1))
+                                except Exception:
+                                    end_r_val = int(match.get(f"{sender_slot}_round", 1))
+                                match[f"{sender_slot}_round"] = max(int(match.get(f"{sender_slot}_round", 1)), end_r_val) + 1
                                 match["last_sync_time"] = now_ts
 
                                 pkt["time_left"] = next_dur
                                 pkt["turn_duration"] = next_dur
                                 pkt["turn_slot"] = next_slot
+                                pkt["turn_id"] = match["turn_id"]
                                 pkt["p1_offline"] = bool(match.get("p1_offline", False))
                                 pkt["p2_offline"] = bool(match.get("p2_offline", False))
                                 pkt["p1_timeouts"] = int(match.get("p1_timeouts", 0))
                                 pkt["p2_timeouts"] = int(match.get("p2_timeouts", 0))
-                                print(f"[BATTLE TURN] Match {match_id}: round ended, turn switched to {next_slot} (dur={next_dur}s, p1_off={pkt['p1_offline']}, p2_off={pkt['p2_offline']})")
+                                print(f"[BATTLE TURN] Match {match_id}: round ended ({sender_slot} -> {next_slot}, choice={choice_val}, dur={next_dur}s, p1_to={pkt['p1_timeouts']}, p2_to={pkt['p2_timeouts']})")
 
                                 # Đồng bộ ngay đồng hồ lượt mới cho chính người vừa kết thúc lượt
                                 immediate_sync = {
@@ -474,7 +664,18 @@ async def battle_ws_handler(websocket):
                                 match["turn_start_time"] = now_ts
                                 print(f"[BATTLE TIME] Match {match_id}: round time +{add_sec:.0f}s -> {new_time_left:.1f}s (bonus={match['turn_bonus']:.0f}/150s, max 240s) for card {card_id}")
 
+                            act_seq = int(match.get("action_seq", 0)) + 1
+                            match["action_seq"] = act_seq
+                            pkt["seq"] = act_seq
                             pkt["from"] = sender_slot
+                            if "turn_id" not in pkt:
+                                pkt["turn_id"] = int(match.get("turn_id", 1))
+                            match.setdefault("action_history", []).append({
+                                "seq": act_seq,
+                                "slot": sender_slot,
+                                "ints": list(ints),
+                                "t": now_ts,
+                            })
                             relayed_frame = make_pvp_frame(pkt)
                             if peer_ws:
                                 await peer_ws.send(relayed_frame)
@@ -699,6 +900,10 @@ async def battle_ws_handler(websocket):
                         "p1_offline": False, "p2_offline": False,
                         "p1_timeouts": 0, "p2_timeouts": 0,
                         "p1_offline_timeouts": 0, "p2_offline_timeouts": 0,
+                        "p1_round": 1, "p2_round": 1,
+                        "turn_id": 1,
+                        "action_seq": 0,
+                        "action_history": [],
                         "pending_actions_by_slot": {"p1": [], "p2": []},
                         "turn_slot": "p1",
                         "turn_ws": p1_ws,
@@ -789,6 +994,10 @@ async def battle_ws_handler(websocket):
                             "p1_offline": False, "p2_offline": False,
                             "p1_timeouts": 0, "p2_timeouts": 0,
                             "p1_offline_timeouts": 0, "p2_offline_timeouts": 0,
+                            "p1_round": 1, "p2_round": 1,
+                            "turn_id": 1,
+                            "action_seq": 0,
+                            "action_history": [],
                             "pending_actions_by_slot": {"p1": [], "p2": []},
                             "turn_slot": "p1",
                             "turn_ws": p1_ws,
@@ -846,6 +1055,10 @@ async def battle_ws_handler(websocket):
                                     "p1_offline": False, "p2_offline": False,
                                     "p1_timeouts": 0, "p2_timeouts": 0,
                                     "p1_offline_timeouts": 0, "p2_offline_timeouts": 0,
+                                    "p1_round": 1, "p2_round": 1,
+                                    "turn_id": 1,
+                                    "action_seq": 0,
+                                    "action_history": [],
                                     "pending_actions_by_slot": {"p1": [], "p2": []},
                                     "turn_slot": "p1",
                                     "turn_ws": websocket,
@@ -968,14 +1181,17 @@ async def battle_ws_handler(websocket):
                                     })))
                             except Exception:
                                 pass
-                            if m.get("p1") is None or m.get("p2") is None:
+                            if m.get("p1") is None and m.get("p2") is None:
+                                m["ended"] = True
+                                ACTIVE_MATCHES.pop(m_id, None)
+                            elif m.get(s_key) is None and m.get(f"{s_key}_reconnect_token") == expected_token:
                                 m["ended"] = True
                                 ACTIVE_MATCHES.pop(m_id, None)
 
-                    if peer_ws:
-                        asyncio.create_task(delayed_peer_left(match_id, slot_key, current_token))
-                    elif match.get("p1") is None and match.get("p2") is None:
-                        ACTIVE_MATCHES.pop(match_id, None)
+                    if match.get("p1") is None and match.get("p2") is None:
+                        rem_pause = max(0.0, float(match.get("turn_duration", NORMAL_TURN_DURATION)) - max(0.0, now_dc - float(match.get("turn_start_time", now_dc))))
+                        match["both_paused_left"] = rem_pause
+                    asyncio.create_task(delayed_peer_left(match_id, slot_key, current_token))
 
         WS_CLIENT_META.pop(websocket, None)
         WS_CONNECTED_CLIENTS.discard(websocket)
@@ -1039,8 +1255,21 @@ async def server_timeout_monitor():
                         match["turn_start_time"] = now
                         match["turn_duration"] = next_dur
                         match["turn_bonus"] = 0.0
+                        match["turn_id"] = int(match.get("turn_id", 1)) + 1
                         cur_r = match.get("round", 1) + 1
                         match["round"] = cur_r
+                        slot_round = int(match.get(f"{curr_slot}_round", 1))
+                        match[f"{curr_slot}_round"] = slot_round + 1
+                        act_seq = int(match.get("action_seq", 0)) + 1
+                        match["action_seq"] = act_seq
+                        to_ints = [1, slot_round, -1, int(now), 0, 0, 0]
+                        match.setdefault("action_history", []).append({
+                            "seq": act_seq,
+                            "slot": curr_slot,
+                            "ints": to_ints,
+                            "t": now,
+                            "auto_timeout": True,
+                        })
                         match["last_action_time"] = now
                         match["last_sync_time"] = now
 
@@ -1056,9 +1285,10 @@ async def server_timeout_monitor():
                         oppo_action_pkt = {
                             "t": "action",
                             "match_id": match_id,
-                            "ints": [1, cur_r, -1, int(now), 0, 0, 0],
+                            "ints": to_ints,
                             "auto_timeout": True,
                             "from": curr_slot,
+                            "seq": act_seq,
                             "time_left": int(next_dur),
                         }
                         oppo_action_pkt.update(build_match_state_fields(match))
@@ -1084,8 +1314,21 @@ async def server_timeout_monitor():
                     match["turn_start_time"] = now
                     match["turn_duration"] = next_dur
                     match["turn_bonus"] = 0.0
+                    match["turn_id"] = int(match.get("turn_id", 1)) + 1
                     cur_r = match.get("round", 1) + 1
                     match["round"] = cur_r
+                    slot_round = int(match.get(f"{curr_slot}_round", 1))
+                    match[f"{curr_slot}_round"] = slot_round + 1
+                    act_seq = int(match.get("action_seq", 0)) + 1
+                    match["action_seq"] = act_seq
+                    to_ints = [1, slot_round, -1, int(now), 0, 0, 0]
+                    match.setdefault("action_history", []).append({
+                        "seq": act_seq,
+                        "slot": curr_slot,
+                        "ints": to_ints,
+                        "t": now,
+                        "auto_timeout": True,
+                    })
                     match["last_action_time"] = now
                     match["last_sync_time"] = now
 
@@ -1115,9 +1358,10 @@ async def server_timeout_monitor():
                     oppo_action_pkt = {
                         "t": "action",
                         "match_id": match_id,
-                        "ints": [1, cur_r, -1, int(now), 0, 0, 0],
+                        "ints": to_ints,
                         "auto_timeout": True,
                         "from": curr_slot,
+                        "seq": act_seq,
                         "time_left": int(next_dur),
                     }
                     oppo_action_pkt.update(build_match_state_fields(match))

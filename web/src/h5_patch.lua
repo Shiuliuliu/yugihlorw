@@ -10394,6 +10394,449 @@ function patchClientData()
 		return math.max(0, 900 - (elapsed % 900))
 	end
 
+	local function buildCompactMatchMeta(battleInput, extraMeta)
+		if type(battleInput) ~= "table" then return nil end
+		local function packSide(pTbl, isMeSide)
+			if type(pTbl) ~= "table" then return {} end
+			local cardIds, levelMap, skinMap = {}, {}, {}
+			for _, c in ipairs(pTbl._troopCards or {}) do
+				local cid = tonumber(c.info_id or c._infoId or c) or 0
+				local num = math.max(1, tonumber(c.num or c._num) or 1)
+				if cid > 0 then
+					for _ = 1, num do
+						table.insert(cardIds, cid)
+					end
+				end
+			end
+			for _, lv in ipairs(pTbl._troopLevels or {}) do
+				local cid = tonumber(lv.info_id or lv._infoId) or 0
+				local lvl = tonumber(lv.level or lv._level) or 1
+				if cid > 0 and lvl > 1 then
+					levelMap[tostring(cid)] = lvl
+				end
+			end
+			for _, sk in ipairs(pTbl._troopSkins or {}) do
+				local cid = tonumber(sk.info_id or sk._infoId) or 0
+				local sid = tonumber(sk.skin_id or sk._skinId or sk.skin) or 0
+				local effs = sk.effect_ids or sk._effectIds
+				local hasEffs = (type(effs) == "table" and #effs > 0)
+				if cid > 0 and (sid > 0 or hasEffs) then
+					skinMap[tostring(cid)] = { skin_id = sid, effect_ids = hasEffs and effs or {} }
+				end
+			end
+			local cr = nil
+			if type(pTbl._crown) == "table" then
+				local crId = tonumber(pTbl._crown._infoId or pTbl._crown.info_id) or 0
+				local crNum = tonumber(pTbl._crown._num or pTbl._crown.num) or 0
+				if crId > 0 then
+					cr = { info_id = crId, num = crNum }
+				end
+			end
+			local pid = tonumber(pTbl._id) or 0
+			if isMeSide and pid <= 0 then
+				pid = tonumber((ClientData._account and ClientData._account.id) or (P and P._id) or 0) or 0
+			end
+			return {
+				id = pid,
+				name = tostring(pTbl._name or "Duelist"),
+				level = tonumber(pTbl._level) or 50,
+				vip = tonumber(pTbl._vip) or 0,
+				avatar = tonumber(pTbl._avatar) or 201,
+				trophy = tonumber(pTbl._trophy) or 800,
+				fortress_hp = tonumber(pTbl._fortressHp) or 8000,
+				id_in_room = tonumber(pTbl._idInRoom) or 0,
+				card_back_id = tonumber(pTbl._cardBackId) or 7600,
+				month_card_type = tonumber(pTbl._monthCardType) or 0,
+				crown = cr,
+				card_ids = cardIds,
+				level_map = levelMap,
+				skin_map = skinMap,
+				extra_skills = pTbl._extraSkills or {}
+			}
+		end
+
+		local p1Src = battleInput._isAttacker and battleInput._player or battleInput._opponent
+		local p2Src = battleInput._isAttacker and battleInput._opponent or battleInput._player
+		local srvId = 1
+		if ClientData and ClientData.getServerId then
+			srvId = tonumber(ClientData.getServerId()) or 1
+		elseif ClientData and ClientData._account and ClientData._account.server_id then
+			srvId = tonumber(ClientData._account.server_id) or 1
+		end
+		local meta = {
+			match_id = tostring(battleInput._matchId or ClientData._currentMatchId or ""),
+			battle_type = tonumber(battleInput._battleType) or 0,
+			pb_type = tonumber(battleInput._type) or 0,
+			scene_type = tonumber(battleInput._sceneType) or 11,
+			random_seed = tonumber(battleInput._randomSeed) or 12345,
+			rule_type = tonumber(battleInput._ruleType) or 0,
+			timestamp = tonumber(battleInput._timestamp) or math.floor(ClientData.getCurrentTime() * 1000),
+			is_rank_ladder = (battleInput._isRankLadder == true),
+			clash_grade = battleInput._clashGrade,
+			clash_oppo_type = battleInput._clashOppoType,
+			offline_kind = battleInput._offlineKind,
+			battle_from_find_index = ClientData._battleFromFindIndex,
+			room_id = (extraMeta and extraMeta.room_id) or (P and P._roomId and tostring(P._roomId)) or nil,
+			server_id = srvId,
+			event_ids = battleInput._eventIds or {},
+			oppo_event_ids = battleInput._oppoEventIds or {},
+			p1 = packSide(p1Src, battleInput._isAttacker == true),
+			p2 = packSide(p2Src, battleInput._isAttacker ~= true)
+		}
+		return meta
+	end
+
+	local function connectPvpNetForBattle(matchId, myId, myIsAttacker, isWatcher, battleInput, recoverSeq)
+		local pvpNet = jsbridge and jsbridge.object("jdzcPvp")
+		if not pvpNet then return end
+
+		if pvpNet.setConnectContext and battleInput then
+			pcall(function()
+				local meta = buildCompactMatchMeta(battleInput)
+				if meta then
+					pvpNet:setConnectContext(tostring(matchId), json.encode(meta), recoverSeq)
+				end
+			end)
+		end
+
+		pvpNet:connect(matchId, myId, myIsAttacker, function(intsJson, addTime, maxTime, timeLeft, fromSlot)
+			ClientData.handleIncomingPvpAction(intsJson, addTime, maxTime, timeLeft, fromSlot, isWatcher)
+		end, function()
+			local scene = lc._runningScene or ClientView._scene
+			local bUi = scene and scene._battleUi
+			if bUi and not bUi._isBattleEndSended then
+				if isWatcher then
+					ToastManager.push("Một đấu thủ đã rời trận đấu!")
+					bUi._isBattleEndSended = true
+					bUi._isBattleFinished = true
+					ClientData._finishedRoomMatchIds = ClientData._finishedRoomMatchIds or {}
+					ClientData._finishedRoomMatchIds[matchId] = true
+					ClientData._activeStartedRoomMatchId = nil
+					if bUi._player and bUi._player.genResult then
+						bUi._player:genResult(Data.BattleResult.win)
+					end
+					if type(bUi.showResult) == "function" then
+						bUi:showResult()
+					end
+				else
+					bUi._forceResult = Data.BattleResult.win
+					bUi:hideThinking()
+					if bUi._opponent and type(bUi.retreat) == "function" then
+						bUi:retreat(bUi._opponent)
+					else
+						bUi:sendBattleEnd(false, Data.BattleResult.win)
+					end
+					ToastManager.push("Đối thủ đã rời trận, bạn đã giành chiến thắng!")
+				end
+			end
+		end, function(peerResult, reason, winnerSlot)
+			local scene = lc._runningScene or ClientView._scene
+			local bUi = scene and scene._battleUi
+			if bUi and not bUi._isBattleEndSended then
+				if isWatcher then
+					ToastManager.push("Trận đấu đã kết thúc!")
+					bUi._isBattleEndSended = true
+					bUi._isBattleFinished = true
+					ClientData._finishedRoomMatchIds = ClientData._finishedRoomMatchIds or {}
+					ClientData._finishedRoomMatchIds[matchId] = true
+					ClientData._activeStartedRoomMatchId = nil
+					local specWonP1 = (tostring(peerResult or "1") == "1")
+					if winnerSlot == "p2" then specWonP1 = false elseif winnerSlot == "p1" then specWonP1 = true end
+					if bUi._player and bUi._player.genResult then
+						bUi._player:genResult(specWonP1 and Data.BattleResult.win or Data.BattleResult.lose)
+					end
+					if type(bUi.showResult) == "function" then
+						bUi:showResult()
+					end
+				else
+					local oppoHp = bUi._opponent and bUi._opponent._fortress and bUi._opponent._fortress._hp
+					local playerHp = bUi._player and bUi._player._fortress and bUi._player._fortress._hp
+					local isLocalSurrender = bUi._isSurrender or (bUi._player and (bUi._player._isSurrender or bUi._player._isRetreat))
+					local isOppoSurrender = bUi._opponent and (bUi._opponent._isSurrender or bUi._opponent._isRetreat)
+					local isExodia = (bUi._player and bUi._player._winBy3190) or (bUi._opponent and bUi._opponent._winBy3190)
+					local isGodWin = (bUi._player and bUi._player._winBy3798) or (bUi._opponent and bUi._opponent._winBy3798)
+					local isHayateWin = (bUi._player and bUi._player._winByHayate) or (bUi._opponent and bUi._opponent._winByHayate)
+					local isDeckOut = (bUi._player and (bUi._player._deckOut or bUi._player:getIsPileEmpty())) or (bUi._opponent and (bUi._opponent._deckOut or bUi._opponent:getIsPileEmpty()))
+
+					local myRes = (tostring(peerResult) == "1" and Data.BattleResult.win or Data.BattleResult.lose)
+					if isOppoSurrender or (oppoHp and oppoHp <= 0 and (not playerHp or playerHp > 0)) then
+						myRes = Data.BattleResult.win
+					elseif isLocalSurrender or (playerHp and playerHp <= 0 and (not oppoHp or oppoHp > 0)) then
+						myRes = Data.BattleResult.lose
+					elseif tostring(peerResult) == "2" and not (isLocalSurrender or (playerHp and playerHp <= 0) or isExodia or isGodWin or isHayateWin or isDeckOut) then
+						print("[PVP END] Rejected premature peer loss: Player HP is " .. tostring(playerHp) .. ", Oppo HP is " .. tostring(oppoHp))
+						return
+					end
+					if myRes == Data.BattleResult.win and not (oppoHp and oppoHp <= 0) and not isExodia and not isGodWin and not isHayateWin and not isDeckOut then
+						if bUi._opponent then bUi._opponent._isSurrender = true end
+					end
+					if isHayateWin and not bUi._hayateVideoPlayed then
+						bUi._hayateVideoPlayed = true
+						local api = jsbridge and jsbridge.object("jdzcApi")
+						if api and api.playSpecialVideo then api:playSpecialVideo("res/new/thumb/liqi/haya.mp4") end
+					end
+					bUi._forceResult = myRes
+					bUi:sendBattleEnd(false, myRes)
+				end
+			end
+		end, function(chatMsg)
+			local scene = lc._runningScene or ClientView._scene
+			local bUi = scene and scene._battleUi
+			if bUi and bUi._opponent and bUi.addChat then
+				bUi:addChat(bUi._opponent, tostring(chatMsg))
+			end
+		end, isWatcher)
+	end
+
+	ClientData._connectPvpNetForBattle = connectPvpNetForBattle
+
+	local function buildBattleInputFromRecoverData(rec)
+		if type(rec) ~= "table" or not rec.has_match or not rec.match_id or type(rec.meta) ~= "table" then
+			return nil
+		end
+		local meta = rec.meta
+		local matchId = tostring(rec.match_id)
+		local isAttacker = (rec.is_attacker == true) or (tostring(rec.slot or "") == "p1")
+		local mySlot = isAttacker and "p1" or "p2"
+		local oppoSlot = isAttacker and "p2" or "p1"
+		local mySideMeta = meta[mySlot] or {}
+		local oppoSideMeta = meta[oppoSlot] or {}
+
+		local function unpackSide(sideMeta, isMe)
+			local cIds = sideMeta.card_ids or {}
+			local lvMap = sideMeta.level_map or {}
+			local skMap = sideMeta.skin_map or {}
+			local cards, levels, skins = {}, {}, {}
+			local skinBuilder = isMe and buildSkinEntryForCard or buildOppoSkinEntryForCard
+			for _, rawCid in ipairs(cIds) do
+				local cid = tonumber(rawCid) or 0
+				if cid > 0 then
+					local key = tostring(cid)
+					local lvl = tonumber(lvMap[key]) or 1
+					table.insert(cards, { info_id = cid, num = 1 })
+					table.insert(levels, { info_id = cid, level = lvl })
+					local skEntry = skMap[key]
+					if type(skEntry) == "table" then
+						table.insert(skins, {
+							info_id = cid,
+							skin_id = tonumber(skEntry.skin_id or skEntry._skinId) or 0,
+							effect_ids = (type(skEntry.effect_ids) == "table") and skEntry.effect_ids or {}
+						})
+					elseif tonumber(skEntry) and tonumber(skEntry) > 0 then
+						local baseSk = skinBuilder(cid)
+						baseSk.skin_id = tonumber(skEntry)
+						table.insert(skins, baseSk)
+					else
+						table.insert(skins, skinBuilder(cid))
+					end
+				end
+			end
+			local crownObj = nil
+			if type(sideMeta.crown) == "table" and tonumber(sideMeta.crown.info_id) and tonumber(sideMeta.crown.info_id) > 0 then
+				crownObj = { _infoId = tonumber(sideMeta.crown.info_id), _num = tonumber(sideMeta.crown.num) or 0 }
+			elseif isMe then
+				crownObj = resolveCrownInfo(P, false) or resolveCrownInfo(ClientData and ClientData._account, false)
+			end
+			return {
+				_region = 1,
+				_level = tonumber(sideMeta.level) or 50,
+				_monthCardType = tonumber(sideMeta.month_card_type) or 0,
+				_roundTimeInit = 90,
+				_roundTimeMax = 120,
+				_roundTimeDelta = 6,
+				_fortressHp = tonumber(sideMeta.fortress_hp or meta.fortress_hp) or 8000,
+				_avatarFrameId = 0,
+				_isNewRound = true,
+				_idInRoom = tonumber(sideMeta.id_in_room) or tonumber(sideMeta.id) or 0,
+				_bossId = 0,
+				_privilege = 0,
+				_avatarFrameCount = 0,
+				_regionId = 1,
+				_avatarFrame = 0,
+				_vip = tonumber(sideMeta.vip) or 0,
+				_id = tonumber(sideMeta.id) or (isMe and ((ClientData._account and ClientData._account.id) or (P and P._id) or 1)) or 0,
+				_name = tostring(sideMeta.name or (isMe and ((P and P._name) or "Player")) or "Duelist"),
+				_avatar = tonumber(sideMeta.avatar) or (isMe and ((P and P._avatar) or 301)) or 201,
+				_crown = crownObj,
+				_cardBackId = tonumber(sideMeta.card_back_id) or (isMe and P and P._cardBackId) or Data.PropsId.card_back,
+				_isNpc = false,
+				_troopCards = cards,
+				_troopLevels = levels,
+				_troopSkins = skins,
+				_extraSkills = sideMeta.extra_skills or {},
+				_usedCards = {},
+				_trophy = tonumber(sideMeta.trophy) or 800
+			}
+		end
+
+		local pSub = unpackSide(mySideMeta, true)
+		local oSub = unpackSide(oppoSideMeta, false)
+		local function fillUsed(targetTbl, flatArr)
+			if type(flatArr) ~= "table" or #flatArr == 0 then
+				return
+			end
+			targetTbl._usedCards = { _hasTime = true }
+			for i = 1, #flatArr do
+				targetTbl._usedCards[i] = tonumber(flatArr[i]) or 0
+			end
+		end
+		fillUsed(pSub, rec.my_used_cards)
+		fillUsed(oSub, rec.oppo_used_cards)
+
+		local bt = tonumber(meta.battle_type) or Data.BattleType.PVP_room
+		local offlineKind = meta.offline_kind or ((bt == Data.BattleType.PVP_room) and "room" or "clash")
+		local fromFindIdx = tonumber(meta.battle_from_find_index)
+		if offlineKind == "room" then
+			ClientData._battleFromFindIndex = fromFindIdx or Data.FindMatchType.clash
+			ClientData.setBattleFromSceneId(ClientData.SceneId.in_room)
+			if meta.room_id and tostring(meta.room_id) ~= "" and P then
+				P._roomId = tostring(meta.room_id)
+				ClientData._activeStartedRoomMatchId = matchId
+				pcall(function()
+					local api = jsbridge and jsbridge.object("jdzcApi")
+					if api and api.post then
+						api:post("get_room_status", { room_id = tostring(meta.room_id) }, function(rawRoomRes)
+							local rRes = (type(rawRoomRes) == "string") and json.decode(rawRoomRes) or rawRoomRes
+							if rRes and rRes.code == 200 and rRes.room and ClientData.syncRoomData then
+								pcall(function() ClientData.syncRoomData(rRes.room) end)
+							end
+						end)
+					end
+				end)
+			end
+		elseif offlineKind == "survival_ex" then
+			ClientData._battleFromFindIndex = fromFindIdx or Data.FindMatchType.survival_ex
+			ClientData.setBattleFromSceneId(ClientData.SceneId.survival_ex_hall)
+		elseif offlineKind == "survival" then
+			ClientData._battleFromFindIndex = fromFindIdx or Data.FindMatchType.survival
+			ClientData.setBattleFromSceneId(ClientData.SceneId.survival_hall)
+		else
+			ClientData._battleFromFindIndex = fromFindIdx or Data.FindMatchType.clash
+			ClientData.setBattleFromSceneId(ClientData.SceneId.find)
+		end
+
+		ClientData._isOppoOnline = true
+		ClientData._currentMatchId = matchId
+		ClientData._usedCardsToAdd = {}
+		ClientData._observeUsedCards = {}
+
+		local battleInput = {
+			_levelId = 0,
+			_copyId = 0,
+			_isTesting = false,
+			_offlineMode = false,
+			_isOppoOnline = true,
+			_pvpMatch = true,
+			_matchId = matchId,
+			_isAttacker = isAttacker,
+			_isWatcher = false,
+			_speedFactor = 1,
+			_type = tonumber(meta.pb_type) or Battle_pb.PB_BATTLE_MATCH,
+			_battleType = bt,
+			_sceneType = tonumber(meta.scene_type) or Data.BattleSceneType.gold_scene or 11,
+			_timestamp = tonumber(meta.timestamp) or math.floor(ClientData.getCurrentTime() * 1000),
+			_randomSeed = tonumber(meta.random_seed) or 12345,
+			_ruleType = tonumber(meta.rule_type) or Data.BattleRuleType.normal,
+			_offlineKind = offlineKind,
+			_isRankLadder = (meta.is_rank_ladder == true),
+			_clashGrade = meta.clash_grade,
+			_clashOppoType = meta.clash_oppo_type,
+			_eventIds = meta.event_ids or {},
+			_oppoEventIds = meta.oppo_event_ids or {},
+			_needForward = true,
+			_isRecover = true,
+			_recoverServerState = {
+				turn_slot = rec.turn_slot,
+				turn_duration = rec.turn_duration,
+				time_left = rec.time_left,
+				turn_id = rec.turn_id,
+				p1_offline = rec.p1_offline,
+				p2_offline = rec.p2_offline,
+				p1_timeouts = rec.p1_timeouts,
+				p2_timeouts = rec.p2_timeouts
+			},
+			_player = pSub,
+			_opponent = oSub
+		}
+		return battleInput, tonumber(rec.recover_seq) or 0
+	end
+
+	ClientData.checkAndRecoverActiveBattle = function()
+		if ClientData._battleRecoverChecked or ClientData._isInBattleRecover then
+			return
+		end
+		local scNow = lc._runningScene or ClientView._scene
+		if scNow and (scNow._sceneId == ClientData.SceneId.battle or scNow._battleUi) then
+			ClientData._battleRecoverChecked = true
+			return
+		end
+		local myId = tonumber((ClientData._account and ClientData._account.id) or (P and P._id) or 0) or 0
+		if myId <= 0 then
+			return
+		end
+		local pvpNet = jsbridge and jsbridge.object("jdzcPvp")
+		if not (pvpNet and pvpNet.checkRecover) then
+			return
+		end
+		ClientData._battleRecoverChecked = true
+		local srvId = 1
+		if ClientData.getServerId then
+			srvId = tonumber(ClientData.getServerId()) or 1
+		elseif ClientData._account and ClientData._account.server_id then
+			srvId = tonumber(ClientData._account.server_id) or 1
+		end
+		pvpNet:checkRecover(tostring(myId), srvId, function(rawJson)
+			local ok, rec = pcall(function() return json.decode(tostring(rawJson or "")) end)
+			if not ok or type(rec) ~= "table" or not rec.has_match or not rec.match_id then
+				return
+			end
+			if ClientData._finishedRoomMatchIds and ClientData._finishedRoomMatchIds[tostring(rec.match_id)] then
+				return
+			end
+			local curSc = lc._runningScene or ClientView._scene
+			if curSc and (curSc._sceneId == ClientData.SceneId.battle or curSc._battleUi) then
+				return
+			end
+			ClientData._isInBattleRecover = true
+			local battleInput, recSeq = buildBattleInputFromRecoverData(rec)
+			if not battleInput then
+				ClientData._isInBattleRecover = false
+				return
+			end
+			if ToastManager and ToastManager.push then
+				ToastManager.push("Phát hiện trận đấu đang dở, đang kết nối lại...")
+			end
+			local ind = ClientView.getActiveIndicator()
+			if ind and ind.show then
+				ind:show(Str(STR.RECOVER_BATTLE) or "Đang kết nối lại trận đấu...")
+			end
+			connectPvpNetForBattle(battleInput._matchId, myId, battleInput._isAttacker, false, battleInput, recSeq)
+			local function launchRecover()
+				local targetSc = lc._runningScene or ClientView._scene
+				if targetSc and type(targetSc.onBattleRecover) == "function" then
+					ClientData._isInBattleRecover = false
+					targetSc:onBattleRecover(battleInput)
+					return true
+				end
+				return false
+			end
+			if not launchRecover() then
+				local retryHandle
+				local retryCount = 0
+				retryHandle = lc.Scheduler:scheduleScriptFunc(function()
+					retryCount = retryCount + 1
+					if launchRecover() or retryCount >= 20 then
+						ClientData._isInBattleRecover = false
+						if retryHandle then
+							pcall(function() lc.Scheduler:unscheduleScriptEntry(retryHandle) end)
+							retryHandle = nil
+						end
+					end
+				end, 0.2, false)
+			end
+		end)
+	end
+
 	-- Arena Matchmaking
 	local function resolvePvpSeed(seedVal, matchId, isOnlinePvp)
 		local n = tonumber(seedVal)
@@ -10787,7 +11230,7 @@ function patchClientData()
 					_region = 1,
 					_level = (P and P._level) or 50,
 					_monthCardType = 0,
-					_roundTimeInit = isOnlinePvp and 60 or 0,
+					_roundTimeInit = isOnlinePvp and 90 or 0,
 					_roundTimeMax = isOnlinePvp and 120 or 0,
 					_roundTimeDelta = isOnlinePvp and ((P and P._isNewRound and 6) or 6) or 0,
 					_fortressHp = matchFortressHp,
@@ -10823,7 +11266,7 @@ function patchClientData()
 					_region = 1,
 					_level = oppoLevel or 50,
 					_monthCardType = 0,
-					_roundTimeInit = isOnlinePvp and 60 or 0,
+					_roundTimeInit = isOnlinePvp and 90 or 0,
 					_roundTimeMax = isOnlinePvp and 120 or 0,
 					_roundTimeDelta = isOnlinePvp and ((P and P._isNewRound and 6) or 6) or 0,
 					_fortressHp = matchFortressHp,
@@ -10851,65 +11294,8 @@ function patchClientData()
 			}
 
 			if isOnlinePvp then
-				local pvpNet = jsbridge and jsbridge.object("jdzcPvp")
-				if pvpNet then
-					local myId = tonumber((ClientData._account and ClientData._account.id) or (P and P._id) or 1)
-					pvpNet:connect(matchId, myId, myIsAttacker, function(intsJson, addTime, maxTime, timeLeft, fromSlot)
-						handleIncomingPvpAction(intsJson, addTime, maxTime, timeLeft, fromSlot, false)
-					end, function()
-						local scene = lc._runningScene or ClientView._scene
-						local bUi = scene and scene._battleUi
-						if bUi and not bUi._isBattleEndSended then
-							bUi._forceResult = Data.BattleResult.win
-							bUi:hideThinking()
-							if bUi._opponent and type(bUi.retreat) == "function" then
-								bUi:retreat(bUi._opponent)
-							else
-								bUi:sendBattleEnd(false, Data.BattleResult.win)
-							end
-							ToastManager.push("Đối thủ đã rời trận, bạn đã giành chiến thắng!")
-						end
-					end, function(peerResult, reason, winnerSlot)
-						local scene = lc._runningScene or ClientView._scene
-						local bUi = scene and scene._battleUi
-						if bUi and not bUi._isBattleEndSended then
-							local oppoHp = bUi._opponent and bUi._opponent._fortress and bUi._opponent._fortress._hp
-							local playerHp = bUi._player and bUi._player._fortress and bUi._player._fortress._hp
-							local isLocalSurrender = bUi._isSurrender or (bUi._player and (bUi._player._isSurrender or bUi._player._isRetreat))
-							local isOppoSurrender = bUi._opponent and (bUi._opponent._isSurrender or bUi._opponent._isRetreat)
-							local isExodia = (bUi._player and bUi._player._winBy3190) or (bUi._opponent and bUi._opponent._winBy3190)
-							local isGodWin = (bUi._player and bUi._player._winBy3798) or (bUi._opponent and bUi._opponent._winBy3798)
-							local isHayateWin = (bUi._player and bUi._player._winByHayate) or (bUi._opponent and bUi._opponent._winByHayate)
-							local isDeckOut = (bUi._player and (bUi._player._deckOut or bUi._player:getIsPileEmpty())) or (bUi._opponent and (bUi._opponent._deckOut or bUi._opponent:getIsPileEmpty()))
-
-							local myRes = (tostring(peerResult) == "1" and Data.BattleResult.win or Data.BattleResult.lose)
-							if isOppoSurrender or (oppoHp and oppoHp <= 0 and (not playerHp or playerHp > 0)) then
-								myRes = Data.BattleResult.win
-							elseif isLocalSurrender or (playerHp and playerHp <= 0 and (not oppoHp or oppoHp > 0)) then
-								myRes = Data.BattleResult.lose
-							elseif tostring(peerResult) == "2" and not (isLocalSurrender or (playerHp and playerHp <= 0) or isExodia or isGodWin or isHayateWin or isDeckOut) then
-								print("[PVP END] Rejected premature peer loss: Player HP is " .. tostring(playerHp) .. ", Oppo HP is " .. tostring(oppoHp))
-								return
-							end
-							if myRes == Data.BattleResult.win and not (oppoHp and oppoHp <= 0) and not isExodia and not isGodWin and not isHayateWin and not isDeckOut then
-								if bUi._opponent then bUi._opponent._isSurrender = true end
-							end
-							if isHayateWin and not bUi._hayateVideoPlayed then
-								bUi._hayateVideoPlayed = true
-								local api = jsbridge and jsbridge.object("jdzcApi")
-								if api and api.playSpecialVideo then api:playSpecialVideo("res/new/thumb/liqi/haya.mp4") end
-							end
-							bUi._forceResult = myRes
-							bUi:sendBattleEnd(false, myRes)
-						end
-					end, function(chatMsg)
-						local scene = lc._runningScene or ClientView._scene
-						local bUi = scene and scene._battleUi
-						if bUi and bUi._opponent and bUi.addChat then
-							bUi:addChat(bUi._opponent, tostring(chatMsg))
-						end
-					end)
-				end
+				local myId = tonumber((ClientData._account and ClientData._account.id) or (P and P._id) or 1)
+				connectPvpNetForBattle(matchId, myId, myIsAttacker, false, battleInput, nil)
 			end
 
 			local panel = ClientView._findMatchPanel
@@ -11164,7 +11550,7 @@ function patchClientData()
 				local curTimeLeft = nil
 				if bUi then
 					local curNow = os.time()
-					local curEnd = bUi._roundEndTime or ((bUi._roundRealStartTime or curNow) + (bUi._roundDuration or 60))
+					local curEnd = bUi._roundEndTime or ((bUi._roundRealStartTime or curNow) + (bUi._roundDuration or 90))
 					curTimeLeft = math.max(0, curEnd - curNow)
 				end
 				pcall(function()
@@ -17166,6 +17552,11 @@ ClientData.unloadLCRes = function(names)
 	_G.pollChatHistory = pollChatHistory
 
 	lc.addEventListener(Data.Event.login, function()
+		ClientData._battleRecoverChecked = false
+		ClientData._isInBattleRecover = false
+		ClientData._currentMatchId = nil
+		ClientData._isOppoOnline = false
+		ClientData._pendingPvpStateSync = nil
 		pcall(function()
 			if ClientData._account and P then
 				P._reputation = tonumber(ClientData._account.reputation) or 50
@@ -17202,7 +17593,14 @@ ClientData.unloadLCRes = function(names)
 				ClientData.restoreSurvivalExState()
 			end
 		end)
-		if origReplaceCityScene then return origReplaceCityScene(...) end
+		local ret = nil
+		if origReplaceCityScene then ret = origReplaceCityScene(...) end
+		pcall(function()
+			if ClientData.checkAndRecoverActiveBattle then
+				ClientData.checkAndRecoverActiveBattle()
+			end
+		end)
+		return ret
 	end
 
 	_G.onReceiveWsChatMessage = function(rawMsg)
@@ -17733,9 +18131,9 @@ ClientData.unloadLCRes = function(names)
 				_region = 1,
 				_level = isWatcher and (meObj.level or 50) or ((P and P._level) or 50),
 				_monthCardType = 0,
-				_roundTimeInit = 45,
-				_roundTimeMax = 45,
-				_roundTimeDelta = 0,
+				_roundTimeInit = 90,
+				_roundTimeMax = 120,
+				_roundTimeDelta = 6,
 				_fortressHp = roomHpVal,
 				_avatarFrameId = 0,
 				_isNewRound = true,
@@ -17766,9 +18164,9 @@ ClientData.unloadLCRes = function(names)
 				_region = 1,
 				_level = oppo.level or 50,
 				_monthCardType = 0,
-				_roundTimeInit = 45,
-				_roundTimeMax = 45,
-				_roundTimeDelta = 0,
+				_roundTimeInit = 90,
+				_roundTimeMax = 120,
+				_roundTimeDelta = 6,
 				_fortressHp = roomHpVal,
 				_avatarFrameId = 0,
 				_isNewRound = true,
@@ -17793,95 +18191,8 @@ ClientData.unloadLCRes = function(names)
 			}
 		}
 
-		local pvpNet = jsbridge and jsbridge.object("jdzcPvp")
-		if pvpNet then
-			pvpNet:connect(matchId, myAccId, isAttacker, function(intsJson, addTime, maxTime, timeLeft, fromSlot)
-				ClientData.handleIncomingPvpAction(intsJson, addTime, maxTime, timeLeft, fromSlot, isWatcher)
-			end, function()
-				local scene = lc._runningScene or ClientView._scene
-				local bUi = scene and scene._battleUi
-				if bUi and not bUi._isBattleEndSended then
-					if isWatcher then
-						ToastManager.push("Một đấu thủ đã rời trận đấu!")
-						bUi._isBattleEndSended = true
-						bUi._isBattleFinished = true
-						ClientData._finishedRoomMatchIds = ClientData._finishedRoomMatchIds or {}
-						ClientData._finishedRoomMatchIds[matchId] = true
-						ClientData._activeStartedRoomMatchId = nil
-						if bUi._player and bUi._player.genResult then
-							bUi._player:genResult(Data.BattleResult.win)
-						end
-						if type(bUi.showResult) == "function" then
-							bUi:showResult()
-						end
-					else
-						bUi._forceResult = Data.BattleResult.win
-						bUi:hideThinking()
-						if bUi._opponent and type(bUi.retreat) == "function" then
-							bUi:retreat(bUi._opponent)
-						else
-							bUi:sendBattleEnd(false, Data.BattleResult.win)
-						end
-						ToastManager.push("Đối thủ đã rời trận, bạn đã giành chiến thắng!")
-					end
-				end
-			end, function(peerResult, reason, winnerSlot)
-				local scene = lc._runningScene or ClientView._scene
-				local bUi = scene and scene._battleUi
-				if bUi and not bUi._isBattleEndSended then
-					if isWatcher then
-						ToastManager.push("Trận đấu đã kết thúc!")
-						bUi._isBattleEndSended = true
-						bUi._isBattleFinished = true
-						ClientData._finishedRoomMatchIds = ClientData._finishedRoomMatchIds or {}
-						ClientData._finishedRoomMatchIds[matchId] = true
-						ClientData._activeStartedRoomMatchId = nil
-						local specWonP1 = (tostring(peerResult or "1") == "1")
-						if winnerSlot == "p2" then specWonP1 = false elseif winnerSlot == "p1" then specWonP1 = true end
-						if bUi._player and bUi._player.genResult then
-							bUi._player:genResult(specWonP1 and Data.BattleResult.win or Data.BattleResult.lose)
-						end
-						if type(bUi.showResult) == "function" then
-							bUi:showResult()
-						end
-					else
-						local oppoHp = bUi._opponent and bUi._opponent._fortress and bUi._opponent._fortress._hp
-						local playerHp = bUi._player and bUi._player._fortress and bUi._player._fortress._hp
-						local isLocalSurrender = bUi._isSurrender or (bUi._player and (bUi._player._isSurrender or bUi._player._isRetreat))
-						local isOppoSurrender = bUi._opponent and (bUi._opponent._isSurrender or bUi._opponent._isRetreat)
-						local isExodia = (bUi._player and bUi._player._winBy3190) or (bUi._opponent and bUi._opponent._winBy3190)
-						local isGodWin = (bUi._player and bUi._player._winBy3798) or (bUi._opponent and bUi._opponent._winBy3798)
-						local isHayateWin = (bUi._player and bUi._player._winByHayate) or (bUi._opponent and bUi._opponent._winByHayate)
-						local isDeckOut = (bUi._player and (bUi._player._deckOut or bUi._player:getIsPileEmpty())) or (bUi._opponent and (bUi._opponent._deckOut or bUi._opponent:getIsPileEmpty()))
-
-						local myRes = (tostring(peerResult) == "1" and Data.BattleResult.win or Data.BattleResult.lose)
-						if isOppoSurrender or (oppoHp and oppoHp <= 0 and (not playerHp or playerHp > 0)) then
-							myRes = Data.BattleResult.win
-						elseif isLocalSurrender or (playerHp and playerHp <= 0 and (not oppoHp or oppoHp > 0)) then
-							myRes = Data.BattleResult.lose
-						elseif tostring(peerResult) == "2" and not (isLocalSurrender or (playerHp and playerHp <= 0) or isExodia or isGodWin or isHayateWin or isDeckOut) then
-							print("[PVP END] Rejected premature peer loss: Player HP is " .. tostring(playerHp) .. ", Oppo HP is " .. tostring(oppoHp))
-							return
-						end
-						if myRes == Data.BattleResult.win and not (oppoHp and oppoHp <= 0) and not isExodia and not isGodWin and not isHayateWin and not isDeckOut then
-							if bUi._opponent then bUi._opponent._isSurrender = true end
-						end
-						if isHayateWin and not bUi._hayateVideoPlayed then
-							bUi._hayateVideoPlayed = true
-							local api = jsbridge and jsbridge.object("jdzcApi")
-							if api and api.playSpecialVideo then api:playSpecialVideo("res/new/thumb/liqi/haya.mp4") end
-						end
-						bUi._forceResult = myRes
-						bUi:sendBattleEnd(false, myRes)
-					end
-				end
-			end, function(chatMsg)
-				local scene = lc._runningScene or ClientView._scene
-				local bUi = scene and scene._battleUi
-				if bUi and bUi._opponent and bUi.addChat then
-					bUi:addChat(bUi._opponent, tostring(chatMsg))
-				end
-			end, isWatcher)
+		if ClientData._connectPvpNetForBattle then
+			ClientData._connectPvpNetForBattle(matchId, myAccId, isAttacker, isWatcher, battleInput, nil)
 		end
 
 		local ind = ClientView.getActiveIndicator()

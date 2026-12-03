@@ -2284,7 +2284,7 @@ function var_0_0.roundBegin(arg_26_0)
 			arg_26_0:changeEvent(var_26_16, var_26_14)
 		end
 
-		if arg_26_0._isClient and arg_26_0._isOnlinePvp and arg_26_0._playerType ~= BattleData.PlayerType.replay then
+		if arg_26_0._isClient and arg_26_0._isOnlinePvp and arg_26_0._playerType ~= BattleData.PlayerType.replay and not arg_26_0._isForwarding then
 			arg_26_0:sendEvent(BattleData.Status.pvp_timing_begin)
 		end
 
