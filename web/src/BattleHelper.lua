@@ -19878,44 +19878,50 @@ function var_0_0.onFieldMonsterDestroyedForNatsu(arg_destroyedCard)
 	return var_0_0.onFieldMonsterDestroyedForFairyTail(arg_destroyedCard)
 end
 
-function var_0_0.hasUnlockedDragonForNatsu20383(arg_player, arg_natsuCard)
-	if not arg_player then return false end
-	for _, pl in ipairs({ arg_player, arg_player._opponent }) do
-		if pl then
-			for _, m in ipairs(pl:getBoardCards()) do
-				if m and m ~= arg_natsuCard and var_0_0.isAlive(m) and var_0_0.isDragonMonster(m)
-					and not m:hasShieldInType(BattleData.PositiveType.shieldMonster)
-					and not (m:hasBuff(false, BattleData.NegativeType.boardMonsterSkillFrozen) and m:hasBuff(false, BattleData.NegativeType.atkFrozenForever)) then
-					return true
-				end
-			end
-		end
+local _inNatsu20383AuraCheck = false
+
+function var_0_0.isDragonLockedByNatsu20383(arg_card)
+	if _inNatsu20383AuraCheck then
+		return false
 	end
-	return false
-end
-
-
-function var_0_0.applyNatsu20383DragonLock(arg_player, arg_natsuCard, arg_mode)
-	if not arg_player or not arg_natsuCard then return 0 end
-	local locked = 0
-	for _, pl in ipairs({ arg_player, arg_player._opponent }) do
-		if pl then
-			for _, m in ipairs(pl:getBoardCards()) do
-				if m and m ~= arg_natsuCard and var_0_0.isAlive(m) and var_0_0.isDragonMonster(m) then
-					pl:incNegativeStatus(m, {
-						BattleData.NegativeType.boardMonsterSkillFrozen,
-						BattleData.NegativeType.atkFrozenForever
-					}, false, arg_natsuCard._id, 20383, arg_mode or Data.SkillMode.using)
-					m._needAccount = true
-					if pl.accountTarget then
-						pl:accountTarget(m)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if not var_0_0.isDragonMonster(arg_card) then
+		return false
+	end
+	if var_0_0.hasMonster12002Shield(arg_card) then
+		return false
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	if not owner then
+		return false
+	end
+	local hasOppoShield = arg_card.hasShieldInType and (
+		arg_card:hasShieldInType(BattleData.PositiveType.shieldOppoMonster)
+		or arg_card:hasShieldInType(BattleData.PositiveType.shieldHaloOppoMonster)
+	)
+	_inNatsu20383AuraCheck = true
+	local ok = false
+	for _, pl in ipairs({ owner, owner._opponent }) do
+		if pl and pl._boardCards and not pl._isSkillDisabled and not pl._isMonsterSkillDisabled then
+			if not (pl ~= owner and hasOppoShield) then
+				for _, bc in ipairs(pl:getBoardCards()) do
+					if bc and bc ~= arg_card and var_0_0.isAlive(bc)
+						and bc:hasSkillFast(20383)
+						and bc:canCastMonsterSkill() then
+						ok = true
+						break
 					end
-					locked = locked + 1
 				end
+			end
+			if ok then
+				break
 			end
 		end
 	end
-	return locked
+	_inNatsu20383AuraCheck = false
+	return ok
 end
 
 function var_0_0.hasWendy3043Buff(arg_card)
@@ -20481,26 +20487,12 @@ function var_0_0.onCardEnterBoardForNatsu(arg_player, arg_card)
 		arg_card._mark20382Triggered = nil
 		arg_card._mark20406Triggered = nil
 		arg_card._natsu20380DestroyHandled = nil
-		arg_card._natsu20383Done = nil
-		arg_card._natsu20383ManualUsed = nil
 		arg_card._sageIrene20401Done = nil
 		arg_card._wendy20400Checked = nil
 		arg_card._wendy40804BounceDone = nil
 	end
 	if arg_card._status == BattleData.CardStatus.board and arg_card:isStatusValSyncSummon() and arg_card._syncComponents then
 		var_0_0.onSynchroSummonCompleted(arg_card._owner or arg_player, arg_card, arg_card._syncComponents)
-	end
-	local isNatsuLoi = (arg_card.isInfoId and arg_card:isInfoId(40798))
-		or arg_card._infoId == 40798
-		or (arg_card._info and arg_card._info._id == 40798)
-		or (arg_card.hasSkillFast and arg_card:hasSkillFast(20383))
-	if isNatsuLoi and arg_card._status == BattleData.CardStatus.board
-		and not arg_card._natsu20383Done
-		and not arg_card:isStatusValNotSummon()
-		and arg_card:canCastMonsterSkill() then
-		arg_card._natsu20383Done = true
-		local pOwner = arg_card._owner or arg_player
-		var_0_0.applyNatsu20383DragonLock(pOwner, arg_card, Data.SkillMode.magic)
 	end
 	local isSageIrene = (arg_card.isInfoId and arg_card:isInfoId(40802))
 		or arg_card._infoId == 40802
@@ -24222,7 +24214,7 @@ function var_0_0.isTenpaiContinuousAuraActive(arg_card)
 	if arg_card.hasBuff and (arg_card:hasBuff(false, BattleData.NegativeType.skillFrozenHalo) or arg_card:hasBuff(false, BattleData.NegativeType.boardMonsterSkillFrozen)) then
 		return false
 	end
-	if arg_card._negatedByShank20349 or arg_card._negatedByDuaHauBang20611 or var_0_0.isNegatedByShank20350(arg_card) then
+	if arg_card._negatedByShank20349 or arg_card._negatedByDuaHauBang20611 or var_0_0.isNegatedByShank20350(arg_card) or (var_0_0.isDragonLockedByNatsu20383 and var_0_0.isDragonLockedByNatsu20383(arg_card)) then
 		return false
 	end
 	if arg_card._mark5127 or arg_card._mark3832 or arg_card._mark3921 or arg_card._mark6346 or arg_card._mark9226 or arg_card._mark14157 or arg_card._mark2207 or arg_card._mark3940_2 or arg_card._mark5249 or arg_card._mark2343 or arg_card._isCardSkillDisabledInRound then
@@ -25741,6 +25733,66 @@ function var_0_0.executeThanhThuy20509(arg_player, arg_card, arg_choiceVal, arg_
 	return true
 end
 
+-- 20779: Cực Cảnh - Kĩ năng chủ động: 1 lượt 1 lần, chọn loại bỏ 1 quái thú trên sân đối phương (xuyên qua 12002, 12008)
+function var_0_0.getThanhThuy20779Cands(arg_player, arg_card)
+	local cands = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo then
+		return cands
+	end
+	for _, oc in ipairs(oppo:getBoardCards()) do
+		if oc and var_0_0.isAlive(oc) and var_0_0.isAnyMonster(oc)
+			and (not oc.canChangeToLeave or oc:canChangeToLeave())
+			and not (arg_card and var_0_0.isMinervaProtectedFromAtkOver5000Target and var_0_0.isMinervaProtectedFromAtkOver5000Target(arg_card, oc)) then
+			table.insert(cands, oc)
+		end
+	end
+	return var_0_0.sortCardsByBoardPos(cands)
+end
+
+function var_0_0.canThanhThuy20779Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if ((arg_player._castedSkillCounts and arg_player._castedSkillCounts[20779]) or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20779) then
+		return false
+	end
+	return #var_0_0.getThanhThuy20779Cands(arg_player, arg_card) > 0
+end
+
+function var_0_0.executeThanhThuy20779(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canThanhThuy20779Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getThanhThuy20779Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(target) then
+		return false
+	end
+	if target.canChangeToLeave and not target:canChangeToLeave() then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts = arg_player._castedSkillCounts or {}
+	arg_player._castedSkillCounts[20779] = (arg_player._castedSkillCounts[20779] or 0) + 1
+	local tOwner = target._owner or arg_player._opponent
+	flushSetCardStatus(tOwner, target, BattleData.CardStatus.leave, arg_card._id, 20779, mode, 0)
+	arg_card._needAccount = true
+	if arg_player.accountTarget then
+		arg_player:accountTarget(arg_card)
+	end
+	return true
+end
+
 -- 20511: Tiên Thuật - Âm Nguyệt Hữu Tình (1 lượt 1 lần, khi rời sân bởi hiệu ứng đối thủ, triệu hồi đặc biệt lại sân đấu - không thể bị ngăn cản)
 local function findCardAcrossPlayers(arg_player, arg_cid)
 	if not arg_cid or not arg_player then
@@ -25847,7 +25899,28 @@ function var_0_0.isSucThon21198Card(arg_card)
 	return (arg_card.hasSkills and arg_card:hasSkills({ 20514, 20515 })) or false
 end
 
-local function getTienNghichSpellcasterTSCands(arg_player, arg_zone, arg_toBoard)
+local function matchesTienNghichFilter(arg_card, arg_requireSpellcaster)
+	if arg_requireSpellcaster then
+		return var_0_0.isTienNghichSpellcasterMonster(arg_card)
+	end
+	return var_0_0.isTienNghichMonster(arg_card)
+end
+
+local function isExtraDeckMonsterForTN(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._type == Data.CardType.rare then
+		return true
+	end
+	return (arg_card.isSync and arg_card:isSync())
+		or (arg_card.isXYZ and arg_card:isXYZ())
+		or (arg_card.isLink and arg_card:isLink())
+		or (arg_card.isMerge and arg_card:isMerge())
+		or false
+end
+
+local function getTienNghichTSCands(arg_player, arg_zone, arg_toBoard, arg_requireSpellcaster)
 	local out = {}
 	if not arg_player or not arg_player.getBattleCards then
 		return out
@@ -25855,13 +25928,20 @@ local function getTienNghichSpellcasterTSCands(arg_player, arg_zone, arg_toBoard
 	local raw = arg_player:getBattleCards(arg_zone)
 	local filtered = arg_toBoard and arg_player:filterCanChangeToBoardCards(raw) or raw
 	for _, c in ipairs(filtered) do
-		if c and var_0_0.isTienNghichSpellcasterMonster(c) then
+		if c and matchesTienNghichFilter(c, arg_requireSpellcaster) then
 			if arg_toBoard then
 				if (not arg_player.canSpecialSummon or arg_player:canSpecialSummon(c)) and (not arg_player.getEmptyBoardPos or arg_player:getEmptyBoardPos(c) ~= nil) then
 					table.insert(out, c)
 				end
-			elseif var_0_0.isAlive(c) and (c:isMonsterRare() or not c.canChangeToHand or c:canChangeToHand()) then
-				table.insert(out, c)
+			elseif (arg_zone ~= "B" or var_0_0.isAlive(c))
+				and not c._invisibleInLeave
+				and not c._invisibleInLeaveEx
+				and (c._isTroopCard == nil or c._isTroopCard == true) then
+				local isExtra = isExtraDeckMonsterForTN(c)
+				local canRet = isExtra and (not c.canChangeToRare or c:canChangeToRare()) or (not c.canChangeToHand or c:canChangeToHand())
+				if canRet then
+					table.insert(out, c)
+				end
 			end
 		end
 	end
@@ -25871,7 +25951,7 @@ local function getTienNghichSpellcasterTSCands(arg_player, arg_zone, arg_toBoard
 	return out
 end
 
-local function executeTienNghichSpellcasterSS(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, arg_sid, arg_zone, arg_afterFn)
+local function executeTienNghichSS(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, arg_sid, arg_zone, arg_requireSpellcaster, arg_afterFn)
 	if not arg_player or not arg_card then
 		return false
 	end
@@ -25885,16 +25965,21 @@ local function executeTienNghichSpellcasterSS(arg_player, arg_card, arg_choiceVa
 	if arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
 		return false
 	end
-	local cands = getTienNghichSpellcasterTSCands(arg_player, arg_zone, true)
+	local cands = getTienNghichTSCands(arg_player, arg_zone, true, arg_requireSpellcaster)
 	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
 	if not target then
 		return false
 	end
-	if arg_player.getEmptyBoardPos and arg_player:getEmptyBoardPos(target) == nil then
+	local emptyPos = arg_player.getEmptyBoardPos and arg_player:getEmptyBoardPos(target)
+	if arg_player.getEmptyBoardPos and emptyPos == nil then
 		return false
 	end
 	local mode = arg_mode or Data.SkillMode.magic
 	arg_player._castedSkillCounts[arg_sid] = (arg_player._castedSkillCounts[arg_sid] or 0) + 1
+	if emptyPos ~= nil then
+		target._saved = target._saved or {}
+		target._saved._pos = emptyPos
+	end
 	flushSetCardStatus(arg_player, target, BattleData.CardStatus.board, arg_card._id, arg_sid, mode, 0)
 	if arg_card._status ~= BattleData.CardStatus.grave and arg_card._status ~= BattleData.CardStatus.leave then
 		flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.grave, arg_card._id, arg_sid, mode, BattleData.CardStatusVal.x2gl_cost)
@@ -25908,7 +25993,7 @@ local function executeTienNghichSpellcasterSS(arg_player, arg_card, arg_choiceVa
 	return true
 end
 
-local function executeTienNghichSpellcasterBounce(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, arg_sid)
+local function executeTienNghichBounce(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, arg_sid, arg_zone, arg_requireSpellcaster)
 	if not arg_player or not arg_card then
 		return false
 	end
@@ -25922,26 +26007,30 @@ local function executeTienNghichSpellcasterBounce(arg_player, arg_card, arg_choi
 	if not isUnnegatable and arg_player.isMagicDisabled and arg_player:isMagicDisabled(arg_card) then
 		return false
 	end
-	local cands = getTienNghichSpellcasterTSCands(arg_player, "B", false)
+	local cands = getTienNghichTSCands(arg_player, arg_zone, false, arg_requireSpellcaster)
 	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
-	if not target or target._status ~= BattleData.CardStatus.board then
+	local reqStatus = (arg_zone == "G") and BattleData.CardStatus.grave or BattleData.CardStatus.board
+	if not target or target._status ~= reqStatus then
 		return false
 	end
 	local mode = arg_mode or Data.SkillMode.initiative_grave
+	local dst = isExtraDeckMonsterForTN(target) and BattleData.CardStatus.rare or BattleData.CardStatus.hand
+	local sVal = (arg_zone == "G") and BattleData.CardStatusVal.g2h_normal or 0
 	arg_player._castedSkillCounts[arg_sid] = (arg_player._castedSkillCounts[arg_sid] or 0) + 1
 	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.leave, arg_card._id, arg_sid, mode, BattleData.CardStatusVal.x2gl_cost)
-	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, arg_sid, mode, 0)
+	flushSetCardStatus(arg_player, target, dst, arg_card._id, arg_sid, mode, sVal)
 	return true
 end
 
 -- 21197 Súc Địa Thành Thốn (20512, 20513)
 function var_0_0.getSucDia20512Cands(arg_player)
-	return getTienNghichSpellcasterTSCands(arg_player, "H", true)
+	return getTienNghichTSCands(arg_player, "P", true, false)
 end
 
 function var_0_0.canSucDia20512Use(arg_player, arg_card)
 	if not arg_player or not arg_card then return false end
-	if arg_player._isUseHandCardDisabled or arg_player._isMagicTrapDisabled then return false end
+	if arg_card._status == BattleData.CardStatus.hand and arg_player._isUseHandCardDisabled then return false end
+	if arg_player._isMagicTrapDisabled then return false end
 	if arg_card._mark3937 or arg_card._mark6863 then return false end
 	if arg_player._forbidMagicCards and arg_player._forbidMagicCards[arg_card._infoId] then return false end
 	if (arg_player._castedSkillCounts[20512] or 0) > 0 then return false end
@@ -25951,13 +26040,13 @@ function var_0_0.canSucDia20512Use(arg_player, arg_card)
 end
 
 function var_0_0.executeSucDia20512(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
-	return executeTienNghichSpellcasterSS(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, 20512, "H", function()
+	return executeTienNghichSS(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, 20512, "P", false, function()
 		arg_player._onlySummonTienNghichTurn = var_0_0.getBattleTurnId(arg_player)
 	end)
 end
 
 function var_0_0.getSucDia20513Cands(arg_player)
-	return getTienNghichSpellcasterTSCands(arg_player, "B", false)
+	return getTienNghichTSCands(arg_player, "G", false, false)
 end
 
 function var_0_0.canSucDia20513Use(arg_player, arg_card)
@@ -25969,17 +26058,17 @@ function var_0_0.canSucDia20513Use(arg_player, arg_card)
 end
 
 function var_0_0.executeSucDia20513(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
-	return executeTienNghichSpellcasterBounce(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, 20513)
+	return executeTienNghichBounce(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, 20513, "G", false)
 end
 
 -- 21198 Súc Thốn Thành Không (20514, 20515 - không thể bị vô hiệu)
 function var_0_0.getSucThon20514Cands(arg_player)
-	return getTienNghichSpellcasterTSCands(arg_player, "P", true)
+	return getTienNghichTSCands(arg_player, "R", true, false)
 end
 
 function var_0_0.canSucThon20514Use(arg_player, arg_card)
 	if not arg_player or not arg_card then return false end
-	if arg_player._isUseHandCardDisabled then return false end
+	if arg_card._status == BattleData.CardStatus.hand and arg_player._isUseHandCardDisabled then return false end
 	if (arg_player._castedSkillCounts[20514] or 0) > 0 then return false end
 	if arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then return false end
 	return #var_0_0.getSucThon20514Cands(arg_player) > 0
@@ -26008,7 +26097,8 @@ function var_0_0.applySucThon20514Shield(arg_player, arg_target, arg_cid, arg_mo
 end
 
 function var_0_0.executeSucThon20514(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
-	return executeTienNghichSpellcasterSS(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, 20514, "P", function(target, mode)
+	return executeTienNghichSS(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, 20514, "R", false, function(target, mode)
+		arg_player._onlySummonTienNghichTurn = var_0_0.getBattleTurnId(arg_player)
 		if target then
 			if target._status == BattleData.CardStatus.board then
 				var_0_0.applySucThon20514Shield(arg_player, target, arg_card._id, mode)
@@ -26022,7 +26112,7 @@ function var_0_0.executeSucThon20514(arg_player, arg_card, arg_choiceVal, arg_mo
 end
 
 function var_0_0.getSucThon20515Cands(arg_player)
-	return getTienNghichSpellcasterTSCands(arg_player, "B", false)
+	return getTienNghichTSCands(arg_player, "B", false, true)
 end
 
 function var_0_0.canSucThon20515Use(arg_player, arg_card)
@@ -26033,7 +26123,7 @@ function var_0_0.canSucThon20515Use(arg_player, arg_card)
 end
 
 function var_0_0.executeSucThon20515(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
-	return executeTienNghichSpellcasterBounce(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, 20515)
+	return executeTienNghichBounce(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds, 20515, "B", true)
 end
 
 -- 30614 Phá Diệt Cấm (20516, 20517)

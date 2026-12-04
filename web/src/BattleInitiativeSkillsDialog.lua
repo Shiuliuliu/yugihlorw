@@ -526,6 +526,7 @@ function var_0_0.createItem(arg_9_0, arg_9_1, arg_9_2)
 			[20217] = "Thu Hồi Phép Bẫy",
 			[20218] = "Thao Túng Linh Hồn",
 			[20778] = "Hỏa Long Tầm Phép",
+			[20779] = "Cực Cảnh",
 		}
 		local var_9_8 = Data._skillInfo[iter_9_1._id]
 		local var_9_9 = dbSkillNames[iter_9_1._id] or (var_9_8 and Str(var_9_8._nameSid))

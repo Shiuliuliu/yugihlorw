@@ -3042,13 +3042,15 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 		end
 	end
 
-	-- Edward Newgate (40797 / 20376): Khi len san, pha huy 2 quai co ATK thap nhat tren san doi phuong (xuyen 12002, 12008), khoa 2 o trong 2 luot doi phuong
+	-- Edward Newgate (40797 / 20376): 1 luot 1 lan, khi len san, pha huy 2 quai co ATK thap nhat tren san doi phuong (xuyen 12002, 12008), khoa 2 o trong 2 luot doi phuong
 	local isNewgate = (arg_15_1._infoId == 40797 or (arg_15_1._info and arg_15_1._info._id == 40797) or arg_15_1:hasSkillFast(20376))
 	if isNewgate and arg_15_1._status == BattleData.CardStatus.board and not arg_15_1._newgate20376Done and not arg_15_1:isStatusValNotSummon() and arg_15_1:canCastMonsterSkill() then
 		arg_15_1._newgate20376Done = true
 		local pOwner = arg_15_1._owner or arg_15_0
 		local oppo = pOwner and pOwner._opponent
-		if oppo then
+		if pOwner and ((pOwner._castedSkillCounts and pOwner._castedSkillCounts[20376]) or 0) == 0 and oppo then
+			pOwner._castedSkillCounts = pOwner._castedSkillCounts or {}
+			pOwner._castedSkillCounts[20376] = 1
 			local cands = {}
 			for _, m in ipairs(oppo:getBoardCards()) do
 				if m and B.isAlive(m) and B.isAnyMonster(m) and B.canDestroyMonsterBypass12002And12008(m, arg_15_1) then

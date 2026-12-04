@@ -3356,7 +3356,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				Data._skillInfo[20383] = {
 					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
 					_descSid = 58866, _effectVal = { 0 }, _targetType = 0, _id = 20383, _isIgnoreDefend = 0,
-					_modes = { 31 }, _nameSid = 58865, _needExtraGem = 0, _needNoGem = 0,
+					_modes = { 1 }, _nameSid = 58865, _needExtraGem = 0, _needNoGem = 0,
 					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 40798, 2 },
 					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1 }
 				}
@@ -6033,6 +6033,12 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_modes = { 31 }, _nameSid = 59868, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
 						_quality = 6, _refCards = { 312 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 1, _val = { 1 }
 					}
+					Data._skillInfo[20779] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 59871, _effectVal = { 0 }, _targetType = 0, _id = 20779, _isIgnoreDefend = 7,
+						_modes = { 31 }, _nameSid = 59870, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 5, _refCards = { 40810 }, _refSkills = { 12002, 12008 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+					}
 				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
@@ -6889,7 +6895,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "K==301", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59200, _nature = 7, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "thanhthuy", _quality = 5, _recruitable = 1,
-				_skillId = { 3043, 20505, 20506, 20507, 20508, 20509, 20510, 20511 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 3043, 20505, 20506, 20507, 20508, 20509, 20510, 20511, 20779 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40811] = {
 				_atk = { 2000 }, _attackEffect = 1, _available = 1, _bgId = 102, _briefNameSid = 59344, _category = 17,
@@ -7079,7 +7085,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "#>=3", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59866, _nature = 4, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "natsudragneelfirefury", _quality = 6, _recruitable = 0,
-				_skillId = { 9298, 20634, 20638, 20637, 20667, 20510, 6014, 20778 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 9298, 20634, 20638, 20637, 20667, 20383, 20381, 20778 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -14344,7 +14350,7 @@ function patchClientData()
 		[58844] = "Edward Newgate",
 		[58845] = "[Chiến Binh / Dung Hợp / Hiệu Ứng / GR]\nNguyên liệu: Quái có từ khóa \"one piece\" x 5.",
 		[58846] = "Chấn Động Biển Cả",
-		[58847] = "Khi lá bài này lên sân, phá hủy tối đa 2 quái có ATK thấp nhất trên sân đối phương (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), sau đó 2 ô trên sân đối phương không thể triệu hồi quái trong 2 lượt của đối phương.",
+		[58847] = "1 lượt 1 lần: Khi lá bài này lên sân, phá hủy tối đa 2 quái có ATK thấp nhất trên sân đối phương (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), sau đó 2 ô trên sân đối phương không thể triệu hồi quái trong 2 lượt của đối phương.",
 		[58848] = "Địa Chấn Toàn Cầu",
 		[58849] = "Kĩ năng chủ động: 1 lượt 1 lần, tất cả quái trên sân 2 bên ngoại trừ lá bài này bị giảm 1000 ATK; nếu quái vốn có ATK từ 1000 trở xuống sẽ bị phá hủy (xuyên qua Khiên Chắn Quái và Tường Chắn Quái), mỗi quái bị phá hủy khiến đối phương chịu 1000 thiệt hại.",
 		[58850] = "Ý Chí Râu Trắng",
@@ -14363,7 +14369,7 @@ function patchClientData()
 		[58863] = "Natsu - Lôi Viêm Long",
 		[58864] = "[Rồng / Dung Hợp / Hiệu Ứng / UR]\nTriệu hồi đặc biệt từ bộ bài thêm bởi hiệu ứng của <Natsu Dragneel>.",
 		[58865] = "Lôi Viêm Áp Chế",
-		[58866] = "Kĩ năng chủ động: Khi lên sân, tất cả quái tộc Rồng bị khóa (không thể kích hoạt hiệu quả và tấn công).",
+		[58866] = "Kĩ năng bị động: Khi lá bài này trên sân, khóa hiệu quả của tất cả quái thú tộc Rồng khác trên sân (không khóa tấn công).",
 		[58867] = "Gray Fullbuster",
 		[58868] = "Gray Fullbuster",
 		[58869] = "Băng Quỷ Xuất Kích",
@@ -14719,13 +14725,13 @@ function patchClientData()
 		[59220] = "Súc Địa Thành Thốn",
 		[59221] = "Súc Địa Thành Thốn",
 		[59222] = "Súc Địa Thành Thốn",
-		[59223] = "1 lượt 1 lần: triệu hồi đặc biệt 1 quái tộc Phù Thủy có từ khóa \"Tiên nghịch\" từ trên tay lên sân, sau đó phe ta chỉ có thể triệu hồi quái từ khóa \"Tiên nghịch\".",
+		[59223] = "1 lượt 1 lần: triệu hồi đặc biệt 1 quái có từ khóa \"Tiên nghịch\" từ bộ bài lên sân, sau đó lượt này phe ta chỉ có thể triệu hồi quái có từ khóa \"Tiên nghịch\".",
 		[59224] = "Súc Địa Hồi Thu",
-		[59225] = "Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ lá bài này, chọn 1 quái tộc Phù Thủy có từ khóa \"Tiên nghịch\" trên sân phe ta trở về tay.",
+		[59225] = "Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ lá bài này, chọn 1 quái có từ khóa \"Tiên nghịch\" trong mộ phe ta trở về tay.",
 		[59226] = "Súc Thốn Thành Không",
 		[59227] = "Súc Thốn Thành Không",
 		[59228] = "Súc Thốn Thành Không",
-		[59229] = "1 lượt 1 lần: triệu hồi đặc biệt 1 quái tộc Phù Thủy có từ khóa \"Tiên nghịch\" từ bộ bài lên sân, quái được triệu hồi nhận Khiên Chắn Hiệu Quả (không thể bị phá hủy bởi hiệu quả). Hiệu ứng của lá bài này không thể bị vô hiệu.",
+		[59229] = "1 lượt 1 lần: triệu hồi đặc biệt 1 quái có từ khóa \"Tiên nghịch\" từ bộ bài thêm lên sân, quái được triệu hồi nhận Khiên Chắn Hiệu Quả (không thể bị phá hủy bởi hiệu quả), sau đó trong lượt này chỉ có thể triệu hồi quái có từ khóa \"Tiên nghịch\". Hiệu ứng của lá bài này không thể bị vô hiệu.",
 		[59230] = "Hư Không Hồi Thu",
 		[59231] = "Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ lá bài này, chọn 1 quái tộc Phù Thủy có từ khóa \"Tiên nghịch\" trên sân phe ta trở về tay. Hiệu ứng của lá bài này không thể bị vô hiệu.",
 		[59232] = "Phá Diệt Cấm",
@@ -15406,6 +15412,8 @@ function patchClientData()
 		[59867] = "[Phù Thủy / Hiệu Ứng / Link 4]\nNguyên liệu: 3+ quái thú, trong đó có ít nhất 1 quái thú có từ khóa \"Fairy Tail\".\nđộc quyền TranPhu",
 		[59868] = "Hỏa Long Tầm Phép",
 		[59869] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn lấy 1 lá bài phép từ UR trở xuống có từ khóa \"Fairy Tail\" từ Bộ bài lên tay.",
+		[59870] = "Cực Cảnh",
+		[59871] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn loại bỏ 1 quái thú trên sân đối phương (xuyên qua Khiên Chắn Quái và Tường Chắn Quái).",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",

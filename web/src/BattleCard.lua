@@ -7488,7 +7488,7 @@ function var_0_0._realCanCastMonsterSkill(arg_156_0, arg_156_1, arg_156_2)
 		return false
 	end
 
-	if arg_156_0._negatedByShank20349 or arg_156_0._negatedByDuaHauBang20611 or B.isNegatedByShank20350(arg_156_0) then
+	if arg_156_0._negatedByShank20349 or arg_156_0._negatedByDuaHauBang20611 or B.isNegatedByShank20350(arg_156_0) or (B.isDragonLockedByNatsu20383 and B.isDragonLockedByNatsu20383(arg_156_0)) then
 		return false
 	end
 
@@ -7720,7 +7720,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 	if (sid1 == 20521 or sid1 == 20614) and arg_158_3 == 12008 then
 		return false
 	end
-	if sid1 == 20735 and (arg_158_3 == 12002 or arg_158_3 == 12008) then
+	if (sid1 == 20735 or sid1 == 20779) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
 		return false
 	end
 	if sid1 == 20191 and ((arg_158_3 == 12002 and (caster158 == nil or casterIsGr)) or arg_158_3 == 11002) then
