@@ -1680,7 +1680,8 @@
 			{ key: 'res/jpg/lottery_231001.jpg', colour: 'res/jpg/lottery_231001.jpg', mask: 'res/jpg/lottery_231001_mask.png' },
 			{ key: 'res/jpg/lottery_232001.jpg', colour: 'res/jpg/lottery_232001.jpg', mask: 'res/jpg/lottery_232001_mask.png' },
 			{ key: 'res/jpg/lottery_233001.jpg', colour: 'res/jpg/lottery_233001.jpg', mask: 'res/jpg/lottery_233001_mask.png' },
-			{ key: 'res/jpg/lottery_234001.jpg', colour: 'res/jpg/lottery_234001.jpg', mask: 'res/jpg/lottery_234001_mask.png' }
+			{ key: 'res/jpg/lottery_234001.jpg', colour: 'res/jpg/lottery_234001.jpg', mask: 'res/jpg/lottery_234001_mask.png' },
+			{ key: 'res/jpg/lottery_235001.jpg', colour: 'res/jpg/lottery_235001.jpg', mask: 'res/jpg/lottery_235001_mask.png' }
 		];
 		var p1 = residentJpgs.map(function (path) {
 			return R.loadTexture(path).catch(function () {});

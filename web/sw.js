@@ -2,8 +2,8 @@
  * Provides instant offline caching and sub-millisecond local loading (Arcana architecture)
  */
 
-var CACHE_NAME = 'yugihlor-cache-20261203v015200';
-var VENDOR_CACHE = 'yugihlor-vendor-cache-v6';
+var CACHE_NAME = 'yugihlor-cache-20261204v191000';
+var VENDOR_CACHE = 'yugihlor-vendor-cache-v7';
 
 var STATIC_EXTENSIONS = [
 	'.jpg', '.jpeg', '.png', '.jpm', '.sfb', '.lcres',

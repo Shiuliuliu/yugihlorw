@@ -446,6 +446,14 @@ FAIRY_HERO_SERIES_DEFS = (
         'sr_pool': (),
     },
     {
+        'pkg_range': (235001, 235050),
+        'alias_ids': (),
+        'series_name': 'Maliss',
+        'gr_pool': (30623, 40830),
+        'ur_pool': (12454, 12455, 12456, 12457, 40827, 40828, 40829, 21212, 21213, 30620, 30621, 30622),
+        'sr_pool': (),
+    },
+    {
         'pkg_range': (230001, 230050),
         'alias_ids': (),
         'series_name': 'One Piece',

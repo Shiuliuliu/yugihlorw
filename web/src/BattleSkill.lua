@@ -12640,12 +12640,11 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			end
 		end
 	elseif var_4_4 == 20290 then
-		-- SANEMI SHINAZUGAWA (12406): Kĩ năng chủ động tay: Bỏ 1000 LP, triệu hồi đặc biệt lá bài này lên sân, phe ta rút 1 lá
+		-- SANEMI SHINAZUGAWA (12406): Kĩ năng chủ động tay: Nếu trên sân phe ta có quái thú "Demon slayer", triệu hồi đặc biệt lá bài này lên sân, phe ta rút 1 lá
 		local saCard = var_4_1 or arg_4_1
 		local pOwner = (saCard and saCard._owner) or arg_4_0
 		local emptyPos = saCard and pOwner:getEmptyBoardPos(saCard)
-		if saCard and saCard._status == BattleData.CardStatus.hand and emptyPos and pOwner:canSpecialSummon(saCard) and pOwner._fortress and (pOwner._fortress._hp or 0) > 1000 then
-			pOwner:addDamage(pOwner._fortress, pOwner:calcFortressCost(1000), var_4_5, var_4_4, arg_4_3)
+		if saCard and saCard._status == BattleData.CardStatus.hand and emptyPos and pOwner:canSpecialSummon(saCard) and B.hasDemonSlayerMonsterOnBoard(pOwner, saCard) then
 			saCard._saved = saCard._saved or {}
 			saCard._saved._pos = emptyPos
 			pOwner:setCardStatus(saCard, BattleData.CardStatus.board, var_4_5, var_4_4, arg_4_3, BattleData.CardStatusVal.h2b_special)
@@ -96188,14 +96187,14 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 		end
 		return false
 	elseif var_37_0 == 20290 then
-		-- SANEMI SHINAZUGAWA (12406): Chu dong tay: Bo 1000 LP, trieu hoi dac biet bai nay len san, phe ta rut 1 la
+		-- SANEMI SHINAZUGAWA (12406): Chu dong tay: Neu tren san phe ta co quai "Demon slayer", trieu hoi dac biet bai nay len san, phe ta rut 1 la
 		if arg_37_1._status ~= BattleData.CardStatus.hand then
 			return false
 		end
 		if arg_37_0:getEmptyBoardPos(arg_37_1) == nil or not arg_37_0:canSpecialSummon(arg_37_1) then
 			return false
 		end
-		return arg_37_0._fortress and (arg_37_0._fortress._hp or 0) > 1000
+		return B.hasDemonSlayerMonsterOnBoard(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20296 then
 		-- MAI HARPIE LADY (12407): Chi co the trieu hoi dac biet tu tay bang cach loai bo 5 quai "harpie" trong mo phe ta
 		if arg_37_1._status ~= BattleData.CardStatus.hand then

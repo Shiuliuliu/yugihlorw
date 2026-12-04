@@ -2707,7 +2707,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_descSid = 58592, _effectVal = { 0 }, _targetType = 0, _id = 20290, _isIgnoreDefend = 0,
 					_modes = { 34 }, _nameSid = 58591, _needExtraGem = 0, _needNoGem = 0,
 					_option = { 1 }, _priority = 0, _quality = 4, _refCards = { 12406 },
-					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 1000 }
+					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 0 }
 				}
 				Data._skillInfo[20291] = {
 					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
@@ -4238,7 +4238,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_refSkills = { 0 }, _removeMode = { 0 }, _val = { 2 }
 				}
 				Data._skillInfo[20510] = {
-					_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
 					_descSid = 59217, _effectVal = { 0 }, _targetType = 0, _id = 20510, _isIgnoreDefend = 0,
 					_modes = { 2 }, _nameSid = 59216, _needExtraGem = 0, _needNoGem = 0,
 					_option = { 0 }, _priority = 0, _quality = 5, _refCards = { 40810 },
@@ -11990,6 +11990,7 @@ function patchClientData()
 		[232001] = "Gói bài Tenpai", [232010] = "Gói bài Tenpai", [232050] = "Gói bài Tenpai",
 		[233001] = "Gói bài Plant vs Zombie", [233010] = "Gói bài Plant vs Zombie", [233050] = "Gói bài Plant vs Zombie",
 		[234001] = "Gói bài Giới hạn 1", [234010] = "Gói bài Giới hạn 1", [234050] = "Gói bài Giới hạn 1",
+		[235001] = "Gói bài Maliss", [235010] = "Gói bài Maliss", [235050] = "Gói bài Maliss",
 	}
 	ClientData._packTitles = PACK_TITLES
 	ClientData.normalizePackBaseId = function(boxId)
@@ -11997,7 +11998,7 @@ function patchClientData()
 		if not id or id <= 0 then return nil end
 		if id >= 10201 and id <= 12150 then
 			return math.floor(id / 100) * 100 + 1
-		elseif id >= 101001 and id <= 234050 then
+		elseif id >= 101001 and id <= 235050 then
 			return math.floor(id / 1000) * 1000 + 1
 		end
 		return id
@@ -12149,6 +12150,7 @@ function patchClientData()
 		[232001] = "lottery_232001", [232010] = "lottery_232001", [232050] = "lottery_232001",
 		[233001] = "lottery_233001", [233010] = "lottery_233001", [233050] = "lottery_233001",
 		[234001] = "lottery_234001", [234010] = "lottery_234001", [234050] = "lottery_234001",
+		[235001] = "lottery_235001", [235010] = "lottery_235001", [235050] = "lottery_235001",
 	}
 	ClientData._packImages = PACK_IMAGES
 	ClientData.getPackImageName = function(boxId)
@@ -12752,6 +12754,12 @@ function patchClientData()
 			12444, 12447, 12448, 12449, 40821, 40822,
 			10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004,
 			10001, 10004, 10006, 10018, 10020
+		},
+		[15] = {
+			30623, 40830,
+			12454, 12455, 12456, 12457, 40827, 40828, 40829, 21212, 21213, 30620, 30621, 30622,
+			10034, 10036, 10037, 10041, 10049, 10055, 10077, 10083, 10088, 20004,
+			10001, 10004, 10006, 10018, 10020
 		}
 	}
 	FAIRY_HERO_CARDS_MAP[231001] = FAIRY_HERO_CARDS_MAP[11]
@@ -12766,6 +12774,9 @@ function patchClientData()
 	FAIRY_HERO_CARDS_MAP[234001] = FAIRY_HERO_CARDS_MAP[14]
 	FAIRY_HERO_CARDS_MAP[234010] = FAIRY_HERO_CARDS_MAP[14]
 	FAIRY_HERO_CARDS_MAP[234050] = FAIRY_HERO_CARDS_MAP[14]
+	FAIRY_HERO_CARDS_MAP[235001] = FAIRY_HERO_CARDS_MAP[15]
+	FAIRY_HERO_CARDS_MAP[235010] = FAIRY_HERO_CARDS_MAP[15]
+	FAIRY_HERO_CARDS_MAP[235050] = FAIRY_HERO_CARDS_MAP[15]
 
 	local function ensureInPackList(list, cid)
 		if not list or not cid then return end
@@ -12877,8 +12888,8 @@ function patchClientData()
 			registerPack(prefix + 50, cList, 1001, 28500)
 		end
 
-		-- Inject Fairy Hero theme packs (221001..234050) without clobbering Data._dropInfo[1..20]
-		for fhIdx = 1, 14 do
+		-- Inject Fairy Hero theme packs (221001..235050) without clobbering Data._dropInfo[1..20]
+		for fhIdx = 1, 15 do
 			local prefix = 220000 + fhIdx * 1000
 			local cList = (FAIRY_HERO_CARDS_MAP and (FAIRY_HERO_CARDS_MAP[fhIdx] or FAIRY_HERO_CARDS_MAP[prefix + 1])) or {}
 			registerPack(prefix + 1, cList, 1001, 600)
@@ -13124,6 +13135,18 @@ function patchClientData()
 				addPack(Data._rareInfo, cid, 234001)
 			end
 			addPack(Data._trapInfo, 30619, 234001)
+			for _, cid in ipairs({ 12454, 12455, 12456, 12457 }) do
+				setPack(Data._monsterInfo, cid, { 235001 })
+			end
+			for _, cid in ipairs({ 40827, 40828, 40829, 40830 }) do
+				setPack(Data._rareInfo, cid, { 235001 })
+			end
+			for _, cid in ipairs({ 21212, 21213 }) do
+				setPack(Data._magicInfo, cid, { 235001 })
+			end
+			for _, cid in ipairs({ 30620, 30621, 30622, 30623 }) do
+				setPack(Data._trapInfo, cid, { 235001 })
+			end
 
 			-- Canonical Pack & Source Synchronization across all 5 Pack Maps
 			local GENERIC_FH_FILLER = {
@@ -13175,7 +13198,7 @@ function patchClientData()
 					addCardPackEntry(cid, pkgId)
 				end
 			end
-			for i = 1, 14 do
+			for i = 1, 15 do
 				local pkgId = 220000 + i * 1000 + 1
 				for _, cid in ipairs(FAIRY_HERO_CARDS_MAP and (FAIRY_HERO_CARDS_MAP[i] or FAIRY_HERO_CARDS_MAP[pkgId]) or {}) do
 					if not GENERIC_FH_FILLER[cid] then
@@ -13459,7 +13482,7 @@ function patchClientData()
 		local cList = nil
 
 		if boxId then
-			if boxId >= 221001 and boxId <= 234050 then
+			if boxId >= 221001 and boxId <= 235050 then
 				local fhIdx = math.floor((boxId - 220000) / 1000)
 				local fhm = ClientData._fairyHeroCardsMap or FAIRY_HERO_CARDS_MAP
 				cList = fhm and (fhm[boxId] or fhm[fhIdx])
@@ -14061,7 +14084,7 @@ function patchClientData()
 		[58589] = "Sanemi Shinazugawa",
 		[58590] = "Sanemi Shinazugawa",
 		[58591] = "Phong Trụ Cuồng Bạo",
-		[58592] = "Kĩ năng chủ động tay: Bỏ 1000 LP, triệu hồi đặc biệt lá bài này lên sân, phe ta rút 1 lá.",
+		[58592] = "Kĩ năng chủ động tay: Nếu trên sân phe ta có quái thú \"Demon slayer\", triệu hồi đặc biệt lá bài này lên sân, phe ta rút 1 lá.",
 		[58593] = "Gyomei Himejima",
 		[58594] = "Gyomei Himejima",
 		[58595] = "3 quái thú có từ khóa \"Demon slayer\"",
@@ -14690,7 +14713,7 @@ function patchClientData()
 		[59214] = "Tiên Thuật - Sơn Băng",
 		[59215] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 lá bài Phép/Bẫy trên sân đối phương trả về tay. Hiệu ứng này không thể bị ngăn cản.",
 		[59216] = "Tiên Thuật - Địa Liệt",
-		[59217] = "Khi lên sân: khóa 1 ô quái thú trên sân đối phương trong 2 lượt.",
+		[59217] = "1 lượt 1 lần, khi lên sân: khóa 1 ô quái thú trên sân đối phương trong 2 lượt.",
 		[59218] = "Tiên Thuật - Âm Nguyệt Hữu Tình",
 		[59219] = "1 lượt 1 lần: khi rời sân bởi hiệu ứng của đối thủ, triệu hồi đặc biệt lại sân đấu. Hiệu ứng này không thể bị ngăn cản.",
 		[59220] = "Súc Địa Thành Thốn",
@@ -20586,7 +20609,7 @@ local function patchTavernScene(TS)
 		end
 		if id >= 10201 and id <= 12150 then
 			return math.floor(id / 100) * 100 + 1
-		elseif id >= 101001 and id <= 234050 then
+		elseif id >= 101001 and id <= 235050 then
 			return math.floor(id / 1000) * 1000 + 1
 		end
 		return id
@@ -20648,7 +20671,7 @@ local function patchTavernScene(TS)
 			return TS.TAB.extra_card
 		elseif focusId >= 181001 and focusId <= 210050 then
 			return TS.TAB.expansion_card
-		elseif focusId >= 221001 and focusId <= 234050 then
+		elseif focusId >= 221001 and focusId <= 235050 then
 			return TS.TAB.fairy_hero_card
 		end
 		return nil
@@ -21079,7 +21102,7 @@ function M.patchLateClientData()
 				end
 			end
 
-			local isLiyaOrExtra = (boxId and boxId >= 101001 and boxId <= 234050)
+			local isLiyaOrExtra = (boxId and boxId >= 101001 and boxId <= 235050)
 			local packIdx = nil
 			if isLiyaOrExtra then
 				if boxId <= 120050 then

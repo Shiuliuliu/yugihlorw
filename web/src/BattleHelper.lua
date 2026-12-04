@@ -17665,6 +17665,18 @@ function var_0_0.isDemonSlayerMonster(arg_card)
 	return var_0_0.isAnyMonster(arg_card) and var_0_0.isDemonSlayerCard(arg_card)
 end
 
+function var_0_0.hasDemonSlayerMonsterOnBoard(arg_player, arg_excludeCard)
+	if not arg_player or not arg_player.getBoardCards then
+		return false
+	end
+	for _, c in ipairs(arg_player:getBoardCards()) do
+		if c and c ~= arg_excludeCard and var_0_0.isAlive(c) and var_0_0.isDemonSlayerMonster(c) then
+			return true
+		end
+	end
+	return false
+end
+
 function var_0_0.isHarpieCard(arg_card)
 	if not arg_card then return false end
 	local kw = arg_card._keyword or (arg_card._info and arg_card._info._keyword)
@@ -25454,7 +25466,7 @@ function var_0_0.tryTriggerThanhThuy20505RoundBegin(arg_turnPlayer)
 	return triggered
 end
 
--- 20510 (Tiên Thuật - Địa Liệt): Khóa 1 ô quái thú trên sân đối phương trong 2 lượt khi lên sân
+-- 20510 (Tiên Thuật - Địa Liệt): 1 lượt 1 lần, khóa 1 ô quái thú trên sân đối phương trong 2 lượt khi lên sân
 function var_0_0.onDiaLiet20510EnterBoard(arg_player, arg_card)
 	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or arg_card._diaLiet20510Done then
 		return false
@@ -25462,14 +25474,19 @@ function var_0_0.onDiaLiet20510EnterBoard(arg_player, arg_card)
 	if not (arg_card.hasSkillFast and arg_card:hasSkillFast(20510)) then
 		return false
 	end
-	local opp = arg_player._opponent
+	local actor = arg_card._owner or arg_player
+	if actor._castedSkillCounts and (actor._castedSkillCounts[20510] or 0) > 0 then
+		return false
+	end
+	local opp = actor._opponent
 	if not opp or not opp.getBoardCards then
 		return false
 	end
 	arg_card._diaLiet20510Done = true
 	if not arg_card.canCastMonsterSkill or arg_card:canCastMonsterSkill(Data.SkillMode.b2b_summon, 20510) then
-		arg_player._castedSkillCounts[20510] = (arg_player._castedSkillCounts[20510] or 0) + 1
-		var_0_0.applyTimedBoardLock(arg_player, opp, arg_card._id, nil, 2, 1)
+		actor._castedSkillCounts = actor._castedSkillCounts or {}
+		actor._castedSkillCounts[20510] = (actor._castedSkillCounts[20510] or 0) + 1
+		var_0_0.applyTimedBoardLock(actor, opp, arg_card._id, nil, 2, 1)
 		return true
 	end
 	return false
