@@ -424,6 +424,8 @@ def init_global_cards_cache(cur=None):
         ALL_CARD_MAX_COUNTS[40686] = 2
         ALL_CARD_MAX_COUNTS[12257] = 2
         ALL_CARD_MAX_COUNTS[40657] = 1
+        ALL_CARD_MAX_COUNTS[40805] = 1
+        ALL_CARD_MAX_COUNTS[40806] = 1
         print(f"[WEB SERVER] Loaded {len(ALL_CARDS_MAP)} cards cache (HR: {len(ALL_CARDS_BY_QUALITY['HR'])}, GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
     try:
         if cur:

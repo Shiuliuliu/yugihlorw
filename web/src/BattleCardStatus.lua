@@ -2230,13 +2230,18 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B and B.tryTriggerMinKhoaiTay20575OnOppoSpecialSummon then
 		B.tryTriggerMinKhoaiTay20575OnOppoSpecialSummon(arg_15_0, arg_15_1)
 	end
+	local triggered20768 = false
 	if B and B.tryTriggerSelene20768OnOppoExtraSS then
-		B.tryTriggerSelene20768OnOppoExtraSS(arg_15_1._owner or arg_15_0, arg_15_1)
+		triggered20768 = B.tryTriggerSelene20768OnOppoExtraSS(arg_15_1._owner or arg_15_0, arg_15_1)
 	end
 	if B and B.grantD4C12459EnterBoardShields then
 		B.grantD4C12459EnterBoardShields(arg_15_0, arg_15_1)
 	end
-	if B and B.tryTriggerNguyetTinhLong20764OnOppoSS then
+	if triggered20768 then
+		if B and B.queuePendingNguyetTinhLong20764OnOppoSS then
+			B.queuePendingNguyetTinhLong20764OnOppoSS(arg_15_1._owner or arg_15_0, arg_15_1)
+		end
+	elseif B and B.tryTriggerNguyetTinhLong20764OnOppoSS then
 		B.tryTriggerNguyetTinhLong20764OnOppoSS(arg_15_1._owner or arg_15_0, arg_15_1)
 	end
 	if B and B.triggerD4C12459HiddenOppoOsiris then

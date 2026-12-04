@@ -279,6 +279,9 @@ function var_0_0.resetWhenBattleStart(arg_1_0)
 	arg_1_0._cardStatusToChange = {}
 	arg_1_0._eventToChange = {}
 	arg_1_0._saved = {}
+	if B then
+		B._pending20764ChainQueue = {}
+	end
 	arg_1_0._magicPool = nil
 	arg_1_0._winBy2234 = nil
 	arg_1_0._winBy2237 = nil
@@ -3498,6 +3501,13 @@ function var_0_0.beforeAccountStatus(arg_32_0)
 	end
 
 	if not var_32_0 or not var_32_0._card then
+		if B and B.flushPendingNguyetTinhLong20764OnOppoSS and B.flushPendingNguyetTinhLong20764OnOppoSS(arg_32_0) then
+			if next(arg_32_0._cardStatusToChange) ~= nil then
+				arg_32_0._stepStatus = BattleData.Status.before_account_status
+
+				return arg_32_0:step()
+			end
+		end
 		arg_32_0._normalStatus = BattleData.Status.default
 		if arg_32_0._saved and next(arg_32_0._saved) ~= nil then
 			return arg_32_0:loadStatus()
@@ -3932,6 +3942,10 @@ function var_0_0.afterAccountStatus(arg_33_0)
 				drawOwner:account()
 			end
 		end
+	end
+
+	if next(arg_33_0._cardStatusToChange) == nil and B and B.flushPendingNguyetTinhLong20764OnOppoSS then
+		B.flushPendingNguyetTinhLong20764OnOppoSS(arg_33_0)
 	end
 
 	if next(arg_33_0._cardStatusToChange) ~= nil then

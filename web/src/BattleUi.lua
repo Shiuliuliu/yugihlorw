@@ -253,7 +253,7 @@ end
 function var_0_0.onExit(arg_17_0)
 	arg_17_0._exited = true
 	arg_17_0._waitingSpecialVideo = nil
-	_G._onNatsu40832VideoFinished = nil
+	_G._onSpecialSummonVideoFinished = nil
 	local api = jsbridge and jsbridge.object and jsbridge.object("jdzcApi")
 	if api and api.stopSpecialVideo then
 		pcall(function() api:stopSpecialVideo() end)
@@ -1274,6 +1274,7 @@ function var_0_0.resetWhenBattleStart(arg_36_0)
 	arg_36_0._isOperating = false
 	arg_36_0._isAddingBoardCard = false
 	arg_36_0._waitingSpecialVideo = nil
+	_G._onSpecialSummonVideoFinished = nil
 	arg_36_0._isBattleFinished = false
 	arg_36_0._isBattleEndSended = false
 	arg_36_0._isWaitting = false

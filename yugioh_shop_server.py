@@ -266,6 +266,8 @@ def init_global_cards(cur=None):
         ALL_CARD_MAX_COUNTS[12172] = 1
         ALL_CARD_MAX_COUNTS[40686] = 2
         ALL_CARD_MAX_COUNTS[40657] = 1
+        ALL_CARD_MAX_COUNTS[40805] = 1
+        ALL_CARD_MAX_COUNTS[40806] = 1
         print(f"[SHOP SERVER] Loaded {len(ALL_CARDS_MAP)} total cards into memory cache (HR: {len(ALL_CARDS_BY_QUALITY['HR'])}, GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
 
     try:

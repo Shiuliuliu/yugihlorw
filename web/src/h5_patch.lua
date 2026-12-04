@@ -6842,7 +6842,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 59059, _guideSid = 0, _hp = { 0 }, _id = 40805, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 1, 3, 7, 9 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==312", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
-				_maxCount = 3, _nameSid = 59057, _nature = 7, _option = 204802, _originId = 0, _packageId = { 0 },
+				_maxCount = 1, _nameSid = 59057, _nature = 7, _option = 204802, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "longvuongacnologia", _quality = 6, _recruitable = 0,
 				_skillId = { 9298, 20450, 20451, 20452, 20453, 3043, 20542, 20639, 2002, 3078, 20758, 20759, 20760 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
@@ -6851,7 +6851,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 59070, _guideSid = 0, _hp = { 0 }, _id = 40806, _isHide = 0,
 				_joinComponent = { 12, 12, 12 }, _joinResult = { 0 }, _keyword = 312, _link = { 0 },
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
-				_maxCount = 3, _nameSid = 59068, _nature = 7, _option = 1026, _originId = 0, _packageId = { 0 },
+				_maxCount = 1, _nameSid = 59068, _nature = 7, _option = 1026, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "hacphapsuzeref", _quality = 6, _recruitable = 0,
 				_skillId = { 6753, 20454, 20455, 20456, 20538, 20539, 20540, 20541, 12002, 12003, 12004, 1003, 1006, 1008, 1009, 1010, 1015, 1017, 1018, 1033, 1022, 1013 }, _skin = { 0 }, _star = 12, _syncComponent = { { 0 } }
 			}
@@ -14329,7 +14329,7 @@ function patchClientData()
 		[58852] = "Natsu Dragneel",
 		[58853] = "Natsu Dragneel",
 		[58854] = "Hỏa Long Xuất Kích",
-		[58855] = "Kĩ năng chủ động tay: Nếu bạn điều khiển 1 quái thú có từ khóa \"Fairy Tail\" khác trên sân, có thể triệu hồi đặc biệt lá bài này lên sân.",
+		[58855] = "Kĩ năng chủ động tay: 1 lượt 1 lần, nếu bạn điều khiển 1 quái thú có từ khóa \"Fairy Tail\" khác trên sân, có thể triệu hồi đặc biệt lá bài này lên sân.",
 		[58856] = "Hỏa Long Hấp Thụ",
 		[58857] = "Mỗi khi có hiệu ứng gây sát thương (làm giảm thiệt hại LP của phe ta bằng hiệu ứng) hoặc mỗi khi 1 quái thú hệ Hỏa bị phá hủy trên sân: Bạn có thể vô hiệu hóa sát thương đó (nếu có), và lá bài này nhận thêm vĩnh viễn 800 ATK.",
 		[58858] = "Hỏa Long Diệt Rồng",
@@ -14344,7 +14344,7 @@ function patchClientData()
 		[58867] = "Gray Fullbuster",
 		[58868] = "Gray Fullbuster",
 		[58869] = "Băng Quỷ Xuất Kích",
-		[58870] = "Kĩ năng chủ động tay: Nếu bạn điều khiển 1 quái thú có từ khóa \"Fairy Tail\" khác trên sân, có thể triệu hồi đặc biệt lá bài này lên sân.",
+		[58870] = "Kĩ năng chủ động tay: 1 lượt 1 lần, nếu bạn điều khiển 1 quái thú có từ khóa \"Fairy Tail\" khác trên sân, có thể triệu hồi đặc biệt lá bài này lên sân.",
 		[58871] = "Băng Phong Triệu Hồi",
 		[58872] = "Một lần mỗi lượt, khi đối thủ Triệu hồi Đặc biệt một quái thú: Vô hiệu hóa hiệu ứng của nó, và nó không thể tấn công hoặc dùng làm nguyên liệu Triệu hồi từ Extra Deck cho đến hết lượt sau.",
 		[58873] = "Băng Quỷ Diệt Ác",

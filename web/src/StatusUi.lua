@@ -221,23 +221,38 @@ function var_0_0.addCardToHand(arg_12_0, arg_12_1, arg_12_2, arg_12_3)
 	return arg_12_2, arg_12_3
 end
 
-local function isNatsu40832EnterBoardEntry(arg_card, arg_destStatus, arg_sourceStatus)
+local SPECIAL_SUMMON_VIDEOS = {
+	[40832] = "res/new/thumb/ft/sum.mp4",
+	[40810] = "res/new/thumb/tn/thanhthuy.mp4",
+}
+
+local function getSpecialSummonVideoSrc(arg_card, arg_destStatus, arg_sourceStatus)
 	if not arg_card or arg_destStatus ~= BattleData.CardStatus.board or arg_sourceStatus == BattleData.CardStatus.board then
-		return false
+		return nil
 	end
-	return arg_card._infoId == 40832 or (arg_card.isInfoId and arg_card:isInfoId(40832)) or false
+	if arg_card._infoId and SPECIAL_SUMMON_VIDEOS[arg_card._infoId] then
+		return SPECIAL_SUMMON_VIDEOS[arg_card._infoId]
+	end
+	if arg_card.isInfoId then
+		for cardId, videoSrc in pairs(SPECIAL_SUMMON_VIDEOS) do
+			if arg_card:isInfoId(cardId) then
+				return videoSrc
+			end
+		end
+	end
+	return nil
 end
 
-local function peekNextNatsu40832EnterBoard(arg_player)
+local function peekNextSpecialSummonEnterBoard(arg_player)
 	if not arg_player then
 		return false
 	end
 	local s1 = arg_player._saved and arg_player._saved._cardStatusToChange
-	if s1 and #s1 > 0 and isNatsu40832EnterBoardEntry(s1[1]._card, s1[1]._destStatus, s1[1]._sourceStatus or s1[1]._card._status) then
+	if s1 and #s1 > 0 and getSpecialSummonVideoSrc(s1[1]._card, s1[1]._destStatus, s1[1]._sourceStatus or (s1[1]._card and s1[1]._card._status)) ~= nil then
 		return true
 	end
 	local s2 = arg_player._opponent and arg_player._opponent._saved and arg_player._opponent._saved._cardStatusToChange
-	if s2 and #s2 > 0 and isNatsu40832EnterBoardEntry(s2[1]._card, s2[1]._destStatus, s2[1]._sourceStatus or s2[1]._card._status) then
+	if s2 and #s2 > 0 and getSpecialSummonVideoSrc(s2[1]._card, s2[1]._destStatus, s2[1]._sourceStatus or (s2[1]._card and s2[1]._card._status)) ~= nil then
 		return true
 	end
 	return false
@@ -290,12 +305,13 @@ function var_0_0.addCardToBoard(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 
 	local battleUi = arg_13_0._battleUi
 	local api = jsbridge and jsbridge.object and jsbridge.object("jdzcApi")
-	if isNatsu40832EnterBoardEntry(arg_13_1, BattleData.CardStatus.board, arg_13_1._sourceStatus) and not (arg_13_0._player and arg_13_0._player._isReviewing) and battleUi and not battleUi._exited and api and api.playSpecialVideo then
+	local specialVideoSrc = getSpecialSummonVideoSrc(arg_13_1, BattleData.CardStatus.board, arg_13_1._sourceStatus)
+	if specialVideoSrc and not (arg_13_0._player and arg_13_0._player._isReviewing) and battleUi and not battleUi._exited and api and api.playSpecialVideo then
 		var_13_0:updateActive(false)
 		var_13_0:setVisible(false)
 		local handled = false
 		battleUi._waitingSpecialVideo = true
-		_G._onNatsu40832VideoFinished = function()
+		_G._onSpecialSummonVideoFinished = function()
 			if handled then
 				return
 			end
@@ -341,13 +357,13 @@ function var_0_0.addCardToBoard(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 			end
 		end
 		local ok, started = pcall(function()
-			return api:playSpecialVideo("res/new/thumb/ft/sum.mp4", "_onNatsu40832VideoFinished")
+			return api:playSpecialVideo(specialVideoSrc, "_onSpecialSummonVideoFinished")
 		end)
 		if ok and started then
 			return nil, nil
 		end
 		battleUi._waitingSpecialVideo = nil
-		_G._onNatsu40832VideoFinished = nil
+		_G._onSpecialSummonVideoFinished = nil
 		if var_13_0.setVisible then
 			var_13_0:setVisible(true)
 		end
@@ -537,7 +553,7 @@ function var_0_0.accountStatus(arg_20_0, arg_20_1, arg_20_2)
 
 	if arg_20_2 ~= nil then
 		if arg_20_0._player._saved and arg_20_0._player._saved._cardStatusToChange and #arg_20_0._player._saved._cardStatusToChange > 0 or arg_20_0._player._opponent._saved and arg_20_0._player._opponent._saved._cardStatusToChange and #arg_20_0._player._opponent._saved._cardStatusToChange > 0 then
-			if not (arg_20_0._player and arg_20_0._player._isReviewing) and peekNextNatsu40832EnterBoard(arg_20_0._player) then
+			if not (arg_20_0._player and arg_20_0._player._isReviewing) and peekNextSpecialSummonEnterBoard(arg_20_0._player) then
 				arg_20_2 = math.max(arg_20_2 or 0, 0.55)
 			else
 				arg_20_2 = var_20_0

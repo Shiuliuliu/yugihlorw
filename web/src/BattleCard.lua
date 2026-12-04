@@ -7714,7 +7714,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 		and arg_158_3 == 12008 then
 		return false
 	end
-	if sid1 == 20509 or sid1 == 20511 or sid1 == 20514 then
+	if sid1 == 20509 or sid1 == 20511 or sid1 == 20513 or sid1 == 20514 or sid1 == 20515 then
 		return false
 	end
 	if (sid1 == 20521 or sid1 == 20614) and arg_158_3 == 12008 then

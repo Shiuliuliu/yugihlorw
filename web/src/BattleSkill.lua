@@ -13594,7 +13594,10 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 		-- Natsu (12420 / 20379), Gray (12421 / 20384), Erza (12422 / 20392), Juvia (12425 / 20409): Trieu hoi dac biet tu tay khi dieu khien quai Fairy Tail khac
 		local nCard = var_4_1 or arg_4_1
 		local pOwner = (nCard and nCard._owner) or arg_4_0
-		if nCard and pOwner and B.canFairyTailSpecialSummonFromHand(pOwner, nCard) then
+		if nCard and pOwner and ((var_4_4 ~= 20379 and var_4_4 ~= 20384) or (pOwner._castedSkillCounts[var_4_4] or 0) == 0) and B.canFairyTailSpecialSummonFromHand(pOwner, nCard) then
+			if var_4_4 == 20379 or var_4_4 == 20384 then
+				pOwner._castedSkillCounts[var_4_4] = (pOwner._castedSkillCounts[var_4_4] or 0) + 1
+			end
 			nCard._saved = nCard._saved or {}
 			nCard._saved._pos = pOwner:getEmptyBoardPos(nCard)
 			pOwner:setCardStatus(nCard, BattleData.CardStatus.board, var_4_5, var_4_4, arg_4_3, BattleData.CardStatusVal.h2b_special)
@@ -96693,6 +96696,9 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 		end
 		return false
 	elseif B.isFairyTailHandSummonSkill(var_37_0) then
+		if (var_37_0 == 20379 or var_37_0 == 20384) and (arg_37_0._castedSkillCounts[var_37_0] or 0) > 0 then
+			return false
+		end
 		return B.canFairyTailSpecialSummonFromHand(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20393 then
 		return B.canErza20393Use(arg_37_0, arg_37_1)

@@ -19162,6 +19162,12 @@ function var_0_0.canFairyTailSpecialSummonFromHand(arg_player, arg_card)
 	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.hand then
 		return false
 	end
+	if arg_card.hasSkillFast and arg_player._castedSkillCounts then
+		if (arg_card:hasSkillFast(20379) and (arg_player._castedSkillCounts[20379] or 0) > 0)
+			or (arg_card:hasSkillFast(20384) and (arg_player._castedSkillCounts[20384] or 0) > 0) then
+			return false
+		end
+	end
 	if arg_card.isCardSkillDisabledInRound and arg_card:isCardSkillDisabledInRound() then
 		return false
 	end
@@ -25710,7 +25716,7 @@ function var_0_0.executeThanhThuy20509(arg_player, arg_card, arg_choiceVal, arg_
 	for _, tc in ipairs(targets) do
 		if tc and (tc._status == BattleData.CardStatus.cover or tc._status == BattleData.CardStatus.show or tc._status == BattleData.CardStatus.field) then
 			local tOwner = tc._owner or arg_player._opponent
-			flushSetCardStatus(tOwner, tc, BattleData.CardStatus.hand, arg_card._id, 20509, mode, BattleData.CardStatusVal.b2h_oppo)
+			flushSetCardStatus(tOwner, tc, BattleData.CardStatus.hand, arg_card._id, 20509, mode, (tc._owner ~= tc._originOwner) and BattleData.CardStatusVal.b2h_oppo or 0)
 		end
 	end
 	arg_card._needAccount = true
@@ -25901,7 +25907,7 @@ local function executeTienNghichSpellcasterBounce(arg_player, arg_card, arg_choi
 	end
 	local cands = getTienNghichSpellcasterTSCands(arg_player, "B", false)
 	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
-	if not target or target._status ~= BattleData.CardStatus.board or (not var_0_0.isGrCard(arg_card) and var_0_0.hasMonster12002Shield(target)) then
+	if not target or target._status ~= BattleData.CardStatus.board then
 		return false
 	end
 	local mode = arg_mode or Data.SkillMode.initiative_grave
@@ -39995,8 +40001,86 @@ function var_0_0.executeNguyetTinhLong20763(arg_player, arg_card, arg_mode)
 end
 
 -- 20764 (Long Duc): Hand trigger when opponent Special Summons a monster -> sacrifice self, destroy summoned monster (pierces 12008)
+local _20764_LEAVING_STATUSES = {
+	BattleData.CardStatus.grave,
+	BattleData.CardStatus.leave,
+	BattleData.CardStatus.pile,
+	BattleData.CardStatus.rare,
+}
+
+local function isCardLeavingBoardOrQueued(arg_card)
+	if not arg_card then
+		return true
+	end
+	if arg_card._destStatus == BattleData.CardStatus.grave or arg_card._destStatus == BattleData.CardStatus.leave
+		or arg_card._destStatus == BattleData.CardStatus.pile or arg_card._destStatus == BattleData.CardStatus.rare then
+		return true
+	end
+	if arg_card.isChangingToStatus and arg_card:isChangingToStatus(_20764_LEAVING_STATUSES) then
+		return true
+	end
+	if arg_card.hasChangeStatusUnderSkill and arg_card:hasChangeStatusUnderSkill(_20764_LEAVING_STATUSES) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.queuePendingNguyetTinhLong20764OnOppoSS(arg_summonerPlayer, arg_summonedCard)
+	if not arg_summonerPlayer or not arg_summonedCard then
+		return false
+	end
+	local summoner = (arg_summonedCard and arg_summonedCard._owner) or arg_summonerPlayer
+	local stepPlayer = (summoner and summoner.getActionPlayer and summoner:getActionPlayer()) or arg_summonerPlayer
+	var_0_0._pending20764ChainQueue = var_0_0._pending20764ChainQueue or {}
+	table.insert(var_0_0._pending20764ChainQueue, {
+		summoner = summoner,
+		stepPlayer = stepPlayer,
+		card = arg_summonedCard,
+	})
+	return true
+end
+
+function var_0_0.flushPendingNguyetTinhLong20764OnOppoSS(arg_stepPlayer)
+	local q = var_0_0._pending20764ChainQueue
+	if not q or #q == 0 then
+		return false
+	end
+	local remain = {}
+	local due = {}
+	for _, item in ipairs(q) do
+		local c = item and item.card
+		if not arg_stepPlayer or not item.stepPlayer or item.stepPlayer == arg_stepPlayer then
+			if c and c._status == BattleData.CardStatus.board and c.isChangingToStatus and c:isChangingToStatus(_20764_LEAVING_STATUSES) then
+				table.insert(remain, item)
+			else
+				table.insert(due, item)
+			end
+		else
+			table.insert(remain, item)
+		end
+	end
+	var_0_0._pending20764ChainQueue = remain
+	if #due == 0 then
+		return false
+	end
+	local triggered = false
+	for _, item in ipairs(due) do
+		local c = item.card
+		if c and c._status == BattleData.CardStatus.board and var_0_0.isAlive(c) then
+			c._handledBy20768 = nil
+			if c.removeUnderSkillsById then
+				c:removeUnderSkillsById(20768)
+			end
+			if var_0_0.tryTriggerNguyetTinhLong20764OnOppoSS(item.summoner or c._owner or arg_stepPlayer, c) then
+				triggered = true
+			end
+		end
+	end
+	return triggered
+end
+
 function var_0_0.tryTriggerNguyetTinhLong20764OnOppoSS(arg_summonerPlayer, arg_summonedCard)
-	if not arg_summonerPlayer or not arg_summonedCard or arg_summonedCard._handledBy20764 then
+	if not arg_summonerPlayer or not arg_summonedCard or arg_summonedCard._handledBy20764 or arg_summonedCard._handledBy20768 then
 		return false
 	end
 	local summoner = (arg_summonedCard and arg_summonedCard._owner) or arg_summonerPlayer
@@ -40009,8 +40093,7 @@ function var_0_0.tryTriggerNguyetTinhLong20764OnOppoSS(arg_summonerPlayer, arg_s
 	if arg_summonedCard._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_summonedCard) then
 		return false
 	end
-	if arg_summonedCard._destStatus == BattleData.CardStatus.grave or arg_summonedCard._destStatus == BattleData.CardStatus.leave
-		or arg_summonedCard._destStatus == BattleData.CardStatus.pile or arg_summonedCard._destStatus == BattleData.CardStatus.rare then
+	if isCardLeavingBoardOrQueued(arg_summonedCard) then
 		return false
 	end
 	if not var_0_0.isAnyMonster(arg_summonedCard) then
@@ -40115,7 +40198,7 @@ end
 
 -- 20768 (Nguyet Luan): When opponent Special Summons a monster from Extra Deck -> banish 1 <12458> from GY, return summoned monster to Deck (pierces 12008)
 function var_0_0.tryTriggerSelene20768OnOppoExtraSS(arg_summonerPlayer, arg_summonedCard)
-	if not arg_summonedCard or arg_summonedCard._handledBy20768 then
+	if not arg_summonedCard or arg_summonedCard._handledBy20768 or arg_summonedCard._handledBy20764 then
 		return false
 	end
 	local summoner = (arg_summonedCard and arg_summonedCard._owner) or arg_summonerPlayer
@@ -40128,8 +40211,7 @@ function var_0_0.tryTriggerSelene20768OnOppoExtraSS(arg_summonerPlayer, arg_summ
 	if arg_summonedCard._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_summonedCard) then
 		return false
 	end
-	if arg_summonedCard._destStatus == BattleData.CardStatus.grave or arg_summonedCard._destStatus == BattleData.CardStatus.leave
-		or arg_summonedCard._destStatus == BattleData.CardStatus.pile or arg_summonedCard._destStatus == BattleData.CardStatus.rare then
+	if isCardLeavingBoardOrQueued(arg_summonedCard) then
 		return false
 	end
 	if not var_0_0.isAnyMonster(arg_summonedCard) then
