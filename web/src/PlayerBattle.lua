@@ -2945,6 +2945,9 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 		if B and B.isOsirisZeroedByPtbd20621 and B.isOsirisZeroedByPtbd20621(arg_38_1) then
 			arg_38_1._atk = 0
 		end
+		if arg_38_1._status == BattleData.CardStatus.board and arg_38_1._hongDiep20782AtkZeroExpireSum ~= nil then
+			arg_38_1._atk = 0
+		end
 
 arg_38_1._haloedMaxAtkInc = var_38_4
 	end

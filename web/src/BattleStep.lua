@@ -3175,6 +3175,9 @@ function var_0_0.roundEnd(arg_30_0)
 			if B and B.expireMirajane20664AtkOnRoundEnd then
 				B.expireMirajane20664AtkOnRoundEnd(arg_30_0)
 			end
+			if B and B.expireHongDiep20782AtkOnRoundEnd then
+				B.expireHongDiep20782AtkOnRoundEnd(arg_30_0)
+			end
 
 			local var_30_11 = arg_30_0:getBattleCards("SD")
 
