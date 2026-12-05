@@ -19793,6 +19793,35 @@ local function flushSetCardStatus(arg_actor, arg_card, arg_destStatus, arg_trigg
 	end
 end
 
+local function isCardQueuedOrInStatus(arg_player, arg_card, arg_destStatus)
+	if not arg_card or arg_destStatus == nil then
+		return false
+	end
+	if arg_card._status == arg_destStatus or arg_card._destStatus == arg_destStatus then
+		return true
+	end
+	if type(arg_card._underSkills) == "table" then
+		for i = #arg_card._underSkills, 1, -1 do
+			local us = arg_card._underSkills[i]
+			if us and us._disabled ~= true and (us._status == arg_destStatus or us._destStatus == arg_destStatus) then
+				return true
+			end
+		end
+	end
+	local owner = arg_card._owner or arg_player
+	for _, holder in ipairs({ owner, arg_player }) do
+		if holder and type(holder._cardStatusToChange) == "table" then
+			for i = #holder._cardStatusToChange, 1, -1 do
+				local item = holder._cardStatusToChange[i]
+				if item and item._card == arg_card and item._destStatus == arg_destStatus then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
 local FT_DESTROY_FLOAT_RULES = {
 	{
 		cardId = 12420,
@@ -40928,7 +40957,7 @@ function var_0_0.tryTriggerHongDiep20782Negate(arg_sourceCard, arg_hdOwner, arg_
 		return false
 	end
 	flushSetCardStatus(arg_hdOwner, hd, BattleData.CardStatus.leave, hd._id, 20782, Data.SkillMode.grave, 0)
-	if hd._status ~= BattleData.CardStatus.leave and hd._destStatus ~= BattleData.CardStatus.leave then
+	if not isCardQueuedOrInStatus(arg_hdOwner, hd, BattleData.CardStatus.leave) then
 		return false
 	end
 
@@ -41022,14 +41051,14 @@ local function canDrawOneCardSafe(arg_player, arg_handDelta)
 	return false
 end
 
-local function drawOneCardSafe(arg_player, arg_srcCid, arg_sid, arg_mode)
+local function drawOneCardSafe(arg_player, arg_srcCid, arg_sid, arg_mode, arg_handDelta)
 	if not arg_player or not arg_player._pileCards or not arg_player._handCards then
 		return false
 	end
 	if arg_player.canDrawCards and not arg_player:canDrawCards() then
 		return false
 	end
-	if #arg_player._handCards >= Data.MAX_CARD_COUNT_IN_HAND then
+	if (#arg_player._handCards + (arg_handDelta or 0)) >= Data.MAX_CARD_COUNT_IN_HAND then
 		return false
 	end
 	for _, pc in ipairs(arg_player._pileCards) do
@@ -41101,7 +41130,7 @@ function var_0_0.executeLieuMi20783(arg_player, arg_card, arg_choiceVal, arg_mod
 	end
 	local mode = arg_mode or Data.SkillMode.initiative_hand
 	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.grave, arg_card._id, 20783, mode, BattleData.CardStatusVal.h2g_drop)
-	if arg_card._status ~= BattleData.CardStatus.grave and arg_card._destStatus ~= BattleData.CardStatus.grave then
+	if not isCardQueuedOrInStatus(arg_player, arg_card, BattleData.CardStatus.grave) then
 		return false
 	end
 	arg_player._castedSkillCounts = arg_player._castedSkillCounts or {}
@@ -41159,12 +41188,13 @@ function var_0_0.executeLieuMi20784(arg_player, arg_card, arg_choiceVal, arg_mod
 	end
 	local mode = arg_mode or Data.SkillMode.initiative_grave
 	flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20784, mode, BattleData.CardStatusVal.h2g_drop)
-	if target._status ~= BattleData.CardStatus.grave and target._destStatus ~= BattleData.CardStatus.grave then
+	if not isCardQueuedOrInStatus(arg_player, target, BattleData.CardStatus.grave) then
 		return false
 	end
 	arg_player._castedSkillCounts = arg_player._castedSkillCounts or {}
 	arg_player._castedSkillCounts[20784] = (arg_player._castedSkillCounts[20784] or 0) + 1
-	return drawOneCardSafe(arg_player, arg_card._id, 20784, mode)
+	local handDelta = (target._status == BattleData.CardStatus.hand) and -1 or 0
+	return drawOneCardSafe(arg_player, arg_card._id, 20784, mode, handDelta)
 end
 
 -- 20785: Ki nang chu dong: 1 luot 1 lan, tat ca quai "Tien nghich" tren san tang 600 ATK
@@ -41273,7 +41303,7 @@ function var_0_0.tryTriggerLieuMi20786OnOppoSummon(arg_summonerPlayer, arg_summo
 		return false
 	end
 	flushSetCardStatus(defender, lm, BattleData.CardStatus.grave, lm._id, 20786, Data.SkillMode.in_hand, BattleData.CardStatusVal.h2g_drop)
-	if lm._status ~= BattleData.CardStatus.grave and lm._destStatus ~= BattleData.CardStatus.grave then
+	if not isCardQueuedOrInStatus(defender, lm, BattleData.CardStatus.grave) then
 		return false
 	end
 	defender._castedSkillCounts = defender._castedSkillCounts or {}
@@ -41538,7 +41568,7 @@ function var_0_0.executeHuaLapQuoc20788(arg_player, arg_card, arg_choiceVal, arg
 	local mode = arg_mode or (wasBoard and Data.SkillMode.initiative_bcs or Data.SkillMode.initiative_hand)
 	local costVal = wasBoard and BattleData.CardStatusVal.b2g_sacrifice or BattleData.CardStatusVal.h2g_drop
 	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.grave, arg_card._id, 20788, mode, costVal)
-	if arg_card._status ~= BattleData.CardStatus.grave and arg_card._destStatus ~= BattleData.CardStatus.grave then
+	if not isCardQueuedOrInStatus(arg_player, arg_card, BattleData.CardStatus.grave) then
 		return false
 	end
 	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, 20788, mode, BattleData.CardStatusVal.p2h_show)
