@@ -374,6 +374,31 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 				return
 			end
 		end
+		-- Paleozoic Cambroraster (40836 / 20819): Khi lá bài này trên sân, bài Bẫy trên sân phe ta không thể bị phá hủy bởi đối thủ.
+		if tOwner and (arg_7_1._status == BattleData.CardStatus.cover or arg_7_1._status == BattleData.CardStatus.show or arg_7_1._status == BattleData.CardStatus.field or arg_7_1._status == BattleData.CardStatus.board)
+			and arg_7_2 == BattleData.CardStatus.grave
+			and B and B.hasActivePaleoCambroraster20819OnBoard and B.hasActivePaleoCambroraster20819OnBoard(tOwner) then
+			local isNonDestroyVal = (arg_7_6 ~= nil and (
+				arg_7_6 == BattleData.CardStatusVal.b2g_sacrifice
+				or arg_7_6 == BattleData.CardStatusVal.b2g_oppo_sacrifice
+				or arg_7_6 == BattleData.CardStatusVal.b2g_sync_sacrifice
+				or arg_7_6 == BattleData.CardStatusVal.b2g_link_sacrifice
+				or arg_7_6 == BattleData.CardStatusVal.b2g_summon_sacrifice
+				or arg_7_6 == BattleData.CardStatusVal.x2gl_cost
+				or arg_7_6 == BattleData.CardStatusVal.x2gl_oppo_cost
+				or arg_7_6 == BattleData.CardStatusVal.d2g_replace
+				or arg_7_6 == BattleData.CardStatusVal.x2g_oppo))
+			local casterCard = nil
+			if type(arg_7_3) == "table" then
+				casterCard = arg_7_3
+			elseif arg_7_3 and arg_7_3 ~= 0 then
+				casterCard = arg_7_0:getCardById(arg_7_3) or (tOwner._opponent and tOwner._opponent.getCardById and tOwner._opponent:getCardById(arg_7_3))
+			end
+			local isOppoCaster = (casterCard and casterCard._owner == tOwner._opponent) or (casterCard == nil and arg_7_0 == tOwner._opponent)
+			if not isNonDestroyVal and isOppoCaster then
+				return
+			end
+		end
 	end
 
 	if arg_7_4 ~= 20527 and arg_7_4 ~= 20509 and arg_7_4 ~= 20511 and arg_7_6 ~= BattleData.CardStatusVal.b2g_kill_by_attack and (arg_7_2 ~= BattleData.CardStatus.board or arg_7_6 == BattleData.CardStatusVal.b2b_oppo_forever or arg_7_6 == BattleData.CardStatusVal.b2b_oppo_once) and checkLyNguyen20527And20525Intercept(arg_7_0, arg_7_1, arg_7_3, arg_7_4, arg_7_5) then
@@ -1666,6 +1691,9 @@ function var_0_0.incShield(arg_25_0, arg_25_1, arg_25_2, arg_25_3, arg_25_4, arg
 			end
 
 			if arg_25_3 ~= true or arg_25_4 ~= false or not var_25_1:hasBuff(true, var_25_0) then
+				if var_25_0 == BattleData.PositiveType.shieldAttack and var_25_1 then
+					var_25_1._shieldAttackStacks = (var_25_1:hasBuff(true, BattleData.PositiveType.shieldAttack) and math.max(1, var_25_1._shieldAttackStacks or 1) or 0) + 1
+				end
 				arg_25_0:incPositiveStatus(var_25_1, {
 					var_25_0
 				}, arg_25_4, arg_25_5, arg_25_6, arg_25_7)
@@ -2248,6 +2276,15 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 		end
 	end
 
+	if arg_38_1._status == BattleData.CardStatus.board and arg_38_1._paleo20789DefExpireSum ~= nil and not (arg_38_1.isLink and arg_38_1:isLink()) then
+		if arg_38_1._positiveStatus then
+			arg_38_1._positiveStatus[BattleData.PositiveType.defendPosture] = true
+		end
+		if arg_38_1._negativeStatus then
+			arg_38_1._negativeStatus[BattleData.NegativeType.disablePosture] = true
+		end
+	end
+
 	local var_38_21 = 1
 
 	while true do
@@ -2352,15 +2389,21 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				arg_38_1._maihoa20518DefBonus = mhDefBonus
 				local lnDefBonus = (B.getLyNguyen20527AtkDefBonus and not (arg_38_1.isLink and arg_38_1:isLink())) and B.getLyNguyen20527AtkDefBonus(arg_38_1) or 0
 				arg_38_1._lynguyen20527DefBonus = lnDefBonus
+				local paleo20820DefBonus = (B.getPaleoCambroraster20820DefBonus) and B.getPaleoCambroraster20820DefBonus(arg_38_1) or 0
+				arg_38_1._paleo20820DefBonus = paleo20820DefBonus
+				local paleo20834DefBonus = (B.getPaleoEcosystem20834DefBonus) and B.getPaleoEcosystem20834DefBonus(arg_38_1) or 0
+				arg_38_1._paleo20834DefBonus = paleo20834DefBonus
 				local svDefBonus = B.getSanVuon21202StatBonus and select(2, B.getSanVuon21202StatBonus(arg_38_1)) or 0
 				local bnDefBonus = B.getBinNguyen21204StatBonus and select(2, B.getBinNguyen21204StatBonus(arg_38_1)) or 0
-				local totalFtDef = (ftDefBonus or 0) + (emblemDef or 0) + (daiHoiDef or 0) + (mhDefBonus or 0) + (lnDefBonus or 0) + (svDefBonus or 0) + (bnDefBonus or 0)
+				local totalFtDef = (ftDefBonus or 0) + (emblemDef or 0) + (daiHoiDef or 0) + (mhDefBonus or 0) + (lnDefBonus or 0) + (paleo20820DefBonus or 0) + (paleo20834DefBonus or 0) + (svDefBonus or 0) + (bnDefBonus or 0)
 				if totalFtDef > 0 then
 					arg_38_1._hp = (arg_38_1._hp or 0) + totalFtDef
 				end
 			else
 				arg_38_1._maihoa20518DefBonus = nil
 				arg_38_1._lynguyen20527DefBonus = nil
+				arg_38_1._paleo20820DefBonus = nil
+				arg_38_1._paleo20834DefBonus = nil
 			end
 			local isNonLinkMon = not (arg_38_1.isLink and arg_38_1:isLink())
 			local pmDefDebuff = (isNonLinkMon and B and B.isProMax20728DebuffActiveOn and B.isProMax20728DebuffActiveOn(arg_38_1)) and true or false
@@ -2665,6 +2708,24 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			arg_38_1._atk = (arg_38_1._atk or 0) + dtAtkBonus
 		end
 		arg_38_1._donthien20534Bonus = dtAtkBonus
+
+		local paleo20817AtkBonus = (B and B.getPaleoAnomalocaris20817AtkBonus) and B.getPaleoAnomalocaris20817AtkBonus(arg_38_1) or 0
+		if paleo20817AtkBonus > 0 then
+			arg_38_1._atk = (arg_38_1._atk or 0) + paleo20817AtkBonus
+		end
+		arg_38_1._paleo20817AtkBonus = paleo20817AtkBonus
+
+		local paleo20820AtkBonus = (B and B.getPaleoCambroraster20820AtkBonus) and B.getPaleoCambroraster20820AtkBonus(arg_38_1) or 0
+		if paleo20820AtkBonus > 0 then
+			arg_38_1._atk = (arg_38_1._atk or 0) + paleo20820AtkBonus
+		end
+		arg_38_1._paleo20820AtkBonus = paleo20820AtkBonus
+
+		local paleo20834AtkBonus = (B and B.getPaleoEcosystem20834AtkBonus) and B.getPaleoEcosystem20834AtkBonus(arg_38_1) or 0
+		if paleo20834AtkBonus > 0 then
+			arg_38_1._atk = (arg_38_1._atk or 0) + paleo20834AtkBonus
+		end
+		arg_38_1._paleo20834AtkBonus = paleo20834AtkBonus
 		local pmAtkDebuff = (B and B.isProMax20728DebuffActiveOn and B.isProMax20728DebuffActiveOn(arg_38_1)) and true or false
 		local newPmAtkSub = pmAtkDebuff and math.min(math.max(0, arg_38_1._atk or 0), 500) or 0
 		if newPmAtkSub > 0 then
@@ -2873,10 +2934,24 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				if not hasOtherShieldEx(BattleData.PositiveType.shieldExMagic, 12003) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldExMagic] = nil end
 				if not hasOtherShieldEx(BattleData.PositiveType.shieldExTrap, 12004) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldExTrap] = nil end
 			end
+			local function hasOtherOppoShield(pt, innateId)
+				if arg_38_1:hasSkillFast(innateId) or (var_38_8 and var_38_8[pt]) then
+					return true
+				end
+				if arg_38_1._underSkills then
+					for _, us in ipairs(arg_38_1._underSkills) do
+						if us and us._disabled ~= true and (us._positiveType == pt or (type(us._incPositive) == "table" and B.tableContain(us._incPositive, pt))) then
+							return true
+						end
+					end
+				end
+				return false
+			end
 			local hasLnOppo = (B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_38_1))
 				or (B.hasBinNguyen20643Shield and B.hasBinNguyen20643Shield(arg_38_1))
 				or (B.hasKirino20652Shield and B.hasKirino20652Shield(arg_38_1))
 				or (B.hasUnderground20745Shield12008To12010 and B.hasUnderground20745Shield12008To12010(arg_38_1))
+			local hasPaleo20830 = (B.hasPaleo20830Shield12009And12010 and B.hasPaleo20830Shield12009And12010(arg_38_1))
 			if hasLnOppo then
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = true
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
@@ -2884,22 +2959,18 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				arg_38_1._lnOppoShieldApplied = true
 			elseif arg_38_1._lnOppoShieldApplied then
 				arg_38_1._lnOppoShieldApplied = nil
-				local function hasOtherOppoShield(pt, innateId)
-					if arg_38_1:hasSkillFast(innateId) or (var_38_8 and var_38_8[pt]) then
-						return true
-					end
-					if arg_38_1._underSkills then
-						for _, us in ipairs(arg_38_1._underSkills) do
-							if us and us._disabled ~= true and (us._positiveType == pt or (type(us._incPositive) == "table" and B.tableContain(us._incPositive, pt))) then
-								return true
-							end
-						end
-					end
-					return false
-				end
 				if not hasOtherOppoShield(BattleData.PositiveType.shieldOppoMonster, 12008) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = nil end
-				if not hasOtherOppoShield(BattleData.PositiveType.shieldOppoMagic, 12009) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = nil end
-				if not hasOtherOppoShield(BattleData.PositiveType.shieldOppoTrap, 12010) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = nil end
+				if not hasPaleo20830 and not hasOtherOppoShield(BattleData.PositiveType.shieldOppoMagic, 12009) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = nil end
+				if not hasPaleo20830 and not hasOtherOppoShield(BattleData.PositiveType.shieldOppoTrap, 12010) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = nil end
+			end
+			if hasPaleo20830 then
+				arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
+				arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = true
+				arg_38_1._paleo20830ShieldApplied = true
+			elseif arg_38_1._paleo20830ShieldApplied then
+				arg_38_1._paleo20830ShieldApplied = nil
+				if not hasLnOppo and not hasOtherOppoShield(BattleData.PositiveType.shieldOppoMagic, 12009) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = nil end
+				if not hasLnOppo and not hasOtherOppoShield(BattleData.PositiveType.shieldOppoTrap, 12010) then arg_38_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = nil end
 			end
 		end
 
@@ -2945,7 +3016,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 		if B and B.isOsirisZeroedByPtbd20621 and B.isOsirisZeroedByPtbd20621(arg_38_1) then
 			arg_38_1._atk = 0
 		end
-		if arg_38_1._status == BattleData.CardStatus.board and arg_38_1._hongDiep20782AtkZeroExpireSum ~= nil then
+		if arg_38_1._status == BattleData.CardStatus.board and (arg_38_1._hongDiep20782AtkZeroExpireSum ~= nil or arg_38_1._paleo20793AtkZeroExpireSum ~= nil) then
 			arg_38_1._atk = 0
 		end
 

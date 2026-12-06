@@ -6186,9 +6186,14 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 		return false
 	end
 	local var_255_0 = #arg_255_1._info._joinComponent
+	local isAnom3Plus = (arg_255_1._infoId == 40835 or arg_255_1._infoId == 40837)
 
 	if arg_255_3 then
-		if #arg_255_2 ~= var_255_0 then
+		if isAnom3Plus then
+			if #arg_255_2 < var_255_0 then
+				return false
+			end
+		elseif #arg_255_2 ~= var_255_0 then
 			return false
 		end
 	elseif var_255_0 > #arg_255_2 then
@@ -6285,9 +6290,10 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 	end
 
 	local var_255_4 = 1
+	local combCount = (isAnom3Plus and arg_255_3 and #arg_255_2 >= var_255_0) and #arg_255_2 or var_255_0
 
 	while true do
-		local var_255_5 = B.combinateTable(arg_255_2, var_255_0, var_255_4)
+		local var_255_5 = B.combinateTable(arg_255_2, combCount, var_255_4)
 
 		if var_255_5 == nil then
 			break
@@ -6297,7 +6303,7 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 		local var_255_7 = not arg_255_5
 
 		if not var_255_6 or not var_255_7 then
-			for iter_255_2 = 1, var_255_0 do
+			for iter_255_2 = 1, combCount do
 				if var_255_2 and var_255_5[iter_255_2]._status == BattleData.CardStatus.board then
 					var_255_6 = true
 				end
@@ -6442,7 +6448,7 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		return {}
 	end
 
-	local var_260_0 = arg_260_1._infoId == 40712 or arg_260_1._infoId == 40725 or arg_260_1._infoId == 40726 or arg_260_1._infoId == 40729 or arg_260_1._infoId == 40731 or arg_260_1._infoId == 40738 or arg_260_1._infoId == 40744 or arg_260_1._infoId == 40746 or arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 or arg_260_1._infoId == 40776 or arg_260_1._infoId == 40796 or arg_260_1._infoId == 40805 or arg_260_1._infoId == 40810 or arg_260_1._infoId == 40817 or arg_260_1._infoId == 40833 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20607))
+	local var_260_0 = arg_260_1._infoId == 40712 or arg_260_1._infoId == 40725 or arg_260_1._infoId == 40726 or arg_260_1._infoId == 40729 or arg_260_1._infoId == 40731 or arg_260_1._infoId == 40738 or arg_260_1._infoId == 40744 or arg_260_1._infoId == 40746 or arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 or arg_260_1._infoId == 40776 or arg_260_1._infoId == 40796 or arg_260_1._infoId == 40805 or arg_260_1._infoId == 40810 or arg_260_1._infoId == 40817 or arg_260_1._infoId == 40833 or arg_260_1._infoId == 40836 or arg_260_1._infoId == 40838 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20607))
 	local var_260_1 = B.filterCanBeLinkedCards(arg_260_0:getBattleCards(arg_260_2), arg_260_1, var_260_0)
 
 	if arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 then
@@ -6457,6 +6463,8 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		var_260_1 = B.filterInKeywordCards(var_260_1, 312)
 	elseif arg_260_1._infoId == 40810 or arg_260_1._infoId == 40833 then
 		var_260_1 = B.filterInKeywordCards(var_260_1, 301)
+	elseif arg_260_1._infoId == 40836 or arg_260_1._infoId == 40838 then
+		var_260_1 = B.filterInKeywordCards(var_260_1, 319)
 	elseif arg_260_1._infoId == 40817 or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20607)) then
 		var_260_1 = B.filterInKeywordCards(var_260_1, 309)
 	end
@@ -6560,7 +6568,7 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		local var_260_5 = var_260_1[iter_260_1]
 		local id5 = (var_260_5 and var_260_5._id) or var_260_5
 
-		if not var_260_4[id5] and (arg_260_1._infoId == 40729 and B.isThanhKyMonster(var_260_5) or (arg_260_1._infoId == 40744 and (var_260_5:isKeyword(204) or var_260_5:isKeyword(21) or (var_260_5._info and (var_260_5._info._keyword == 204 or var_260_5._info._keyword == 21)))) or (arg_260_1._infoId == 40745 and (var_260_5._info and var_260_5._info._quality == 5 and ((var_260_5._info and var_260_5._info._keyword == 303) or var_260_5:isKeyword(303)))) or (arg_260_1._infoId == 40748 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304) or var_260_5._keyword == 304)) or (arg_260_1._infoId == 40751 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40752 and (var_260_5._infoId == 40751 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40753 and (var_260_5._infoId == 40752 or var_260_5._infoId == 12339 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40776 and (var_260_5:isKeyword(306) or (var_260_5._info and var_260_5._info._keyword == 306))) or (arg_260_1._infoId == 40731 and B.isLiqiCard(var_260_5)) or (arg_260_1._infoId == 40796 and B.isOnePieceCard(var_260_5)) or (arg_260_1._infoId == 40805 and B.isFairyTailCard(var_260_5)) or (arg_260_1._infoId == 40826 and B.isSaoCard(var_260_5)) or (arg_260_1._infoId == 40810 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40833 and var_0_0.isTienNghichMonster(var_260_5)) or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (arg_260_1._infoId ~= 40729 and arg_260_1._infoId ~= 40731 and arg_260_1._infoId ~= 40744 and arg_260_1._infoId ~= 40745 and arg_260_1._infoId ~= 40748 and arg_260_1._infoId ~= 40751 and arg_260_1._infoId ~= 40752 and arg_260_1._infoId ~= 40753 and arg_260_1._infoId ~= 40805 and arg_260_1._infoId ~= 40826 and arg_260_1._infoId ~= 40810 and arg_260_1._infoId ~= 40833 and not (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) and not (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) and not (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) and not (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) and (arg_260_1._linkCandidateNode and arg_260_1._linkCandidateNode:value(var_260_5) or not arg_260_1._linkCandidateNode))) then
+		if not var_260_4[id5] and (arg_260_1._infoId == 40729 and B.isThanhKyMonster(var_260_5) or (arg_260_1._infoId == 40744 and (var_260_5:isKeyword(204) or var_260_5:isKeyword(21) or (var_260_5._info and (var_260_5._info._keyword == 204 or var_260_5._info._keyword == 21)))) or (arg_260_1._infoId == 40745 and (var_260_5._info and var_260_5._info._quality == 5 and ((var_260_5._info and var_260_5._info._keyword == 303) or var_260_5:isKeyword(303)))) or (arg_260_1._infoId == 40748 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304) or var_260_5._keyword == 304)) or (arg_260_1._infoId == 40751 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40752 and (var_260_5._infoId == 40751 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40753 and (var_260_5._infoId == 40752 or var_260_5._infoId == 12339 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40776 and (var_260_5:isKeyword(306) or (var_260_5._info and var_260_5._info._keyword == 306))) or (arg_260_1._infoId == 40731 and B.isLiqiCard(var_260_5)) or (arg_260_1._infoId == 40796 and B.isOnePieceCard(var_260_5)) or (arg_260_1._infoId == 40805 and B.isFairyTailCard(var_260_5)) or (arg_260_1._infoId == 40826 and B.isSaoCard(var_260_5)) or (arg_260_1._infoId == 40810 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40833 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40836 and var_0_0.isPaleozoicKeyword(var_260_5)) or (arg_260_1._infoId == 40838 and var_0_0.isPaleozoicKeyword(var_260_5)) or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (arg_260_1._infoId ~= 40729 and arg_260_1._infoId ~= 40731 and arg_260_1._infoId ~= 40744 and arg_260_1._infoId ~= 40745 and arg_260_1._infoId ~= 40748 and arg_260_1._infoId ~= 40751 and arg_260_1._infoId ~= 40752 and arg_260_1._infoId ~= 40753 and arg_260_1._infoId ~= 40805 and arg_260_1._infoId ~= 40826 and arg_260_1._infoId ~= 40810 and arg_260_1._infoId ~= 40833 and arg_260_1._infoId ~= 40836 and arg_260_1._infoId ~= 40838 and not (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) and not (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) and not (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) and not (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) and (arg_260_1._linkCandidateNode and arg_260_1._linkCandidateNode:value(var_260_5) or not arg_260_1._linkCandidateNode))) then
 			var_260_4[id5] = true
 			var_260_3[#var_260_3 + 1] = var_260_5
 		end
@@ -6912,7 +6920,7 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 
 	local var_261_4 = arg_261_0:getEmptyLinkPos() == nil
 
-	if arg_261_1._infoId == 40729 or arg_261_1._infoId == 40731 or arg_261_1._infoId == 40748 or arg_261_1._infoId == 40751 or arg_261_1._infoId == 40752 or arg_261_1._infoId == 40753 or arg_261_1._infoId == 40776 or arg_261_1._infoId == 40796 or arg_261_1._infoId == 40805 or arg_261_1._infoId == 40810 or arg_261_1._infoId == 40824 or arg_261_1._infoId == 40833 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_261_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_261_1)) then
+	if arg_261_1._infoId == 40729 or arg_261_1._infoId == 40731 or arg_261_1._infoId == 40748 or arg_261_1._infoId == 40751 or arg_261_1._infoId == 40752 or arg_261_1._infoId == 40753 or arg_261_1._infoId == 40776 or arg_261_1._infoId == 40796 or arg_261_1._infoId == 40805 or arg_261_1._infoId == 40810 or arg_261_1._infoId == 40824 or arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_261_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_261_1)) then
 		if not arg_261_0:getEmptyBoardPos() and not arg_261_0:getEmptyLinkPos() and #B.filterBoardCards(arg_261_2) == 0 then
 			return false
 		end
@@ -6954,16 +6962,22 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 			return canCardsAchieveLink(arg_261_2, 4)
 		end
 
-		if arg_261_1._infoId == 40810 or arg_261_1._infoId == 40833 then
-			local isLink2 = (arg_261_1._infoId == 40833)
-			local minMats = 2
+		if arg_261_1._infoId == 40810 or arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838 then
+			local isPaleoLink = (arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838)
+			local isDunkle = (arg_261_1._infoId == 40838)
+			local isLink2 = (arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836)
+			local minMats = isDunkle and 3 or 2
 			local maxMats = isLink2 and 2 or 4
 			local targetLink = isLink2 and 2 or 4
 			if #arg_261_2 < minMats or #arg_261_2 > maxMats then
 				return false
 			end
 			for _, c in ipairs(arg_261_2) do
-				if not var_0_0.isTienNghichMonster(c) then
+				if isPaleoLink then
+					if not var_0_0.isPaleozoicKeyword(c) then
+						return false
+					end
+				elseif not var_0_0.isTienNghichMonster(c) then
 					return false
 				end
 			end
@@ -7202,20 +7216,23 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 			return false
 		end
 
-		if arg_261_1._infoId == 40810 or arg_261_1._infoId == 40833 then
-			local isLink2 = (arg_261_1._infoId == 40833)
+		if arg_261_1._infoId == 40810 or arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838 then
+			local isPaleoLink = (arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838)
+			local isDunkle = (arg_261_1._infoId == 40838)
+			local isLink2 = (arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836)
+			local minMats = isDunkle and 3 or 2
 			local maxMats = isLink2 and 2 or 4
 			local targetLink = isLink2 and 2 or 4
 			local validCards = {}
 			for _, c in ipairs(arg_261_2) do
-				if var_0_0.isTienNghichMonster(c) then
+				if (isPaleoLink and var_0_0.isPaleozoicKeyword(c)) or (not isPaleoLink and var_0_0.isTienNghichMonster(c)) then
 					table.insert(validCards, c)
 				end
 			end
-			if #validCards < 2 then
+			if #validCards < minMats then
 				return false
 			end
-			for k = 2, math.min(maxMats, #validCards) do
+			for k = minMats, math.min(maxMats, #validCards) do
 				local i_comb = 1
 				while true do
 					local comb = B.combinateTable(validCards, k, i_comb)
@@ -17185,7 +17202,7 @@ function var_0_0.checkCanAttack(arg_332_0, arg_332_1)
 	end
 
 	local immuneOppoLock = B.isImmuneToOppoAttackLock and B.isImmuneToOppoAttackLock(arg_332_1) or false
-	if var_332_0 and (arg_332_1._attackNegatedBy20283 or arg_332_1._attackNegatedBy20316 or arg_332_1._attackNegatedBy20334 or arg_332_1._attackNegatedBy20415 or arg_332_1._attackNegatedBy20497 or arg_332_1._attackNegatedBy20582 or arg_332_1._attackNegatedBy20657 or arg_332_1._attackNegatedBy20677 or arg_332_1._attackNegatedByLabGrave or (not immuneOppoLock and (B.isNegatedByShank20350(arg_332_1) or B.isLockedByEmblem20426(arg_332_1)))) then
+	if var_332_0 and (arg_332_1._attackNegatedBy20283 or arg_332_1._attackNegatedBy20316 or arg_332_1._attackNegatedBy20334 or arg_332_1._attackNegatedBy20415 or arg_332_1._attackNegatedBy20497 or arg_332_1._attackNegatedBy20582 or arg_332_1._attackNegatedBy20657 or arg_332_1._attackNegatedBy20677 or arg_332_1._attackNegatedBy20789 or arg_332_1._attackNegatedByLabGrave or (not immuneOppoLock and (B.isNegatedByShank20350(arg_332_1) or B.isLockedByEmblem20426(arg_332_1)))) then
 		var_332_0 = false
 	end
 
@@ -19809,14 +19826,35 @@ local function isCardQueuedOrInStatus(arg_player, arg_card, arg_destStatus)
 		end
 	end
 	local owner = arg_card._owner or arg_player
-	for _, holder in ipairs({ owner, arg_player }) do
-		if holder and type(holder._cardStatusToChange) == "table" then
-			for i = #holder._cardStatusToChange, 1, -1 do
-				local item = holder._cardStatusToChange[i]
-				if item and item._card == arg_card and item._destStatus == arg_destStatus then
-					return true
+	local seenHolders = {}
+	local function hasInHolder(h)
+		if not h or seenHolders[h] then
+			return false
+		end
+		seenHolders[h] = true
+		local queues = { h._cardStatusToChange }
+		local saved = h._saved
+		while type(saved) == "table" and next(saved) ~= nil do
+			table.insert(queues, saved._cardStatusToChange)
+			saved = saved._saved
+		end
+		for _, q in ipairs(queues) do
+			if type(q) == "table" then
+				for i = #q, 1, -1 do
+					local item = q[i]
+					if item and item._card == arg_card and item._destStatus == arg_destStatus then
+						return true
+					end
 				end
 			end
+		end
+		return false
+	end
+	local act1 = owner and owner.getActionPlayer and owner:getActionPlayer() or nil
+	local act2 = arg_player and arg_player.getActionPlayer and arg_player:getActionPlayer() or nil
+	for _, holder in ipairs({ owner, arg_player, act1, act2, owner and owner._opponent, arg_player and arg_player._opponent }) do
+		if hasInHolder(holder) then
+			return true
 		end
 	end
 	return false
@@ -20452,6 +20490,9 @@ function var_0_0.tryTriggerIreneSpellTrapNegate(arg_castCard, arg_ireneOwner)
 	if not arg_castCard or not arg_ireneOwner or not arg_castCard._owner then
 		return false
 	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_castCard) then
+		return false
+	end
 	if arg_ireneOwner._isSkillDisabled or arg_ireneOwner._isMonsterSkillDisabled then
 		return false
 	end
@@ -20982,6 +21023,9 @@ function var_0_0.tryTriggerFairySphere20415(arg_sourceCard, arg_sphereOwner, arg
 		return false
 	end
 	if arg_sourceCard._owner ~= arg_sphereOwner._opponent then
+		return false
+	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_sourceCard) then
 		return false
 	end
 	if not arg_mode
@@ -21759,9 +21803,7 @@ function var_0_0.isMinervaProtectedFromAtkOver5000Target(arg_caster, arg_target)
 end
 
 function var_0_0.isUnnegatableCustomSpell(arg_card)
-	return arg_card ~= nil and ((arg_card.isInfoId and (arg_card:isInfoId(21182) or arg_card:isInfoId(21191)))
-		or (arg_card.hasSkillFast and (arg_card:hasSkillFast(20293) or arg_card:hasSkillFast(20433)))
-		or var_0_0.isSucThon21198Card(arg_card))
+	return var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_card) or false
 end
 
 function var_0_0.canMinerva20429Use(arg_player, arg_card)
@@ -22336,6 +22378,9 @@ end
 
 function var_0_0.tryTriggerVirgo20440SpellTrapNegate(arg_castCard, arg_virgoOwner)
 	if not arg_castCard or not arg_virgoOwner or not arg_castCard._owner then
+		return false
+	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_castCard) then
 		return false
 	end
 	if arg_virgoOwner._isSkillDisabled or arg_virgoOwner._isMonsterSkillDisabled then
@@ -23664,6 +23709,7 @@ function var_0_0.isSpellTrapUnnegatableByEffect(arg_castCard)
 	return (arg_castCard.isInfoId and (arg_castCard:isInfoId(21182) or arg_castCard:isInfoId(21191)))
 		or (arg_castCard.hasSkillFast and (arg_castCard:hasSkillFast(20293) or arg_castCard:hasSkillFast(20433)))
 		or (var_0_0.isSucThon21198Card and var_0_0.isSucThon21198Card(arg_castCard))
+		or (var_0_0.isPaleoTrapUnnegatableByOpabinia and var_0_0.isPaleoTrapUnnegatableByOpabinia(arg_castCard))
 		or false
 end
 
@@ -28126,6 +28172,9 @@ function var_0_0.tryTriggerVuongLam20537Negate(arg_targetCard, arg_srcCard, arg_
 	if not arg_targetCard or not arg_srcCard then
 		return false
 	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_srcCard) then
+		return false
+	end
 	if arg_sid == 20537 or arg_sid == Data.ATTACKING_SKILL_ID then
 		return false
 	end
@@ -30534,6 +30583,9 @@ function var_0_0.tryTriggerRauDiep20581OnAffected(arg_targetCard, arg_srcCard, a
 	if not arg_targetCard or not arg_srcCard then
 		return false
 	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_srcCard) then
+		return false
+	end
 	if arg_sid == 20581 or arg_sid == Data.ATTACKING_SKILL_ID then
 		return false
 	end
@@ -32412,6 +32464,9 @@ function var_0_0.shouldNamCham20616InterceptOnStatusChange(arg_actor, arg_oppo, 
 	if not arg_actor or not arg_oppo or not arg_card or arg_card._negatedByNamCham20616 then
 		return nil
 	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_card) then
+		return nil
+	end
 	if arg_card._type ~= Data.CardType.magic and arg_card._type ~= Data.CardType.trap then
 		return nil
 	end
@@ -32431,6 +32486,9 @@ end
 
 function var_0_0.tryTriggerNamCham20616SpellTrapNegate(arg_castCard, arg_ncOwner)
 	if not arg_castCard or not arg_ncOwner or arg_castCard._negatedByNamCham20616 then
+		return false
+	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_castCard) then
 		return false
 	end
 	if arg_castCard._type ~= Data.CardType.magic and arg_castCard._type ~= Data.CardType.trap then
@@ -41031,46 +41089,48 @@ function var_0_0.expireHongDiep20782AtkOnRoundEnd(arg_roundPlayer)
 end
 
 -- Shared 1-card deck draw helpers
-local function canDrawOneCardSafe(arg_player, arg_handDelta)
+local function findNextDrawablePileCard(arg_player, arg_handDelta)
 	if not arg_player or not arg_player._pileCards or not arg_player._handCards then
-		return false
+		return nil
 	end
-	if arg_player.canDrawCards and not arg_player:canDrawCards() then
-		return false
+	if #arg_player._pileCards == 0 then
+		return nil
+	end
+	if var_0_0.isDuaHauBangDrawCapReached and var_0_0.isDuaHauBangDrawCapReached(arg_player) then
+		return nil
+	end
+	if arg_player.canDrawCards and arg_player.canDrawCards ~= var_0_0.canDrawCards and not arg_player:canDrawCards() then
+		return nil
 	end
 	if (#arg_player._handCards + (arg_handDelta or 0)) >= Data.MAX_CARD_COUNT_IN_HAND then
-		return false
+		return nil
 	end
-	for _, pc in ipairs(arg_player._pileCards) do
+	local candList = (arg_player.filterCanChangeToHandCards and arg_player:filterCanChangeToHandCards(arg_player._pileCards)) or arg_player._pileCards
+	for _, pc in ipairs(candList) do
 		if pc and pc._status == BattleData.CardStatus.pile
 			and (pc._destStatus == nil or pc._destStatus == BattleData.CardStatus.pile)
+			and not isCardQueuedOrInStatus(arg_player, pc, BattleData.CardStatus.hand)
+			and not isCardQueuedOrInStatus(arg_player, pc, BattleData.CardStatus.grave)
+			and not isCardQueuedOrInStatus(arg_player, pc, BattleData.CardStatus.leave)
 			and (not pc.canChangeToHand or pc:canChangeToHand()) then
-			return true
+			return pc
 		end
 	end
-	return false
+	return nil
+end
+
+local function canDrawOneCardSafe(arg_player, arg_handDelta)
+	return findNextDrawablePileCard(arg_player, arg_handDelta) ~= nil
 end
 
 local function drawOneCardSafe(arg_player, arg_srcCid, arg_sid, arg_mode, arg_handDelta)
-	if not arg_player or not arg_player._pileCards or not arg_player._handCards then
+	local pc = findNextDrawablePileCard(arg_player, arg_handDelta)
+	if not pc then
 		return false
 	end
-	if arg_player.canDrawCards and not arg_player:canDrawCards() then
-		return false
-	end
-	if (#arg_player._handCards + (arg_handDelta or 0)) >= Data.MAX_CARD_COUNT_IN_HAND then
-		return false
-	end
-	for _, pc in ipairs(arg_player._pileCards) do
-		if pc and pc._status == BattleData.CardStatus.pile
-			and (pc._destStatus == nil or pc._destStatus == BattleData.CardStatus.pile)
-			and (not pc.canChangeToHand or pc:canChangeToHand()) then
-			pc._drawnByDrawEffect = true
-			flushSetCardStatus(arg_player, pc, BattleData.CardStatus.hand, arg_srcCid or 0, arg_sid or 0, arg_mode or Data.SkillMode.using, BattleData.CardStatusVal.p2h_draw)
-			return true
-		end
-	end
-	return false
+	pc._drawnByDrawEffect = true
+	flushSetCardStatus(arg_player, pc, BattleData.CardStatus.hand, arg_srcCid or 0, arg_sid or 0, arg_mode or Data.SkillMode.using, BattleData.CardStatusVal.p2h_draw)
+	return true
 end
 
 -- Lieu Mi (12460): Skills 20783, 20784, 20785, 20786
@@ -41573,5 +41633,3156 @@ function var_0_0.executeHuaLapQuoc20788(arg_player, arg_card, arg_choiceVal, arg
 	end
 	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, 20788, mode, BattleData.CardStatusVal.p2h_show)
 	var_0_0.refreshTienKiem21214Auras(arg_player)
+	return true
+end
+
+-- =========================================================
+-- Paleozoic (keyword 319): Paleozoic Canadia (30624), Token (12462)
+-- Skills: 20789 (hand attack negate + 1-turn def), 20790 (trap flip -> oppo def),
+--         20791 (hand active -> random Paleozoic trap), 20792 (GY active -> summon token 12462)
+-- =========================================================
+
+function var_0_0.isPaleozoicKeyword(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._keyword == 319 or (arg_card._info and arg_card._info._keyword == 319) then
+		return true
+	end
+	if arg_card.isKeyword and arg_card:isKeyword(319) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isPaleozoicCanadia30624Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 30624 or (arg_card.isInfoId and arg_card:isInfoId(30624)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20790) or arg_card:hasSkillFast(20789) or arg_card:hasSkillFast(20791) or arg_card:hasSkillFast(20792)) then
+		return true
+	end
+	return false
+end
+
+local function findPaleoHandTrap(arg_player, arg_matchFn)
+	if not arg_player or not arg_player.getBattleCards or arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled or arg_player._dunkleosteusTrapLockedForDuel then
+		return nil
+	end
+	local battleTurn = var_0_0.getBattleTurnSum(arg_player)
+	if arg_player._markHandDisabledInRound
+		or arg_player._doumaHandLockedBattleTurn == battleTurn
+		or (var_0_0.isHandSkillBlockedByVuongLamPT and var_0_0.isHandSkillBlockedByVuongLamPT(arg_player)) then
+		return nil
+	end
+	for _, hc in ipairs(arg_player:getBattleCards("H") or {}) do
+		if hc and hc._status == BattleData.CardStatus.hand
+			and arg_matchFn(hc)
+			and not var_0_0.isDoumaHandLocked(arg_player, hc)
+			and (not hc.hasChangeStatusUnderSkill or not hc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave, BattleData.CardStatus.leave }))
+			and (not hc.canChangeToGrave or hc:canChangeToGrave())
+			and (not arg_player.canTrapEffect or arg_player:canTrapEffect(hc)) then
+			return hc
+		end
+	end
+	return nil
+end
+
+local function finishPaleoTrapToGrave(arg_player, arg_card, arg_sid, arg_mode)
+	if arg_card and arg_card._status ~= BattleData.CardStatus.grave and arg_card._status ~= BattleData.CardStatus.leave then
+		flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.grave, arg_card._id, arg_sid, arg_mode, BattleData.CardStatusVal.x2gl_cost)
+	end
+end
+
+local function applyPaleoForceDefendPosture(arg_target, arg_srcCard, arg_sid, arg_mode, arg_lockOneTurn)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if arg_target.isLink and arg_target:isLink() then
+		return false
+	end
+	local sOwner = arg_target._owner
+	if not sOwner then
+		return false
+	end
+	local srcId = arg_srcCard and arg_srcCard._id or 0
+	runWithPvzPierce(arg_target, true, true, function()
+		if sOwner.changePosture then
+			sOwner:changePosture(arg_target, true, srcId, arg_sid, arg_mode, true)
+		end
+		if arg_target._positiveStatus then
+			arg_target._positiveStatus[BattleData.PositiveType.defendPosture] = true
+		end
+		if arg_lockOneTurn then
+			if sOwner.incNegativeStatus then
+				sOwner:incNegativeStatus(arg_target, { BattleData.NegativeType.disablePosture }, false, srcId, arg_sid, arg_mode)
+			end
+			if arg_target._negativeStatus then
+				arg_target._negativeStatus[BattleData.NegativeType.disablePosture] = true
+			end
+			arg_target._paleo20789DefExpireSum = var_0_0.getBattleTurnSum(sOwner) + 1
+		end
+		arg_target._needAccount = true
+		if sOwner.accountTarget then
+			sOwner:accountTarget(arg_target)
+		end
+	end)
+	return true
+end
+
+-- 20789: Khi la bai nay nam tren tay quai doi phuong tan cong se kich hoat:
+-- dua la bai nay vao mo, vo hieu don tan cong va chuyen quai thu do sang the phong thu trong 1 luot (xuyen qua 12002, 12008)
+function var_0_0.tryTriggerPaleoCanadia20789BeforeAttack(arg_battleStep, arg_attackerCard, arg_defenderPlayer)
+	if not arg_battleStep or not arg_attackerCard or not arg_defenderPlayer then
+		return false
+	end
+	if not var_0_0.isAlive(arg_attackerCard) or arg_attackerCard._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if arg_attackerCard._attackNegatedBy20789 then
+		return false
+	end
+	if arg_battleStep.checkCanAttack and not arg_battleStep:checkCanAttack(arg_attackerCard) then
+		return false
+	end
+	local handTrap = findPaleoHandTrap(arg_defenderPlayer, function(hc)
+		return var_0_0.isPaleozoicCanadia30624Card(hc) or (hc.hasSkillFast and hc:hasSkillFast(20789))
+	end)
+	if not handTrap then
+		return false
+	end
+	local mode = Data.SkillMode.before_attack
+	flushSetCardStatus(arg_defenderPlayer, handTrap, BattleData.CardStatus.grave, handTrap._id, 20789, mode, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(arg_defenderPlayer, handTrap, BattleData.CardStatus.grave) then
+		return false
+	end
+	arg_attackerCard._attackNegatedBy20789 = true
+	if not (arg_attackerCard.isLink and arg_attackerCard:isLink()) then
+		applyPaleoForceDefendPosture(arg_attackerCard, handTrap, 20789, mode, true)
+	end
+	if var_0_0.recordHandSkillUseInTurn then
+		var_0_0.recordHandSkillUseInTurn(arg_defenderPlayer)
+	end
+	return true
+end
+
+function var_0_0.expirePaleoCanadia20789OnRoundEnd(arg_roundPlayer)
+	if not arg_roundPlayer then
+		return
+	end
+	local curSum = var_0_0.getBattleTurnSum(arg_roundPlayer)
+	for _, p in ipairs({ arg_roundPlayer, arg_roundPlayer._opponent }) do
+		if p and p.getBoardCards then
+			for _, bc in ipairs(p:getBoardCards() or {}) do
+				if bc and bc._paleo20789DefExpireSum ~= nil and curSum >= bc._paleo20789DefExpireSum then
+					bc._paleo20789DefExpireSum = nil
+					if bc._underSkills then
+						for i = #bc._underSkills, 1, -1 do
+							local us = bc._underSkills[i]
+							if us and us._sid == 20789 then
+								table.remove(bc._underSkills, i)
+							end
+						end
+					end
+					if bc._negativeStatus then
+						bc._negativeStatus[BattleData.NegativeType.disablePosture] = false
+					end
+					if bc._positiveStatus and bc._positiveStatus[BattleData.PositiveType.defendPosture] then
+						bc._positiveStatus[BattleData.PositiveType.defendPosture] = false
+					end
+					bc._needAccount = true
+					if p.accountTarget then
+						p:accountTarget(bc)
+					end
+				end
+			end
+		end
+	end
+end
+
+-- 20790: Kich hoat: chon 1 quai tren san doi phuong, chuyen quai do sang the phong thu (xuyen qua 12002, 12008)
+function var_0_0.getPaleoCanadia20790Cands(arg_player, arg_firstOnly)
+	if not arg_player or not arg_player._opponent or not arg_player._opponent.getBoardCards then
+		return {}
+	end
+	local res = {}
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(arg_player._opponent:getBoardCards() or {})) do
+		if oc and var_0_0.isAnyMonster(oc) and var_0_0.isAlive(oc) and oc._status == BattleData.CardStatus.board
+			and not (oc.isLink and oc:isLink())
+			and not (oc.hasBuff and oc:hasBuff(true, BattleData.PositiveType.defendPosture)) then
+			table.insert(res, oc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoCanadia20790Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	return #var_0_0.getPaleoCanadia20790Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoCanadia20790(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoCanadia20790Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoCanadia20790Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(target) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.trap
+	applyPaleoForceDefendPosture(target, arg_card, 20790, mode, false)
+	finishPaleoTrapToGrave(arg_player, arg_card, 20790, mode)
+	return true
+end
+
+-- 20791: Ki nang chu dong tay: dua la bai nay vao mo, lay ngau nhien 1 bai bay co tu khoa paleozoic tu bo bai len tay
+function var_0_0.getPaleoCanadia20791Cands(arg_player, arg_firstOnly)
+	if not arg_player or not arg_player.getBattleCards then
+		return {}
+	end
+	local res = {}
+	for _, dc in ipairs(arg_player:getBattleCards("P") or {}) do
+		if dc and (dc._type == Data.CardType.trap or (dc.isTrap and dc:isTrap()))
+			and var_0_0.isPaleozoicKeyword(dc)
+			and (not dc.hasChangeStatusUnderSkill or not dc:hasChangeStatusUnderSkill({ BattleData.CardStatus.hand, BattleData.CardStatus.grave, BattleData.CardStatus.leave }))
+			and (not dc.canChangeToHand or dc:canChangeToHand()) then
+			table.insert(res, dc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, arg_sid)
+	local sid = arg_sid or 20791
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.hand then
+		return false
+	end
+	if (arg_player._castedSkillCounts and arg_player._castedSkillCounts[sid] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled or var_0_0.isDoumaHandLocked(arg_player, arg_card) then
+		return false
+	end
+	if var_0_0.isHandSkillBlockedByVuongLamPT and var_0_0.isHandSkillBlockedByVuongLamPT(arg_player) then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	if arg_card.canChangeToGrave and not arg_card:canChangeToGrave() then
+		return false
+	end
+	return #var_0_0.getPaleoCanadia20791Cands(arg_player, true) >= 1
+end
+
+local function executePaleoHandSearchTrap(arg_player, arg_card, arg_sid, arg_mode)
+	if not var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, arg_sid) then
+		return false
+	end
+	local cands = var_0_0.getPaleoCanadia20791Cands(arg_player)
+	if #cands == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_hand
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.grave, arg_card._id, arg_sid, mode, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(arg_player, arg_card, BattleData.CardStatus.grave) then
+		return false
+	end
+	arg_player._castedSkillCounts = arg_player._castedSkillCounts or {}
+	arg_player._castedSkillCounts[arg_sid] = (arg_player._castedSkillCounts[arg_sid] or 0) + 1
+	local rIdx = 1
+	if #cands > 1 then
+		local okRand, rf = pcall(function()
+			if arg_player.getRandom then
+				return arg_player:getRandom()
+			end
+			return nil
+		end)
+		if okRand and type(rf) == "number" then
+			rIdx = math.floor(rf * #cands) + 1
+		else
+			rIdx = math.random(1, #cands)
+		end
+		if rIdx < 1 or rIdx > #cands then
+			rIdx = 1
+		end
+	end
+	local picked = cands[rIdx] or cands[1]
+	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.hand, arg_card._id, arg_sid, mode, BattleData.CardStatusVal.p2h_show)
+	return true
+end
+
+-- 20792: Ki nang chu dong mo: loai bo la bai nay, trieu hoi 1 token Paleozoic
+function var_0_0.canPaleoCanadia20792Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	if arg_card.canChangeToLeave and not arg_card:canChangeToLeave() then
+		return false
+	end
+	if arg_player:getEmptyBoardPos(nil) == nil then
+		return false
+	end
+	return true
+end
+
+local function executePaleoGySummonToken(arg_player, arg_card, arg_sid, arg_tokenId, arg_mode)
+	if not var_0_0.canPaleoCanadia20792Use(arg_player, arg_card) then
+		return false
+	end
+	local prePos = arg_player:getEmptyBoardPos(nil)
+	if prePos == nil then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_grave
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.leave, arg_card._id, arg_sid, mode, BattleData.CardStatusVal.x2gl_cost)
+	if not isCardQueuedOrInStatus(arg_player, arg_card, BattleData.CardStatus.leave) then
+		return false
+	end
+	local token = var_0_0.createCard(arg_tokenId, 1, arg_player)
+	token._owner = arg_player
+	token._originOwner = arg_player
+	token._isTroopCard = false
+	token._keyword = 319
+	if token.resetSkills then
+		token:resetSkills()
+	end
+	local emptyPos = arg_player:getEmptyBoardPos(token) or prePos
+	token._saved = { _pos = emptyPos }
+	token._needAccount = true
+	arg_player:addCardToCards(token)
+	flushSetCardStatus(arg_player, token, BattleData.CardStatus.board, arg_card._id, arg_sid, mode, 0)
+	return true
+end
+
+function var_0_0.executePaleoCanadia20791(arg_player, arg_card, arg_mode)
+	return executePaleoHandSearchTrap(arg_player, arg_card, 20791, arg_mode)
+end
+
+function var_0_0.executePaleoCanadia20792(arg_player, arg_card, arg_mode)
+	return executePaleoGySummonToken(arg_player, arg_card, 20792, 12462, arg_mode)
+end
+
+-- Shared Paleozoic helpers for 30624..30631
+function var_0_0.isPaleozoicActiveTrap(arg_card)
+	if not arg_card then
+		return false
+	end
+	local cid = arg_card._infoId or (arg_card._info and arg_card._info._id)
+	if cid and cid >= 30624 and cid <= 30631 then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20790) or arg_card:hasSkillFast(20794) or arg_card:hasSkillFast(20798) or arg_card:hasSkillFast(20802) or arg_card:hasSkillFast(20806) or arg_card:hasSkillFast(20810) or arg_card:hasSkillFast(20822) or arg_card:hasSkillFast(20826)) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isPaleozoicDinomischus30625Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 30625 or (arg_card.isInfoId and arg_card:isInfoId(30625)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20794) or arg_card:hasSkillFast(20793) or arg_card:hasSkillFast(20795) or arg_card:hasSkillFast(20796)) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isPaleozoicOlenoides30626Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 30626 or (arg_card.isInfoId and arg_card:isInfoId(30626)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20798) or arg_card:hasSkillFast(20797) or arg_card:hasSkillFast(20799) or arg_card:hasSkillFast(20800)) then
+		return true
+	end
+	return false
+end
+
+-- 20793: Paleozoic Dinomischus (30625) - Khi nam tren tay, quai doi phuong tan cong truc tiep phe ta se kich hoat:
+-- dua la bai nay vao mo, giam ATK quai thu do ve 0 trong 1 luot (xuyen qua 12002, 12008)
+function var_0_0.tryTriggerPaleoDinomischus20793BeforeAttack(arg_battleStep, arg_attackerCard, arg_defenderPlayer)
+	if not arg_battleStep or not arg_attackerCard or not arg_defenderPlayer then
+		return false
+	end
+	if not var_0_0.isAlive(arg_attackerCard) or arg_attackerCard._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if arg_attackerCard._paleo20793TriggeredAttackIndex == arg_battleStep._attackIndex then
+		return false
+	end
+	if arg_battleStep.checkCanAttack and not arg_battleStep:checkCanAttack(arg_attackerCard) then
+		return false
+	end
+	-- Must be a direct attack targeting defender's fortress
+	local isDirectAttack = false
+	local targets = arg_attackerCard._atkTargets
+	if type(targets) == "table" then
+		for _, t in ipairs(targets) do
+			if t and (t == arg_defenderPlayer._fortress or t._type == Data.CardType.fortress) then
+				isDirectAttack = true
+				break
+			end
+		end
+	end
+	if not isDirectAttack then
+		return false
+	end
+	local handTrap = findPaleoHandTrap(arg_defenderPlayer, function(hc)
+		return var_0_0.isPaleozoicDinomischus30625Card(hc) or (hc.hasSkillFast and hc:hasSkillFast(20793))
+	end)
+	if not handTrap then
+		return false
+	end
+	local mode = Data.SkillMode.before_attack
+	flushSetCardStatus(arg_defenderPlayer, handTrap, BattleData.CardStatus.grave, handTrap._id, 20793, mode, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(arg_defenderPlayer, handTrap, BattleData.CardStatus.grave) then
+		return false
+	end
+	arg_attackerCard._paleo20793TriggeredAttackIndex = arg_battleStep._attackIndex
+	local sOwner = arg_attackerCard._owner
+	runWithPvzPierce(arg_attackerCard, true, true, function()
+		arg_attackerCard._paleo20793AtkZeroExpireSum = var_0_0.getBattleTurnSum(sOwner or arg_defenderPlayer) + 1
+		arg_attackerCard._atk = 0
+		arg_attackerCard._needAccount = true
+		if sOwner and sOwner.accountTarget then
+			sOwner:accountTarget(arg_attackerCard)
+		end
+	end)
+	if var_0_0.recordHandSkillUseInTurn then
+		var_0_0.recordHandSkillUseInTurn(arg_defenderPlayer)
+	end
+	return true
+end
+
+function var_0_0.expirePaleoDinomischus20793OnRoundEnd(arg_roundPlayer)
+	if not arg_roundPlayer then
+		return
+	end
+	local curSum = var_0_0.getBattleTurnSum(arg_roundPlayer)
+	for _, p in ipairs({ arg_roundPlayer, arg_roundPlayer._opponent }) do
+		if p and p.getBoardCards then
+			for _, bc in ipairs(p:getBoardCards() or {}) do
+				if bc and bc._paleo20793AtkZeroExpireSum ~= nil and curSum >= bc._paleo20793AtkZeroExpireSum then
+					bc._paleo20793AtkZeroExpireSum = nil
+					bc._atk = bc._maxAtk or (bc._info and bc._info._atk and bc._info._atk[1]) or 0
+					bc._needAccount = true
+					if p.accountTarget then
+						p:accountTarget(bc)
+					end
+				end
+			end
+		end
+	end
+end
+
+-- 20794: Paleozoic Dinomischus (30625) - Kich hoat: chon 1 la bai tren san; chon hy sinh 1 la bai tren tay, neu lam duoc loai bo la bai muc tieu do
+function var_0_0.getPaleoDinomischus20794FieldCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player then
+		return {}
+	end
+	local res = {}
+	local seen = {}
+	local function addFieldCards(p, isOppo)
+		if not p or not p.getBattleCards then
+			return
+		end
+		for _, c in ipairs(p:getBattleCards("BSCD") or {}) do
+			if c and c ~= arg_card and not seen[c] then
+				seen[c] = true
+				local ok = (c._status == BattleData.CardStatus.board and var_0_0.isAlive(c))
+					or c._status == BattleData.CardStatus.show
+					or c._status == BattleData.CardStatus.cover
+					or c._status == BattleData.CardStatus.field
+				if ok and (not c.canChangeToLeave or c:canChangeToLeave()) then
+					if (not isOppo) or (not var_0_0.hasTrap12004Shield(c) and not (c.hasShieldInType and c:hasShieldInType(BattleData.PositiveType.shieldTrap))) then
+						table.insert(res, c)
+						if arg_firstOnly == true then
+							return
+						end
+					end
+				end
+			end
+		end
+	end
+	addFieldCards(arg_player._opponent, true)
+	if arg_firstOnly == true and #res >= 1 then
+		return res
+	end
+	addFieldCards(arg_player, false)
+	return res
+end
+
+function var_0_0.getPaleoDinomischus20794HandCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player or not arg_player.getBattleCards then
+		return {}
+	end
+	local res = {}
+	for _, hc in ipairs(arg_player:getBattleCards("H") or {}) do
+		if hc and hc ~= arg_card and hc._status == BattleData.CardStatus.hand
+			and (not hc.canChangeToGrave or hc:canChangeToGrave()) then
+			table.insert(res, hc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoDinomischus20794Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	if #var_0_0.getPaleoDinomischus20794FieldCands(arg_player, arg_card, true) < 1 then
+		return false
+	end
+	return #var_0_0.getPaleoDinomischus20794HandCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executePaleoDinomischus20794(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoDinomischus20794Use(arg_player, arg_card) then
+		return false
+	end
+	local fieldCands = var_0_0.getPaleoDinomischus20794FieldCands(arg_player, arg_card)
+	local handCands = var_0_0.getPaleoDinomischus20794HandCands(arg_player, arg_card)
+	local fieldId = (type(arg_extraIds) == "table" and arg_extraIds[1]) or arg_choiceVal
+	local handId = (type(arg_extraIds) == "table" and arg_extraIds[2]) or nil
+	local fieldTarget = sangenResolveSingleTarget(arg_player, fieldId, nil, fieldCands)
+	local handCost = sangenResolveSingleTarget(arg_player, handId, nil, handCands)
+	if not fieldTarget or not handCost or handCost._status ~= BattleData.CardStatus.hand then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.trap
+	flushSetCardStatus(arg_player, handCost, BattleData.CardStatus.grave, arg_card._id, 20794, mode, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(arg_player, handCost, BattleData.CardStatus.grave) then
+		return false
+	end
+	local tOwner = fieldTarget._owner or arg_player
+	flushSetCardStatus(tOwner, fieldTarget, BattleData.CardStatus.leave, arg_card._id, 20794, mode, 0)
+	finishPaleoTrapToGrave(arg_player, arg_card, 20794, mode)
+	return true
+end
+
+function var_0_0.canPaleoDinomischus20795Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, 20795)
+end
+
+function var_0_0.executePaleoDinomischus20795(arg_player, arg_card, arg_mode)
+	return executePaleoHandSearchTrap(arg_player, arg_card, 20795, arg_mode)
+end
+
+function var_0_0.canPaleoDinomischus20796Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20792Use(arg_player, arg_card)
+end
+
+function var_0_0.executePaleoDinomischus20796(arg_player, arg_card, arg_mode)
+	return executePaleoGySummonToken(arg_player, arg_card, 20796, 12463, arg_mode)
+end
+
+-- 20797: Paleozoic Olenoides (30626) - Khi nam tren tay, doi phuong kich hoat bai Phep/Bay se kich hoat:
+-- dua la bai nay vao mo, vo hieu va pha huy la bai do
+local PALEO_20797_ACTIVATION_MODES = {
+	[Data.SkillMode.using] = true,
+	[Data.SkillMode.choice] = true,
+	[Data.SkillMode.spelling] = true,
+	[Data.SkillMode.after_spell] = true,
+	[Data.SkillMode.initiative_bcs] = true,
+	[Data.SkillMode.initiative_grave] = true,
+	[Data.SkillMode.initiative_hand] = true,
+	[Data.SkillMode.initiative_leave] = true,
+	[Data.SkillMode.magic] = true,
+	[Data.SkillMode.trap] = true,
+	[Data.SkillMode.before_magic_trap] = true,
+}
+
+local function clearNegatedSpellTrapSideEffects(arg_sourceCard, arg_owner)
+	local actPlayer = arg_owner.getActionPlayer and arg_owner:getActionPlayer() or arg_sourceCard._owner
+	local seenPlayers = {}
+	for _, p in ipairs({ arg_owner, arg_owner._opponent, actPlayer }) do
+		if p and not seenPlayers[p] then
+			seenPlayers[p] = true
+			if p._cardStatusToChange then
+				for i = #p._cardStatusToChange, 1, -1 do
+					local item = p._cardStatusToChange[i]
+					if item and (item._cid == arg_sourceCard._id or item._triggerCard == arg_sourceCard) and item._card ~= arg_sourceCard then
+						table.remove(p._cardStatusToChange, i)
+					end
+				end
+			end
+			if p.getBattleCards then
+				for _, zCard in ipairs(p:getBattleCards("BCSDH") or {}) do
+					if zCard and zCard ~= arg_sourceCard and zCard._underSkills then
+						for j = #zCard._underSkills, 1, -1 do
+							if zCard._underSkills[j] and zCard._underSkills[j]._cid == arg_sourceCard._id then
+								table.remove(zCard._underSkills, j)
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+function var_0_0.isPaleoSpellTrapActivationMode(arg_mode)
+	return arg_mode ~= nil and PALEO_20797_ACTIVATION_MODES[arg_mode] == true
+end
+
+function var_0_0.tryTriggerPaleoOlenoides20797Negate(arg_sourceCard, arg_owner, arg_skill, arg_mode)
+	if not arg_sourceCard or not arg_owner or not arg_sourceCard._owner then
+		return false
+	end
+	if arg_sourceCard._owner ~= arg_owner._opponent then
+		return false
+	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_sourceCard) then
+		return false
+	end
+	if arg_sourceCard._paleo20797Countered then
+		return true
+	end
+	local isSpellOrTrap = (arg_sourceCard._type == Data.CardType.magic or arg_sourceCard._type == Data.CardType.trap
+		or (arg_sourceCard.isMagic and arg_sourceCard:isMagic())
+		or (arg_sourceCard.isTrap and arg_sourceCard:isTrap()))
+	if not isSpellOrTrap then
+		return false
+	end
+	if not arg_mode or not PALEO_20797_ACTIVATION_MODES[arg_mode] then
+		return false
+	end
+	local skId = arg_skill and arg_skill._id or 0
+	if skId == 20797 or skId == Data.ATTACKING_SKILL_ID or (skId >= 11001 and skId <= 12010) then
+		return false
+	end
+	local handTrap = findPaleoHandTrap(arg_owner, function(hc)
+		return var_0_0.isPaleozoicOlenoides30626Card(hc) or (hc.hasSkillFast and hc:hasSkillFast(20797))
+	end)
+	if not handTrap then
+		return false
+	end
+	flushSetCardStatus(arg_owner, handTrap, BattleData.CardStatus.grave, handTrap._id, 20797, Data.SkillMode.in_hand, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(arg_owner, handTrap, BattleData.CardStatus.grave) then
+		return false
+	end
+	arg_sourceCard._paleo20797Countered = true
+	arg_sourceCard._needAccount = false
+	clearNegatedSpellTrapSideEffects(arg_sourceCard, arg_owner)
+	if arg_sourceCard._status ~= BattleData.CardStatus.grave and arg_sourceCard._status ~= BattleData.CardStatus.leave then
+		local sOwner = arg_sourceCard._owner or arg_owner._opponent
+		flushSetCardStatus(sOwner, arg_sourceCard, BattleData.CardStatus.grave, handTrap._id, 20797, Data.SkillMode.in_hand, 0)
+	end
+	if var_0_0.recordHandSkillUseInTurn then
+		var_0_0.recordHandSkillUseInTurn(arg_owner)
+	end
+	return true
+end
+
+-- 20798: Paleozoic Olenoides (30626) - Kich hoat: chon 1 la bai Phep hoac Bay tren san; pha huy no
+function var_0_0.getPaleoOlenoides20798Cands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player then
+		return {}
+	end
+	local res = {}
+	local seen = {}
+	local function addST(p, isOppo)
+		if not p or not p.getBattleCards then
+			return
+		end
+		for _, c in ipairs(p:getBattleCards("SCD") or {}) do
+			if c and c ~= arg_card and not seen[c] then
+				seen[c] = true
+				local isST = (c._type == Data.CardType.magic or c._type == Data.CardType.trap
+					or (c.isMagic and c:isMagic())
+					or (c.isTrap and c:isTrap()))
+				if isST and (c._status == BattleData.CardStatus.show or c._status == BattleData.CardStatus.cover or c._status == BattleData.CardStatus.field)
+					and (not c.canChangeToGrave or c:canChangeToGrave()) then
+					if (not isOppo) or (not var_0_0.hasTrap12004Shield(c) and not (c.hasShieldInType and c:hasShieldInType(BattleData.PositiveType.shieldTrap)) and not (var_0_0.isPaleoTrapProtectedFromDestroyByPlayer and var_0_0.isPaleoTrapProtectedFromDestroyByPlayer(c, arg_player))) then
+						table.insert(res, c)
+						if arg_firstOnly == true then
+							return
+						end
+					end
+				end
+			end
+		end
+	end
+	addST(arg_player._opponent, true)
+	if arg_firstOnly == true and #res >= 1 then
+		return res
+	end
+	addST(arg_player, false)
+	return res
+end
+
+function var_0_0.canPaleoOlenoides20798Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	return #var_0_0.getPaleoOlenoides20798Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executePaleoOlenoides20798(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoOlenoides20798Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoOlenoides20798Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.trap
+	local tOwner = target._owner or arg_player
+	flushSetCardStatus(tOwner, target, BattleData.CardStatus.grave, arg_card._id, 20798, mode, 0)
+	finishPaleoTrapToGrave(arg_player, arg_card, 20798, mode)
+	return true
+end
+
+function var_0_0.canPaleoOlenoides20799Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, 20799)
+end
+
+function var_0_0.executePaleoOlenoides20799(arg_player, arg_card, arg_mode)
+	return executePaleoHandSearchTrap(arg_player, arg_card, 20799, arg_mode)
+end
+
+function var_0_0.canPaleoOlenoides20800Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20792Use(arg_player, arg_card)
+end
+
+function var_0_0.executePaleoOlenoides20800(arg_player, arg_card, arg_mode)
+	return executePaleoGySummonToken(arg_player, arg_card, 20800, 12464, arg_mode)
+end
+
+-- =========================================================
+-- Paleozoic Marrella (30627) + Token (12465) + Skills 20801..20804
+-- =========================================================
+function var_0_0.isPaleozoicMarrella30627Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 30627 or (arg_card.isInfoId and arg_card:isInfoId(30627)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20802) or arg_card:hasSkillFast(20801) or arg_card:hasSkillFast(20803) or arg_card:hasSkillFast(20804)) then
+		return true
+	end
+	return false
+end
+
+-- 20801: Khi la bai nay nam tren tay, doi phuong trieu hoi quai va san phe ta khong co quai -> dua vao mo, tieu diet quai vua trieu hoi (xuyen qua 12008)
+function var_0_0.tryTriggerPaleoMarrella20801OnOppoSummon(arg_summonerPlayer, arg_summonedCard)
+	if not arg_summonerPlayer or not arg_summonedCard or not var_0_0.isAnyMonster(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard.isStatusValNotSummon and arg_summonedCard:isStatusValNotSummon() then
+		return false
+	end
+	local sOwner = arg_summonedCard._owner or arg_summonerPlayer
+	if isCardQueuedOrInStatus(sOwner, arg_summonedCard, BattleData.CardStatus.grave)
+		or isCardQueuedOrInStatus(sOwner, arg_summonedCard, BattleData.CardStatus.leave) then
+		return false
+	end
+	local defender = arg_summonerPlayer._opponent
+	if not defender then
+		return false
+	end
+	-- Defender must have NO monsters on board
+	for _, bc in ipairs(defender.getBoardCards and defender:getBoardCards() or {}) do
+		if bc and var_0_0.isAlive(bc) and bc._status == BattleData.CardStatus.board then
+			return false
+		end
+	end
+	if var_0_0.hasTrap12004Shield(arg_summonedCard)
+		or var_0_0.hasMonster12002Shield(arg_summonedCard)
+		or (arg_summonedCard.hasSkillFast and arg_summonedCard:hasSkillFast(12007) and (not arg_summonedCard.canCastMonsterSkill or arg_summonedCard:canCastMonsterSkill()))
+		or (arg_summonedCard.hasBuff and (arg_summonedCard:hasBuff(true, BattleData.PositiveType.shieldEffectDestroy) or arg_summonedCard:hasBuff(true, BattleData.PositiveType.shieldHaloEffectDestroy))) then
+		return false
+	end
+	local handTrap = findPaleoHandTrap(defender, function(hc)
+		return var_0_0.isPaleozoicMarrella30627Card(hc) or (hc.hasSkillFast and hc:hasSkillFast(20801))
+	end)
+	if not handTrap then
+		return false
+	end
+	local canDestroy = runWithPvzPierce(arg_summonedCard, false, true, function()
+		return (not arg_summonedCard.canChangeToGrave or arg_summonedCard:canChangeToGrave())
+	end)
+	if not canDestroy then
+		return false
+	end
+	local mode = Data.SkillMode.in_hand
+	flushSetCardStatus(defender, handTrap, BattleData.CardStatus.grave, handTrap._id, 20801, mode, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(defender, handTrap, BattleData.CardStatus.grave) then
+		return false
+	end
+	runWithPvzPierce(arg_summonedCard, false, true, function()
+		flushSetCardStatus(sOwner, arg_summonedCard, BattleData.CardStatus.grave, handTrap._id, 20801, mode, 0)
+	end)
+	if var_0_0.recordHandSkillUseInTurn then
+		var_0_0.recordHandSkillUseInTurn(defender)
+	end
+	return true
+end
+
+-- 20802: Kich hoat: Chon 1 la bai Bay trong Bo bai dua vao Mo
+function var_0_0.getPaleoMarrella20802Cands(arg_player, arg_firstOnly)
+	if not arg_player or not arg_player.getBattleCards then
+		return {}
+	end
+	local res = {}
+	for _, dc in ipairs(arg_player:getBattleCards("P") or {}) do
+		if dc and (dc._type == Data.CardType.trap or (dc.isTrap and dc:isTrap()))
+			and (not dc.hasChangeStatusUnderSkill or not dc:hasChangeStatusUnderSkill({ BattleData.CardStatus.hand, BattleData.CardStatus.grave, BattleData.CardStatus.leave }))
+			and (not dc.canChangeToGrave or dc:canChangeToGrave()) then
+			table.insert(res, dc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoMarrella20802Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	return #var_0_0.getPaleoMarrella20802Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoMarrella20802(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoMarrella20802Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoMarrella20802Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.trap
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.grave, arg_card._id, 20802, mode, BattleData.CardStatusVal.p2g_fast)
+	finishPaleoTrapToGrave(arg_player, arg_card, 20802, mode)
+	return true
+end
+
+function var_0_0.canPaleoMarrella20803Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, 20803)
+end
+
+function var_0_0.executePaleoMarrella20803(arg_player, arg_card, arg_mode)
+	return executePaleoHandSearchTrap(arg_player, arg_card, 20803, arg_mode)
+end
+
+function var_0_0.canPaleoMarrella20804Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20792Use(arg_player, arg_card)
+end
+
+function var_0_0.executePaleoMarrella20804(arg_player, arg_card, arg_mode)
+	return executePaleoGySummonToken(arg_player, arg_card, 20804, 12465, arg_mode)
+end
+
+-- =========================================================
+-- Paleozoic Leanchoilia (30628) + Token (12466) + Skills 20805..20808
+-- =========================================================
+function var_0_0.isPaleozoicLeanchoilia30628Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 30628 or (arg_card.isInfoId and arg_card:isInfoId(30628)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20806) or arg_card:hasSkillFast(20805) or arg_card:hasSkillFast(20807) or arg_card:hasSkillFast(20808)) then
+		return true
+	end
+	return false
+end
+
+-- 20805: Khi la bai nay nam tren tay, doi phuong rut bai bang hieu qua se kich hoat:
+-- hy sinh la bai nay, dua la bai doi phuong vua rut duoc vao mo
+function var_0_0.tryTriggerPaleoLeanchoilia20805OnOppoEffectDraw(arg_drawerPlayer, arg_drawnCard, arg_srcStatus, arg_destStatus, arg_statusVal, arg_triggerCard)
+	if not arg_drawerPlayer or not arg_drawnCard then
+		return false
+	end
+	if arg_srcStatus ~= BattleData.CardStatus.pile or arg_destStatus ~= BattleData.CardStatus.hand then
+		return false
+	end
+	if not (arg_drawerPlayer._round and arg_drawerPlayer._round > 0) then
+		return false
+	end
+	if arg_drawerPlayer._macroStatus == BattleData.Status.initial_deal or arg_drawerPlayer._isTurnStartDealTransition then
+		return false
+	end
+	-- Must be an effect draw (NEVER turn-begin deal or deck search p2h_show)
+	if arg_statusVal == BattleData.CardStatusVal.p2h_show
+		or arg_statusVal == BattleData.CardStatusVal.p2h_deal
+		or arg_statusVal == BattleData.CardStatusVal.p2h_deal_show
+		or arg_statusVal == BattleData.CardStatusVal.p2h_oppo then
+		return false
+	end
+	local isEffectDraw = arg_drawnCard._drawnByDrawEffect == true
+		or arg_statusVal == BattleData.CardStatusVal.p2h_draw
+		or arg_statusVal == BattleData.CardStatusVal.p2h_6576
+		or arg_triggerCard ~= nil
+	if not isEffectDraw then
+		return false
+	end
+	local defender = arg_drawerPlayer._opponent
+	local handTrap = findPaleoHandTrap(defender, function(hc)
+		return var_0_0.isPaleozoicLeanchoilia30628Card(hc) or (hc.hasSkillFast and hc:hasSkillFast(20805))
+	end)
+	if not handTrap then
+		return false
+	end
+	if defender.changeCardStatus then
+		defender:changeCardStatus(handTrap, BattleData.CardStatus.hand, BattleData.CardStatus.grave, BattleData.CardStatusVal.h2g_drop, handTrap)
+	else
+		flushSetCardStatus(defender, handTrap, BattleData.CardStatus.grave, handTrap._id, 20805, Data.SkillMode.in_hand, BattleData.CardStatusVal.h2g_drop)
+	end
+	if var_0_0.recordHandSkillUseInTurn then
+		var_0_0.recordHandSkillUseInTurn(defender)
+	end
+	return true, handTrap
+end
+
+-- 20806: Kich hoat: Chon 1 la bai trong mo loai bo phe ta, tra ve bo bai, rut 1 la
+function var_0_0.getPaleoLeanchoilia20806Cands(arg_player, arg_firstOnly)
+	if not arg_player or not arg_player.getBattleCards then
+		return {}
+	end
+	local res = {}
+	for _, lc in ipairs(arg_player:getBattleCards("L") or {}) do
+		if lc and lc._status == BattleData.CardStatus.leave
+			and (not lc.canChangeToPile or lc:canChangeToPile()) then
+			table.insert(res, lc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoLeanchoilia20806Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	return #var_0_0.getPaleoLeanchoilia20806Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoLeanchoilia20806(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoLeanchoilia20806Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoLeanchoilia20806Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.leave then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.trap
+	local handDelta = (arg_card._status == BattleData.CardStatus.hand) and -1 or 0
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.pile, arg_card._id, 20806, mode, 0)
+	if not isCardQueuedOrInStatus(arg_player, target, BattleData.CardStatus.pile) then
+		return false
+	end
+	drawOneCardSafe(arg_player, arg_card._id, 20806, mode, handDelta)
+	finishPaleoTrapToGrave(arg_player, arg_card, 20806, mode)
+	return true
+end
+
+function var_0_0.canPaleoLeanchoilia20807Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, 20807)
+end
+
+function var_0_0.executePaleoLeanchoilia20807(arg_player, arg_card, arg_mode)
+	return executePaleoHandSearchTrap(arg_player, arg_card, 20807, arg_mode)
+end
+
+function var_0_0.canPaleoLeanchoilia20808Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20792Use(arg_player, arg_card)
+end
+
+function var_0_0.executePaleoLeanchoilia20808(arg_player, arg_card, arg_mode)
+	return executePaleoGySummonToken(arg_player, arg_card, 20808, 12466, arg_mode)
+end
+
+-- =========================================================
+-- Paleozoic Hallucigenia (30629) + Token (12467) + Skills 20809..20812
+-- =========================================================
+function var_0_0.isPaleozoicHallucigenia30629Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 30629 or (arg_card.isInfoId and arg_card:isInfoId(30629)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20810) or arg_card:hasSkillFast(20809) or arg_card:hasSkillFast(20811) or arg_card:hasSkillFast(20812)) then
+		return true
+	end
+	return false
+end
+
+local function applyPaleoHalveAtkDef(arg_target, arg_srcCard, arg_sid, arg_mode)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local sOwner = arg_target._owner
+	if not sOwner then
+		return false
+	end
+	local curAtk = (arg_target.getAtk and arg_target:getAtk()) or arg_target._atk or 0
+	local curDef = (arg_target.getHp and arg_target:getHp()) or arg_target._hp or 0
+	local atkDrop = math.floor(curAtk / 2)
+	local defDrop = (not (arg_target.isLink and arg_target:isLink())) and math.floor(curDef / 2) or 0
+	local srcId = arg_srcCard and arg_srcCard._id or 0
+	runWithPvzPierce(arg_target, true, true, function()
+		if atkDrop > 0 then
+			if sOwner.decAtk then
+				sOwner:decAtk(arg_target, atkDrop, false, srcId, arg_sid, arg_mode)
+			else
+				arg_target._atk = math.max(0, (arg_target._atk or 0) - atkDrop)
+			end
+		end
+		if defDrop > 0 then
+			if sOwner.decHp then
+				sOwner:decHp(arg_target, defDrop, false, srcId, arg_sid, arg_mode)
+			else
+				arg_target._hp = math.max(0, (arg_target._hp or 0) - defDrop)
+			end
+		end
+		arg_target._needAccount = true
+		if sOwner.accountTarget then
+			sOwner:accountTarget(arg_target)
+		end
+	end)
+	return true
+end
+
+-- 20809: Khi nam tren tay, doi phuong trieu hoi quai co ATK >= 3000 -> hy sinh ban than, giam 1/2 ATK/DEF quai vua trieu hoi (xuyen qua 12002, 12008)
+function var_0_0.tryTriggerPaleoHallucigenia20809OnOppoSummon(arg_summonerPlayer, arg_summonedCard)
+	if not arg_summonerPlayer or not arg_summonedCard or not var_0_0.isAnyMonster(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard._paleo20809Handled then
+		return false
+	end
+	if arg_summonedCard._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard.isStatusValNotSummon and arg_summonedCard:isStatusValNotSummon() then
+		return false
+	end
+	local sOwner = arg_summonedCard._owner or arg_summonerPlayer
+	if isCardQueuedOrInStatus(sOwner, arg_summonedCard, BattleData.CardStatus.grave)
+		or isCardQueuedOrInStatus(sOwner, arg_summonedCard, BattleData.CardStatus.leave) then
+		return false
+	end
+	local curAtk = (arg_summonedCard.getAtk and arg_summonedCard:getAtk()) or arg_summonedCard._atk or 0
+	if curAtk < 3000 then
+		arg_summonedCard._checkPaleo20809AfterHalo = true
+		return false
+	end
+	local defender = arg_summonerPlayer._opponent
+	local handTrap = findPaleoHandTrap(defender, function(hc)
+		return var_0_0.isPaleozoicHallucigenia30629Card(hc) or (hc.hasSkillFast and hc:hasSkillFast(20809))
+	end)
+	if not handTrap then
+		return false
+	end
+	local mode = Data.SkillMode.in_hand
+	flushSetCardStatus(defender, handTrap, BattleData.CardStatus.grave, handTrap._id, 20809, mode, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(defender, handTrap, BattleData.CardStatus.grave) then
+		return false
+	end
+	arg_summonedCard._paleo20809Handled = true
+	arg_summonedCard._checkPaleo20809AfterHalo = nil
+	applyPaleoHalveAtkDef(arg_summonedCard, handTrap, 20809, mode)
+	if var_0_0.recordHandSkillUseInTurn then
+		var_0_0.recordHandSkillUseInTurn(defender)
+	end
+	return true
+end
+
+function var_0_0.flushPendingPaleo20809AfterHalo(arg_stepPlayer)
+	if not arg_stepPlayer then
+		return false
+	end
+	local triggered = false
+	for _, p in ipairs({ arg_stepPlayer, arg_stepPlayer._opponent }) do
+		if p and p.getBoardCards then
+			for _, bc in ipairs(p:getBoardCards() or {}) do
+				if bc and bc._checkPaleo20809AfterHalo then
+					bc._checkPaleo20809AfterHalo = nil
+					if not bc._paleo20809Handled and var_0_0.tryTriggerPaleoHallucigenia20809OnOppoSummon(bc._owner or p, bc) then
+						triggered = true
+					end
+				end
+			end
+		end
+	end
+	return triggered
+end
+
+-- 20810: Kich hoat: Chon 1 quai tren san doi phuong, giam 1/2 ATK/DEF (xuyen qua 12002, 12008)
+function var_0_0.getPaleoHallucigenia20810Cands(arg_player, arg_firstOnly)
+	if not arg_player or not arg_player._opponent or not arg_player._opponent.getBoardCards then
+		return {}
+	end
+	local res = {}
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(arg_player._opponent:getBoardCards() or {})) do
+		if oc and var_0_0.isAnyMonster(oc) and var_0_0.isAlive(oc) and oc._status == BattleData.CardStatus.board then
+			table.insert(res, oc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoHallucigenia20810Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	return #var_0_0.getPaleoHallucigenia20810Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoHallucigenia20810(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoHallucigenia20810Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoHallucigenia20810Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(target) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.trap
+	applyPaleoHalveAtkDef(target, arg_card, 20810, mode)
+	finishPaleoTrapToGrave(arg_player, arg_card, 20810, mode)
+	return true
+end
+
+function var_0_0.canPaleoHallucigenia20811Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, 20811)
+end
+
+function var_0_0.executePaleoHallucigenia20811(arg_player, arg_card, arg_mode)
+	return executePaleoHandSearchTrap(arg_player, arg_card, 20811, arg_mode)
+end
+
+function var_0_0.canPaleoHallucigenia20812Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20792Use(arg_player, arg_card)
+end
+
+function var_0_0.executePaleoHallucigenia20812(arg_player, arg_card, arg_mode)
+	return executePaleoGySummonToken(arg_player, arg_card, 20812, 12467, arg_mode)
+end
+
+-- =========================================================
+-- Paleozoic Opabinia (40834) + Skills 12002, 20813, 20814
+-- =========================================================
+function var_0_0.isPaleozoicOpabinia40834Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 40834 or (arg_card.isInfoId and arg_card:isInfoId(40834)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20813) or arg_card:hasSkillFast(20814)) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isPaleozoicTokenMonster(arg_card)
+	if not arg_card or not var_0_0.isAnyMonster(arg_card) then
+		return false
+	end
+	local cid = arg_card._infoId or (arg_card._info and arg_card._info._id)
+	if cid and cid >= 12462 and cid <= 12469 then
+		return true
+	end
+	if arg_card.isToken and arg_card:isToken() and var_0_0.isPaleozoicKeyword(arg_card) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isPaleozoicTrapCard(arg_card)
+	if not arg_card then
+		return false
+	end
+	local isTrap = (arg_card._type == Data.CardType.trap or (arg_card.isTrap and arg_card:isTrap()))
+	if not isTrap then
+		return false
+	end
+	return var_0_0.isPaleozoicKeyword(arg_card) or var_0_0.isPaleozoicActiveTrap(arg_card)
+end
+
+function var_0_0.hasActivePaleoOpabiniaOnBoard(arg_player)
+	if not arg_player or not arg_player.getBoardCards then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards() or {}) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc)
+			and var_0_0.isPaleozoicOpabinia40834Card(bc)
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.halo, 20814)) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.isPaleoTrapUnnegatableByOpabinia(arg_card)
+	if not arg_card or not arg_card._owner then
+		return false
+	end
+	if not var_0_0.isPaleozoicTrapCard(arg_card) then
+		return false
+	end
+	return var_0_0.hasActivePaleoOpabiniaOnBoard(arg_card._owner)
+end
+
+-- 20813: Ki nang chu dong: bo 1 chi thi xyz, chon them 1 La bai Bay "Paleozoic" tu Bo bai (Deck) len tay.
+function var_0_0.getPaleoOpabinia20813Cands(arg_player, arg_firstOnly)
+	return var_0_0.getPaleoCanadia20791Cands(arg_player, arg_firstOnly)
+end
+
+function var_0_0.canPaleoOpabinia20813Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if Data.MAX_CARD_COUNT_IN_HAND and #(arg_player._handCards or {}) >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20813) then
+		return false
+	end
+	if (arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) < 1 then
+		return false
+	end
+	return #var_0_0.getPaleoOpabinia20813Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoOpabinia20813(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoOpabinia20813Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoOpabinia20813Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	if not detachOneXyzMark(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.hand, arg_card._id, 20813, mode, BattleData.CardStatusVal.p2h_show)
+	return true
+end
+
+-- =========================================================
+-- Paleozoic Anomalocaris (40835) + Skills 12002, 20815, 20816, 20817
+-- Paleozoic Cambroraster (40836) + Skills 12002, 20818, 20819, 20820, 20821
+-- =========================================================
+function var_0_0.isPaleozoicAnomalocaris40835Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 40835 or (arg_card.isInfoId and arg_card:isInfoId(40835)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20815) or arg_card:hasSkillFast(20816) or arg_card:hasSkillFast(20817)) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isPaleozoicCambroraster40836Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 40836 or (arg_card.isInfoId and arg_card:isInfoId(40836)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20818) or arg_card:hasSkillFast(20819) or arg_card:hasSkillFast(20820) or arg_card:hasSkillFast(20821)) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.hasActivePaleoCambroraster20819OnBoard(arg_player)
+	if not arg_player or not arg_player.getBoardCards then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards() or {}) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc)
+			and var_0_0.isPaleozoicCambroraster40836Card(bc)
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.halo, 20819)) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.isPaleoTrapProtectedFromDestroyByPlayer(arg_trapCard, arg_destroyerPlayer)
+	if not arg_trapCard or not arg_trapCard._owner then
+		return false
+	end
+	local isTrap = (arg_trapCard._type == Data.CardType.trap or (arg_trapCard.isTrap and arg_trapCard:isTrap()))
+	if not isTrap then
+		return false
+	end
+	if arg_trapCard._status ~= BattleData.CardStatus.cover
+		and arg_trapCard._status ~= BattleData.CardStatus.show
+		and arg_trapCard._status ~= BattleData.CardStatus.field
+		and arg_trapCard._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if arg_destroyerPlayer ~= nil and arg_destroyerPlayer == arg_trapCard._owner then
+		return false
+	end
+	return var_0_0.hasActivePaleoCambroraster20819OnBoard(arg_trapCard._owner)
+end
+
+local function countActivePaleoAuraCardOnBoard(arg_player, arg_pred, arg_skillId)
+	if not arg_player or not arg_player.getBoardCards then
+		return 0
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return 0
+	end
+	local cnt = 0
+	for _, bc in ipairs(arg_player:getBoardCards() or {}) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc)
+			and arg_pred(bc)
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.halo, arg_skillId)) then
+			cnt = cnt + 1
+		end
+	end
+	return cnt
+end
+
+local function countActivePaleoCambroraster20820OnBoard(arg_player)
+	return countActivePaleoAuraCardOnBoard(arg_player, var_0_0.isPaleozoicCambroraster40836Card, 20820)
+end
+
+local function countActivePaleoAnomalocaris20817OnBoard(arg_player)
+	return countActivePaleoAuraCardOnBoard(arg_player, var_0_0.isPaleozoicAnomalocaris40835Card, 20817)
+end
+
+local function isEligiblePaleoBoardStatAuraMonster(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if not var_0_0.isAnyMonster(arg_card) then
+		return false
+	end
+	return var_0_0.isPaleozoicKeyword(arg_card) or var_0_0.isPaleozoicTokenMonster(arg_card)
+end
+
+local function getPaleoFieldSideCountAtkBonus(arg_card, arg_countFn, arg_perCount)
+	if not isEligiblePaleoBoardStatAuraMonster(arg_card) then
+		return 0
+	end
+	local owner = arg_card._owner
+	if not owner then
+		return 0
+	end
+	local cnt = arg_countFn(owner) + arg_countFn(owner._opponent)
+	return cnt * (arg_perCount or 0)
+end
+
+function var_0_0.getPaleoAnomalocaris20817AtkBonus(arg_card)
+	return getPaleoFieldSideCountAtkBonus(arg_card, countActivePaleoAnomalocaris20817OnBoard, 500)
+end
+
+function var_0_0.getPaleoCambroraster20820AtkBonus(arg_card)
+	return getPaleoFieldSideCountAtkBonus(arg_card, countActivePaleoCambroraster20820OnBoard, 500)
+end
+
+function var_0_0.getPaleoCambroraster20820DefBonus(arg_card)
+	if not arg_card or (arg_card.isLink and arg_card:isLink()) then
+		return 0
+	end
+	return var_0_0.getPaleoCambroraster20820AtkBonus(arg_card)
+end
+
+function var_0_0.refreshPaleoBoardAuras(arg_player)
+	if not arg_player or arg_player._paleoRefreshingAuras then
+		return
+	end
+	arg_player._paleoRefreshingAuras = true
+	local function refreshSide(p)
+		if not p or not p.getBoardCards then return end
+		p._isBoardDirty = true
+		local changed = false
+		for _, bc in ipairs(p:getBoardCards() or {}) do
+			if bc and (var_0_0.isPaleozoicKeyword(bc) or var_0_0.isPaleozoicTokenMonster(bc)
+				or (bc._paleo20817AtkBonus or 0) ~= 0 or (bc._paleo20820AtkBonus or 0) ~= 0 or (bc._paleo20820DefBonus or 0) ~= 0
+				or (bc._paleo20834AtkBonus or 0) ~= 0 or (bc._paleo20834DefBonus or 0) ~= 0) then
+				if bc.getAtk then bc:getAtk() end
+				if bc.getHp then bc:getHp() end
+				bc._needAccount = true
+				changed = true
+			end
+		end
+		if changed and p.account then
+			p:account()
+		end
+	end
+	local ok, err = pcall(function()
+		refreshSide(arg_player)
+		if arg_player._opponent then
+			refreshSide(arg_player._opponent)
+		end
+	end)
+	arg_player._paleoRefreshingAuras = nil
+	if not ok then
+		error(err)
+	end
+end
+
+function var_0_0.onPaleoCardZoneChanged(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return
+	end
+	if var_0_0.isPaleozoicKeyword(arg_card) or var_0_0.isPaleozoicTokenMonster(arg_card) or var_0_0.isPaleozoicCambroraster40836Card(arg_card) or var_0_0.isPaleozoicAnomalocaris40835Card(arg_card) or var_0_0.isPaleozoicIchthyostega40837Card(arg_card) or (var_0_0.isPaleozoicDunkleosteus40838Card and var_0_0.isPaleozoicDunkleosteus40838Card(arg_card)) or (var_0_0.isPaleozoicEcosystem21215Card and var_0_0.isPaleozoicEcosystem21215Card(arg_card)) then
+		var_0_0.refreshPaleoBoardAuras(arg_player)
+	end
+end
+
+-- 20815 (Anomalocaris 40835): 1 luot 1 lan, xem la bai tren cung bo bai phe ta, neu do la la bai bay, rut no len tay.
+function var_0_0.canPaleoAnomalocaris20815Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20815] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20815) then
+		return false
+	end
+	return arg_player._pileCards ~= nil and #arg_player._pileCards >= 1
+end
+
+function var_0_0.executePaleoAnomalocaris20815(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoAnomalocaris20815Use(arg_player, arg_card) then
+		return false
+	end
+	local topCard = arg_player._pileCards[1]
+	if not topCard then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20815] = (arg_player._castedSkillCounts[20815] or 0) + 1
+	arg_card._lastPeekedCard20815 = topCard
+	local isTrap = (topCard._type == Data.CardType.trap or (topCard.isTrap and topCard:isTrap()))
+	if isTrap and (not topCard.canChangeToHand or topCard:canChangeToHand()) and (not Data.MAX_CARD_COUNT_IN_HAND or #(arg_player._handCards or {}) < Data.MAX_CARD_COUNT_IN_HAND) then
+		flushSetCardStatus(arg_player, topCard, BattleData.CardStatus.hand, arg_card._id, 20815, mode, BattleData.CardStatusVal.p2h_show)
+	end
+	return true
+end
+
+-- 20816 (Anomalocaris 40835): Bo 1 chi thi xyz, chon 1 la bai tren san doi phuong de pha huy (xuyen qua 12008).
+function var_0_0.getPaleoAnomalocaris20816Cands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player or not arg_player._opponent then
+		return {}
+	end
+	local oppo = arg_player._opponent
+	local res = {}
+	local seen = {}
+	local function tryAdd(c)
+		if not c or seen[c] or c._isDying then
+			return false
+		end
+		seen[c] = true
+		if c._status ~= BattleData.CardStatus.board
+			and c._status ~= BattleData.CardStatus.show
+			and c._status ~= BattleData.CardStatus.cover
+			and c._status ~= BattleData.CardStatus.field then
+			return false
+		end
+		if c._status == BattleData.CardStatus.board and not var_0_0.isAlive(c) then
+			return false
+		end
+		if c.canChangeToGrave and not c:canChangeToGrave() then
+			return false
+		end
+		if var_0_0.isPaleoTrapProtectedFromDestroyByPlayer(c, arg_player) then
+			return false
+		end
+		if var_0_0.isAnyMonster(c) then
+			if var_0_0.hasMonster12002Shield(c) then
+				return false
+			end
+			local ok = runWithPvzPierce(c, false, true, function()
+				return #var_0_0.filterNoShieldCards({ c }, BattleData.PositiveType.shieldMonster) > 0
+			end)
+			if not ok then
+				return false
+			end
+		else
+			if var_0_0.hasMonster12002Shield(c) or var_0_0.hasTrap12004Shield(c) then
+				return false
+			end
+			local ok = runWithPvzPierce(c, false, true, function()
+				if c.hasShieldInType and c:hasShieldInType(BattleData.PositiveType.shieldMonster) then
+					return false
+				end
+				return true
+			end)
+			if not ok then
+				return false
+			end
+		end
+		table.insert(res, c)
+		return true
+	end
+	for _, mc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards() or {})) do
+		if tryAdd(mc) and arg_firstOnly == true then
+			return res
+		end
+	end
+	for _, sc in ipairs(oppo:getBattleCards("SCD") or {}) do
+		if tryAdd(sc) and arg_firstOnly == true then
+			return res
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoAnomalocaris20816Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20816) then
+		return false
+	end
+	if (arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) < 1 then
+		return false
+	end
+	return #var_0_0.getPaleoAnomalocaris20816Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executePaleoAnomalocaris20816(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoAnomalocaris20816Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoAnomalocaris20816Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target then
+		return false
+	end
+	if not detachOneXyzMark(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local tOwner = target._owner or arg_player._opponent
+	runWithPvzPierce(target, false, true, function()
+		flushSetCardStatus(tOwner, target, BattleData.CardStatus.grave, arg_card._id, 20816, mode, BattleData.CardStatusVal.b2g_destroy)
+	end)
+	return true
+end
+
+-- 20818 (Cambroraster 40836): Chon 1 la bai phep/bay tren san 2 ben de pha huy, sau do chon lay 1 bai bay Paleozoic tu bo bai len tay.
+function var_0_0.getPaleoCambroraster20818STCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player then
+		return {}
+	end
+	local res = {}
+	local seen = {}
+	local function addSide(p, isOppo)
+		if not p or not p.getBattleCards then return end
+		for _, c in ipairs(p:getBattleCards("SCD") or {}) do
+			if c and not seen[c] and not c._isDying then
+				seen[c] = true
+				local isST = (c._type == Data.CardType.magic or c._type == Data.CardType.trap
+					or (c.isMagic and c:isMagic()) or (c.isTrap and c:isTrap()))
+				if isST and (c._status == BattleData.CardStatus.show or c._status == BattleData.CardStatus.cover or c._status == BattleData.CardStatus.field)
+					and (not c.canChangeToGrave or c:canChangeToGrave()) then
+					local blocked = false
+					if isOppo then
+						if var_0_0.hasMonster12002Shield(c)
+							or (c.hasShieldInType and (c:hasShieldInType(BattleData.PositiveType.shieldMonster) or c:hasShieldInType(BattleData.PositiveType.shieldOppoMonster)))
+							or var_0_0.isPaleoTrapProtectedFromDestroyByPlayer(c, arg_player) then
+							blocked = true
+						end
+					else
+						if c.hasShieldInType and c:hasShieldInType(BattleData.PositiveType.shieldMonster, true) then
+							blocked = true
+						end
+					end
+					if not blocked then
+						table.insert(res, c)
+						if arg_firstOnly == true then
+							return
+						end
+					end
+				end
+			end
+		end
+	end
+	addSide(arg_player._opponent, true)
+	if arg_firstOnly == true and #res >= 1 then
+		return res
+	end
+	addSide(arg_player, false)
+	return res
+end
+
+function var_0_0.getPaleoCambroraster20818DeckCands(arg_player, arg_firstOnly)
+	return var_0_0.getPaleoCanadia20791Cands(arg_player, arg_firstOnly)
+end
+
+function var_0_0.canPaleoCambroraster20818Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if Data.MAX_CARD_COUNT_IN_HAND and #(arg_player._handCards or {}) >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20818) then
+		return false
+	end
+	return #var_0_0.getPaleoCambroraster20818STCands(arg_player, arg_card, true) >= 1
+		and #var_0_0.getPaleoCambroraster20818DeckCands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoCambroraster20818(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoCambroraster20818Use(arg_player, arg_card) then
+		return false
+	end
+	local stCands = var_0_0.getPaleoCambroraster20818STCands(arg_player, arg_card)
+	local deckCands = var_0_0.getPaleoCambroraster20818DeckCands(arg_player)
+	if #stCands == 0 or #deckCands == 0 then
+		return false
+	end
+	local stId = (type(arg_extraIds) == "table" and arg_extraIds[1]) or arg_choiceVal
+	local deckId = (type(arg_extraIds) == "table" and arg_extraIds[2]) or nil
+	local stTarget = sangenResolveSingleTarget(arg_player, stId, nil, stCands)
+	local deckTarget = sangenResolveSingleTarget(arg_player, deckId, nil, deckCands)
+	if not stTarget or not deckTarget then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local stOwner = stTarget._owner or arg_player
+	local oldStatus = stTarget._status
+	flushSetCardStatus(stOwner, stTarget, BattleData.CardStatus.grave, arg_card._id, 20818, mode, BattleData.CardStatusVal.b2g_destroy)
+	if isCardQueuedOrInStatus(stOwner, stTarget, BattleData.CardStatus.grave)
+		or isCardQueuedOrInStatus(stOwner, stTarget, BattleData.CardStatus.leave)
+		or stTarget._status ~= oldStatus then
+		flushSetCardStatus(arg_player, deckTarget, BattleData.CardStatus.hand, arg_card._id, 20818, mode, BattleData.CardStatusVal.p2h_show)
+	end
+	return true
+end
+
+-- 20821 (Cambroraster 40836): Ki nang chu dong bo bai them: neu trong bo bai phe ta khong co quai thu, 1 luot 1 lan, chon toi da 2 bai bay Paleozoic trong bo bai them vao tay.
+function var_0_0.hasAnyMonsterInPileFor20821(arg_player)
+	if not arg_player or not arg_player._pileCards then
+		return false
+	end
+	for _, pc in ipairs(arg_player._pileCards) do
+		if pc and var_0_0.isAnyMonster(pc) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.getPaleoCambroraster20821Cands(arg_player, arg_firstOnly)
+	return var_0_0.getPaleoCanadia20791Cands(arg_player, arg_firstOnly)
+end
+
+function var_0_0.getPaleoCambroraster20821MaxCount(arg_player)
+	if not arg_player then
+		return 0
+	end
+	local freeSlots = math.max(0, (Data.MAX_CARD_COUNT_IN_HAND or 7) - #(arg_player._handCards or {}))
+	local cands = var_0_0.getPaleoCambroraster20821Cands(arg_player)
+	return math.min(2, freeSlots, #cands)
+end
+
+function var_0_0.canPaleoCambroraster20821Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20821] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20821) then
+		return false
+	end
+	if Data.MAX_CARD_COUNT_IN_HAND and #(arg_player._handCards or {}) >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	if var_0_0.hasAnyMonsterInPileFor20821(arg_player) then
+		return false
+	end
+	return #var_0_0.getPaleoCambroraster20821Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoCambroraster20821(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoCambroraster20821Use(arg_player, arg_card) then
+		return false
+	end
+	local maxPick = var_0_0.getPaleoCambroraster20821MaxCount(arg_player)
+	if maxPick < 1 then
+		return false
+	end
+	local cands = var_0_0.getPaleoCambroraster20821Cands(arg_player)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, maxPick)
+	if #picks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	arg_player._castedSkillCounts[20821] = (arg_player._castedSkillCounts[20821] or 0) + 1
+	for _, tc in ipairs(picks) do
+		if tc and tc._status == BattleData.CardStatus.pile then
+			flushSetCardStatus(arg_player, tc, BattleData.CardStatus.hand, arg_card._id, 20821, mode, BattleData.CardStatusVal.p2h_show)
+		end
+	end
+	return true
+end
+
+-- =========================================================
+-- Paleozoic Pikaia (30630) + Token (12468) + Skills 20822..20824
+-- Paleozoic Eldonia (30631) + Token (12469) + Skills 20825..20828
+-- =========================================================
+function var_0_0.isPaleozoicPikaia30630Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 30630 or (arg_card.isInfoId and arg_card:isInfoId(30630)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20822) or arg_card:hasSkillFast(20823) or arg_card:hasSkillFast(20824)) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isPaleozoicEldonia30631Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 30631 or (arg_card.isInfoId and arg_card:isInfoId(30631)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20825) or arg_card:hasSkillFast(20826) or arg_card:hasSkillFast(20827) or arg_card:hasSkillFast(20828)) then
+		return true
+	end
+	return false
+end
+
+local function hasRemainingMonsterInPileFor20822(arg_player)
+	if not arg_player or not arg_player._pileCards then
+		return false
+	end
+	for _, pc in ipairs(arg_player._pileCards) do
+		if pc and pc._status == BattleData.CardStatus.pile
+			and not isCardQueuedOrInStatus(arg_player, pc, BattleData.CardStatus.hand)
+			and var_0_0.isAnyMonster(pc) then
+			return true
+		end
+	end
+	return false
+end
+
+-- 20822 (Pikaia 30630): Chon 1 bai bay "Dai Co sinh" tren tay phe ta dua vao mo, rut 1 la; neu trong bo bai phe ta khong co quai, rut them 1 la.
+function var_0_0.getPaleoPikaia20822HandCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player or not arg_player.getBattleCards then
+		return {}
+	end
+	local res = {}
+	for _, hc in ipairs(arg_player:getBattleCards("H") or {}) do
+		if hc and hc ~= arg_card and hc._status == BattleData.CardStatus.hand
+			and var_0_0.isPaleozoicTrapCard(hc)
+			and (not hc.hasChangeStatusUnderSkill or not hc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave, BattleData.CardStatus.leave }))
+			and (not hc.canChangeToGrave or hc:canChangeToGrave()) then
+			table.insert(res, hc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoPikaia20822Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	if arg_player.canDrawCards and not arg_player:canDrawCards() then
+		return false
+	end
+	if #var_0_0.getPaleoPikaia20822HandCands(arg_player, arg_card, true) < 1 then
+		return false
+	end
+	local hasDrawable = false
+	for _, pc in ipairs(arg_player._pileCards or {}) do
+		if pc and pc._status == BattleData.CardStatus.pile
+			and (pc._destStatus == nil or pc._destStatus == BattleData.CardStatus.pile)
+			and (not pc.canChangeToHand or pc:canChangeToHand()) then
+			hasDrawable = true
+			break
+		end
+	end
+	if not hasDrawable then
+		return false
+	end
+	if Data.MAX_CARD_COUNT_IN_HAND then
+		local netHand = #(arg_player._handCards or {}) - 1 - ((arg_card._status == BattleData.CardStatus.hand) and 1 or 0)
+		if netHand >= Data.MAX_CARD_COUNT_IN_HAND then
+			return false
+		end
+	end
+	return true
+end
+
+local function sendAllHandMonstersToGrave20822(arg_player, arg_srcId, arg_mode)
+	if not arg_player or not arg_player.getBattleCards then
+		return false
+	end
+	local toSend = {}
+	for _, hc in ipairs(arg_player:getBattleCards("H") or {}) do
+		if hc and hc._status == BattleData.CardStatus.hand
+			and var_0_0.isAnyMonster(hc)
+			and (not hc.canChangeToGrave or hc:canChangeToGrave())
+			and (not hc.hasChangeStatusUnderSkill or not hc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave, BattleData.CardStatus.leave })) then
+			table.insert(toSend, hc)
+		end
+	end
+	local sent = false
+	for _, hc in ipairs(toSend) do
+		if hc._status == BattleData.CardStatus.hand then
+			flushSetCardStatus(arg_player, hc, BattleData.CardStatus.grave, arg_srcId or 0, 20822, arg_mode or Data.SkillMode.trap, BattleData.CardStatusVal.h2g_drop)
+			sent = true
+		end
+	end
+	return sent
+end
+
+function var_0_0.flushPendingPaleo20822HandDiscard(arg_stepPlayer)
+	if not arg_stepPlayer then
+		return false
+	end
+	local triggered = false
+	for _, p in ipairs({ arg_stepPlayer, arg_stepPlayer._opponent }) do
+		if p and p._pendingPaleo20822MonsterHandDiscard then
+			local req = p._pendingPaleo20822MonsterHandDiscard
+			local allSettled = true
+			if type(req._drawnCards) == "table" then
+				for _, dc in ipairs(req._drawnCards) do
+					if dc and dc._status == BattleData.CardStatus.pile then
+						allSettled = false
+						break
+					end
+				end
+			end
+			if allSettled then
+				p._pendingPaleo20822MonsterHandDiscard = nil
+				if sendAllHandMonstersToGrave20822(p, req._srcId, req._mode) then
+					triggered = true
+				end
+			end
+		end
+	end
+	return triggered
+end
+
+function var_0_0.executePaleoPikaia20822(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoPikaia20822Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoPikaia20822HandCands(arg_player, arg_card)
+	local handCost = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not handCost or handCost._status ~= BattleData.CardStatus.hand then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.trap
+	flushSetCardStatus(arg_player, handCost, BattleData.CardStatus.grave, arg_card._id, 20822, mode, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(arg_player, handCost, BattleData.CardStatus.grave) then
+		return false
+	end
+	local drawnCards = {}
+	local drewMonster = false
+	local handDelta = ((arg_card._status == BattleData.CardStatus.hand) and -1 or 0) + ((handCost._status == BattleData.CardStatus.hand) and -1 or 0)
+	local pc1 = findNextDrawablePileCard(arg_player, handDelta)
+	if pc1 then
+		pc1._drawnByDrawEffect = true
+		if var_0_0.isAnyMonster(pc1) then
+			drewMonster = true
+		end
+		table.insert(drawnCards, pc1)
+		flushSetCardStatus(arg_player, pc1, BattleData.CardStatus.hand, arg_card._id, 20822, mode, BattleData.CardStatusVal.p2h_draw)
+	end
+	if pc1 and not hasRemainingMonsterInPileFor20822(arg_player) then
+		local pendingInPile = 0
+		for _, pc in ipairs(arg_player._pileCards or {}) do
+			if pc and pc._status == BattleData.CardStatus.pile and isCardQueuedOrInStatus(arg_player, pc, BattleData.CardStatus.hand) then
+				pendingInPile = pendingInPile + 1
+			end
+		end
+		local handDelta2 = pendingInPile + ((arg_card._status == BattleData.CardStatus.hand) and -1 or 0) + ((handCost._status == BattleData.CardStatus.hand) and -1 or 0)
+		local pc2 = findNextDrawablePileCard(arg_player, handDelta2)
+		if pc2 then
+			pc2._drawnByDrawEffect = true
+			if var_0_0.isAnyMonster(pc2) then
+				drewMonster = true
+			end
+			table.insert(drawnCards, pc2)
+			flushSetCardStatus(arg_player, pc2, BattleData.CardStatus.hand, arg_card._id, 20822, mode, BattleData.CardStatusVal.p2h_draw)
+		end
+	end
+	if drewMonster then
+		local hasPending = (arg_player._cardStatusToChange and next(arg_player._cardStatusToChange) ~= nil)
+		if not hasPending then
+			for _, dc in ipairs(drawnCards) do
+				if dc._status == BattleData.CardStatus.pile then
+					hasPending = true
+					break
+				end
+			end
+		end
+		if hasPending then
+			arg_player._pendingPaleo20822MonsterHandDiscard = {
+				_srcId = arg_card._id,
+				_mode = mode,
+				_drawnCards = drawnCards
+			}
+		else
+			sendAllHandMonstersToGrave20822(arg_player, arg_card._id, mode)
+		end
+	end
+	finishPaleoTrapToGrave(arg_player, arg_card, 20822, mode)
+	return true
+end
+
+function var_0_0.canPaleoPikaia20823Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, 20823)
+end
+
+function var_0_0.executePaleoPikaia20823(arg_player, arg_card, arg_mode)
+	return executePaleoHandSearchTrap(arg_player, arg_card, 20823, arg_mode)
+end
+
+function var_0_0.canPaleoPikaia20824Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20792Use(arg_player, arg_card)
+end
+
+function var_0_0.executePaleoPikaia20824(arg_player, arg_card, arg_mode)
+	return executePaleoGySummonToken(arg_player, arg_card, 20824, 12468, arg_mode)
+end
+
+-- Eldonia helpers (20825 & 20826)
+local function getPaleoAliveBoardMonsters(arg_player)
+	if not arg_player or not arg_player.getBoardCards then
+		return {}
+	end
+	local res = {}
+	for _, bc in ipairs(var_0_0.sortCardsByBoardPos(arg_player:getBoardCards() or {})) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc) and var_0_0.isAnyMonster(bc)
+			and (var_0_0.isPaleozoicKeyword(bc) or var_0_0.isPaleozoicTokenMonster(bc)) then
+			table.insert(res, bc)
+		end
+	end
+	return res
+end
+
+local function applyPaleoStatDelta(arg_target, arg_srcCard, arg_sid, arg_mode, arg_atkDelta, arg_defDelta, arg_pierce12002, arg_pierce12008)
+	if not arg_target or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local sOwner = arg_target._owner
+	if not sOwner then
+		return false
+	end
+	local srcId = arg_srcCard and arg_srcCard._id or 0
+	local atkDelta = tonumber(arg_atkDelta) or 0
+	local defDelta = tonumber(arg_defDelta) or 0
+	local isLink = (arg_target.isLink and arg_target:isLink()) and true or false
+	runWithPvzPierce(arg_target, arg_pierce12002 == true, arg_pierce12008 == true, function()
+		if atkDelta > 0 then
+			if sOwner.incAtk then
+				sOwner:incAtk(arg_target, atkDelta, false, srcId, arg_sid, arg_mode)
+			else
+				arg_target._atk = (arg_target._atk or 0) + atkDelta
+				arg_target._maxAtk = (arg_target._maxAtk or arg_target._atk or 0) + atkDelta
+			end
+		elseif atkDelta < 0 then
+			local dropAtk = -atkDelta
+			if sOwner.decAtk then
+				sOwner:decAtk(arg_target, dropAtk, false, srcId, arg_sid, arg_mode)
+			else
+				arg_target._atk = math.max(0, (arg_target._atk or 0) - dropAtk)
+			end
+		end
+		if not isLink then
+			if defDelta > 0 then
+				if sOwner.incHp then
+					sOwner:incHp(arg_target, defDelta, false, srcId, arg_sid, arg_mode)
+				else
+					arg_target._hp = (arg_target._hp or 0) + defDelta
+					arg_target._maxHp = (arg_target._maxHp or arg_target._hp or 0) + defDelta
+				end
+			elseif defDelta < 0 then
+				local dropDef = -defDelta
+				if sOwner.decHp then
+					sOwner:decHp(arg_target, dropDef, false, srcId, arg_sid, arg_mode)
+				else
+					arg_target._hp = math.max(0, (arg_target._hp or 0) - dropDef)
+				end
+			end
+		end
+		arg_target._needAccount = true
+		if sOwner.accountTarget then
+			sOwner:accountTarget(arg_target)
+		end
+	end)
+	return true
+end
+
+local function applyPaleoEldoniaBuff(arg_target, arg_srcCard, arg_sid, arg_mode, arg_amount)
+	if (arg_amount or 0) <= 0 then
+		return false
+	end
+	return applyPaleoStatDelta(arg_target, arg_srcCard, arg_sid, arg_mode, arg_amount, arg_amount, true, false)
+end
+
+-- 20825: Khi nam tren tay, tren san phe ta co quai Dai Co sinh, quai doi phuong tan cong se kich hoat:
+-- dua la bai nay vao mo, tat ca quai Dai Co sinh tren san phe ta tang 1500 ATK/DEF (xuyen qua 12002).
+function var_0_0.tryTriggerPaleoEldonia20825BeforeAttack(arg_battleStep, arg_attackerCard, arg_defenderPlayer)
+	if not arg_battleStep or not arg_attackerCard or not arg_defenderPlayer then
+		return false
+	end
+	if not var_0_0.isAlive(arg_attackerCard) or arg_attackerCard._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if arg_attackerCard._paleo20825TriggeredAttackIndex == arg_battleStep._attackIndex then
+		return false
+	end
+	if arg_battleStep.checkCanAttack and not arg_battleStep:checkCanAttack(arg_attackerCard) then
+		return false
+	end
+	local paleoMons = getPaleoAliveBoardMonsters(arg_defenderPlayer)
+	if #paleoMons == 0 then
+		return false
+	end
+	local handTrap = findPaleoHandTrap(arg_defenderPlayer, function(hc)
+		return var_0_0.isPaleozoicEldonia30631Card(hc) or (hc.hasSkillFast and hc:hasSkillFast(20825))
+	end)
+	if not handTrap then
+		return false
+	end
+	local mode = Data.SkillMode.before_attack
+	flushSetCardStatus(arg_defenderPlayer, handTrap, BattleData.CardStatus.grave, handTrap._id, 20825, mode, BattleData.CardStatusVal.h2g_drop)
+	if not isCardQueuedOrInStatus(arg_defenderPlayer, handTrap, BattleData.CardStatus.grave) then
+		return false
+	end
+	arg_attackerCard._paleo20825TriggeredAttackIndex = arg_battleStep._attackIndex
+	for _, bc in ipairs(paleoMons) do
+		applyPaleoEldoniaBuff(bc, handTrap, 20825, mode, 1500)
+	end
+	if var_0_0.recordHandSkillUseInTurn then
+		var_0_0.recordHandSkillUseInTurn(arg_defenderPlayer)
+	end
+	return true
+end
+
+-- 20826: Kich hoat: tat ca quai Dai Co sinh tren san phe ta tang 500 ATK/DEF (xuyen qua 12002); neu tren san doi phuong co quai, tang muc nay thanh 1000.
+function var_0_0.canPaleoEldonia20826Use(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return false
+	end
+	if arg_player.canTrapEffect and not arg_player:canTrapEffect(arg_card) then
+		return false
+	end
+	return #getPaleoAliveBoardMonsters(arg_player) >= 1
+end
+
+function var_0_0.executePaleoEldonia20826(arg_player, arg_card, arg_mode)
+	if not var_0_0.canPaleoEldonia20826Use(arg_player, arg_card) then
+		return false
+	end
+	local paleoMons = getPaleoAliveBoardMonsters(arg_player)
+	if #paleoMons == 0 then
+		return false
+	end
+	local hasOppoMon = false
+	if arg_player._opponent and arg_player._opponent.getBoardCards then
+		for _, oc in ipairs(arg_player._opponent:getBoardCards() or {}) do
+			if oc and oc._status == BattleData.CardStatus.board and var_0_0.isAnyMonster(oc) and var_0_0.isAlive(oc) then
+				hasOppoMon = true
+				break
+			end
+		end
+	end
+	local boostAmt = hasOppoMon and 1000 or 500
+	local mode = arg_mode or Data.SkillMode.trap
+	for _, bc in ipairs(paleoMons) do
+		applyPaleoEldoniaBuff(bc, arg_card, 20826, mode, boostAmt)
+	end
+	finishPaleoTrapToGrave(arg_player, arg_card, 20826, mode)
+	return true
+end
+
+function var_0_0.canPaleoEldonia20827Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20791Use(arg_player, arg_card, 20827)
+end
+
+function var_0_0.executePaleoEldonia20827(arg_player, arg_card, arg_mode)
+	return executePaleoHandSearchTrap(arg_player, arg_card, 20827, arg_mode)
+end
+
+function var_0_0.canPaleoEldonia20828Use(arg_player, arg_card)
+	return var_0_0.canPaleoCanadia20792Use(arg_player, arg_card)
+end
+
+function var_0_0.executePaleoEldonia20828(arg_player, arg_card, arg_mode)
+	return executePaleoGySummonToken(arg_player, arg_card, 20828, 12469, arg_mode)
+end
+
+-- =========================================================
+-- Paleozoic Ichthyostega (40837) + Skills 12002, 20829..20833
+-- =========================================================
+function var_0_0.isPaleozoicIchthyostega40837Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 40837 or (arg_card.isInfoId and arg_card:isInfoId(40837)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20829) or arg_card:hasSkillFast(20830) or arg_card:hasSkillFast(20831) or arg_card:hasSkillFast(20832) or arg_card:hasSkillFast(20833)) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isPaleozoicXyzMonster(arg_card)
+	return var_0_0.isPaleozoicOpabinia40834Card(arg_card)
+		or var_0_0.isPaleozoicAnomalocaris40835Card(arg_card)
+		or var_0_0.isPaleozoicIchthyostega40837Card(arg_card)
+end
+
+-- 20829: 1 luot 1 lan, doi thu kich hoat bai bay -> vo hieu va pha huy bai bay do, nhan 1 chi thi xyz, sau do rut ngau nhien 1 la bai bay Dai Co sinh tu bo bai len tay.
+function var_0_0.tryTriggerPaleoIchthyostega20829Negate(arg_sourceCard, arg_owner, arg_skill, arg_mode)
+	if not arg_sourceCard or not arg_owner or not arg_sourceCard._owner then
+		return false
+	end
+	if arg_sourceCard._owner ~= arg_owner._opponent then
+		return false
+	end
+	if arg_sourceCard._paleo20829Countered then
+		return true
+	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_sourceCard) then
+		return false
+	end
+	local isTrap = (arg_sourceCard._type == Data.CardType.trap or (arg_sourceCard.isTrap and arg_sourceCard:isTrap()))
+	if not isTrap then
+		return false
+	end
+	if not var_0_0.isPaleoSpellTrapActivationMode(arg_mode) then
+		return false
+	end
+	local skId = arg_skill and arg_skill._id or 0
+	if skId == 20829 or skId == Data.ATTACKING_SKILL_ID or (skId >= 11001 and skId <= 12010) then
+		return false
+	end
+	if arg_owner._isSkillDisabled or arg_owner._isMonsterSkillDisabled or (arg_owner._castedSkillCounts[20829] or 0) > 0 then
+		return false
+	end
+	local reactor = nil
+	for _, bc in ipairs(arg_owner.getBoardCards and arg_owner:getBoardCards() or {}) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc)
+			and var_0_0.isPaleozoicIchthyostega40837Card(bc)
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.board, 20829)) then
+			reactor = bc
+			break
+		end
+	end
+	if not reactor then
+		return false
+	end
+	arg_owner._castedSkillCounts[20829] = (arg_owner._castedSkillCounts[20829] or 0) + 1
+	arg_sourceCard._paleo20829Countered = true
+	arg_sourceCard._needAccount = false
+	clearNegatedSpellTrapSideEffects(arg_sourceCard, arg_owner)
+	if arg_sourceCard._status ~= BattleData.CardStatus.grave
+		and arg_sourceCard._status ~= BattleData.CardStatus.leave
+		and not (var_0_0.isPaleoTrapProtectedFromDestroyByPlayer and var_0_0.isPaleoTrapProtectedFromDestroyByPlayer(arg_sourceCard, arg_owner))
+		and (not arg_sourceCard.canChangeToGrave or arg_sourceCard:canChangeToGrave()) then
+		local sOwner = arg_sourceCard._owner or arg_owner._opponent
+		local dVal = (arg_sourceCard._status == BattleData.CardStatus.hand) and BattleData.CardStatusVal.h2g_drop
+			or ((arg_sourceCard._status == BattleData.CardStatus.show or arg_sourceCard._status == BattleData.CardStatus.cover or arg_sourceCard._status == BattleData.CardStatus.field or arg_sourceCard._status == BattleData.CardStatus.board) and BattleData.CardStatusVal.b2g_destroy or 0)
+		flushSetCardStatus(sOwner, arg_sourceCard, BattleData.CardStatus.grave, reactor._id, 20829, Data.SkillMode.board, dVal)
+	end
+	if var_0_0.isAlive(reactor) and reactor._status == BattleData.CardStatus.board and reactor.addXYZMark then
+		reactor:addXYZMark(1, reactor, reactor._id, 20829, Data.SkillMode.board)
+		reactor._needAccount = true
+		if arg_owner.accountTarget then
+			arg_owner:accountTarget(reactor)
+		end
+	end
+	if not Data.MAX_CARD_COUNT_IN_HAND or #(arg_owner._handCards or {}) < Data.MAX_CARD_COUNT_IN_HAND then
+		local cands = var_0_0.getPaleoCanadia20791Cands(arg_owner)
+		if #cands > 0 then
+			local picked = (arg_owner.randomOne and arg_owner:randomOne(cands)) or cands[1]
+			if picked then
+				flushSetCardStatus(arg_owner, picked, BattleData.CardStatus.hand, reactor._id, 20829, Data.SkillMode.board, BattleData.CardStatusVal.p2h_show)
+			end
+		end
+	end
+	return true
+end
+
+-- 20830: Khi la bai nay tren san, quai xyz/link tu khoa Dai Co sinh tren san phe ta nhan 12009, 12010 (xuyen qua 12002).
+local function hasActivePaleoIchthyostega20830OnBoard(arg_player)
+	if not arg_player or not arg_player.getBoardCards then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards() or {}) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc)
+			and var_0_0.isPaleozoicIchthyostega40837Card(bc)
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.halo, 20830)) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.hasPaleo20830Shield12009And12010(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	local isXyzOrLink = (arg_card.isXYZ and arg_card:isXYZ()) or (arg_card.isLink and arg_card:isLink())
+	if not isXyzOrLink or not var_0_0.isPaleozoicKeyword(arg_card) then
+		return false
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	return hasActivePaleoIchthyostega20830OnBoard(owner)
+end
+
+-- 20831: Ki nang chu dong: bo 1 chi thi xyz, tat ca quai thu tren san doi phuong giam 1000 atk/def (xuyen qua 12002, 12008).
+function var_0_0.canPaleoIchthyostega20831Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20831) then
+		return false
+	end
+	if (arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) < 1 then
+		return false
+	end
+	local oppo = arg_player._opponent
+	if not oppo or not oppo.getBoardCards then
+		return false
+	end
+	for _, oc in ipairs(oppo:getBoardCards() or {}) do
+		if oc and oc._status == BattleData.CardStatus.board and var_0_0.isAlive(oc) and var_0_0.isAnyMonster(oc) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.executePaleoIchthyostega20831(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoIchthyostega20831Use(arg_player, arg_card) then
+		return false
+	end
+	if not detachOneXyzMark(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(arg_player._opponent:getBoardCards() or {})) do
+		if oc and oc._status == BattleData.CardStatus.board and var_0_0.isAlive(oc) and var_0_0.isAnyMonster(oc) then
+			applyPaleoStatDelta(oc, arg_card, 20831, mode, -1000, -1000, true, true)
+		end
+	end
+	return true
+end
+
+-- 20832: Ki nang chu dong: 1 luot 1 lan, dua 2 la bai bay Dai Co sinh tu bo bai phe ta vao mo.
+function var_0_0.getPaleoIchthyostega20832Cands(arg_player, arg_firstOnly)
+	if not arg_player or not arg_player.getBattleCards then
+		return {}
+	end
+	local res = {}
+	for _, dc in ipairs(arg_player:getBattleCards("P") or {}) do
+		if dc and dc._status == BattleData.CardStatus.pile
+			and var_0_0.isPaleozoicTrapCard(dc)
+			and (not dc.hasChangeStatusUnderSkill or not dc:hasChangeStatusUnderSkill({ BattleData.CardStatus.hand, BattleData.CardStatus.grave, BattleData.CardStatus.leave }))
+			and (not dc.canChangeToGrave or dc:canChangeToGrave()) then
+			table.insert(res, dc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoIchthyostega20832Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20832] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20832) then
+		return false
+	end
+	return #var_0_0.getPaleoIchthyostega20832Cands(arg_player) >= 2
+end
+
+function var_0_0.executePaleoIchthyostega20832(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoIchthyostega20832Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoIchthyostega20832Cands(arg_player)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	if #picks < 2 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20832] = (arg_player._castedSkillCounts[20832] or 0) + 1
+	for i = 1, 2 do
+		local tc = picks[i]
+		if tc and tc._status == BattleData.CardStatus.pile then
+			flushSetCardStatus(arg_player, tc, BattleData.CardStatus.grave, arg_card._id, 20832, mode, BattleData.CardStatusVal.p2g_fast)
+		end
+	end
+	return true
+end
+
+-- 20833: Ki nang chu dong bo bai them: 1 lan 1 luot, neu bo bai phe ta khong co quai co the kich hoat:
+-- chon 1 quai tren san doi phuong de pha huy (xuyen qua 12008) sau do, chon 1 bai bay Dai Co sinh trong bo bai phe ta dua vao mo.
+function var_0_0.getPaleoIchthyostega20833OppoCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player or not arg_player._opponent or not arg_player._opponent.getBoardCards then
+		return {}
+	end
+	local res = {}
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(arg_player._opponent:getBoardCards() or {})) do
+		if oc and oc._status == BattleData.CardStatus.board and var_0_0.isAlive(oc) and not oc._isDying and var_0_0.isAnyMonster(oc)
+			and (not oc.canChangeToGrave or oc:canChangeToGrave())
+			and not var_0_0.hasMonster12002Shield(oc) then
+			local ok = runWithPvzPierce(oc, false, true, function()
+				return #var_0_0.filterNoShieldDestroyCards({ oc }, true) > 0
+					and #var_0_0.filterNoShieldCards({ oc }, BattleData.PositiveType.shieldMonster) > 0
+			end)
+			if ok then
+				table.insert(res, oc)
+				if arg_firstOnly == true then
+					return res
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.getPaleoIchthyostega20833DeckCands(arg_player, arg_firstOnly)
+	return var_0_0.getPaleoIchthyostega20832Cands(arg_player, arg_firstOnly)
+end
+
+function var_0_0.canPaleoIchthyostega20833Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20833] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20833) then
+		return false
+	end
+	if var_0_0.hasAnyMonsterInPileFor20821(arg_player) then
+		return false
+	end
+	return #var_0_0.getPaleoIchthyostega20833OppoCands(arg_player, arg_card, true) >= 1
+		and #var_0_0.getPaleoIchthyostega20833DeckCands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoIchthyostega20833(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoIchthyostega20833Use(arg_player, arg_card) then
+		return false
+	end
+	local oppoCands = var_0_0.getPaleoIchthyostega20833OppoCands(arg_player, arg_card)
+	local deckCands = var_0_0.getPaleoIchthyostega20833DeckCands(arg_player)
+	if #oppoCands == 0 or #deckCands == 0 then
+		return false
+	end
+	local oppoId = (type(arg_extraIds) == "table" and arg_extraIds[1]) or arg_choiceVal
+	local deckId = (type(arg_extraIds) == "table" and arg_extraIds[2]) or nil
+	local oppoTarget = sangenResolveSingleTarget(arg_player, oppoId, nil, oppoCands)
+	local deckTarget = sangenResolveSingleTarget(arg_player, deckId, nil, deckCands)
+	if not oppoTarget or not deckTarget or deckTarget._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	local mOwner = oppoTarget._owner or arg_player._opponent
+	local oldStatus = oppoTarget._status
+	arg_player._castedSkillCounts[20833] = (arg_player._castedSkillCounts[20833] or 0) + 1
+	runWithPvzPierce(oppoTarget, false, true, function()
+		flushSetCardStatus(mOwner, oppoTarget, BattleData.CardStatus.grave, arg_card._id, 20833, mode, BattleData.CardStatusVal.b2g_destroy)
+	end)
+	if isCardQueuedOrInStatus(mOwner, oppoTarget, BattleData.CardStatus.grave)
+		or isCardQueuedOrInStatus(mOwner, oppoTarget, BattleData.CardStatus.leave)
+		or oppoTarget._status ~= oldStatus then
+		flushSetCardStatus(arg_player, deckTarget, BattleData.CardStatus.grave, arg_card._id, 20833, mode, BattleData.CardStatusVal.p2g_fast)
+	end
+	return true
+end
+
+-- =====================================================================
+-- He sinh thai Dai Co sinh (21215) + Skills 20834..20837
+-- =====================================================================
+function var_0_0.isPaleozoicEcosystem21215Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 21215 or (arg_card.isInfoId and arg_card:isInfoId(21215)) then
+		return true
+	end
+	return arg_card.hasSkillFast ~= nil and (
+		arg_card:hasSkillFast(20834)
+		or arg_card:hasSkillFast(20835)
+		or arg_card:hasSkillFast(20836)
+		or arg_card:hasSkillFast(20837)
+	)
+end
+
+local function isActivePaleoEcosystemOnField(arg_player)
+	if not arg_player or arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled then
+		return nil
+	end
+	local fc = arg_player._fieldCard
+	if not fc or fc._status ~= BattleData.CardStatus.field or not var_0_0.isPaleozoicEcosystem21215Card(fc) then
+		return nil
+	end
+	if arg_player.isMagicDisabled and arg_player:isMagicDisabled(fc) then
+		return nil
+	end
+	return fc
+end
+
+function var_0_0.hasActivePaleoEcosystem21215(arg_player)
+	return isActivePaleoEcosystemOnField(arg_player)
+end
+
+local function countActivePaleoEcosystem20834OnField(arg_player)
+	return isActivePaleoEcosystemOnField(arg_player) ~= nil and 1 or 0
+end
+
+-- 20834: Tat ca quai Dai Co sinh tren san tang 400 ATK/DEF (xuyen qua 12002)
+function var_0_0.getPaleoEcosystem20834AtkBonus(arg_card)
+	return getPaleoFieldSideCountAtkBonus(arg_card, countActivePaleoEcosystem20834OnField, 400)
+end
+
+function var_0_0.getPaleoEcosystem20834DefBonus(arg_card)
+	if not arg_card or (arg_card.isLink and arg_card:isLink()) then
+		return 0
+	end
+	return var_0_0.getPaleoEcosystem20834AtkBonus(arg_card)
+end
+
+local function isValidPaleo20835HandTrap(arg_card, arg_excludeCard)
+	return arg_card ~= nil and arg_card ~= arg_excludeCard
+		and var_0_0.isPaleozoicTrapCard(arg_card)
+		and (not arg_card.hasChangeStatusUnderSkill or not arg_card:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave, BattleData.CardStatus.leave, BattleData.CardStatus.hand }))
+		and (not arg_card.canChangeToHand or arg_card:canChangeToHand())
+end
+
+-- 20835: Ki nang chu dong (Field, 1 luot 1 lan): chon 1 bai bay "Dai Co sinh" trong Bo bai phe ta dua vao Mo,
+-- sau do chon 1 bai bay "Dai Co sinh" trong Bo bai phe ta lay len tay.
+function var_0_0.getPaleoEcosystem20835HandCands(arg_player, arg_excludeCard, arg_firstOnly)
+	if not arg_player then
+		return {}
+	end
+	local res = {}
+	local rawList = arg_player._pileCards or {}
+	local handList = (arg_player.filterCanChangeToHandCards and arg_player:filterCanChangeToHandCards(rawList)) or rawList
+	for _, pc in ipairs(handList) do
+		if isValidPaleo20835HandTrap(pc, arg_excludeCard) then
+			table.insert(res, pc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.getPaleoEcosystem20835GyCands(arg_player, arg_firstOnly)
+	if not arg_player or not arg_player._pileCards then
+		return {}
+	end
+	local res = {}
+	for _, pc in ipairs(arg_player._pileCards) do
+		if pc and var_0_0.isPaleozoicTrapCard(pc)
+			and (not pc.hasChangeStatusUnderSkill or not pc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave, BattleData.CardStatus.leave, BattleData.CardStatus.hand }))
+			and (not pc.canChangeToGrave or pc:canChangeToGrave())
+			and #var_0_0.getPaleoEcosystem20835HandCands(arg_player, pc, true) >= 1 then
+			table.insert(res, pc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoEcosystem20835Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.field then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled or (arg_player.isMagicDisabled and arg_player:isMagicDisabled(arg_card)) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20835] or 0) > 0 then
+		return false
+	end
+	if Data.MAX_CARD_COUNT_IN_HAND and #(arg_player._handCards or {}) >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	return #var_0_0.getPaleoEcosystem20835GyCands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoEcosystem20835(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoEcosystem20835Use(arg_player, arg_card) then
+		return false
+	end
+	local gyCands = var_0_0.getPaleoEcosystem20835GyCands(arg_player)
+	if #gyCands == 0 then
+		return false
+	end
+	local id1 = (type(arg_extraIds) == "table" and arg_extraIds[1]) or arg_choiceVal
+	local id2 = (type(arg_extraIds) == "table" and arg_extraIds[2]) or nil
+	local gyTarget = sangenResolveSingleTarget(arg_player, id1, nil, gyCands)
+	if not gyTarget or gyTarget._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	local handCands = var_0_0.getPaleoEcosystem20835HandCands(arg_player, gyTarget)
+	local handTarget = sangenResolveSingleTarget(arg_player, id2, nil, handCands)
+	if not handTarget or handTarget == gyTarget or handTarget._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20835] = (arg_player._castedSkillCounts[20835] or 0) + 1
+	flushSetCardStatus(arg_player, gyTarget, BattleData.CardStatus.grave, arg_card._id, 20835, mode, BattleData.CardStatusVal.p2g_fast)
+	if isCardQueuedOrInStatus(arg_player, gyTarget, BattleData.CardStatus.grave) then
+		flushSetCardStatus(arg_player, handTarget, BattleData.CardStatus.hand, arg_card._id, 20835, mode, BattleData.CardStatusVal.p2h_show)
+	end
+	return true
+end
+
+-- 20836: Ki nang chu dong (Field, 1 luot 1 lan): chon 1 quai "Dai Co sinh" tren san phe ta, nhan 800 ATK, 1 tang 11001, 1080 (xuyen qua 12002).
+function var_0_0.getPaleoEcosystem20836Cands(arg_player, arg_card, arg_firstOnly)
+	local list = getPaleoAliveBoardMonsters(arg_player)
+	if arg_firstOnly == true and #list > 1 then
+		return { list[1] }
+	end
+	return list
+end
+
+function var_0_0.canPaleoEcosystem20836Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.field then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled or (arg_player.isMagicDisabled and arg_player:isMagicDisabled(arg_card)) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20836] or 0) > 0 then
+		return false
+	end
+	return #var_0_0.getPaleoEcosystem20836Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executePaleoEcosystem20836(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoEcosystem20836Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoEcosystem20836Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(target) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local tOwner = target._owner or arg_player
+	local srcId = arg_card._id or 0
+	arg_player._castedSkillCounts[20836] = (arg_player._castedSkillCounts[20836] or 0) + 1
+	applyPaleoStatDelta(target, arg_card, 20836, mode, 800, 0, true, false)
+	runWithPvzPierce(target, true, false, function()
+		if tOwner.incShield then
+			tOwner:incShield(target, { 11001 }, false, false, srcId, 20836, mode)
+		end
+		if not (target.hasSkillFast and target:hasSkillFast(1080)) then
+			if tOwner.incPositiveStatus then
+				tOwner:incPositiveStatus(target, { BattleData.PositiveType.extraSkill }, true, srcId, 20836, mode)
+			end
+			if tOwner.incPositiveValue then
+				tOwner:incPositiveValue(target, BattleData.PositiveType.extraSkill, 65536 + 1080, Data.AggregateType.table, srcId, 20836, mode)
+			end
+		end
+		target._needAccount = true
+		if tOwner.accountTarget then
+			tOwner:accountTarget(target)
+		end
+	end)
+	return true
+end
+
+-- 20837: Ki nang chu dong Mo (1 luot 1 lan): loai bo ban than, dua toi da 5 la bai bay "Dai Co sinh" tu mo loai bo phe ta ve bo bai, rut 2 la.
+function var_0_0.getPaleoEcosystem20837LeaveCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player or not arg_player._leaveCards then
+		return {}
+	end
+	local res = {}
+	for i = #arg_player._leaveCards, 1, -1 do
+		local lc = arg_player._leaveCards[i]
+		if lc and lc ~= arg_card
+			and lc._status == BattleData.CardStatus.leave
+			and not lc._invisibleInLeave and not lc._invisibleInLeaveEx
+			and var_0_0.isPaleozoicTrapCard(lc)
+			and (not lc.hasChangeStatusUnderSkill or not lc:hasChangeStatusUnderSkill({ BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatus.grave }))
+			and (not lc.canChangeToPile or lc:canChangeToPile()) then
+			table.insert(res, lc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.getPaleoEcosystem20837MaxCount(arg_player)
+	return math.min(5, #var_0_0.getPaleoEcosystem20837LeaveCands(arg_player))
+end
+
+function var_0_0.canPaleoEcosystem20837Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMagicTrapDisabled or (arg_player.isMagicDisabled and arg_player:isMagicDisabled(arg_card)) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20837] or 0) > 0 then
+		return false
+	end
+	if arg_card.canChangeToLeave and not arg_card:canChangeToLeave() then
+		return false
+	end
+	if arg_player.canDrawCards and arg_player.canDrawCards ~= var_0_0.canDrawCards and not arg_player:canDrawCards() then
+		return false
+	end
+	if var_0_0.isDuaHauBangDrawCapReached and var_0_0.isDuaHauBangDrawCapReached(arg_player) then
+		return false
+	end
+	if Data.MAX_CARD_COUNT_IN_HAND and #(arg_player._handCards or {}) >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	return #var_0_0.getPaleoEcosystem20837LeaveCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executePaleoEcosystem20837(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoEcosystem20837Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoEcosystem20837LeaveCands(arg_player, arg_card)
+	if #cands == 0 then
+		return false
+	end
+	local picked = {}
+	local seen = {}
+	if type(arg_extraIds) == "table" and #arg_extraIds > 0 then
+		for _, id in ipairs(arg_extraIds) do
+			local target = sangenResolveSingleTarget(arg_player, id, { id }, cands)
+			if target and not seen[target] and target._status == BattleData.CardStatus.leave then
+				seen[target] = true
+				table.insert(picked, target)
+				if #picked >= 5 then
+					break
+				end
+			end
+		end
+	end
+	if #picked == 0 then
+		local single = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+		if single and single._status == BattleData.CardStatus.leave then
+			table.insert(picked, single)
+		end
+	end
+	if #picked == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_grave
+	arg_player._castedSkillCounts[20837] = (arg_player._castedSkillCounts[20837] or 0) + 1
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.leave, arg_card._id, 20837, mode, BattleData.CardStatusVal.g2l_oppo)
+	if not isCardQueuedOrInStatus(arg_player, arg_card, BattleData.CardStatus.leave) then
+		return false
+	end
+	for _, tc in ipairs(picked) do
+		if tc._status == BattleData.CardStatus.leave then
+			flushSetCardStatus(arg_player, tc, BattleData.CardStatus.pile, arg_card._id, 20837, mode, 0)
+		end
+	end
+	arg_player._pendingPaleo20837Draw = {
+		_card = arg_card,
+		_mode = mode,
+		_count = 2,
+		_targets = picked
+	}
+	return true
+end
+
+function var_0_0.flushPendingPaleo20837Draw(arg_stepPlayer)
+	if not arg_stepPlayer then
+		return false
+	end
+	local triggered = false
+	for _, p in ipairs({ arg_stepPlayer, arg_stepPlayer._opponent }) do
+		if p and p._pendingPaleo20837Draw then
+			local req = p._pendingPaleo20837Draw
+			local allReturned = true
+			if req._card and req._card._status == BattleData.CardStatus.grave then
+				allReturned = false
+			end
+			if allReturned and type(req._targets) == "table" then
+				for _, tc in ipairs(req._targets) do
+					if tc and tc._status == BattleData.CardStatus.leave then
+						allReturned = false
+						break
+					end
+				end
+			end
+			if allReturned then
+				p._pendingPaleo20837Draw = nil
+				local srcId = req._card and req._card._id or 0
+				local mode = req._mode or Data.SkillMode.initiative_grave
+				local cnt = req._count or 2
+				local drawn = 0
+				for i = 1, cnt do
+					if drawOneCardSafe(p, srcId, 20837, mode, drawn) then
+						drawn = drawn + 1
+						triggered = true
+					else
+						break
+					end
+				end
+			end
+		end
+	end
+	return triggered
+end
+
+-- =========================================================
+-- Paleozoic Dunkleosteus (40838) + Skills 20838..20842
+-- =========================================================
+function var_0_0.isPaleozoicDunkleosteus40838Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 40838 or (arg_card.isInfoId and arg_card:isInfoId(40838)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20838) or arg_card:hasSkillFast(20839) or arg_card:hasSkillFast(20840) or arg_card:hasSkillFast(20841) or arg_card:hasSkillFast(20842)) then
+		return true
+	end
+	return false
+end
+
+-- 20838: Ki nang chu dong bo bai them: 1 luot 1 lan, chon loai bo 1 quai thu tren tay phe ta, rut 1 la.
+function var_0_0.getPaleoDunkleosteus20838Cands(arg_player, arg_firstOnly)
+	if not arg_player or not arg_player.getBattleCards then
+		return {}
+	end
+	local res = {}
+	for _, hc in ipairs(arg_player:getBattleCards("H") or {}) do
+		if hc and hc._status == BattleData.CardStatus.hand
+			and var_0_0.isAnyMonster(hc)
+			and (not hc.canChangeToLeave or hc:canChangeToLeave())
+			and (not hc.hasChangeStatusUnderSkill or not hc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave, BattleData.CardStatus.leave })) then
+			table.insert(res, hc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoDunkleosteus20838Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20838] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20838) then
+		return false
+	end
+	if not canDrawOneCardSafe(arg_player, -1) then
+		return false
+	end
+	return #var_0_0.getPaleoDunkleosteus20838Cands(arg_player, true) >= 1
+end
+
+function var_0_0.executePaleoDunkleosteus20838(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoDunkleosteus20838Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoDunkleosteus20838Cands(arg_player)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.hand then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	local handDelta = (target._status == BattleData.CardStatus.hand) and -1 or 0
+	arg_player._castedSkillCounts[20838] = (arg_player._castedSkillCounts[20838] or 0) + 1
+	flushSetCardStatus(arg_player, target, BattleData.CardStatus.leave, arg_card._id, 20838, mode, BattleData.CardStatusVal.h2l_show)
+	if not isCardQueuedOrInStatus(arg_player, target, BattleData.CardStatus.leave) then
+		return false
+	end
+	drawOneCardSafe(arg_player, arg_card._id, 20838, mode, handDelta)
+	return true
+end
+
+-- 20839: Khi la bai nay trong Bo bai them, khi bat dau tran dau neu trong Bo bai phe ta co quai thu, tran dau nay phe ta khong the dung bai Bay.
+function var_0_0.applyPaleoDunkleosteus20839DuelStartTrapLock(arg_player)
+	if not arg_player or arg_player._isSkillDisabled then
+		return false
+	end
+	local hasDunkleInRare = false
+	for _, rc in ipairs(arg_player:getBattleCards("R") or arg_player._rareCards or {}) do
+		if rc and rc._status == BattleData.CardStatus.rare and var_0_0.isPaleozoicDunkleosteus40838Card(rc) then
+			if not rc.canCastMonsterSkill or rc:canCastMonsterSkill(Data.SkillMode.in_rare, 20839) then
+				hasDunkleInRare = true
+				break
+			end
+		end
+	end
+	if not hasDunkleInRare then
+		return false
+	end
+	local hasMonsterInDeck = false
+	for _, list in ipairs({ arg_player._pileCards, arg_player._handCards }) do
+		for _, dc in ipairs(list or {}) do
+			if dc and var_0_0.isAnyMonster(dc) then
+				hasMonsterInDeck = true
+				break
+			end
+		end
+		if hasMonsterInDeck then
+			break
+		end
+	end
+	if hasMonsterInDeck then
+		arg_player._dunkleosteusTrapLockedForDuel = true
+		return true
+	end
+	return false
+end
+
+-- 20840: Ki nang chu dong: 1 luot 1 lan, chon pha huy 1 quai tren san doi phuong (xuyen qua 12002), tang atk bang 1/2 atk quai vua bi pha huy, phe ta rut 1 la.
+function var_0_0.getPaleoDunkleosteus20840Cands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player or not arg_player._opponent or not arg_player._opponent.getBoardCards then
+		return {}
+	end
+	local res = {}
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(arg_player._opponent:getBoardCards() or {})) do
+		if oc and oc._status == BattleData.CardStatus.board and var_0_0.isAlive(oc) and not oc._isDying and var_0_0.isAnyMonster(oc)
+			and (not oc.canChangeToGrave or oc:canChangeToGrave()) then
+			local ok = runWithPvzPierce(oc, true, false, function()
+				return #var_0_0.filterNoShieldDestroyCards({ oc }, true) > 0
+					and #var_0_0.filterNoShieldCards({ oc }, BattleData.PositiveType.shieldMonster) > 0
+			end)
+			if ok then
+				table.insert(res, oc)
+				if arg_firstOnly == true then
+					return res
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canPaleoDunkleosteus20840Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20840] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20840) then
+		return false
+	end
+	return #var_0_0.getPaleoDunkleosteus20840Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executePaleoDunkleosteus20840(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoDunkleosteus20840Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoDunkleosteus20840Cands(arg_player, arg_card)
+	local target = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not target or target._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local mOwner = target._owner or arg_player._opponent
+	local targetAtk = (target.getAtk and target:getAtk()) or target._atk or 0
+	local atkGain = math.floor(targetAtk / 2)
+	arg_player._castedSkillCounts[20840] = (arg_player._castedSkillCounts[20840] or 0) + 1
+	runWithPvzPierce(target, true, false, function()
+		flushSetCardStatus(mOwner, target, BattleData.CardStatus.grave, arg_card._id, 20840, mode, BattleData.CardStatusVal.b2g_destroy)
+	end)
+	if not isCardQueuedOrInStatus(mOwner, target, BattleData.CardStatus.grave) then
+		return false
+	end
+	if atkGain > 0 and arg_card._status == BattleData.CardStatus.board and var_0_0.isAlive(arg_card) then
+		applyPaleoStatDelta(arg_card, arg_card, 20840, mode, atkGain, 0, true, false)
+	end
+	drawOneCardSafe(arg_player, arg_card._id, 20840, mode, 0)
+	return true
+end
+
+-- 20841: Ki nang chu dong: 1 luot 1 lan, chon toi da 3 la bai bay Dai Co sinh trong mo loai bo phe ta, tra ve bo bai.
+function var_0_0.getPaleoDunkleosteus20841Cands(arg_player, arg_card, arg_firstOnly)
+	return var_0_0.getPaleoEcosystem20837LeaveCands(arg_player, nil, arg_firstOnly)
+end
+
+function var_0_0.getPaleoDunkleosteus20841MaxCount(arg_player)
+	return math.min(3, #var_0_0.getPaleoDunkleosteus20841Cands(arg_player))
+end
+
+function var_0_0.canPaleoDunkleosteus20841Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20841] or 0) > 0 then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20841) then
+		return false
+	end
+	return #var_0_0.getPaleoDunkleosteus20841Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executePaleoDunkleosteus20841(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canPaleoDunkleosteus20841Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getPaleoDunkleosteus20841Cands(arg_player, arg_card)
+	if #cands == 0 then
+		return false
+	end
+	local picked = {}
+	local seen = {}
+	if type(arg_extraIds) == "table" and #arg_extraIds > 0 then
+		for _, id in ipairs(arg_extraIds) do
+			local target = sangenResolveSingleTarget(arg_player, id, { id }, cands)
+			if target and not seen[target] and target._status == BattleData.CardStatus.leave then
+				seen[target] = true
+				table.insert(picked, target)
+				if #picked >= 3 then
+					break
+				end
+			end
+		end
+	end
+	if #picked == 0 then
+		local single = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+		if single and single._status == BattleData.CardStatus.leave then
+			table.insert(picked, single)
+		end
+	end
+	if #picked == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20841] = (arg_player._castedSkillCounts[20841] or 0) + 1
+	for _, tc in ipairs(picked) do
+		if tc._status == BattleData.CardStatus.leave then
+			flushSetCardStatus(arg_player, tc, BattleData.CardStatus.pile, arg_card._id, 20841, mode, 0)
+		end
+	end
+	return true
+end
+
+-- 20842: 1 luot 1 lan, khi doi phuong trieu hoi quai se kich hoat, pha huy quai thu do (xuyen qua 12008), rut 1 la bay ngau nhien co tu khoa "Dai Co sinh" tu Bo bai len tay.
+function var_0_0.tryTriggerPaleoDunkleosteus20842OnOppoSummon(arg_summonerPlayer, arg_summonedCard)
+	if not arg_summonerPlayer or not arg_summonedCard or not var_0_0.isAnyMonster(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard._paleo20842Handled then
+		return false
+	end
+	if arg_summonedCard._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard.isStatusValNotSummon and arg_summonedCard:isStatusValNotSummon() then
+		return false
+	end
+	local sOwner = arg_summonedCard._owner or arg_summonerPlayer
+	if isCardQueuedOrInStatus(sOwner, arg_summonedCard, BattleData.CardStatus.grave)
+		or isCardQueuedOrInStatus(sOwner, arg_summonedCard, BattleData.CardStatus.leave) then
+		return false
+	end
+	local defender = arg_summonerPlayer._opponent
+	if not defender or defender._isSkillDisabled or defender._isMonsterSkillDisabled or (defender._castedSkillCounts[20842] or 0) > 0 then
+		return false
+	end
+	local reactor = nil
+	for _, bc in ipairs(var_0_0.sortCardsByBoardPos(defender:getBoardCards() or {})) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc)
+			and var_0_0.isPaleozoicDunkleosteus40838Card(bc)
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.board, 20842)) then
+			reactor = bc
+			break
+		end
+	end
+	if not reactor then
+		return false
+	end
+	if var_0_0.hasMonster12002Shield(arg_summonedCard) then
+		return false
+	end
+	local canDestroy = runWithPvzPierce(arg_summonedCard, false, true, function()
+		return var_0_0.canDestroyMonsterBypass12008(arg_summonedCard)
+	end)
+	if not canDestroy then
+		return false
+	end
+	arg_summonedCard._paleo20842Handled = true
+	defender._castedSkillCounts[20842] = (defender._castedSkillCounts[20842] or 0) + 1
+	runWithPvzPierce(arg_summonedCard, false, true, function()
+		flushSetCardStatus(sOwner, arg_summonedCard, BattleData.CardStatus.grave, reactor._id, 20842, Data.SkillMode.board, BattleData.CardStatusVal.b2g_destroy)
+	end)
+	if not Data.MAX_CARD_COUNT_IN_HAND or #(defender._handCards or {}) < Data.MAX_CARD_COUNT_IN_HAND then
+		local cands = var_0_0.getPaleoCanadia20791Cands(defender)
+		if #cands > 0 then
+			local picked = (defender.randomOne and defender:randomOne(cands)) or cands[1]
+			if picked then
+				flushSetCardStatus(defender, picked, BattleData.CardStatus.hand, reactor._id, 20842, Data.SkillMode.board, BattleData.CardStatusVal.p2h_show)
+			end
+		end
+	end
 	return true
 end

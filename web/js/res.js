@@ -318,6 +318,50 @@
 		'card_ico_12461': { path: 'res/new/thumb/card_ico_12461.png', w: 82, h: 82 },
 		'card_ico_21214_3': { path: 'res/new/thumb/card_ico_21214_3.png', w: 82, h: 82 },
 		'card_ico_21214': { path: 'res/new/thumb/card_ico_21214.png', w: 82, h: 82 },
+		'card_ico_30624_3': { path: 'res/new/thumb/card_ico_30624_3.png', w: 82, h: 82 },
+		'card_ico_30624': { path: 'res/new/thumb/card_ico_30624.png', w: 82, h: 82 },
+		'card_ico_12462_3': { path: 'res/new/thumb/card_ico_12462_3.png', w: 82, h: 82 },
+		'card_ico_12462': { path: 'res/new/thumb/card_ico_12462.png', w: 82, h: 82 },
+		'card_ico_30625_3': { path: 'res/new/thumb/card_ico_30625_3.png', w: 82, h: 82 },
+		'card_ico_30625': { path: 'res/new/thumb/card_ico_30625.png', w: 82, h: 82 },
+		'card_ico_12463_3': { path: 'res/new/thumb/card_ico_12463_3.png', w: 82, h: 82 },
+		'card_ico_12463': { path: 'res/new/thumb/card_ico_12463.png', w: 82, h: 82 },
+		'card_ico_30626_3': { path: 'res/new/thumb/card_ico_30626_3.png', w: 82, h: 82 },
+		'card_ico_30626': { path: 'res/new/thumb/card_ico_30626.png', w: 82, h: 82 },
+		'card_ico_12464_3': { path: 'res/new/thumb/card_ico_12464_3.png', w: 82, h: 82 },
+		'card_ico_12464': { path: 'res/new/thumb/card_ico_12464.png', w: 82, h: 82 },
+		'card_ico_30627_3': { path: 'res/new/thumb/card_ico_30627_3.png', w: 82, h: 82 },
+		'card_ico_30627': { path: 'res/new/thumb/card_ico_30627.png', w: 82, h: 82 },
+		'card_ico_12465_3': { path: 'res/new/thumb/card_ico_12465_3.png', w: 82, h: 82 },
+		'card_ico_12465': { path: 'res/new/thumb/card_ico_12465.png', w: 82, h: 82 },
+		'card_ico_30628_3': { path: 'res/new/thumb/card_ico_30628_3.png', w: 82, h: 82 },
+		'card_ico_30628': { path: 'res/new/thumb/card_ico_30628.png', w: 82, h: 82 },
+		'card_ico_12466_3': { path: 'res/new/thumb/card_ico_12466_3.png', w: 82, h: 82 },
+		'card_ico_12466': { path: 'res/new/thumb/card_ico_12466.png', w: 82, h: 82 },
+		'card_ico_30629_3': { path: 'res/new/thumb/card_ico_30629_3.png', w: 82, h: 82 },
+		'card_ico_30629': { path: 'res/new/thumb/card_ico_30629.png', w: 82, h: 82 },
+		'card_ico_12467_3': { path: 'res/new/thumb/card_ico_12467_3.png', w: 82, h: 82 },
+		'card_ico_12467': { path: 'res/new/thumb/card_ico_12467.png', w: 82, h: 82 },
+		'card_ico_40834_3': { path: 'res/new/thumb/card_ico_40834_3.png', w: 82, h: 82 },
+		'card_ico_40834': { path: 'res/new/thumb/card_ico_40834.png', w: 82, h: 82 },
+		'card_ico_40835_3': { path: 'res/new/thumb/card_ico_40835_3.png', w: 82, h: 82 },
+		'card_ico_40835': { path: 'res/new/thumb/card_ico_40835.png', w: 82, h: 82 },
+		'card_ico_40836_3': { path: 'res/new/thumb/card_ico_40836_3.png', w: 82, h: 82 },
+		'card_ico_40836': { path: 'res/new/thumb/card_ico_40836.png', w: 82, h: 82 },
+		'card_ico_30630_3': { path: 'res/new/thumb/card_ico_30630_3.png', w: 82, h: 82 },
+		'card_ico_30630': { path: 'res/new/thumb/card_ico_30630.png', w: 82, h: 82 },
+		'card_ico_12468_3': { path: 'res/new/thumb/card_ico_12468_3.png', w: 82, h: 82 },
+		'card_ico_12468': { path: 'res/new/thumb/card_ico_12468.png', w: 82, h: 82 },
+		'card_ico_30631_3': { path: 'res/new/thumb/card_ico_30631_3.png', w: 82, h: 82 },
+		'card_ico_30631': { path: 'res/new/thumb/card_ico_30631.png', w: 82, h: 82 },
+		'card_ico_12469_3': { path: 'res/new/thumb/card_ico_12469_3.png', w: 82, h: 82 },
+		'card_ico_12469': { path: 'res/new/thumb/card_ico_12469.png', w: 82, h: 82 },
+		'card_ico_40837_3': { path: 'res/new/thumb/card_ico_40837_3.png', w: 82, h: 82 },
+		'card_ico_40837': { path: 'res/new/thumb/card_ico_40837.png', w: 82, h: 82 },
+		'card_ico_21215_3': { path: 'res/new/thumb/card_ico_21215_3.png', w: 82, h: 82 },
+		'card_ico_21215': { path: 'res/new/thumb/card_ico_21215.png', w: 82, h: 82 },
+		'card_ico_40838_3': { path: 'res/new/thumb/card_ico_40838_3.png', w: 82, h: 82 },
+		'card_ico_40838': { path: 'res/new/thumb/card_ico_40838.png', w: 82, h: 82 },
 		'card_ico_12459_3': { path: 'res/new/thumb/card_ico_12459_3.png', w: 82, h: 82 },
 		'card_ico_12459': { path: 'res/new/thumb/card_ico_12459.png', w: 82, h: 82 },
 		'card_ico_21212_3': { path: 'res/new/thumb/card_ico_21212_3.png', w: 82, h: 82 },
@@ -1689,7 +1733,8 @@
 			{ key: 'res/jpg/lottery_232001.jpg', colour: 'res/jpg/lottery_232001.jpg', mask: 'res/jpg/lottery_232001_mask.png' },
 			{ key: 'res/jpg/lottery_233001.jpg', colour: 'res/jpg/lottery_233001.jpg', mask: 'res/jpg/lottery_233001_mask.png' },
 			{ key: 'res/jpg/lottery_234001.jpg', colour: 'res/jpg/lottery_234001.jpg', mask: 'res/jpg/lottery_234001_mask.png' },
-			{ key: 'res/jpg/lottery_235001.jpg', colour: 'res/jpg/lottery_235001.jpg', mask: 'res/jpg/lottery_235001_mask.png' }
+			{ key: 'res/jpg/lottery_235001.jpg', colour: 'res/jpg/lottery_235001.jpg', mask: 'res/jpg/lottery_235001_mask.png' },
+			{ key: 'res/jpg/lottery_236001.jpg', colour: 'res/jpg/lottery_236001.jpg', mask: 'res/jpg/lottery_236001_mask.png' }
 		];
 		var p1 = residentJpgs.map(function (path) {
 			return R.loadTexture(path).catch(function () {});
@@ -1745,7 +1790,7 @@
 		var priorityCards = [
 			'30383', '30598', '30599', '30600', '30601', '30602', '30603', '30604', '30605', '30606', '30607',
 			'40801', '40802', '40803', '40804', '40805', '40806', '40807', '40808', '40809', '40810',
-			'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443', '30619', '12450', '12451', '12452', '12453', '12454', '12455', '12456', '12457', '40825', '40826', '40827', '40828', '40829', '40830', '21205', '21206', '21207', '21208', '21209', '21210', '21211', '21212', '21213', '30620', '30621', '30622', '30623', '12458', '40831', '12459', '40832', '40833', '12460', '21214', '12461', '20566'
+			'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443', '30619', '12450', '12451', '12452', '12453', '12454', '12455', '12456', '12457', '40825', '40826', '40827', '40828', '40829', '40830', '21205', '21206', '21207', '21208', '21209', '21210', '21211', '21212', '21213', '30620', '30621', '30622', '30623', '12458', '40831', '12459', '40832', '40833', '12460', '21214', '12461', '20566', '30624', '12462', '30625', '12463', '30626', '12464', '30627', '12465', '30628', '12466', '30629', '12467', '40834', '40835', '40836', '30630', '12468', '30631', '12469', '40837', '21215', '40838'
 		];
 		priorityCards.forEach(function (id) {
 			['thumb_trap', 'thumb_magic', 'thumb_rare', 'thumb_monster'].forEach(function (type) {

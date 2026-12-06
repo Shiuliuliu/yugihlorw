@@ -221,6 +221,8 @@ function var_0_0.createKeyword(arg_9_0)
 		kwStr = "Sword Art"
 	elseif var_9_4._keyword == 318 then
 		kwStr = "Maliss"
+	elseif var_9_4._keyword == 319 then
+		kwStr = "Đại Cổ sinh"
 	else
 		kwStr = Str(STR.CARD_KEYWORD_BEGIN + var_9_4._keyword)
 	end

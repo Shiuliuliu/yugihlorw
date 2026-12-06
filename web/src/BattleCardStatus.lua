@@ -172,6 +172,18 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 			end
 		end
 
+		-- Paleozoic Leanchoilia (30628 / 20805): Khi nam tren tay, doi phuong rut bai bang hieu qua -> hy sinh ban than, dua la bai doi phuong vua rut vao mo
+		if arg_1_2 == BattleData.CardStatus.pile and arg_1_3 == BattleData.CardStatus.hand and B and B.tryTriggerPaleoLeanchoilia20805OnOppoEffectDraw then
+			local ok20805, ht20805 = B.tryTriggerPaleoLeanchoilia20805OnOppoEffectDraw(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, arg_1_5)
+			if ok20805 then
+				arg_1_3 = BattleData.CardStatus.grave
+				arg_1_4 = BattleData.CardStatusVal.p2g_fast
+				if ht20805 then
+					arg_1_5 = ht20805
+				end
+			end
+		end
+
 		-- Fox (12348 / skill 14821): Khi lá bài này trên tay phe ta, đối phương rút được quái "thường" lên tay sẽ kích hoạt: triệu hồi đặc biệt lá bài này lên sân trong thế phòng thủ, đưa lá bài đối phương vừa rút được lên tay phe ta.
 		if arg_1_2 == BattleData.CardStatus.pile and arg_1_3 == BattleData.CardStatus.hand and (arg_1_1:isNormalMonster() or (arg_1_1:isMonster() and not arg_1_1:isMonsterRare() and (arg_1_1:isNormal() or (arg_1_1._info and arg_1_1._info._type == Data.MonsterType.normal)))) then
 			local isDuelRound = (arg_1_0._round and arg_1_0._round > 0) and (arg_1_0._macroStatus ~= BattleData.Status.initial_deal)
@@ -690,6 +702,9 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_6_1) and B.refreshBlueArchiveBoardAuras then
 		B.refreshBlueArchiveBoardAuras(arg_6_0)
 	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_6_0, arg_6_1)
+	end
 
 	if B.isShinMonster(arg_6_1) then
 		for _, p in ipairs({ arg_6_0, arg_6_0._opponent }) do
@@ -1068,6 +1083,9 @@ function var_0_0.removeCardFromGrave(arg_7_0, arg_7_1)
 	if B.refreshVuongLam12326Auras then
 		B.refreshVuongLam12326Auras(arg_7_0)
 	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_7_0, arg_7_1)
+	end
 end
 
 function var_0_0.removeCardFromLeave(arg_8_0, arg_8_1)
@@ -1097,6 +1115,9 @@ function var_0_0.removeCardFromLeave(arg_8_0, arg_8_1)
 			B.refreshUnderground21212BoardStats(arg_8_0._opponent)
 		end
 	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_8_0, arg_8_1)
+	end
 end
 
 function var_0_0.removeCardFromCover(arg_9_0, arg_9_1)
@@ -1124,6 +1145,9 @@ function var_0_0.removeCardFromCover(arg_9_0, arg_9_1)
 		if B and B.refreshLyNguyen20528Auras then
 			B.refreshLyNguyen20528Auras(arg_9_0)
 		end
+	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_9_0, arg_9_1)
 	end
 end
 
@@ -1179,6 +1203,9 @@ function var_0_0.removeCardFromShow(arg_10_0, arg_10_1)
 	if B and B.isMineshaft21200Card and B.isMineshaft21200Card(arg_10_1) and B.refreshMinecraftBoardAuras then
 		B.refreshMinecraftBoardAuras(arg_10_0)
 	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_10_0, arg_10_1)
+	end
 end
 
 function var_0_0.removeCardFromField(arg_11_0, arg_11_1)
@@ -1228,6 +1255,9 @@ function var_0_0.removeCardFromField(arg_11_0, arg_11_1)
 		if B and B.refreshUnderground21212BoardStats then
 			B.refreshUnderground21212BoardStats(arg_11_0)
 		end
+	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_11_0, arg_11_1)
 	end
 end
 
@@ -1378,7 +1408,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 		if isUniqueBlocked then
 			var_15_0 = nil
-		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
+		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
 			var_15_0 = arg_15_1._saved._pos and (arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) or arg_15_0:isBoardPosEmpty(arg_15_1._saved._pos)) and arg_15_1._saved._pos or (arg_15_0:getEmptyLinkPos(arg_15_1) or arg_15_0:getEmptyBoardPos(arg_15_1))
 		elseif arg_15_1:isStatusValLinkSummon() then
 			var_15_0 = arg_15_1._saved._pos and arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) and arg_15_1._saved._pos or arg_15_0:getEmptyLinkPos(arg_15_1)
@@ -2836,6 +2866,26 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B and B.tryTriggerLieuMi20786OnOppoSummon then
 		B.tryTriggerLieuMi20786OnOppoSummon(arg_15_0, arg_15_1)
 	end
+	arg_15_1._paleo20789DefExpireSum = nil
+	arg_15_1._paleo20793AtkZeroExpireSum = nil
+	arg_15_1._paleo20793TriggeredAttackIndex = nil
+	arg_15_1._paleo20825TriggeredAttackIndex = nil
+	arg_15_1._attackNegatedBy20789 = nil
+	arg_15_1._checkPaleo20809AfterHalo = nil
+	arg_15_1._paleo20809Handled = nil
+	arg_15_1._paleo20842Handled = nil
+	if B and B.tryTriggerPaleoMarrella20801OnOppoSummon then
+		B.tryTriggerPaleoMarrella20801OnOppoSummon(arg_15_0, arg_15_1)
+	end
+	if B and B.tryTriggerPaleoDunkleosteus20842OnOppoSummon then
+		B.tryTriggerPaleoDunkleosteus20842OnOppoSummon(arg_15_0, arg_15_1)
+	end
+	if B and B.tryTriggerPaleoHallucigenia20809OnOppoSummon then
+		B.tryTriggerPaleoHallucigenia20809OnOppoSummon(arg_15_0, arg_15_1)
+	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_15_0, arg_15_1)
+	end
 	arg_15_1._flo40731LeaveHandled = nil
 	if B.tryTriggerZeref20538OnOppoSummon then
 		B.tryTriggerZeref20538OnOppoSummon(arg_15_0, arg_15_1)
@@ -3464,6 +3514,9 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_16_1) and B.refreshBlueArchiveBoardAuras then
 		B.refreshBlueArchiveBoardAuras(arg_16_0)
 	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_16_0, arg_16_1)
+	end
 end
 
 function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
@@ -3534,6 +3587,9 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 			B.refreshUnderground21212BoardStats(arg_17_0._opponent)
 		end
 	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_17_0, arg_17_1)
+	end
 end
 
 function var_0_0.addCardToCover(arg_18_0, arg_18_1)
@@ -3569,6 +3625,9 @@ function var_0_0.addCardToCover(arg_18_0, arg_18_1)
 	arg_18_0._coverCards[var_18_0] = arg_18_1
 	if B and B.refreshLyNguyen20528Auras then
 		B.refreshLyNguyen20528Auras(arg_18_0)
+	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_18_0, arg_18_1)
 	end
 end
 
@@ -3644,6 +3703,9 @@ function var_0_0.addCardToShow(arg_19_0, arg_19_1)
 		if B and B.isMineshaft21200Card and B.isMineshaft21200Card(arg_19_1) and B.refreshMinecraftBoardAuras then
 			B.refreshMinecraftBoardAuras(arg_19_0)
 		end
+		if B and B.onPaleoCardZoneChanged then
+			B.onPaleoCardZoneChanged(arg_19_0, arg_19_1)
+		end
 	else
 		arg_19_1._destStatus = BattleData.CardStatus.grave
 
@@ -3687,5 +3749,8 @@ function var_0_0.addCardToField(arg_20_0, arg_20_1)
 		if B and B.refreshUnderground21212BoardStats then
 			B.refreshUnderground21212BoardStats(arg_20_0)
 		end
+	end
+	if B and B.onPaleoCardZoneChanged then
+		B.onPaleoCardZoneChanged(arg_20_0, arg_20_1)
 	end
 end

@@ -341,6 +341,12 @@ function var_0_0.resetMonster(arg_17_0)
 	arg_17_0._creeper20568CounterTarget = nil
 	arg_17_0._vlpt14723Frozen = nil
 	arg_17_0._tudonam20502ExpireSum = nil
+	arg_17_0._paleo20817AtkBonus = nil
+	arg_17_0._paleo20820AtkBonus = nil
+	arg_17_0._paleo20820DefBonus = nil
+	arg_17_0._paleo20834AtkBonus = nil
+	arg_17_0._paleo20834DefBonus = nil
+	arg_17_0._shieldAttackStacks = nil
 end
 
 function var_0_0.resetMagic(arg_18_0)
@@ -1247,6 +1253,7 @@ function var_0_0.hasShield(arg_39_0)
 		or (B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_39_0))
 		or (B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_39_0))
 		or (B.hasKirino20652Shield and B.hasKirino20652Shield(arg_39_0))
+		or (B.hasPaleo20830Shield12009And12010 and B.hasPaleo20830Shield12009And12010(arg_39_0))
 		or (B.hasShin20658OppoShield and B.hasShin20658OppoShield(arg_39_0))
 		or (B.hasActiveSangenSummoning12008To12010 and B.hasActiveSangenSummoning12008To12010(arg_39_0))
 		or (B.hasUnderground20745Shield12008To12010 and B.hasUnderground20745Shield12008To12010(arg_39_0))
@@ -1549,6 +1556,13 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 			return true
 		end
 
+		if (arg_40_1 == BattleData.PositiveType.shieldMagic or arg_40_1 == BattleData.PositiveType.shieldTrap
+			or arg_40_1 == BattleData.PositiveType.shieldOppoMagic or arg_40_1 == BattleData.PositiveType.shieldOppoTrap
+			or arg_40_1 == BattleData.PositiveType.shieldHaloOppoMagic or arg_40_1 == BattleData.PositiveType.shieldHaloOppoTrap)
+			and B and B.hasPaleo20830Shield12009And12010 and B.hasPaleo20830Shield12009And12010(arg_40_0) then
+			return true
+		end
+
 		-- Erza Scarlet - Thiet luan giap (40799 / 20388): Khi tan cong, nhan 12006 (Khien Chan Pha Huy)
 		if (arg_40_1 == BattleData.PositiveType.shieldDestroy or arg_40_1 == BattleData.PositiveType.shieldEffectDestroy)
 			and B and B.isErza40799AttackingShieldActive and B.isErza40799AttackingShieldActive(arg_40_0) then
@@ -1683,6 +1697,13 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 				or (arg_41_1 >= BattleData.PositiveType.shieldOppoMonster and arg_41_1 <= BattleData.PositiveType.shieldOppoTrap) then
 				return true
 			end
+		end
+
+		if (arg_41_1 == BattleData.PositiveType.shieldMagic or arg_41_1 == BattleData.PositiveType.shieldTrap
+			or arg_41_1 == BattleData.PositiveType.shieldOppoMagic or arg_41_1 == BattleData.PositiveType.shieldOppoTrap
+			or arg_41_1 == BattleData.PositiveType.shieldHaloOppoMagic or arg_41_1 == BattleData.PositiveType.shieldHaloOppoTrap)
+			and B and B.hasPaleo20830Shield12009And12010 and B.hasPaleo20830Shield12009And12010(arg_41_0) then
+			return true
 		end
 
 		if arg_41_0:hasDslGiyuShield() then
@@ -6201,7 +6222,7 @@ function var_0_0.getSkillsByMode(arg_118_0, arg_118_1, arg_118_2)
 		arg_118_0._haloSkills = arg_118_0._haloSkills or {}
 
 		if arg_118_2 == 0 then
-			local blockOppoMagicResp = (arg_118_0:isInfoId(21182) or arg_118_0:hasSkillFast(20293) or arg_118_0:isInfoId(21191) or arg_118_0:hasSkillFast(20433) or (B and B.isSucThon21198Card and B.isSucThon21198Card(arg_118_0)))
+			local blockOppoMagicResp = (B and B.isSpellTrapUnnegatableByEffect and B.isSpellTrapUnnegatableByEffect(arg_118_0))
 				and (var_118_444 == Data.SkillMode.magic_casted or var_118_444 == Data.SkillMode.halo_before_magic_trap)
 			if blockOppoMagicResp then
 				arg_118_0._haloSkills[var_118_444] = arg_118_0._owner:getHaloModeSkills(var_118_444)
@@ -6220,7 +6241,7 @@ function var_0_0.getSkillsByMode(arg_118_0, arg_118_1, arg_118_2)
 		end
 	end
 
-	if (arg_118_0:isInfoId(21182) or arg_118_0:hasSkillFast(20293) or arg_118_0:isInfoId(21191) or arg_118_0:hasSkillFast(20433) or (B and B.isSucThon21198Card and B.isSucThon21198Card(arg_118_0))) and (arg_118_1 == Data.SkillMode.magic or arg_118_1 == Data.SkillMode.before_magic_trap or arg_118_1 == Data.SkillMode.initiative_grave) then
+	if (B and B.isSpellTrapUnnegatableByEffect and B.isSpellTrapUnnegatableByEffect(arg_118_0)) and (arg_118_1 == Data.SkillMode.magic or arg_118_1 == Data.SkillMode.trap or arg_118_1 == Data.SkillMode.before_magic_trap or arg_118_1 == Data.SkillMode.initiative_grave or arg_118_1 == Data.SkillMode.initiative_hand) then
 		for iter_bm = #var_118_0, 1, -1 do
 			local sk_bm = var_118_0[iter_bm]
 			if sk_bm._owner and sk_bm._owner._owner ~= arg_118_0._owner then
@@ -6628,6 +6649,10 @@ function var_0_0.hasSkillFast(arg_127_0, arg_127_1)
 	end
 
 	if (arg_127_1 == 12008 or arg_127_1 == 12009 or arg_127_1 == 12010) and B and ((B.hasLyNguyen20528TrapShield and B.hasLyNguyen20528TrapShield(arg_127_0)) or (B.hasKirino20652Shield and B.hasKirino20652Shield(arg_127_0)) or (B.isTienNghichTrapProtectedByLyNguyen and B.isTienNghichTrapProtectedByLyNguyen(arg_127_0))) then
+		return true
+	end
+
+	if (arg_127_1 == 12009 or arg_127_1 == 12010) and B and B.hasPaleo20830Shield12009And12010 and B.hasPaleo20830Shield12009And12010(arg_127_0) then
 		return true
 	end
 
@@ -7726,7 +7751,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 		and ((arg_158_3 == 12002 and (caster158 == nil or casterIsGr)) or arg_158_3 == 12008) then
 		return false
 	end
-	if (sid1 == 14689 or sid1 == 14709 or sid1 == 20532 or sid1 == 14723 or sid1 == 14816 or sid1 == 20557 or sid1 == 20566 or sid1 == 20567 or sid1 == 20575 or sid1 == 20578 or sid1 == 20588 or sid1 == 20600 or sid1 == 20601 or sid1 == 20602 or sid1 == 20605 or sid1 == 20612 or sid1 == 20636 or sid1 == 20764 or sid1 == 20768)
+	if (sid1 == 14689 or sid1 == 14709 or sid1 == 20532 or sid1 == 14723 or sid1 == 14816 or sid1 == 20557 or sid1 == 20566 or sid1 == 20567 or sid1 == 20575 or sid1 == 20578 or sid1 == 20588 or sid1 == 20600 or sid1 == 20601 or sid1 == 20602 or sid1 == 20605 or sid1 == 20612 or sid1 == 20636 or sid1 == 20764 or sid1 == 20768 or sid1 == 20842)
 		and arg_158_3 == 12008 then
 		return false
 	end
@@ -7736,7 +7761,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 	if (sid1 == 20521 or sid1 == 20614) and arg_158_3 == 12008 then
 		return false
 	end
-	if (sid1 == 20735 or sid1 == 20779) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
+	if (sid1 == 20735 or sid1 == 20779 or sid1 == 20840) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
 		return false
 	end
 	if sid1 == 20191 and ((arg_158_3 == 12002 and (caster158 == nil or casterIsGr)) or arg_158_3 == 11002) then
@@ -10038,7 +10063,7 @@ function var_0_0.canBeXYZed(arg_261_0, arg_261_1)
 		return false
 	end
 
-	if arg_261_0:isToken() or arg_261_0:isXYZ() or arg_261_0:isLink() then
+	if (arg_261_0:isToken() and not (arg_261_1 and B and B.isPaleozoicXyzMonster and B.isPaleozoicXyzMonster(arg_261_1) and B.isPaleozoicTokenMonster and B.isPaleozoicTokenMonster(arg_261_0))) or arg_261_0:isXYZ() or arg_261_0:isLink() then
 		return false
 	end
 
@@ -10110,6 +10135,8 @@ function var_0_0.canBeLinked(arg_262_0, arg_262_1, arg_262_2)
 		-- Allowed for Wither if it has keyword Minecraft
 	elseif arg_262_1 and (arg_262_1._infoId == 40810 or arg_262_1._infoId == 40833) and B and B.isTienNghichMonster and B.isTienNghichMonster(arg_262_0) then
 		-- Allowed for Thanh Thuy Tien Quan and Hong Diep if it is a Tien Nghich monster (still subject to actioned/attacked/lock checks)
+	elseif arg_262_1 and ((B and B.isPaleozoicCambroraster40836Card and B.isPaleozoicCambroraster40836Card(arg_262_1)) or arg_262_1._infoId == 40836 or (B and B.isPaleozoicDunkleosteus40838Card and B.isPaleozoicDunkleosteus40838Card(arg_262_1)) or arg_262_1._infoId == 40838) and B and B.isPaleozoicKeyword and (B.isPaleozoicKeyword(arg_262_0) or (B.isPaleozoicTokenMonster and B.isPaleozoicTokenMonster(arg_262_0))) then
+		-- Allowed for Paleozoic Cambroraster if material has keyword Paleozoic (including Paleozoic Tokens/Xyz)
 	elseif not arg_262_2 and not (arg_262_1 and (arg_262_1._infoId == 40817 or (arg_262_1.hasSkillFast and arg_262_1:hasSkillFast(20607))) and B and B.isPvzCard and B.isPvzCard(arg_262_0)) and not (arg_262_1 and (arg_262_1._infoId == 40820 or arg_262_1._infoId == 40824 or (arg_262_1.hasSkillFast and arg_262_1:hasSkillFast(20634))) and (arg_262_0._infoId == 40819 or (arg_262_0.isInfoId and arg_262_0:isInfoId(40819)) or (arg_262_0:isMerge() and B and B.isFairyTailCard and B.isFairyTailCard(arg_262_0)))) and not (arg_262_1 and B and B.isMalissLinkProMax and B.isMalissLinkProMax(arg_262_1) and B.isMalissCard and B.isMalissCard(arg_262_0)) and (arg_262_0:isMerge() and not arg_262_0:hasSkillFast(14389) or arg_262_0:isSync() or arg_262_0:isXYZ()) then
 		return false
 	end
@@ -11290,6 +11317,24 @@ function var_0_0.getAtk(arg_282_0)
 		arg_282_0._atk = math.max(0, (arg_282_0._atk or arg_282_0._maxAtk or 0) - oldDtAtkBonus + dtAtkBonus)
 		arg_282_0._donthien20534Bonus = dtAtkBonus
 	end
+	local paleo20817AtkBonus = B and B.getPaleoAnomalocaris20817AtkBonus and B.getPaleoAnomalocaris20817AtkBonus(arg_282_0) or 0
+	local oldPaleo20817AtkBonus = arg_282_0._paleo20817AtkBonus or 0
+	if paleo20817AtkBonus ~= oldPaleo20817AtkBonus then
+		arg_282_0._atk = math.max(0, (arg_282_0._atk or arg_282_0._maxAtk or 0) - oldPaleo20817AtkBonus + paleo20817AtkBonus)
+		arg_282_0._paleo20817AtkBonus = paleo20817AtkBonus
+	end
+	local paleo20820AtkBonus = B and B.getPaleoCambroraster20820AtkBonus and B.getPaleoCambroraster20820AtkBonus(arg_282_0) or 0
+	local oldPaleo20820AtkBonus = arg_282_0._paleo20820AtkBonus or 0
+	if paleo20820AtkBonus ~= oldPaleo20820AtkBonus then
+		arg_282_0._atk = math.max(0, (arg_282_0._atk or arg_282_0._maxAtk or 0) - oldPaleo20820AtkBonus + paleo20820AtkBonus)
+		arg_282_0._paleo20820AtkBonus = paleo20820AtkBonus
+	end
+	local paleo20834AtkBonus = B and B.getPaleoEcosystem20834AtkBonus and B.getPaleoEcosystem20834AtkBonus(arg_282_0) or 0
+	local oldPaleo20834AtkBonus = arg_282_0._paleo20834AtkBonus or 0
+	if paleo20834AtkBonus ~= oldPaleo20834AtkBonus then
+		arg_282_0._atk = math.max(0, (arg_282_0._atk or arg_282_0._maxAtk or 0) - oldPaleo20834AtkBonus + paleo20834AtkBonus)
+		arg_282_0._paleo20834AtkBonus = paleo20834AtkBonus
+	end
 
 	-- Kiêu Hãnh Saiyan (20097) / Vegeta - SSJ Blue 2 (40776)
 	if (arg_282_0:hasSkillFast(20097) or arg_282_0._infoId == 40776) and arg_282_0._status == BattleData.CardStatus.board then
@@ -11338,7 +11383,7 @@ function var_0_0.getAtk(arg_282_0)
 			arg_282_0._proMax20728AtkApplied = pmAtkDebuff
 		end
 	end
-	if arg_282_0._status == BattleData.CardStatus.board and arg_282_0._hongDiep20782AtkZeroExpireSum ~= nil then
+	if arg_282_0._status == BattleData.CardStatus.board and (arg_282_0._hongDiep20782AtkZeroExpireSum ~= nil or arg_282_0._paleo20793AtkZeroExpireSum ~= nil) then
 		return 0
 	end
 	if arg_282_0._atk ~= nil then
@@ -11423,6 +11468,24 @@ function var_0_0.getHp(arg_283_0)
 	if lnDefBonus ~= oldLnDefBonus then
 		arg_283_0._hp = math.max(0, (arg_283_0._hp or arg_283_0._maxHp or 0) - oldLnDefBonus + lnDefBonus)
 		arg_283_0._lynguyen20527DefBonus = lnDefBonus
+	end
+	local paleo20820DefBonus = B and B.getPaleoCambroraster20820DefBonus and B.getPaleoCambroraster20820DefBonus(arg_283_0) or 0
+	if arg_283_0.isLink and arg_283_0:isLink() then
+		paleo20820DefBonus = 0
+	end
+	local oldPaleo20820DefBonus = arg_283_0._paleo20820DefBonus or 0
+	if paleo20820DefBonus ~= oldPaleo20820DefBonus then
+		arg_283_0._hp = math.max(0, (arg_283_0._hp or arg_283_0._maxHp or 0) - oldPaleo20820DefBonus + paleo20820DefBonus)
+		arg_283_0._paleo20820DefBonus = paleo20820DefBonus
+	end
+	local paleo20834DefBonus = B and B.getPaleoEcosystem20834DefBonus and B.getPaleoEcosystem20834DefBonus(arg_283_0) or 0
+	if arg_283_0.isLink and arg_283_0:isLink() then
+		paleo20834DefBonus = 0
+	end
+	local oldPaleo20834DefBonus = arg_283_0._paleo20834DefBonus or 0
+	if paleo20834DefBonus ~= oldPaleo20834DefBonus then
+		arg_283_0._hp = math.max(0, (arg_283_0._hp or arg_283_0._maxHp or 0) - oldPaleo20834DefBonus + paleo20834DefBonus)
+		arg_283_0._paleo20834DefBonus = paleo20834DefBonus
 	end
 	if (arg_283_0._infoId == 12326 or arg_283_0:hasSkillFast(14707)) and arg_283_0._status == BattleData.CardStatus.board then
 		if arg_283_0._hp ~= nil then

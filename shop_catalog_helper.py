@@ -446,6 +446,14 @@ FAIRY_HERO_SERIES_DEFS = (
         'sr_pool': (),
     },
     {
+        'pkg_range': (236001, 236050),
+        'alias_ids': (),
+        'series_name': 'Đại Cổ sinh',
+        'gr_pool': (40838,),
+        'ur_pool': (21215, 30624, 30625, 30626, 30627, 30628, 30629, 30630, 30631, 40834, 40835, 40836, 40837),
+        'sr_pool': (),
+    },
+    {
         'pkg_range': (235001, 235050),
         'alias_ids': (),
         'series_name': 'Maliss',
