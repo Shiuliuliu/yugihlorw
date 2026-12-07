@@ -8871,6 +8871,9 @@ function var_0_0.canAction(arg_213_0)
 	if arg_213_0._trident20499ExtraAtks and arg_213_0._trident20499ExtraAtks > 0 and arg_213_0._owner and B and B.getBattleTurnId and arg_213_0._trident20499ExtraAtksTurn == B.getBattleTurnId(arg_213_0._owner) then
 		var_213_2 = var_213_2 + arg_213_0._trident20499ExtraAtks
 	end
+	if arg_213_0._erza20844ExtraAtks and arg_213_0._erza20844ExtraAtks > 0 and arg_213_0._owner and B and B.getBattleTurnId and arg_213_0._erza20844ExtraAtksTurn == B.getBattleTurnId(arg_213_0._owner) and (not arg_213_0.canCastMonsterSkill or arg_213_0:canCastMonsterSkill()) then
+		var_213_2 = var_213_2 + arg_213_0._erza20844ExtraAtks
+	end
 
 	if var_213_3 then
 		var_213_2 = math.min(2, var_213_2)
@@ -8920,6 +8923,11 @@ function var_0_0.actioned(arg_214_0)
 
 	if arg_214_0._trident20499ExtraAtks and arg_214_0._trident20499ExtraAtks > 0 and arg_214_0._owner and B and B.getBattleTurnId and arg_214_0._trident20499ExtraAtksTurn == B.getBattleTurnId(arg_214_0._owner) then
 		if arg_214_0._actionIndex <= (1 + arg_214_0._trident20499ExtraAtks) then
+			return false
+		end
+	end
+	if arg_214_0._erza20844ExtraAtks and arg_214_0._erza20844ExtraAtks > 0 and arg_214_0._owner and B and B.getBattleTurnId and arg_214_0._erza20844ExtraAtksTurn == B.getBattleTurnId(arg_214_0._owner) and (not arg_214_0.canCastMonsterSkill or arg_214_0:canCastMonsterSkill()) then
+		if arg_214_0._actionIndex <= (1 + arg_214_0._erza20844ExtraAtks) then
 			return false
 		end
 	end
@@ -11356,6 +11364,20 @@ function var_0_0.getAtk(arg_282_0)
 	if hcDoubleBonus ~= oldHcDoubleBonus then
 		arg_282_0._atk = math.max(0, (arg_282_0._atk or arg_282_0._maxAtk or 0) - oldHcDoubleBonus + hcDoubleBonus)
 		arg_282_0._maliss20726DoubleBonus = hcDoubleBonus
+	end
+	local erza40839AtkBonus = B and B.getErza40839AtkBonus and B.getErza40839AtkBonus(arg_282_0) or 0
+	local oldErza40839AtkBonus = arg_282_0._erza40839AtkBonus or 0
+	if erza40839AtkBonus ~= oldErza40839AtkBonus then
+		arg_282_0._atk = math.max(0, (arg_282_0._atk or arg_282_0._maxAtk or 0) - oldErza40839AtkBonus + erza40839AtkBonus)
+		arg_282_0._erza40839AtkBonus = erza40839AtkBonus
+	end
+	local oldErzaDoubleBonus = arg_282_0._erza20844DoubleBonus or 0
+	local isErzaDoubleActive = B and B.isErza20844DoubleAtkActive and B.isErza20844DoubleAtkActive(arg_282_0) or false
+	local preDoubleAtk = math.max(0, (arg_282_0._atk or arg_282_0._maxAtk or 0) - oldErzaDoubleBonus)
+	local erzaDoubleBonus = isErzaDoubleActive and preDoubleAtk or 0
+	if erzaDoubleBonus ~= oldErzaDoubleBonus then
+		arg_282_0._atk = preDoubleAtk + erzaDoubleBonus
+		arg_282_0._erza20844DoubleBonus = erzaDoubleBonus
 	end
 	local oldRrAtkDelta = arg_282_0._rr20719SwapAtkDelta or 0
 	local oldPmAtkApplied = (arg_282_0._proMax20728AtkApplied == true)

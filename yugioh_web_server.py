@@ -43,6 +43,7 @@ from shop_catalog_helper import (
     resolve_fairy_hero_series,
     supplement_cards_map_from_lua,
     LIMITED_NON_PACK_CARD_IDS,
+    NON_PACK_EXCLUSIVE_CARD_IDS,
     SERVER_2_ID,
     S2_STARTER_MAIN_CARDS,
     S2_STARTER_EXTRA_CARDS,
@@ -426,6 +427,7 @@ def init_global_cards_cache(cur=None):
         ALL_CARD_MAX_COUNTS[40657] = 1
         ALL_CARD_MAX_COUNTS[40805] = 1
         ALL_CARD_MAX_COUNTS[40806] = 1
+        ALL_CARD_MAX_COUNTS[40839] = 1
         print(f"[WEB SERVER] Loaded {len(ALL_CARDS_MAP)} cards cache (HR: {len(ALL_CARDS_BY_QUALITY['HR'])}, GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
     try:
         if cur:
@@ -659,7 +661,7 @@ def resolve_pack_cards(pkg_num, req_pool=None):
     if not cards and req_pool and len(req_pool) > 0:
         cards = req_pool
 
-    return [int(x) for x in cards if int(x) in ALL_CARDS_MAP and int(x) not in UNRELEASED_PVZ_CARD_IDS and int(x) not in LIMITED_NON_PACK_CARD_IDS]
+    return [int(x) for x in cards if int(x) in ALL_CARDS_MAP and int(x) not in UNRELEASED_PVZ_CARD_IDS and int(x) not in NON_PACK_EXCLUSIVE_CARD_IDS]
 
 def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, broadcast_fn=None, user_tru_tien_pity=0, user_gr_pity=None, owned_counts=None):
     curr_gr_pity = int(user_gr_pity if user_gr_pity is not None else (user_tru_tien_pity or 0))
@@ -927,7 +929,7 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
             if picked_cid:
                 picked = ALL_CARDS_MAP.get(picked_cid)
             else:
-                sellable_pool = [v for k, v in ALL_CARDS_MAP.items() if k not in UNRELEASED_PVZ_CARD_IDS and k not in LIMITED_NON_PACK_CARD_IDS]
+                sellable_pool = [v for k, v in ALL_CARDS_MAP.items() if k not in UNRELEASED_PVZ_CARD_IDS and k not in NON_PACK_EXCLUSIVE_CARD_IDS]
                 picked = random.choice(sellable_pool or list(ALL_CARDS_MAP.values()))
             cid = picked['id']
             cname = picked['name']
@@ -1102,7 +1104,7 @@ def register_account(username, password, character_name=None):
             acc_id = cur.lastrowid
             
             # Grant starter package: 25 monsters, 15 spells, 10 traps, 20 extra deck cards (non-GR/HR, exclude unreleased PVZ & exclusive non-pack cards)
-            _excl_ids = ','.join(str(int(cid)) for cid in sorted(LIMITED_NON_PACK_CARD_IDS)) if LIMITED_NON_PACK_CARD_IDS else '0'
+            _excl_ids = ','.join(str(int(cid)) for cid in sorted(NON_PACK_EXCLUSIVE_CARD_IDS)) if NON_PACK_EXCLUSIVE_CARD_IDS else '0'
             cur.execute(f"SELECT id FROM card_monsters WHERE quality NOT IN ('GR', 'HR') AND COALESCE(LOWER(keyword), '') != 'pvz' AND id NOT IN ({_excl_ids}) ORDER BY RAND() LIMIT 25")
             monster_ids = [r['id'] if isinstance(r, dict) else r[0] for r in cur.fetchall()]
 
@@ -2598,6 +2600,12 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                         cur.execute(
                                             "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, 40832, 3) "
                                             "ON DUPLICATE KEY UPDATE count = GREATEST(count, 3)",
+                                            (acc_id,)
+                                        )
+                                    if uname in ('shiuliuliu', 'vulapro5') or cname in ('shiuliuliu', 'vulapro5'):
+                                        cur.execute(
+                                            "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, 40839, 1) "
+                                            "ON DUPLICATE KEY UPDATE count = 1",
                                             (acc_id,)
                                         )
                     except Exception as _ex_grant:

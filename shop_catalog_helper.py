@@ -5,7 +5,8 @@ import os
 import random
 import re
 
-LIMITED_NON_PACK_CARD_IDS = frozenset((40805, 40806, 12451, 40825, 12458, 40831, 12459, 40832))
+LIMITED_NON_PACK_CARD_IDS = frozenset((40805, 40806, 12451, 40825, 12458, 40831, 12459, 40839))
+NON_PACK_EXCLUSIVE_CARD_IDS = LIMITED_NON_PACK_CARD_IDS | frozenset((40832,))
 
 SHOP_DATA_FILE_MAP = {
     'depot': 'products_ex.lua',
@@ -32,6 +33,7 @@ _SPECIAL_FIXED_BY_SHOP = {
         29: (12444, 50000, 3),
         30: (12445, 50000, 3),
         31: (12447, 25000, 3),
+        32: (40832, 30000, 3),
     },
     'diamond': {
         546: (12330, 7000, 3),

@@ -6418,6 +6418,30 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_quality = 5, _refCards = { 319 }, _refSkills = { 12008 }, _sourceStatus = 0, _target = 0, _val = { 1 }
 					}
 				end
+				if not Data._skillInfo[20843] then
+					Data._skillInfo[20843] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60043, _effectVal = { 0 }, _targetType = 0, _id = 20843, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 60042, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 312 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 500 }
+					}
+				end
+				if not Data._skillInfo[20844] then
+					Data._skillInfo[20844] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60045, _effectVal = { 0 }, _targetType = 0, _id = 20844, _isIgnoreDefend = 0,
+						_modes = { 16 }, _nameSid = 60044, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 2 }
+					}
+				end
+				if not Data._skillInfo[20845] then
+					Data._skillInfo[20845] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60047, _effectVal = { 0 }, _targetType = 0, _id = 20845, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 60046, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 20, 5 }
+					}
+				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
 				if Data._skillInfo[14707] then Data._skillInfo[14707]._refSkills = { 0 } end
@@ -7588,6 +7612,15 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_maxCount = 3, _nameSid = 60028, _nature = 5, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "paleozoicdunkleosteus", _quality = 5, _recruitable = 1,
 				_skillId = { 9298, 12002, 12003, 12004, 20838, 20839, 20840, 20841, 20842, 1008, 1018, 1023, 1033 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40839] = {
+				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 60040, _category = 6,
+				_cost = 0, _descSid = 60041, _guideSid = 0, _hp = { 0 }, _id = 40839, _isHide = 0,
+				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 312, _link = { 1, 2, 3, 4, 6 },
+				_linkAllCandidates = "0.0", _linkCandidate = "K==312", _linkCount = "#>=3", _linkSelectedCandidates = "0.0",
+				_maxCount = 1, _nameSid = 60040, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "erzaataraxia", _quality = 6, _recruitable = 0,
+				_skillId = { 9298, 20843, 20634, 20638, 13913, 20349, 20844, 20845 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -13777,7 +13810,7 @@ function patchClientData()
 				[20525] = true, [20804] = true, [20805] = true, [20806] = true, [20807] = true,
 				[20808] = true, [20809] = true, [20810] = true, [30439] = true, [11309] = true,
 				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true,
-				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true, [40832] = true
+				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true, [40839] = true
 			}
 			local cardPackMap = {}
 			local cardPackSeen = {}
@@ -14038,6 +14071,15 @@ function patchClientData()
 				_resType = 3,
 				_date = "20240101.0"
 			}
+			Data._monthCard5ProductsInfo[32] = {
+				_id = 32,
+				_cardId = 40832,
+				_cost = 30000,
+				_discount = 0,
+				_resType = 3,
+				_date = "20240101.0"
+			}
+			Data.MAX_CARD_COUNT_IN_HAND = 30
 			for _, item in pairs(Data._monthCard5ProductsInfo) do
 				if type(item) == "table" and not item._discount and item._cost then
 					item._cost = math.floor(item._cost * 0.5)
@@ -16193,6 +16235,15 @@ function patchClientData()
 		[60037] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 3 lá bài Bẫy có từ khóa \"Đại Cổ sinh\" trong Mộ loại bỏ phe ta, trả về Bộ bài.",
 		[60038] = "Đại Cổ sinh Dunkleosteus - Phục Kích Kỉ Devon",
 		[60039] = "1 lượt 1 lần, khi đối phương triệu hồi quái thú sẽ kích hoạt: Phá hủy quái thú đó (xuyên qua Tường Chắn Quái), rút 1 lá bài Bẫy ngẫu nhiên có từ khóa \"Đại Cổ sinh\" từ Bộ bài lên tay.",
+		-- Erza Ataraxia (40839): Skills 20843, 20844, 20845
+		[60040] = "Erza Ataraxia",
+		[60041] = "[Chiến Binh / Hiệu Ứng / Link 5]\nNguyên liệu: 3+ quái thú có từ khóa \"Fairy Tail\".\nđộc quyền vulapro5 & shiuliuliu",
+		[60042] = "Erza Ataraxia - Hồng Sắc Đồng Đội",
+		[60043] = "Tăng 500 ATK cho mỗi quái thú \"Fairy Tail\" trên sân phe ta.",
+		[60044] = "Erza Ataraxia - Song Kiếm Cuồng Bạo",
+		[60045] = "Sau khi tấn công và phá hủy quái thú, lượt này được x2 ATK và tấn công thêm 1 lần nữa.",
+		[60046] = "Erza Ataraxia - Trừng Phạt Thư Viện",
+		[60047] = "Khi lá bài này ở trong Bộ bài thêm và đối phương có từ 20 lá trở lên trên tay sẽ kích hoạt: Phá hủy tất cả bài trên tay đối phương, sau đó đối phương rút 5 lá.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",

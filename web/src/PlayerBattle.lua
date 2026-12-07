@@ -2894,6 +2894,16 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			if acnoGyDragonDebuff > 0 then
 				arg_38_1._atk = math.max(0, (arg_38_1._atk or 0) - acnoGyDragonDebuff)
 			end
+			local erza40839AtkBonus = B.getErza40839AtkBonus and B.getErza40839AtkBonus(arg_38_1) or 0
+			if erza40839AtkBonus > 0 then
+				arg_38_1._atk = (arg_38_1._atk or 0) + erza40839AtkBonus
+			end
+			arg_38_1._erza40839AtkBonus = erza40839AtkBonus
+			local erzaDoubleBonus = (B.isErza20844DoubleAtkActive and B.isErza20844DoubleAtkActive(arg_38_1)) and math.max(0, arg_38_1._atk or 0) or 0
+			if erzaDoubleBonus > 0 then
+				arg_38_1._atk = (arg_38_1._atk or 0) + erzaDoubleBonus
+			end
+			arg_38_1._erza20844DoubleBonus = erzaDoubleBonus
 			local hasFt12007 = (B.hasDaiHoi2119312007 and B.hasDaiHoi2119312007(arg_38_1))
 				or (B.hasSucThon20514Shield and B.hasSucThon20514Shield(arg_38_1))
 			if hasFt12007 then

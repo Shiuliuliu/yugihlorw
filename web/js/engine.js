@@ -778,6 +778,8 @@
 		'card_ico_21215_3': 'res/new/thumb/card_ico_21215_3.png',
 		'card_ico_40838': 'res/new/thumb/card_ico_40838.png',
 		'card_ico_40838_3': 'res/new/thumb/card_ico_40838_3.png',
+		'card_ico_40839': 'res/new/thumb/card_ico_40839.png',
+		'card_ico_40839_3': 'res/new/thumb/card_ico_40839_3.png',
 		'card_ico_21134': 'res/new/thumb/card_ico_21134.png',
 		'card_ico_21134_3': 'res/new/thumb/card_ico_21134_3.png',
 		'card_ico_30074': 'res/new/thumb/card_ico_30074.png',

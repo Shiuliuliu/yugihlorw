@@ -3191,6 +3191,9 @@ function var_0_0.roundEnd(arg_30_0)
 			if B and B.expirePaleoDinomischus20793OnRoundEnd then
 				B.expirePaleoDinomischus20793OnRoundEnd(arg_30_0)
 			end
+			if B and B.expireErza20844OnRoundEnd then
+				B.expireErza20844OnRoundEnd(arg_30_0)
+			end
 
 			local var_30_11 = arg_30_0:getBattleCards("SD")
 
@@ -3518,6 +3521,13 @@ function var_0_0.beforeAccountStatus(arg_32_0)
 
 	if not var_32_0 or not var_32_0._card then
 		if B and B.flushPendingNguyetTinhLong20764OnOppoSS and B.flushPendingNguyetTinhLong20764OnOppoSS(arg_32_0) then
+			if next(arg_32_0._cardStatusToChange) ~= nil then
+				arg_32_0._stepStatus = BattleData.Status.before_account_status
+
+				return arg_32_0:step()
+			end
+		end
+		if (not arg_32_0._saved or next(arg_32_0._saved) == nil) and B and B.tryTriggerErzaAtaraxia20845Flush and B.tryTriggerErzaAtaraxia20845Flush(arg_32_0) then
 			if next(arg_32_0._cardStatusToChange) ~= nil then
 				arg_32_0._stepStatus = BattleData.Status.before_account_status
 
@@ -3971,6 +3981,9 @@ function var_0_0.afterAccountStatus(arg_33_0)
 	end
 	if next(arg_33_0._cardStatusToChange) == nil and B and B.flushPendingPaleo20837Draw then
 		B.flushPendingPaleo20837Draw(arg_33_0)
+	end
+	if next(arg_33_0._cardStatusToChange) == nil and B and B.tryTriggerErzaAtaraxia20845Flush then
+		B.tryTriggerErzaAtaraxia20845Flush(arg_33_0)
 	end
 
 	if next(arg_33_0._cardStatusToChange) ~= nil then

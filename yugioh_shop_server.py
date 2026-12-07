@@ -32,6 +32,7 @@ from shop_catalog_helper import (
     resolve_fairy_hero_series,
     supplement_cards_map_from_lua,
     LIMITED_NON_PACK_CARD_IDS,
+    NON_PACK_EXCLUSIVE_CARD_IDS,
     SERVER_2_ID,
     normalize_server_id,
 )
@@ -268,6 +269,7 @@ def init_global_cards(cur=None):
         ALL_CARD_MAX_COUNTS[40657] = 1
         ALL_CARD_MAX_COUNTS[40805] = 1
         ALL_CARD_MAX_COUNTS[40806] = 1
+        ALL_CARD_MAX_COUNTS[40839] = 1
         print(f"[SHOP SERVER] Loaded {len(ALL_CARDS_MAP)} total cards into memory cache (HR: {len(ALL_CARDS_BY_QUALITY['HR'])}, GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
 
     try:
@@ -372,7 +374,7 @@ def resolve_pack_cards(pkg_num, req_pool=None):
     if not cards and req_pool and len(req_pool) > 0:
         cards = req_pool
 
-    return [int(x) for x in cards if int(x) in ALL_CARDS_MAP and int(x) not in LIMITED_NON_PACK_CARD_IDS]
+    return [int(x) for x in cards if int(x) in ALL_CARDS_MAP and int(x) not in NON_PACK_EXCLUSIVE_CARD_IDS]
 
 def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, broadcast_fn=None, user_tru_tien_pity=0, user_gr_pity=None, owned_counts=None):
     curr_gr_pity = int(user_gr_pity if user_gr_pity is not None else (user_tru_tien_pity or 0))
@@ -640,7 +642,7 @@ def execute_pack_lottery(pkg_num, total_cards, user_pity, req_pool, user_acc, br
             if picked_cid:
                 picked = ALL_CARDS_MAP.get(picked_cid)
             else:
-                sellable_pool = [v for k, v in ALL_CARDS_MAP.items() if k not in LIMITED_NON_PACK_CARD_IDS]
+                sellable_pool = [v for k, v in ALL_CARDS_MAP.items() if k not in NON_PACK_EXCLUSIVE_CARD_IDS]
                 picked = random.choice(sellable_pool or list(ALL_CARDS_MAP.values()))
             cid = picked['id']
             cname = picked['name']

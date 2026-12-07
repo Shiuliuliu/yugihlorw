@@ -412,7 +412,23 @@ function var_0_0.removeCardFromHand(arg_5_0, arg_5_1)
 		arg_5_1._owner:removeCardToOppo(arg_5_1)
 	end
 
-	table.remove(arg_5_0._handCards, arg_5_1._pos)
+	local remPos = arg_5_1._pos
+
+	if arg_5_0._handCards[remPos] ~= arg_5_1 then
+		remPos = nil
+
+		for i, hc in ipairs(arg_5_0._handCards) do
+			if hc == arg_5_1 then
+				remPos = i
+
+				break
+			end
+		end
+	end
+
+	if remPos then
+		table.remove(arg_5_0._handCards, remPos)
+	end
 
 	for iter_5_0 = 1, #arg_5_0._handCards do
 		arg_5_0._handCards[iter_5_0]._pos = iter_5_0
@@ -681,6 +697,12 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	arg_6_1._genroku20485Eligible = nil
 	arg_6_1._trident20499ExtraAtks = nil
 	arg_6_1._trident20499ExtraAtksTurn = nil
+	arg_6_1._erza20844TriggeredTurn = nil
+	arg_6_1._erza20844DoubleTurn = nil
+	arg_6_1._erza20844DoubleBonus = nil
+	arg_6_1._erza20844ExtraAtks = nil
+	arg_6_1._erza20844ExtraAtksTurn = nil
+	arg_6_1._erza40839AtkBonus = nil
 	arg_6_1._transcendent20496Triggered = nil
 	arg_6_1._tudonam20502ExpireSum = nil
 
@@ -1272,6 +1294,9 @@ function var_0_0.addCardToRare(arg_12_0, arg_12_1)
 	if arg_12_1._sourceStatus == BattleData.CardStatus.grave and B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_12_1) and B.refreshBlueArchiveBoardAuras then
 		B.refreshBlueArchiveBoardAuras(arg_12_0)
 	end
+	if arg_12_0 and arg_12_0._opponent and B and B.tryTriggerErzaAtaraxia20845OnOppoHand and (not B.canTriggerErza20845OutsideAccountStatus or B.canTriggerErza20845OutsideAccountStatus(arg_12_0._opponent)) then
+		B.tryTriggerErzaAtaraxia20845OnOppoHand(arg_12_0._opponent)
+	end
 end
 
 function var_0_0.addCardToPile(arg_13_0, arg_13_1)
@@ -1386,6 +1411,9 @@ function var_0_0.addCardToHand(arg_14_0, arg_14_1)
 	if arg_14_1._sourceStatus == BattleData.CardStatus.grave and B and B.isBlueArchiveCard and B.isBlueArchiveCard(arg_14_1) and B.refreshBlueArchiveBoardAuras then
 		B.refreshBlueArchiveBoardAuras(arg_14_0)
 	end
+	if B and B.tryTriggerErzaAtaraxia20845OnOppoHand and (not B.canTriggerErza20845OutsideAccountStatus or B.canTriggerErza20845OutsideAccountStatus(arg_14_0)) then
+		B.tryTriggerErzaAtaraxia20845OnOppoHand(arg_14_0)
+	end
 end
 
 function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
@@ -1408,7 +1436,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 		if isUniqueBlocked then
 			var_15_0 = nil
-		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
+		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or arg_15_1._infoId == 40839 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
 			var_15_0 = arg_15_1._saved._pos and (arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) or arg_15_0:isBoardPosEmpty(arg_15_1._saved._pos)) and arg_15_1._saved._pos or (arg_15_0:getEmptyLinkPos(arg_15_1) or arg_15_0:getEmptyBoardPos(arg_15_1))
 		elseif arg_15_1:isStatusValLinkSummon() then
 			var_15_0 = arg_15_1._saved._pos and arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) and arg_15_1._saved._pos or arg_15_0:getEmptyLinkPos(arg_15_1)
@@ -2783,6 +2811,12 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	arg_15_1._transcendent20496Triggered = nil
 	arg_15_1._trident20499ExtraAtks = nil
 	arg_15_1._trident20499ExtraAtksTurn = nil
+	arg_15_1._erza20844TriggeredTurn = nil
+	arg_15_1._erza20844DoubleTurn = nil
+	arg_15_1._erza20844DoubleBonus = nil
+	arg_15_1._erza20844ExtraAtks = nil
+	arg_15_1._erza20844ExtraAtksTurn = nil
+	arg_15_1._erza40839AtkBonus = nil
 	if (arg_15_1:isInfoId(12435) or arg_15_1._infoId == 12435 or (arg_15_1.hasSkillFast and arg_15_1:hasSkillFast(20485)))
 		and not (arg_15_1.isStatusValNotSummon and arg_15_1:isStatusValNotSummon())
 		and (not (arg_15_1.isStatusValNormalSummon and arg_15_1:isStatusValNormalSummon()) or (arg_15_1._triggerSid ~= nil and arg_15_1._triggerSid ~= 0)) then
