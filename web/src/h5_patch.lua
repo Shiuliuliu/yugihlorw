@@ -6882,7 +6882,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 20826, 20825, 20827, 20828 }, _targetType = 0, _type = 12
 			}
 			Data._trapInfo[30632] = {
-				_available = 1, _briefNameSid = 60048, _descSid = 0, _guideSid = 0,
+				_available = 1, _bgId = 106, _briefNameSid = 60048, _descSid = 0, _guideSid = 0,
 				_id = 30632, _isHide = 0, _isSummon = 0, _keyword = 320, _maxCount = 1,
 				_nameSid = 60048, _option = 1, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "buctranhkiemthan", _quality = 6, _recruitable = 1,
@@ -8357,7 +8357,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skin = { 0 }, _star = 2
 			}
 			Data._monsterInfo[12470] = {
-				_atk = { 4500 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 60053,
+				_atk = { 4500 }, _attackEffect = 2, _available = 1, _bgId = 106, _briefNameSid = 60053,
 				_category = 6, _cost = 0, _descSid = 60054, _guideSid = 0, _hp = { 4500 },
 				_id = 12470, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
 				_maxCount = 1, _nameSid = 60053, _nature = 1, _option = 2, _originId = 0,
@@ -8366,7 +8366,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skin = { 0 }, _star = 14
 			}
 			Data._monsterInfo[12471] = {
-				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 60055,
+				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 106, _briefNameSid = 60055,
 				_category = 1, _cost = 0, _descSid = 60056, _guideSid = 0, _hp = { 1700 },
 				_id = 12471, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
 				_maxCount = 3, _nameSid = 60055, _nature = 1, _option = 2, _originId = 0,
@@ -8375,7 +8375,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skin = { 0 }, _star = 7
 			}
 			Data._monsterInfo[12472] = {
-				_atk = { 0 }, _attackEffect = 1, _available = 1, _bgId = 101, _briefNameSid = 60057,
+				_atk = { 0 }, _attackEffect = 1, _available = 1, _bgId = 106, _briefNameSid = 60057,
 				_category = 1, _cost = 0, _descSid = 60058, _guideSid = 0, _hp = { 0 },
 				_id = 12472, _isHide = 1, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
 				_maxCount = 0, _nameSid = 60057, _nature = 1, _option = 262145, _originId = 0,
