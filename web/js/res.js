@@ -34,6 +34,28 @@
 	var isIOS = (typeof global.__jdzcIsIOS === 'function') ? global.__jdzcIsIOS() :
 		((typeof window !== 'undefined' && window.navigator) ?
 		(/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) && navigator.maxTouchPoints > 1)) : false);
+	var isMobileDevice = isIOS || (typeof cc !== 'undefined' && cc.sys && cc.sys.isMobile) ||
+		((typeof window !== 'undefined' && window.navigator) ? /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') : false);
+
+	var PRIORITY_CARD_IDS = [
+		'30383', '30598', '30599', '30600', '30601', '30602', '30603', '30604', '30605', '30606', '30607',
+		'40801', '40802', '40803', '40804', '40805', '40806', '40807', '40808', '40809', '40810',
+		'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443', '30619', '12450', '12451', '12452', '12453', '12454', '12455', '12456', '12457', '40825', '40826', '40827', '40828', '40829', '40830', '21205', '21206', '21207', '21208', '21209', '21210', '21211', '21212', '21213', '30620', '30621', '30622', '30623', '12458', '40831', '12459', '40832', '40833', '12460', '21214', '12461', '20566', '30624', '12462', '30625', '12463', '30626', '12464', '30627', '12465', '30628', '12466', '30629', '12467', '40834', '40835', '40836', '30630', '12468', '30631', '12469', '40837', '21215', '40838', '40839', '30632', '12470', '12471', '12472'
+	];
+
+	function runWorkerPool(items, concurrency, handlerFn) {
+		if (!items || !items.length) return Promise.resolve();
+		var idx = 0;
+		var nWorkers = Math.min(Math.max(1, concurrency || 4), items.length);
+		function next() {
+			if (idx >= items.length) return Promise.resolve();
+			var item = items[idx++];
+			return Promise.resolve().then(function () { return handlerFn(item); }).catch(function () {}).then(next);
+		}
+		var workers = [];
+		for (var w = 0; w < nWorkers; w++) workers.push(next());
+		return Promise.all(workers);
+	}
 
 	/* Is this container's art actually still in the sprite-frame cache?
 	 *
@@ -1698,61 +1720,66 @@
 		}
 	};
 
-	/* Preload resident background images & pack covers before entering game */
+	var CORE_RESIDENT_JPGS = [
+		'res/jpg/world_bg.jpg',
+		'res/jpg/legend_bg.jpg',
+		'res/jpg/city_bg_01.jpg',
+		'res/jpg/ui_scene_bg.jpg',
+		'res/jpg/battle_frame_bg.jpg',
+		'res/jpg/load_btn_server.jpg',
+		'res/jpg/load_btn_agreement.jpg'
+	];
+
+	var EXTRA_RESIDENT_JPGS = [
+		'res/jpg/skin_frame.jpg',
+		'res/jpg/skin_bg.jpg',
+		'res/bat_scene/bat_scene_1_bg.jpg',
+		'res/bat_scene/bat_scene_11_bg.jpg',
+		'res/bat_scene/bat_scene_12_bg.jpg',
+		'res/bat_scene/bat_scene_13_bg.jpg',
+		'res/bat_scene/bat_scene_14_bg.jpg',
+		'res/bat_scene/bat_scene_15_bg.jpg',
+		'res/bat_scene/bat_scene_16_bg.jpg',
+		'res/bat_scene/bat_scene_17_bg.jpg',
+		'res/bat_scene/bat_scene_21_bg.jpg'
+	];
+
+	var EXTRA_RESIDENT_MASKED = [
+		{ key: 'res/jpg/lottery_221001.jpg', colour: 'res/jpg/lottery_221001.jpg', mask: 'res/jpg/lottery_221001_mask.png' },
+		{ key: 'res/jpg/lottery_222001.jpg', colour: 'res/jpg/lottery_222001.jpg', mask: 'res/jpg/lottery_222001_mask.png' },
+		{ key: 'res/jpg/lottery_223001.jpg', colour: 'res/jpg/lottery_223001.jpg', mask: 'res/jpg/lottery_223001_mask.png' },
+		{ key: 'res/jpg/lottery_224001.jpg', colour: 'res/jpg/lottery_224001.jpg', mask: 'res/jpg/lottery_224001_mask.png' },
+		{ key: 'res/jpg/lottery_225001.jpg', colour: 'res/jpg/lottery_225001.jpg', mask: 'res/jpg/lottery_225001_mask.png' },
+		{ key: 'res/jpg/lottery_226001.jpg', colour: 'res/jpg/lottery_226001.jpg', mask: 'res/jpg/lottery_226001_mask.png' },
+		{ key: 'res/jpg/lottery_227001.jpg', colour: 'res/jpg/lottery_227001.jpg', mask: 'res/jpg/lottery_227001_mask.png' },
+		{ key: 'res/jpg/lottery_228001.jpg', colour: 'res/jpg/lottery_228001.jpg', mask: 'res/jpg/lottery_228001_mask.png' },
+		{ key: 'res/jpg/lottery_229001.jpg', colour: 'res/jpg/lottery_229001.jpg', mask: 'res/jpg/lottery_229001_mask.png' },
+		{ key: 'res/jpg/lottery_230001.jpg', colour: 'res/jpg/lottery_230001.jpg', mask: 'res/jpg/lottery_230001_mask.png' },
+		{ key: 'res/jpg/lottery_231001.jpg', colour: 'res/jpg/lottery_231001.jpg', mask: 'res/jpg/lottery_231001_mask.png' },
+		{ key: 'res/jpg/lottery_232001.jpg', colour: 'res/jpg/lottery_232001.jpg', mask: 'res/jpg/lottery_232001_mask.png' },
+		{ key: 'res/jpg/lottery_233001.jpg', colour: 'res/jpg/lottery_233001.jpg', mask: 'res/jpg/lottery_233001_mask.png' },
+		{ key: 'res/jpg/lottery_234001.jpg', colour: 'res/jpg/lottery_234001.jpg', mask: 'res/jpg/lottery_234001_mask.png' },
+		{ key: 'res/jpg/lottery_235001.jpg', colour: 'res/jpg/lottery_235001.jpg', mask: 'res/jpg/lottery_235001_mask.png' },
+		{ key: 'res/jpg/lottery_236001.jpg', colour: 'res/jpg/lottery_236001.jpg', mask: 'res/jpg/lottery_236001_mask.png' }
+	];
+
+	/* Preload core resident background images before entering game (same fast path across all platforms) */
 	R.preloadResidentImages = function () {
-		var residentJpgs = isIOS ? [
-			'res/jpg/world_bg.jpg',
-			'res/jpg/legend_bg.jpg',
-			'res/jpg/city_bg_01.jpg',
-			'res/jpg/ui_scene_bg.jpg',
-			'res/jpg/battle_frame_bg.jpg',
-			'res/jpg/load_btn_server.jpg',
-			'res/jpg/load_btn_agreement.jpg'
-		] : [
-			'res/jpg/world_bg.jpg',
-			'res/jpg/legend_bg.jpg',
-			'res/jpg/city_bg_01.jpg',
-			'res/jpg/ui_scene_bg.jpg',
-			'res/jpg/battle_frame_bg.jpg',
-			'res/jpg/skin_frame.jpg',
-			'res/jpg/skin_bg.jpg',
-			'res/jpg/load_btn_server.jpg',
-			'res/jpg/load_btn_agreement.jpg',
-			'res/bat_scene/bat_scene_1_bg.jpg',
-			'res/bat_scene/bat_scene_11_bg.jpg',
-			'res/bat_scene/bat_scene_12_bg.jpg',
-			'res/bat_scene/bat_scene_13_bg.jpg',
-			'res/bat_scene/bat_scene_14_bg.jpg',
-			'res/bat_scene/bat_scene_15_bg.jpg',
-			'res/bat_scene/bat_scene_16_bg.jpg',
-			'res/bat_scene/bat_scene_17_bg.jpg',
-			'res/bat_scene/bat_scene_21_bg.jpg'
-		];
-		var residentMasked = isIOS ? [] : [
-			{ key: 'res/jpg/lottery_221001.jpg', colour: 'res/jpg/lottery_221001.jpg', mask: 'res/jpg/lottery_221001_mask.png' },
-			{ key: 'res/jpg/lottery_222001.jpg', colour: 'res/jpg/lottery_222001.jpg', mask: 'res/jpg/lottery_222001_mask.png' },
-			{ key: 'res/jpg/lottery_223001.jpg', colour: 'res/jpg/lottery_223001.jpg', mask: 'res/jpg/lottery_223001_mask.png' },
-			{ key: 'res/jpg/lottery_224001.jpg', colour: 'res/jpg/lottery_224001.jpg', mask: 'res/jpg/lottery_224001_mask.png' },
-			{ key: 'res/jpg/lottery_225001.jpg', colour: 'res/jpg/lottery_225001.jpg', mask: 'res/jpg/lottery_225001_mask.png' },
-			{ key: 'res/jpg/lottery_226001.jpg', colour: 'res/jpg/lottery_226001.jpg', mask: 'res/jpg/lottery_226001_mask.png' },
-			{ key: 'res/jpg/lottery_227001.jpg', colour: 'res/jpg/lottery_227001.jpg', mask: 'res/jpg/lottery_227001_mask.png' },
-			{ key: 'res/jpg/lottery_228001.jpg', colour: 'res/jpg/lottery_228001.jpg', mask: 'res/jpg/lottery_228001_mask.png' },
-			{ key: 'res/jpg/lottery_229001.jpg', colour: 'res/jpg/lottery_229001.jpg', mask: 'res/jpg/lottery_229001_mask.png' },
-			{ key: 'res/jpg/lottery_230001.jpg', colour: 'res/jpg/lottery_230001.jpg', mask: 'res/jpg/lottery_230001_mask.png' },
-			{ key: 'res/jpg/lottery_231001.jpg', colour: 'res/jpg/lottery_231001.jpg', mask: 'res/jpg/lottery_231001_mask.png' },
-			{ key: 'res/jpg/lottery_232001.jpg', colour: 'res/jpg/lottery_232001.jpg', mask: 'res/jpg/lottery_232001_mask.png' },
-			{ key: 'res/jpg/lottery_233001.jpg', colour: 'res/jpg/lottery_233001.jpg', mask: 'res/jpg/lottery_233001_mask.png' },
-			{ key: 'res/jpg/lottery_234001.jpg', colour: 'res/jpg/lottery_234001.jpg', mask: 'res/jpg/lottery_234001_mask.png' },
-			{ key: 'res/jpg/lottery_235001.jpg', colour: 'res/jpg/lottery_235001.jpg', mask: 'res/jpg/lottery_235001_mask.png' },
-			{ key: 'res/jpg/lottery_236001.jpg', colour: 'res/jpg/lottery_236001.jpg', mask: 'res/jpg/lottery_236001_mask.png' }
-		];
-		var p1 = residentJpgs.map(function (path) {
+		return runWorkerPool(CORE_RESIDENT_JPGS, isMobileDevice ? 4 : 7, function (path) {
 			return R.loadTexture(path).catch(function () {});
 		});
-		var p2 = residentMasked.map(function (item) {
-			return R.loadMaskedTexture(item.key, item.colour, item.mask).catch(function () {});
+	};
+
+	/* Desktop background warm-up for secondary battle/pack backgrounds after lobby loads */
+	R.preloadSecondaryResidentImages = function () {
+		if (isIOS || isMobileDevice) return Promise.resolve();
+		return runWorkerPool(EXTRA_RESIDENT_JPGS, 4, function (path) {
+			return R.loadTexture(path).catch(function () {});
+		}).then(function () {
+			return runWorkerPool(EXTRA_RESIDENT_MASKED, 3, function (item) {
+				return R.loadMaskedTexture(item.key, item.colour, item.mask).catch(function () {});
+			});
 		});
-		return Promise.all(p1.concat(p2));
 	};
 
 	/* Preload all audio assets into CacheStorage / browser cache */
@@ -1761,11 +1788,8 @@
 		if (!audios.length) return Promise.resolve();
 		var total = audios.length;
 		var loaded = 0;
-		var concurrency = isIOS ? 4 : 12;
-		var index = 0;
-		function loadNext() {
-			if (index >= audios.length) return Promise.resolve();
-			var path = audios[index++];
+		var concurrency = isMobileDevice ? 4 : 6;
+		return runWorkerPool(audios, concurrency, function (path) {
 			var url = versionedUrl(path);
 			return fetch(url).then(function () {
 				loaded++;
@@ -1773,13 +1797,8 @@
 			}).catch(function () {
 				loaded++;
 				if (onProgress) onProgress(loaded, total, path);
-			}).then(loadNext);
-		}
-		var workers = [];
-		for (var w = 0; w < Math.min(concurrency, audios.length); w++) {
-			workers.push(loadNext());
-		}
-		return Promise.all(workers);
+			});
+		});
 	};
 
 	/* Preload all card thumbnails into texture memory and CacheStorage */
@@ -1797,12 +1816,7 @@
 		}
 
 		/* Priority 1: Priority new cards and traps/magics first so deck views are instantaneous */
-		var priorityCards = [
-			'30383', '30598', '30599', '30600', '30601', '30602', '30603', '30604', '30605', '30606', '30607',
-			'40801', '40802', '40803', '40804', '40805', '40806', '40807', '40808', '40809', '40810',
-			'40774', '40776', '21199', '21200', '40811', '40812', '12439', '12440', '12441', '12442', '21201', '30616', '40813', '40814', '40815', '30617', '21202', '30618', '21203', '40816', '40817', '40818', '10086', '12446', '12445', '12444', '12443', '30619', '12450', '12451', '12452', '12453', '12454', '12455', '12456', '12457', '40825', '40826', '40827', '40828', '40829', '40830', '21205', '21206', '21207', '21208', '21209', '21210', '21211', '21212', '21213', '30620', '30621', '30622', '30623', '12458', '40831', '12459', '40832', '40833', '12460', '21214', '12461', '20566', '30624', '12462', '30625', '12463', '30626', '12464', '30627', '12465', '30628', '12466', '30629', '12467', '40834', '40835', '40836', '30630', '12468', '30631', '12469', '40837', '21215', '40838', '40839', '30632', '12470', '12471', '12472'
-		];
-		priorityCards.forEach(function (id) {
+		PRIORITY_CARD_IDS.forEach(function (id) {
 			['thumb_trap', 'thumb_magic', 'thumb_rare', 'thumb_monster'].forEach(function (type) {
 				addToQueue('res/' + type + '/' + id + '.lcres');
 				addToQueue('res/' + type + '/' + id + '_3.lcres');
@@ -1845,39 +1859,46 @@
 		if (total === 0) return Promise.resolve();
 		var loaded = 0;
 		var concurrency = isIOS ? 6 : 10;
-		var index = 0;
-		function loadNext() {
-			if (index >= queue.length) return Promise.resolve();
-			var path = queue[index++];
+		return runWorkerPool(queue, concurrency, function (path) {
 			return R.loadContainer(path).catch(function () {}).then(function () {
 				loaded++;
 				if (onProgress) onProgress(loaded, total, path);
-			}).then(loadNext);
-		}
-		var workers = [];
-		for (var w = 0; w < Math.min(concurrency, queue.length); w++) {
-			workers.push(loadNext());
-		}
-		return Promise.all(workers);
+			});
+		});
 	};
 
-	/* Background preloader for card thumbnails while player is playing (Arcana architecture) */
+	/* Background preloader for desktop while player is in the lobby (skipped on mobile/iOS to prevent memory pressure) */
 	R.startBackgroundPreloader = function () {
-		if (isIOS || (typeof cc !== 'undefined' && cc.sys && cc.sys.isMobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
+		if (isIOS || isMobileDevice) {
 			console.log('[res] Background preloader skipped on mobile/iOS to prevent Jetsam memory crash');
 			return;
 		}
 		if (R._bgPreloaderStarted) return;
 		R._bgPreloaderStarted = true;
 		var thumbs = (R.manifest && R.manifest.thumbs) ? R.manifest.thumbs : null;
-		if (!thumbs) return;
 		var queue = [];
-		['thumb_monster', 'thumb_magic', 'thumb_trap', 'thumb_rare'].forEach(function (type) {
-			var ids = thumbs[type] || [];
-			ids.forEach(function (id) {
-				queue.push('res/' + type + '/' + id + '.lcres');
+		var queuedSet = {};
+		function addContainer(p) {
+			if (!p || queuedSet[p]) return;
+			if (R.manifest && R.manifest.containers && R.manifest.containers[p]) {
+				queuedSet[p] = true;
+				queue.push(p);
+			}
+		}
+		PRIORITY_CARD_IDS.forEach(function (id) {
+			['thumb_trap', 'thumb_magic', 'thumb_rare', 'thumb_monster'].forEach(function (type) {
+				addContainer('res/' + type + '/' + id + '.lcres');
+				addContainer('res/' + type + '/' + id + '_3.lcres');
 			});
 		});
+		if (thumbs) {
+			['thumb_monster', 'thumb_magic', 'thumb_trap', 'thumb_rare'].forEach(function (type) {
+				var ids = thumbs[type] || [];
+				ids.forEach(function (id) {
+					addContainer('res/' + type + '/' + id + '.lcres');
+				});
+			});
+		}
 		var idx = 0;
 		function loadBatch() {
 			if (idx >= queue.length) return;
@@ -1893,7 +1914,17 @@
 				}
 			});
 		}
-		setTimeout(loadBatch, 3000);
+		setTimeout(function () {
+			if (global.jdzcPreloadBattleEffects) {
+				try { global.jdzcPreloadBattleEffects(); } catch (e) {}
+			}
+			Promise.resolve()
+				.then(function () { return R.preloadSecondaryResidentImages ? R.preloadSecondaryResidentImages() : null; })
+				.then(function () { return R.preloadRemainingCustomIcons ? R.preloadRemainingCustomIcons() : null; })
+				.then(function () { return R.preloadAllAudio ? R.preloadAllAudio() : null; })
+				.catch(function () {})
+				.then(loadBatch);
+		}, 3000);
 	};
 
 	/* Bitmap fonts. cc.LabelBMFont wants the .fnt already parsed in
@@ -2122,7 +2153,41 @@
 		})).then(function () { return entries.length; });
 	};
 
-	/* Preload custom icons (Linh Thach, Linh Thach Cao Cap) and custom buttons */
+	function loadCustomTexturePath(path) {
+		return new Promise(function (resolve) {
+			if (!path || typeof path !== 'string') return resolve(null);
+			var timer = setTimeout(function () { resolve(null); }, 15000);
+			var vPath = versionedUrl(path);
+			cc.textureCache.addImage(vPath, function (tex) {
+				clearTimeout(timer);
+				if (tex && !(tex instanceof Error)) {
+					cc.textureCache._textures[path] = tex;
+					cc.textureCache._textures[vPath] = tex;
+					cc.textureCache._textures[path.replace(/^res\//, '')] = tex;
+					cc.textureCache._textures[path.split('/').pop()] = tex;
+				}
+				resolve(tex);
+			});
+		});
+	}
+
+	function registerCustomIconFrame(name) {
+		var info = CUSTOM_ICON_REPLACEMENTS[name];
+		if (!info) return;
+		var p = (typeof info === 'string') ? info : info.path;
+		if (!p || typeof p !== 'string') return;
+		var w = info.w || 82;
+		var h = info.h || 82;
+		var tex = cc.textureCache.getTextureForKey(p) || cc.textureCache.getTextureForKey(versionedUrl(p));
+		if (tex && !(tex instanceof Error)) {
+			var frame = new cc.SpriteFrame(tex, cc.rect(0, 0, w, h), false, cc.p(0, 0), cc.size(w, h));
+			frame._textureLoaded = (typeof tex.isLoaded === 'function') ? tex.isLoaded() : true;
+			cc.spriteFrameCache.addSpriteFrame(frame, name);
+			R.resolveFrame(name, frame);
+		}
+	}
+
+	/* Preload core UI icons/buttons during boot; card_ico_* load lazily on demand (and trickle in desktop background) */
 	R.preloadCustomAssets = function () {
 		var assets = [
 			'res/new/bg.png',
@@ -2163,63 +2228,34 @@
 			'res/new/buttons/red_220x78.png',
 			'res/new/buttons/red_240x78.png'
 		];
+		var coreNames = [];
 		Object.keys(CUSTOM_ICON_REPLACEMENTS).forEach(function (k) {
-			if (isIOS && /^card_ico_/i.test(k)) return;
+			if (/^card_ico_/i.test(k)) return;
+			coreNames.push(k);
 			var entry = CUSTOM_ICON_REPLACEMENTS[k];
 			var p = (typeof entry === 'string') ? entry : (entry && entry.path);
 			if (p && typeof p === 'string' && assets.indexOf(p) < 0) assets.push(p);
 		});
-		function loadOneCustomAsset(path) {
-			return new Promise(function (resolve) {
-				if (!path || typeof path !== 'string') return resolve(null);
-				var timer = setTimeout(function () { resolve(null); }, 15000);
-				cc.textureCache.addImage(versionedUrl(path), function (tex) {
-					clearTimeout(timer);
-					if (tex && !(tex instanceof Error) && typeof path === 'string') {
-						cc.textureCache._textures[path] = tex;
-						cc.textureCache._textures[versionedUrl(path)] = tex;
-						var cleanP = path.replace(/^res\//, '');
-						cc.textureCache._textures[cleanP] = tex;
-						var baseP = path.split('/').pop();
-						cc.textureCache._textures[baseP] = tex;
-					}
-					resolve(tex);
-				});
-			});
-		}
-		var loadAllCustomAssets;
-		if (isIOS) {
-			var assetIdx = 0;
-			function loadNextCustomAsset() {
-				if (assetIdx >= assets.length) return Promise.resolve();
-				return loadOneCustomAsset(assets[assetIdx++]).then(loadNextCustomAsset);
-			}
-			var workers = [];
-			for (var w = 0; w < Math.min(4, assets.length); w++) {
-				workers.push(loadNextCustomAsset());
-			}
-			loadAllCustomAssets = Promise.all(workers);
-		} else {
-			loadAllCustomAssets = Promise.all(assets.map(loadOneCustomAsset));
-		}
-		return loadAllCustomAssets.then(function () {
-			Object.keys(CUSTOM_ICON_REPLACEMENTS).forEach(function (name) {
-				if (isIOS && /^card_ico_/i.test(name)) return;
-				var info = CUSTOM_ICON_REPLACEMENTS[name];
-				if (!info) return;
-				var p = (typeof info === 'string') ? info : info.path;
-				if (!p || typeof p !== 'string') return;
-				var w = info.w || 82;
-				var h = info.h || 82;
-				var tex = cc.textureCache.getTextureForKey(p) || cc.textureCache.getTextureForKey(versionedUrl(p));
-				if (tex && !(tex instanceof Error)) {
-					var frame = new cc.SpriteFrame(tex, cc.rect(0, 0, w, h), false, cc.p(0, 0), cc.size(w, h));
-					frame._textureLoaded = (typeof tex.isLoaded === 'function') ? tex.isLoaded() : true;
-					cc.spriteFrameCache.addSpriteFrame(frame, name);
-					R.resolveFrame(name, frame);
-				}
-			});
+		return runWorkerPool(assets, isMobileDevice ? 4 : 10, loadCustomTexturePath).then(function () {
+			coreNames.forEach(registerCustomIconFrame);
 		}).catch(function(e) { console.warn('[res] preloadCustomAssets notice:', e); });
+	};
+
+	/* Desktop background warm-up for card_ico_* after lobby opens */
+	R.preloadRemainingCustomIcons = function () {
+		if (isIOS || isMobileDevice) return Promise.resolve();
+		var icoNames = [];
+		var iconPaths = [];
+		Object.keys(CUSTOM_ICON_REPLACEMENTS).forEach(function (k) {
+			if (!/^card_ico_/i.test(k)) return;
+			icoNames.push(k);
+			var entry = CUSTOM_ICON_REPLACEMENTS[k];
+			var p = (typeof entry === 'string') ? entry : (entry && entry.path);
+			if (p && typeof p === 'string' && iconPaths.indexOf(p) < 0) iconPaths.push(p);
+		});
+		return runWorkerPool(iconPaths, 4, loadCustomTexturePath).then(function () {
+			icoNames.forEach(registerCustomIconFrame);
+		}).catch(function () {});
 	};
 
 	R.announce = function (name) {

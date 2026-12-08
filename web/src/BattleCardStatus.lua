@@ -2899,6 +2899,9 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.onHongDiep40833EnterBoard then
 		B.onHongDiep40833EnterBoard(arg_15_0, arg_15_1)
 	end
+	if B.onToMacGia12470EnterBoard then
+		B.onToMacGia12470EnterBoard(arg_15_0, arg_15_1)
+	end
 	if B.onLaoDiec12471EnterBoard then
 		B.onLaoDiec12471EnterBoard(arg_15_0, arg_15_1)
 	end

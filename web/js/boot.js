@@ -16,6 +16,7 @@
 
 	var isIOS = (typeof global.__jdzcIsIOS === 'function') ? global.__jdzcIsIOS() :
 		(/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) && navigator.maxTouchPoints > 1));
+	var isMobileDevice = isIOS || (typeof cc !== 'undefined' && cc.sys && cc.sys.isMobile) || (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
 	/* The native client uses FIXED_HEIGHT with a 768px design height.  The
 	 * authored scene coordinates (including FindClashArea's field at y=244)
 	 * are in this logical surface; the browser viewport supplies only the
@@ -64,11 +65,14 @@
 			if (global.jdzcApi && global.jdzcApi.syncDisplayMetrics) {
 				global.jdzcApi.syncDisplayMetrics();
 			}
-			if (!isIOS && global.jdzcPreloadCommonBattleEffects) {
+			if (!isMobileDevice && global.jdzcPreloadCommonBattleEffects) {
 				setTimeout(global.jdzcPreloadCommonBattleEffects, 2000);
 			}
-			if (!isIOS && global.jdzcRes && global.jdzcRes.startBackgroundPreloader) {
+			if (!isMobileDevice && global.jdzcRes && global.jdzcRes.startBackgroundPreloader) {
 				global.jdzcRes.startBackgroundPreloader();
+			}
+			if (global.jdzcApi && typeof global.jdzcApi.preloadAllSpecialVideos === 'function') {
+				setTimeout(global.jdzcApi.preloadAllSpecialVideos, isMobileDevice ? 4500 : 2500);
 			}
 		},
 	};
@@ -242,10 +246,10 @@
 				Boot.progress(0.35);
 				status('Stage 35%: Nạp Atlas Đồ Họa Giao Diện...');
 
-				/* Stage 3: Load All 49 UI & Card Atlases (35% - 55%) */
+				/* Stage 3: Load Core UI & Card Atlases (35% - 55%) */
 				var preloadList = config.preload || [];
 				var index = 0;
-				var concurrency = isIOS ? 4 : 10;
+				var concurrency = isIOS ? 4 : (isMobileDevice ? 6 : 12);
 				function loadNextAtlas() {
 					if (index >= preloadList.length) return Promise.resolve();
 					var path = preloadList[index++];
@@ -262,41 +266,22 @@
 				return Promise.all(atlasWorkers);
 			}).then(function () {
 				Boot.progress(0.55);
-				status('Stage 55%: Nạp Hoạt Ảnh DragonBones & Âm Thanh...');
+				status('Stage 55%: Nạp Dữ Liệu Hoạt Ảnh...');
 
-				/* Stage 4: DragonBones Animations & Audio (55% - 70%) */
-				/* Load db_bundle.bin FIRST so jdzcPreloadBattleEffects finds binCache already warm (avoids 62 duplicate fetches on cold launch) */
+				/* Stage 4: Load db_bundle.bin (single archive); battle effects & audio load on-demand / in background after lobby opens */
 				return safe('DbBundle', global.jdzcLoadDbBundle ? global.jdzcLoadDbBundle() : Promise.resolve())
 					.then(function () {
-						return isIOS ? Promise.resolve() : safe('BattleEffects', global.jdzcPreloadBattleEffects ? global.jdzcPreloadBattleEffects() : Promise.resolve());
-					})
-					.then(function () {
-					Boot.progress(0.60);
-					if (!isIOS && jdzcRes.preloadAllAudio) {
-						return jdzcRes.preloadAllAudio(function (loaded, total) {
-							var p = 0.60 + (loaded / total) * 0.10;
-							Boot.progress(p);
-							status('Stage ' + Math.round(p * 100) + '%: Nạp Âm Thanh (' + loaded + '/' + total + ')');
-						});
-					}
-				});
+						Boot.progress(0.70);
+					});
 			}).then(function () {
 				Boot.progress(0.70);
-				status('Stage 70%: Nạp Toàn Bộ Kho Thẻ Bài...');
+				status('Stage 70%: Khởi Tạo Tài Nguyên Thẻ Bài...');
 
-				/* Stage 5: Preload Card Thumbnails (70% - 95%) */
-				if (isIOS) {
-					return safe('IOSStarterThumb', jdzcRes.loadContainer('res/thumb_monster/10001.lcres'), 15000).then(function () {
-						Boot.progress(0.95);
-						status('Stage 95%: Tối ưu bộ nhớ iOS hoàn tất...');
-					});
-				} else if (jdzcRes.preloadAllCardThumbnails) {
-					return jdzcRes.preloadAllCardThumbnails(function (loaded, total) {
-						var p = 0.70 + (loaded / total) * 0.25;
-						Boot.progress(p);
-						status('Stage ' + Math.round(p * 100) + '%: Nạp Kho Thẻ Bài (' + loaded + ' / ' + total + ' thẻ)');
-					});
-				}
+				/* Stage 5: Non-blocking card boot across all platforms (starter card now, rest lazy-loaded / desktop background) */
+				return safe('StarterThumb', jdzcRes.loadContainer('res/thumb_monster/10001.lcres'), 15000).then(function () {
+					Boot.progress(0.95);
+					status('Stage 95%: Hoàn tất nạp tài nguyên thiết yếu...');
+				});
 			}).then(function () {
 				return [sources, dumps, Module];
 			});
@@ -329,7 +314,6 @@
 			lua.setGlobal('JDZC_REGION', config.region || null);
 			lua.setGlobal('SCR_W', DESIGN_W);
 			lua.setGlobal('SCR_H', DESIGN_H);
-			var isMobileDevice = isIOS || (typeof cc !== 'undefined' && cc.sys && cc.sys.isMobile) || (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
 			lua.setGlobal('JDZC_IS_IOS', !!isIOS);
 			lua.setGlobal('JDZC_IS_MOBILE', !!isMobileDevice);
 

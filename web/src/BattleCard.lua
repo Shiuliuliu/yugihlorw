@@ -7761,7 +7761,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 	if (sid1 == 20521 or sid1 == 20614) and arg_158_3 == 12008 then
 		return false
 	end
-	if (sid1 == 20735 or sid1 == 20779 or sid1 == 20840 or sid1 == 20846) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
+	if (sid1 == 20735 or sid1 == 20779 or sid1 == 20840 or sid1 == 20846 or sid1 == 20853) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
 		return false
 	end
 	if sid1 == 20191 and ((arg_158_3 == 12002 and (caster158 == nil or casterIsGr)) or arg_158_3 == 11002) then
@@ -11445,10 +11445,21 @@ function var_0_0.getAtk(arg_282_0)
 	end
 	local owner = arg_282_0._owner
 	local baseAtk = arg_282_0._maxAtk or 0
+	local function get20853AtkInc()
+		local sum = 0
+		if arg_282_0._underSkills then
+			for _, us in ipairs(arg_282_0._underSkills) do
+				if us and us._disabled ~= true and us._sid == 20853 and type(us._atkInc) == "number" then
+					sum = sum + us._atkInc
+				end
+			end
+		end
+		return sum
+	end
 	if B.isWitherOnField(owner) and arg_282_0._status == BattleData.CardStatus.board and (arg_282_0:isMonster() or arg_282_0:isMonsterRare() or arg_282_0._type == Data.CardType.monster) then
 		local isUndead = arg_282_0:isCategory(17) or (arg_282_0._info and arg_282_0._info._category == 17)
 		if not isUndead then
-			return math.floor(baseAtk / 2)
+			return math.max(0, math.floor(baseAtk / 2) + get20853AtkInc())
 		end
 	end
 	if (arg_282_0._infoId == 40736 or arg_282_0:hasSkillFast(14750)) and arg_282_0._status == BattleData.CardStatus.board then
@@ -11460,9 +11471,9 @@ function var_0_0.getAtk(arg_282_0)
 	if arg_282_0.hasSkillFast and arg_282_0:hasSkillFast(20488) and arg_282_0._status == BattleData.CardStatus.board then
 		local bAtk = (arg_282_0._info and (type(arg_282_0._info._atk) == "table" and (arg_282_0._info._atk[arg_282_0._level] or arg_282_0._info._atk[1]) or arg_282_0._info._atk)) or arg_282_0._maxAtk or 0
 		if B and B.isTenpaiContinuousAuraActive and B.isTenpaiContinuousAuraActive(arg_282_0) then
-			return bAtk + B.countFireDragonsBoardAndGrave(arg_282_0._owner) * 500
+			return math.max(0, bAtk + B.countFireDragonsBoardAndGrave(arg_282_0._owner) * 500 + get20853AtkInc())
 		end
-		return bAtk
+		return math.max(0, bAtk + get20853AtkInc())
 	end
 	if (arg_282_0._infoId == 12324 or arg_282_0:hasSkillFast(14700)) and arg_282_0._status == BattleData.CardStatus.board then
 		return arg_282_0._atk or (arg_282_0._htAtk or 0)

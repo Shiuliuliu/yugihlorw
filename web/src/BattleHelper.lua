@@ -45282,6 +45282,95 @@ function var_0_0.flushPendingKiemKhaiHoang30632(arg_stepPlayer)
 end
 
 -- =========================================================================
+-- Tô Mặc Già (12470) - Từ khóa: Mục thần ký (320)
+-- Skill 20853: Khi được triệu hồi thường lên sân, giảm 1/2 ATK/DEF tất cả quái thú trên sân đối phương (xuyên qua 12002, 12008)
+-- =========================================================================
+function var_0_0.isToMacGia12470Card(arg_card)
+	if not arg_card then return false end
+	if arg_card._infoId == 12470 or (arg_card.isInfoId and arg_card:isInfoId(12470)) then
+		return true
+	end
+	if arg_card.hasSkillFast and arg_card:hasSkillFast(20853) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.onToMacGia12470EnterBoard(arg_player, arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if not var_0_0.isToMacGia12470Card(arg_card) then
+		return false
+	end
+	if not (arg_card.isStatusValNormalSummon and arg_card:isStatusValNormalSummon()) then
+		return false
+	end
+	local bCnt = arg_card._boardCount or 0
+	if arg_card._tomacgia20853AppliedBoardCount == bCnt then
+		return false
+	end
+	local owner = arg_card._owner or arg_player
+	local oppo = owner and owner._opponent
+	if not owner or not oppo or not oppo.getBoardCards then
+		return false
+	end
+	if owner._isSkillDisabled or owner._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.using, 20853) then
+		return false
+	end
+	arg_card._tomacgia20853AppliedBoardCount = bCnt
+	owner._castedSkillCounts = owner._castedSkillCounts or {}
+	owner._castedSkillCounts[20853] = (owner._castedSkillCounts[20853] or 0) + 1
+	local affected = false
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards() or {})) do
+		if oc and oc ~= arg_card and oc._status == BattleData.CardStatus.board
+			and oc._destStatus ~= BattleData.CardStatus.grave
+			and oc._destStatus ~= BattleData.CardStatus.leave
+			and var_0_0.isAlive(oc)
+			and var_0_0.isAnyMonster(oc) then
+			local curAtk = math.max(0, tonumber((oc.getAtk and oc:getAtk()) or oc._atk) or 0)
+			local atkDec = math.floor(curAtk / 2)
+			local isLink = (oc.isLink and oc:isLink()) and true or false
+			local curDef = 0
+			if not isLink and oc._hp ~= nil then
+				curDef = math.max(0, tonumber((oc.getHp and oc:getHp()) or oc._hp) or 0)
+			end
+			local defDec = math.floor(curDef / 2)
+			local tOwner = oc._owner or oppo
+			runWithPvzPierce(oc, true, true, function()
+				if atkDec > 0 then
+					if tOwner and tOwner.decAtk then
+						tOwner:decAtk(oc, atkDec, true, arg_card._id, 20853, Data.SkillMode.using)
+					else
+						oc._atk = math.max(0, (oc._atk or 0) - atkDec)
+					end
+					affected = true
+				end
+				if defDec > 0 and not isLink then
+					if tOwner and tOwner.decHp then
+						tOwner:decHp(oc, defDec, true, arg_card._id, 20853, Data.SkillMode.using)
+					else
+						oc._hp = math.max(0, (oc._hp or 0) - defDec)
+					end
+					affected = true
+				end
+				oc._needAccount = true
+				if tOwner and tOwner.accountTarget then
+					tOwner:accountTarget(oc)
+				end
+			end)
+		end
+	end
+	if affected and owner.battleLog then
+		owner:battleLog("[BATTLE] Tô Mặc Già (12470 / 20853) normal summon halved ATK/DEF of opponent monsters")
+	end
+	return affected
+end
+
+-- =========================================================================
 -- Lão điếc (12471) & Token Mục Thần Ký (12472) - Từ khóa: Mục thần ký (320)
 -- Skills: 20848..20852
 -- =========================================================================

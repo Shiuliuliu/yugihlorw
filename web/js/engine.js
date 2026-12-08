@@ -1212,12 +1212,12 @@
 		cc.spriteFrameCache.removeSpriteFrames = function () {
 			baseRemoveSpriteFrames.apply(cc.spriteFrameCache, arguments);
 			var custom = (global.jdzcRes && global.jdzcRes.CUSTOM_ICON_REPLACEMENTS) || global.CUSTOM_ICON_REPLACEMENTS;
-			var skipCardIcons = (typeof global.__jdzcIsIOS === 'function' && global.__jdzcIsIOS()) ||
-				(typeof navigator !== 'undefined' && (/iPad|iPhone|iPod|Android|Mobile/i.test(navigator.userAgent || '') ||
-				(/Mac/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) && navigator.maxTouchPoints > 1)));
 			if (custom) {
 				Object.keys(custom).forEach(function (k) {
-					if (skipCardIcons && /^card_ico_/i.test(k)) return;
+					if (/^card_ico_/i.test(k)) {
+						var item = custom[k];
+						if (!item || !item.path || !cc.textureCache.getTextureForKey(item.path)) return;
+					}
 					getCustomSpriteFrame(k);
 				});
 			}

@@ -11,7 +11,7 @@
 
 	<meta charset="utf-8">
 
-	<script>window.JDZC_CONFIG = { version: '20261208v103500' };</script>
+	<script>window.JDZC_CONFIG = { version: '20261208v173500' };</script>
 
 	<title>Yugihlor - Trading "Nạp" Game</title>
 
@@ -560,7 +560,7 @@
 
 	<script>
 
-	window.JDZC_ASSET_VERSION = '20261206v192300';
+	window.JDZC_ASSET_VERSION = (window.JDZC_CONFIG && window.JDZC_CONFIG.version) || '20261208v173500';
 
 	document.ccConfig = {
 
@@ -1737,17 +1737,15 @@
 			} catch (e) {}
 		};
 
-		if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-			window.addEventListener('load', function () {
-				window.setTimeout(function () {
-					if (window.jdzcApi && typeof window.jdzcApi.preloadSpecialVideo === 'function') {
-						window.jdzcApi.preloadSpecialVideo('res/new/thumb/tn/thanhthuy.mp4');
-						window.jdzcApi.preloadSpecialVideo('res/new/thumb/mtk/1kiemkhaihoang.mp4');
-						window.jdzcApi.preloadSpecialVideo('res/new/thumb/mtk/tomacgia.mp4');
-					}
-				}, 3500);
-			});
-		}
+		window.jdzcApi.preloadAllSpecialVideos = function () {
+			if (window._specialVideosPreloaded) return;
+			window._specialVideosPreloaded = true;
+			if (window.jdzcApi && typeof window.jdzcApi.preloadSpecialVideo === 'function') {
+				window.jdzcApi.preloadSpecialVideo('res/new/thumb/tn/thanhthuy.mp4');
+				window.jdzcApi.preloadSpecialVideo('res/new/thumb/mtk/1kiemkhaihoang.mp4');
+				window.jdzcApi.preloadSpecialVideo('res/new/thumb/mtk/tomacgia.mp4');
+			}
+		};
 
 		window.jdzcApi.playSpecialVideo = function (videoSrc, luaCallbackName) {
 			try {
@@ -3062,7 +3060,7 @@
 
 	<script src="vendor/CCBoot.js?v=20261201v202500"></script>
 
-	<script src="js/boot.js?v=20261201v202500"></script>
+	<script src="js/boot.js?v=20261208v173500"></script>
 
 
 

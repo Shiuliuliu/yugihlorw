@@ -6498,6 +6498,14 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_quality = 4, _refCards = { 320 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
 					}
 				end
+				if not Data._skillInfo[20853] then
+					Data._skillInfo[20853] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60070, _effectVal = { 0 }, _targetType = 0, _id = 20853, _isIgnoreDefend = 7,
+						_modes = { 2 }, _nameSid = 60069, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 12470 }, _refSkills = { 12002, 12008 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
 				if Data._skillInfo[14707] then Data._skillInfo[14707]._refSkills = { 0 } end
@@ -8362,7 +8370,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_id = 12470, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
 				_maxCount = 1, _nameSid = 60053, _nature = 1, _option = 2, _originId = 0,
 				_packageId = { 0 }, _picId = 0, _py = "tomacgia", _quality = 6, _recruitable = 0,
-				_skillId = { 3131, 12002, 12003, 12004, 1004, 1006, 1008, 1009, 1010, 1012, 1015, 1017, 1018, 1020, 1021, 1022, 1023, 1033, 1039 },
+				_skillId = { 3131, 12002, 12003, 12004, 1004, 1006, 1008, 1009, 1010, 1012, 1015, 1017, 1018, 1020, 1021, 1022, 1023, 1033, 1039, 20853 },
 				_skin = { 0 }, _star = 14
 			}
 			Data._monsterInfo[12471] = {
@@ -16340,9 +16348,11 @@ function patchClientData()
 		[60050] = "Khi đối phương tấn công quái thú \"Mục thần ký\" trên sân phe ta hoặc khi lá bài này bị đối phương phá hủy sẽ kích hoạt: Phá hủy tất cả quái thú tư thế tấn công trên sân đối phương (xuyên qua Khiên Chắn Quái, Tường Chắn Quái), hiệu ứng này không thể bị vô hiệu.",
 		[60051] = "Bức tranh kiếm thần - Dư Họa Tiêu Tán",
 		[60052] = "Khi lá bài này vào Mộ từ trên sân, nó sẽ bị loại bỏ.",
-		-- Tô Mặc Già (12470)
+		-- Tô Mặc Già (12470): Skill 20853
 		[60053] = "Tô Mặc Già",
 		[60054] = "[Chiến Binh / Hiệu Ứng / HR]",
+		[60069] = "Tô Mặc Già - Kiếm Ý Áp Chế",
+		[60070] = "Khi được triệu hồi thường lên sân, giảm 1/2 ATK/DEF tất cả quái thú trên sân đối phương (xuyên qua Khiên Chắn Quái, Tường Chắn Quái).",
 		-- Lão điếc (12471) & Token Mục Thần Ký (12472)
 		[60055] = "Lão điếc",
 		[60056] = "[Phù Thủy / Hiệu Ứng / UR]",
