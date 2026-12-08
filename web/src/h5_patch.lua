@@ -8370,7 +8370,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_id = 12470, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
 				_maxCount = 1, _nameSid = 60053, _nature = 1, _option = 2, _originId = 0,
 				_packageId = { 0 }, _picId = 0, _py = "tomacgia", _quality = 6, _recruitable = 0,
-				_skillId = { 3131, 12002, 12003, 12004, 1004, 1006, 1008, 1009, 1010, 1012, 1015, 1017, 1018, 1020, 1021, 1022, 1023, 1033, 1039, 20853 },
+				_skillId = { 20853, 3131, 12002, 12003, 12004, 1004, 1006, 1008, 1009, 1010, 1012, 1015, 1017, 1018, 1020, 1021, 1022, 1023, 1033, 1039 },
 				_skin = { 0 }, _star = 14
 			}
 			Data._monsterInfo[12471] = {
@@ -16351,7 +16351,7 @@ function patchClientData()
 		-- Tô Mặc Già (12470): Skill 20853
 		[60053] = "Tô Mặc Già",
 		[60054] = "[Chiến Binh / Hiệu Ứng / HR]",
-		[60069] = "Tô Mặc Già - Kiếm Ý Áp Chế",
+		[60069] = "Nhất kiếm khai hoàng",
 		[60070] = "Khi được triệu hồi thường lên sân, giảm 1/2 ATK/DEF tất cả quái thú trên sân đối phương (xuyên qua Khiên Chắn Quái, Tường Chắn Quái).",
 		-- Lão điếc (12471) & Token Mục Thần Ký (12472)
 		[60055] = "Lão điếc",
