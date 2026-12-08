@@ -34578,6 +34578,9 @@ local function canResolveShinChonSai20657(arg_player, arg_trapCard, arg_atkCard,
 	if not var_0_0.isAlive(arg_atkCard) then
 		return false
 	end
+	if var_0_0.isAnyMonster(arg_atkCard) and var_0_0.isShinCard(arg_atkCard) then
+		return true
+	end
 	local opp = arg_atkCard._owner
 	for _, bc in ipairs(opp:getBoardCards() or {}) do
 		if bc and var_0_0.isAlive(bc) and var_0_0.isAnyMonster(bc) and var_0_0.isShinCard(bc) then
@@ -34600,9 +34603,10 @@ function var_0_0.executeShinChonSai20657(arg_player, arg_trapCard, arg_atkCard, 
 		return false
 	end
 	local mode = arg_mode or Data.SkillMode.before_account_trap_when_attack
+	local stepActor = (opp and opp._stepStatus ~= BattleData.Status.default and opp._stepStatus ~= BattleData.Status.wait_opponent) and opp or pOwner:getActionPlayer() or pOwner
 	atkCard._attackNegatedBy20657 = true
 	if arg_trapCard._status ~= BattleData.CardStatus.grave and arg_trapCard._status ~= BattleData.CardStatus.leave then
-		pOwner:setCardStatus(arg_trapCard, BattleData.CardStatus.grave, arg_trapCard._id, 20657, mode, BattleData.CardStatusVal.x2gl_cost)
+		stepActor:changeCardStatus(arg_trapCard, arg_trapCard._status, BattleData.CardStatus.grave, BattleData.CardStatusVal.x2gl_cost, arg_trapCard, 20657, mode)
 	end
 	local shinPool = sangenCollectCands(pOwner, "P", function(c)
 		return var_0_0.isShinCard(c) and #pOwner:filterCanChangeToHandCards({ c }) > 0
@@ -34614,7 +34618,7 @@ function var_0_0.executeShinChonSai20657(arg_player, arg_trapCard, arg_atkCard, 
 		end
 		local picked = shinPool[rIdx]
 		if picked then
-			pOwner:changeCardStatus(picked, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_draw, arg_trapCard, 20657, mode)
+			stepActor:changeCardStatus(picked, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_draw, arg_trapCard, 20657, mode)
 		end
 	end
 	return true
@@ -45290,10 +45294,58 @@ function var_0_0.isToMacGia12470Card(arg_card)
 	if arg_card._infoId == 12470 or (arg_card.isInfoId and arg_card:isInfoId(12470)) then
 		return true
 	end
-	if arg_card.hasSkillFast and arg_card:hasSkillFast(20853) then
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20853) or arg_card:hasSkillFast(20854)) then
 		return true
 	end
 	return false
+end
+
+function var_0_0.halveOppoMonstersAtkDefPierce(arg_owner, arg_sourceCard, arg_sid, arg_halveHp)
+	local oppo = arg_owner and arg_owner._opponent
+	if not arg_owner or not arg_sourceCard or not oppo or not oppo.getBoardCards then
+		return false
+	end
+	local affected = false
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards() or {})) do
+		if oc and oc ~= arg_sourceCard and oc._status == BattleData.CardStatus.board
+			and oc._destStatus ~= BattleData.CardStatus.grave
+			and oc._destStatus ~= BattleData.CardStatus.leave
+			and var_0_0.isAlive(oc)
+			and var_0_0.isAnyMonster(oc) then
+			local curAtk = math.max(0, tonumber((oc.getAtk and oc:getAtk()) or oc._atk) or 0)
+			local atkDec = math.floor(curAtk / 2)
+			local isLink = (oc.isLink and oc:isLink()) and true or false
+			local defDec = 0
+			if arg_halveHp and not isLink and oc._hp ~= nil then
+				local curDef = math.max(0, tonumber((oc.getHp and oc:getHp()) or oc._hp) or 0)
+				defDec = math.floor(curDef / 2)
+			end
+			local tOwner = oc._owner or oppo
+			runWithPvzPierce(oc, true, true, function()
+				if atkDec > 0 then
+					if tOwner and tOwner.decAtk then
+						tOwner:decAtk(oc, atkDec, true, arg_sourceCard._id, arg_sid, Data.SkillMode.using)
+					else
+						oc._atk = math.max(0, (oc._atk or 0) - atkDec)
+					end
+					affected = true
+				end
+				if defDec > 0 and not isLink then
+					if tOwner and tOwner.decHp then
+						tOwner:decHp(oc, defDec, true, arg_sourceCard._id, arg_sid, Data.SkillMode.using)
+					else
+						oc._hp = math.max(0, (oc._hp or 0) - defDec)
+					end
+					affected = true
+				end
+				oc._needAccount = true
+				if tOwner and tOwner.accountTarget then
+					tOwner:accountTarget(oc)
+				end
+			end)
+		end
+	end
+	return affected
 end
 
 function var_0_0.onToMacGia12470EnterBoard(arg_player, arg_card)
@@ -45324,50 +45376,183 @@ function var_0_0.onToMacGia12470EnterBoard(arg_player, arg_card)
 	arg_card._tomacgia20853AppliedBoardCount = bCnt
 	owner._castedSkillCounts = owner._castedSkillCounts or {}
 	owner._castedSkillCounts[20853] = (owner._castedSkillCounts[20853] or 0) + 1
-	local affected = false
-	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards() or {})) do
-		if oc and oc ~= arg_card and oc._status == BattleData.CardStatus.board
-			and oc._destStatus ~= BattleData.CardStatus.grave
-			and oc._destStatus ~= BattleData.CardStatus.leave
-			and var_0_0.isAlive(oc)
-			and var_0_0.isAnyMonster(oc) then
-			local curAtk = math.max(0, tonumber((oc.getAtk and oc:getAtk()) or oc._atk) or 0)
-			local atkDec = math.floor(curAtk / 2)
-			local isLink = (oc.isLink and oc:isLink()) and true or false
-			local curDef = 0
-			if not isLink and oc._hp ~= nil then
-				curDef = math.max(0, tonumber((oc.getHp and oc:getHp()) or oc._hp) or 0)
-			end
-			local defDec = math.floor(curDef / 2)
-			local tOwner = oc._owner or oppo
-			runWithPvzPierce(oc, true, true, function()
-				if atkDec > 0 then
-					if tOwner and tOwner.decAtk then
-						tOwner:decAtk(oc, atkDec, true, arg_card._id, 20853, Data.SkillMode.using)
-					else
-						oc._atk = math.max(0, (oc._atk or 0) - atkDec)
-					end
-					affected = true
-				end
-				if defDec > 0 and not isLink then
-					if tOwner and tOwner.decHp then
-						tOwner:decHp(oc, defDec, true, arg_card._id, 20853, Data.SkillMode.using)
-					else
-						oc._hp = math.max(0, (oc._hp or 0) - defDec)
-					end
-					affected = true
-				end
-				oc._needAccount = true
-				if tOwner and tOwner.accountTarget then
-					tOwner:accountTarget(oc)
-				end
-			end)
-		end
-	end
+	local affected = var_0_0.halveOppoMonstersAtkDefPierce(owner, arg_card, 20853, true)
 	if affected and owner.battleLog then
 		owner:battleLog("[BATTLE] Tô Mặc Già (12470 / 20853) normal summon halved ATK/DEF of opponent monsters")
 	end
 	return affected
+end
+
+-- Skill 20854 (Tô Mặc Già - 12470): Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 bài Phép/Bẫy trên sân đối phương để phá hủy
+function var_0_0.getToMacGia20854Cands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo or not oppo.getBattleCards then
+		return res
+	end
+	local seen = {}
+	local function addStCand(c)
+		if c and not seen[c] and not c._isDying then
+			local isST = (c._type == Data.CardType.magic or c._type == Data.CardType.trap
+				or (c.isMagic and c:isMagic())
+				or (c.isTrap and c:isTrap()))
+			local isLabTrapProtected = (c:isTrap() or c._type == Data.CardType.trap)
+				and (oppo:hasBattleCardsByInfoId("B", 12379) or oppo:hasBattleCardsByInfoId("B", 12380) or oppo:hasBattleCardsByInfoId("B", 12381))
+			if isST
+				and (c._status == BattleData.CardStatus.cover or c._status == BattleData.CardStatus.show or c._status == BattleData.CardStatus.field)
+				and (not c.canChangeToGrave or c:canChangeToGrave())
+				and not var_0_0.hasMonster12002Shield(c)
+				and not (c.hasShieldInType and c:hasShieldInType(BattleData.PositiveType.shieldMonster))
+				and not isLabTrapProtected
+				and not (var_0_0.isPaleoTrapProtectedFromDestroyByPlayer and var_0_0.isPaleoTrapProtectedFromDestroyByPlayer(c, arg_player)) then
+				seen[c] = true
+				table.insert(res, c)
+				return true
+			end
+		end
+		return false
+	end
+	local maxPos = Data.MAX_CARD_COUNT_ON_BOARD or 5
+	for i = 1, maxPos do
+		for _, c in ipairs(oppo:getBattleCards("CS") or {}) do
+			if c._pos == i and addStCand(c) and arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	for _, c in ipairs(oppo:getBattleCards("D") or {}) do
+		if addStCand(c) and arg_firstOnly == true then
+			return res
+		end
+	end
+	for _, c in ipairs(oppo:getBattleCards("CSD") or {}) do
+		if addStCand(c) and arg_firstOnly == true then
+			return res
+		end
+	end
+	return res
+end
+
+function var_0_0.canToMacGia20854Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20854] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20854) then
+		return false
+	end
+	return #var_0_0.getToMacGia20854Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeToMacGia20854(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canToMacGia20854Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getToMacGia20854Cands(arg_player, arg_card)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	if #picks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local oppo = arg_player._opponent
+	arg_player._castedSkillCounts[20854] = (arg_player._castedSkillCounts[20854] or 0) + 1
+	local destroyed = 0
+	for _, tc in ipairs(picks) do
+		if tc and (tc._status == BattleData.CardStatus.cover or tc._status == BattleData.CardStatus.show or tc._status == BattleData.CardStatus.field) then
+			flushSetCardStatus(tc._owner or oppo, tc, BattleData.CardStatus.grave, arg_card._id, 20854, mode, 0)
+			destroyed = destroyed + 1
+		end
+	end
+	if destroyed > 0 and arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] Tô Mặc Già (12470 / 20854) destroyed %d opponent Spell/Trap card(s)", destroyed)
+	end
+	return destroyed > 0
+end
+
+-- Skill 20855 (Maliss <Q> Red Ransom ProMax - 40830): Khi bị phá hủy bởi chiến đấu hoặc hiệu ứng của đối thủ -> giảm 1/2 ATK tất cả quái thú trên sân đối phương (xuyên qua 12002, 12008)
+function var_0_0.tryTriggerProMax20855OnDestroyed(arg_card)
+	if not arg_card or arg_card._promax20855Triggered then
+		return false
+	end
+	local isProMax = (arg_card._infoId == 40830)
+		or (arg_card.isInfoId and arg_card:isInfoId(40830))
+		or (arg_card.hasSkillFast and arg_card:hasSkillFast(20855))
+	if not isProMax then
+		return false
+	end
+	local fromStatus = arg_card._dieFromStatus or arg_card._sourceStatus
+	if fromStatus ~= BattleData.CardStatus.board then
+		return false
+	end
+	local dstStatus = arg_card._destStatus or arg_card._status
+	if dstStatus ~= BattleData.CardStatus.grave and dstStatus ~= BattleData.CardStatus.leave then
+		return false
+	end
+	local sv = arg_card._statusVal
+	local isNonDestroy = (arg_card.isStatusValSacrifice and arg_card:isStatusValSacrifice())
+		or (arg_card.isStatusValCost and arg_card:isStatusValCost())
+		or (arg_card.isStatusValLeaveTemp and arg_card:isStatusValLeaveTemp())
+		or (sv ~= nil and (
+			sv == BattleData.CardStatusVal.sacrifice
+			or sv == BattleData.CardStatusVal.b2g_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_oppo_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_sync_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_link_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_summon_sacrifice
+			or sv == BattleData.CardStatusVal.x2gl_cost
+			or sv == BattleData.CardStatusVal.x2gl_oppo_cost
+			or sv == BattleData.CardStatusVal.h2l_temp
+			or sv == BattleData.CardStatusVal.x2l_temp_oppo
+			or sv == BattleData.CardStatusVal.h2g_drop
+			or sv == BattleData.CardStatusVal.d2g_replace
+			or sv == BattleData.CardStatusVal.x2g_oppo
+		))
+	if isNonDestroy then
+		return false
+	end
+	local isBattleDestroy = (arg_card._dieByAttack == true) or (sv == BattleData.CardStatusVal.b2g_kill_by_attack)
+	if dstStatus == BattleData.CardStatus.leave and not isBattleDestroy and arg_card._origDestStatus == BattleData.CardStatus.leave then
+		return false
+	end
+	local owner = arg_card._originOwner or arg_card._owner
+	local oppo = owner and owner._opponent
+	if not owner or not oppo then
+		return false
+	end
+	if arg_card._canTrigger20855OnDie == false or owner._isSkillDisabled or owner._isMonsterSkillDisabled or arg_card._isSkillDisabled or arg_card._isCardSkillDisabledInRound then
+		return false
+	end
+	local isOppoEffectDestroy = false
+	if not isBattleDestroy and arg_card._dieByEffect then
+		local byOppo = arg_card._dieByOppo
+			or (arg_card._triggerCard ~= nil and arg_card._triggerCard._owner == oppo)
+			or (arg_card._dieByCard ~= nil and arg_card._dieByCard._owner == oppo)
+		if not byOppo and owner.getActionPlayer then
+			local actP = owner:getActionPlayer()
+			if actP == oppo and arg_card._triggerCard == nil and arg_card._dieByCard == nil then
+				byOppo = true
+			end
+		end
+		isOppoEffectDestroy = (byOppo == true)
+	end
+	if not isBattleDestroy and not isOppoEffectDestroy then
+		return false
+	end
+	arg_card._promax20855Triggered = true
+	local affected = var_0_0.halveOppoMonstersAtkDefPierce(owner, arg_card, 20855, false)
+	if affected and owner.battleLog then
+		owner:battleLog("[BATTLE] Maliss <Q> Red Ransom ProMax (40830 / 20855) destroyed -> halved ATK of opponent monsters")
+	end
+	return true
 end
 
 -- =========================================================================
@@ -45785,4 +45970,44 @@ function var_0_0.executeLaoDiec20851(arg_player, arg_card, arg_choiceVal, arg_mo
 	arg_card._needAccount = true
 	arg_player:accountTarget(arg_card)
 	return true
+end
+
+function var_0_0.isActiveSynchro6421Card(arg_card, arg_summoner, arg_allowEntering)
+	local p = arg_summoner or (arg_card and arg_card._owner)
+	if not arg_card or not p or not p._opponent then
+		return false
+	end
+	if p._isSkillDisabled or p._isMonsterSkillDisabled or p._isSkillDisabledBy6421 then
+		return false
+	end
+	if not arg_allowEntering and arg_card._status ~= BattleData.CardStatus.board and arg_card._destStatus ~= BattleData.CardStatus.board then
+		return false
+	end
+	if not arg_card.hasSkillFast or not arg_card:hasSkillFast(6421) then
+		return false
+	end
+	if arg_card._negativeStatus and (arg_card._negativeStatus[BattleData.NegativeType.haloSkillFrozen] or arg_card._negativeStatus[BattleData.NegativeType.boardMonsterSkillFrozen]) then
+		return false
+	end
+	local opp = p._opponent
+	local turnId = (p._round or 0) * 1000 + (opp._round or 0)
+	if (arg_card.isStatusValSyncSummon and arg_card:isStatusValSyncSummon()) or (arg_card._syncSummonTurn == turnId and arg_card._summonBySync) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.applySynchro6421TurnLock(arg_casterPlayer, arg_card)
+	local oppo = arg_casterPlayer and arg_casterPlayer._opponent
+	if not oppo then
+		return false
+	end
+	oppo._isSkillDisabled = true
+	oppo._isMonsterSkillDisabled = true
+	oppo._isSkillDisabledBy6421 = true
+	return true
+end
+
+function var_0_0.isOppoLockedBySynchro6421(arg_player)
+	return arg_player ~= nil and arg_player._opponent ~= nil and arg_player._opponent._isSkillDisabledBy6421 == true
 end

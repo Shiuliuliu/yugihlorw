@@ -2,6 +2,9 @@ local var_0_0 = PlayerBattle
 
 function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, arg_1_5)
 	local origDestStatus = arg_1_3
+	if arg_1_1 ~= nil then
+		arg_1_1._origDestStatus = origDestStatus
+	end
 	if (arg_1_1._type == Data.CardType.magic or arg_1_1._type == Data.CardType.trap) and arg_1_3 == BattleData.CardStatus.board then
 		arg_1_3 = BattleData.CardStatus.grave
 	end
@@ -596,6 +599,10 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if arg_6_1._infoId == 40805 or (arg_6_1.hasSkillFast and (arg_6_1:hasSkillFast(20759) or arg_6_1:hasSkillFast(20760))) then
 		arg_6_1._canTrigger20759OnDie = arg_6_1:canCastMonsterSkill(nil, 20759)
 		arg_6_1._canTrigger20760OnDie = arg_6_1:canCastMonsterSkill(nil, 20760)
+	end
+	if arg_6_1._infoId == 40830 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20855)) then
+		arg_6_1._promax20855Triggered = nil
+		arg_6_1._canTrigger20855OnDie = arg_6_1:canCastMonsterSkill(nil, 20855)
 	end
 	arg_6_1._gray20385LockExpireSum = nil
 	arg_6_1._gray20386BuffTurn = nil
@@ -1602,7 +1609,12 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				}, false, arg_15_1._id, 20264, Data.SkillMode.once)
 			end
 
-			if arg_15_0._opponent and not arg_15_1:isStatusValNotSummon() and arg_15_1:isMonsterRare() then
+			if B and B.isActiveSynchro6421Card and B.isActiveSynchro6421Card(arg_15_1, arg_15_0, true) then
+				B.applySynchro6421TurnLock(arg_15_0, arg_15_1)
+				arg_15_1._mjeSummonUnnegatable = true
+				arg_15_1._mark6485 = true
+			end
+			if arg_15_0._opponent and not arg_15_0._opponent._isSkillDisabledBy6421 and not arg_15_1:isStatusValNotSummon() and arg_15_1:isMonsterRare() then
 				local var_opp_kybaby = #arg_15_0._opponent:getBattleCardsByInfoId("B", 12315) > 0 or arg_15_0._opponent:hasBattleCardsBySkillFast("B", 14639) or (B and B.hasMaiHoa30615Tier and B.hasMaiHoa30615Tier(arg_15_0._opponent, 6) ~= nil)
 				if var_opp_kybaby then
 					var_15_1 = true
@@ -2300,28 +2312,29 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 		arg_15_0:incPositiveValue(arg_15_1, BattleData.PositiveType.irony, 0, Data.AggregateType.max, arg_15_1._id, 13779, Data.SkillMode.using)
 	end
 
+	local not6421Locked = not (B and B.isOppoLockedBySynchro6421 and B.isOppoLockedBySynchro6421(arg_15_0))
 	-- Warden (12345 / 14814): 1 luot 1 lan, khi la bai nay nam tren tay hoac trong mo, doi phuong trieu hoi quai lan 3 trong luot, dac biet len san, day quai vua trieu hoi ve tay
-	if B and B.tryTriggerWarden14814OnOppoSummon then
+	if not6421Locked and B and B.tryTriggerWarden14814OnOppoSummon then
 		B.tryTriggerWarden14814OnOppoSummon(arg_15_0, arg_15_1)
 	end
-	if B and B.tryTriggerMinKhoaiTay20575OnOppoSpecialSummon then
+	if not6421Locked and B and B.tryTriggerMinKhoaiTay20575OnOppoSpecialSummon then
 		B.tryTriggerMinKhoaiTay20575OnOppoSpecialSummon(arg_15_0, arg_15_1)
 	end
 	local triggered20768 = false
-	if B and B.tryTriggerSelene20768OnOppoExtraSS then
+	if not6421Locked and B and B.tryTriggerSelene20768OnOppoExtraSS then
 		triggered20768 = B.tryTriggerSelene20768OnOppoExtraSS(arg_15_1._owner or arg_15_0, arg_15_1)
 	end
 	if B and B.grantD4C12459EnterBoardShields then
 		B.grantD4C12459EnterBoardShields(arg_15_0, arg_15_1)
 	end
 	if triggered20768 then
-		if B and B.queuePendingNguyetTinhLong20764OnOppoSS then
+		if not6421Locked and B and B.queuePendingNguyetTinhLong20764OnOppoSS then
 			B.queuePendingNguyetTinhLong20764OnOppoSS(arg_15_1._owner or arg_15_0, arg_15_1)
 		end
-	elseif B and B.tryTriggerNguyetTinhLong20764OnOppoSS then
+	elseif not6421Locked and B and B.tryTriggerNguyetTinhLong20764OnOppoSS then
 		B.tryTriggerNguyetTinhLong20764OnOppoSS(arg_15_1._owner or arg_15_0, arg_15_1)
 	end
-	if B and B.triggerD4C12459HiddenOppoOsiris then
+	if not6421Locked and B and B.triggerD4C12459HiddenOppoOsiris then
 		B.triggerD4C12459HiddenOppoOsiris(arg_15_1._owner or arg_15_0, arg_15_1)
 	end
 	arg_15_1._handledBy20764 = nil
@@ -2521,7 +2534,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if not arg_15_1:isStatusValNotSummon() and (arg_15_1:isMonster() or arg_15_1:isMonsterRare() or arg_15_1._type == Data.CardType.monster or arg_15_1._type == Data.CardType.rare) and arg_15_1._statusVal ~= BattleData.CardStatusVal.h2b_oppo_special and not (arg_15_1:isKeyword(307) or (arg_15_1._info and arg_15_1._info._keyword == 307)) then
 		local turnId = (arg_15_0._round or 0) * 1000 + (arg_15_0._opponent and arg_15_0._opponent._round or 0)
 		local oppo = arg_15_0._opponent
-		if oppo and oppo._castedShinNgaiNgungTurn ~= turnId and not oppo._isSummonDisabled and not oppo._isSpecialSummonDisabled then
+		if oppo and oppo._castedShinNgaiNgungTurn ~= turnId and not oppo._isSkillDisabled and not oppo._isMonsterSkillDisabled and not oppo._isSkillDisabledBy6421 and not oppo._isSummonDisabled and not oppo._isSpecialSummonDisabled then
 			local ngaiCard = nil
 			for _, c in ipairs(oppo._handCards or {}) do
 				if (c:isInfoId(12369) or c._infoId == 12369) and c._status == BattleData.CardStatus.hand then
@@ -2557,7 +2570,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 			or sv20318 == BattleData.CardStatusVal.e2b_3136
 		))
 	)
-	if B and B.tryTriggerThanhThuyHoPhongHoanVu then
+	if not (B and B.isOppoLockedBySynchro6421 and B.isOppoLockedBySynchro6421(arg_15_0)) and B and B.tryTriggerThanhThuyHoPhongHoanVu then
 		B.tryTriggerThanhThuyHoPhongHoanVu(arg_15_0, arg_15_1, isExtraDeckSummon)
 	end
 	if isExtraDeckSummon and not arg_15_1:isStatusValNotSummon() and B.isAnyMonster(arg_15_1) and arg_15_1._statusVal ~= BattleData.CardStatusVal.h2b_oppo_special then
@@ -2650,7 +2663,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	end
 
 	-- Nezuko Kamado (12399 / 20273) & Kyojuro Rengoku (12402 / 20280): Kich hoat moi khi doi phuong trieu hoi quai thu
-	if arg_15_0._opponent and not arg_15_1:isStatusValNotSummon() and arg_15_1:isAlive() and B.isAnyMonster(arg_15_1) then
+	if arg_15_0._opponent and not arg_15_0._opponent._isSkillDisabled and not arg_15_0._opponent._isMonsterSkillDisabled and not arg_15_0._opponent._isSkillDisabledBy6421 and not arg_15_1:isStatusValNotSummon() and arg_15_1:isAlive() and B.isAnyMonster(arg_15_1) then
 		local oppo = arg_15_0._opponent
 		local kyoDmg = B.isDarkOrDevilMonster(arg_15_1) and 600 or 300
 		local triggeredNK = false
@@ -2776,7 +2789,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 			monOwner:incNegativeStatus(arg_15_1, { BattleData.NegativeType.boardMonsterSkillFrozen }, false, 30598, 20117, Data.SkillMode.using)
 		end
 
-		if monType and oppo and not oppo._isTrapSkillDisabled and not oppo._isMagicTrapDisabled then
+		if monType and oppo and not oppo._isSkillDisabled and not oppo._isSkillDisabledBy6421 and not oppo._isTrapSkillDisabled and not oppo._isMagicTrapDisabled then
 			local actP = arg_15_0:getActionPlayer() or arg_15_0
 			local turnId = (actP._round or 0) * 1000 + (actP._opponent and actP._opponent._round or 0)
 			if oppo._dbarrierTriggerTurn ~= turnId and (oppo._castedSkillCounts[20117] or 0) == 0 then
@@ -2911,16 +2924,17 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.onDaiHoi21193ApplyBoardEffects then
 		B.onDaiHoi21193ApplyBoardEffects(arg_15_0, arg_15_1, not (arg_15_1.isStatusValNotSummon and arg_15_1:isStatusValNotSummon()))
 	end
-	if B.tryTriggerGray20385OnSpecialSummon then
+	local not6421LockedEnd = not (B and B.isOppoLockedBySynchro6421 and B.isOppoLockedBySynchro6421(arg_15_0))
+	if not6421LockedEnd and B.tryTriggerGray20385OnSpecialSummon then
 		B.tryTriggerGray20385OnSpecialSummon(arg_15_1)
 	end
-	if B.tryTriggerSageIrene20460OnDragonSummon then
+	if not6421LockedEnd and B.tryTriggerSageIrene20460OnDragonSummon then
 		B.tryTriggerSageIrene20460OnDragonSummon(arg_15_1)
 	end
-	if B and B.tryTriggerRauDiep20580OnOppoSummon then
+	if not6421LockedEnd and B and B.tryTriggerRauDiep20580OnOppoSummon then
 		B.tryTriggerRauDiep20580OnOppoSummon(arg_15_0, arg_15_1)
 	end
-	if B and B.tryTriggerLieuMi20786OnOppoSummon then
+	if not6421LockedEnd and B and B.tryTriggerLieuMi20786OnOppoSummon then
 		B.tryTriggerLieuMi20786OnOppoSummon(arg_15_0, arg_15_1)
 	end
 	arg_15_1._paleo20789DefExpireSum = nil
@@ -2931,26 +2945,26 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	arg_15_1._checkPaleo20809AfterHalo = nil
 	arg_15_1._paleo20809Handled = nil
 	arg_15_1._paleo20842Handled = nil
-	if B and B.tryTriggerPaleoMarrella20801OnOppoSummon then
+	if not6421LockedEnd and B and B.tryTriggerPaleoMarrella20801OnOppoSummon then
 		B.tryTriggerPaleoMarrella20801OnOppoSummon(arg_15_0, arg_15_1)
 	end
-	if B and B.tryTriggerPaleoDunkleosteus20842OnOppoSummon then
+	if not6421LockedEnd and B and B.tryTriggerPaleoDunkleosteus20842OnOppoSummon then
 		B.tryTriggerPaleoDunkleosteus20842OnOppoSummon(arg_15_0, arg_15_1)
 	end
-	if B and B.tryTriggerPaleoHallucigenia20809OnOppoSummon then
+	if not6421LockedEnd and B and B.tryTriggerPaleoHallucigenia20809OnOppoSummon then
 		B.tryTriggerPaleoHallucigenia20809OnOppoSummon(arg_15_0, arg_15_1)
 	end
 	if B and B.onPaleoCardZoneChanged then
 		B.onPaleoCardZoneChanged(arg_15_0, arg_15_1)
 	end
 	arg_15_1._flo40731LeaveHandled = nil
-	if B.tryTriggerZeref20538OnOppoSummon then
+	if not6421LockedEnd and B.tryTriggerZeref20538OnOppoSummon then
 		B.tryTriggerZeref20538OnOppoSummon(arg_15_0, arg_15_1)
 	end
-	if B.tryTriggerElsu12383OnOppoSummon then
+	if not6421LockedEnd and B.tryTriggerElsu12383OnOppoSummon then
 		B.tryTriggerElsu12383OnOppoSummon(arg_15_0, arg_15_1)
 	end
-	if B.tryTriggerDuaHauBang8035OnOppoSummon then
+	if not6421LockedEnd and B.tryTriggerDuaHauBang8035OnOppoSummon then
 		B.tryTriggerDuaHauBang8035OnOppoSummon(arg_15_0, arg_15_1)
 	end
 	if (B.isMinecraftCard and B.isMinecraftCard(arg_15_1) or (B.isZombieCategoryCard and B.isZombieCategoryCard(arg_15_1))) and B.refreshMinecraftBoardAuras then
@@ -2962,20 +2976,20 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.tryTriggerWolf20548OnSummon then
 		B.tryTriggerWolf20548OnSummon(arg_15_0, arg_15_1)
 	end
-	if B.tryTriggerCreeper20547OnOppoSpecialSummon then
+	if not6421LockedEnd and B.tryTriggerCreeper20547OnOppoSpecialSummon then
 		B.tryTriggerCreeper20547OnOppoSpecialSummon(arg_15_0, arg_15_1)
 	end
-	if B.tryTriggerCreeperXyz20567OnExtraSummon then
+	if not6421LockedEnd and B.tryTriggerCreeperXyz20567OnExtraSummon then
 		B.tryTriggerCreeperXyz20567OnExtraSummon(arg_15_0, arg_15_1)
 	end
 	arg_15_1._namDen20586Triggered = nil
 	arg_15_1._otCay20591Triggered = nil
 	arg_15_1._canTriggerOtCay20591OnDie = nil
 	arg_15_1._rauDiep20581Triggered = nil
-	if B and B.tryTriggerDauLuaOnOppoSummon then
+	if not6421LockedEnd and B and B.tryTriggerDauLuaOnOppoSummon then
 		B.tryTriggerDauLuaOnOppoSummon(arg_15_0, arg_15_1)
 	end
-	if B and B.tryTriggerDauBangOnOppoSummon then
+	if not6421LockedEnd and B and B.tryTriggerDauBangOnOppoSummon then
 		B.tryTriggerDauBangOnOppoSummon(arg_15_0, arg_15_1)
 	end
 	if arg_15_0._opponent and B.tryAutoSummonFTExtraBossesForPlayer then
@@ -3547,6 +3561,9 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.tryTriggerHikari20641OnOppoEffectDestroy then
 		B.tryTriggerHikari20641OnOppoEffectDestroy(arg_16_1)
 	end
+	if B and B.tryTriggerProMax20855OnDestroyed then
+		B.tryTriggerProMax20855OnDestroyed(arg_16_1)
+	end
 	if B and B.tryTriggerElsu20672OnDestroyed then
 		B.tryTriggerElsu20672OnDestroyed(arg_16_1)
 	end
@@ -3617,6 +3634,9 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	end
 	if B and B.tryTriggerHikari20641OnOppoEffectDestroy then
 		B.tryTriggerHikari20641OnOppoEffectDestroy(arg_17_1)
+	end
+	if B and B.tryTriggerProMax20855OnDestroyed then
+		B.tryTriggerProMax20855OnDestroyed(arg_17_1)
 	end
 	if B and B.tryTriggerElsu20672OnDestroyed then
 		B.tryTriggerElsu20672OnDestroyed(arg_17_1)

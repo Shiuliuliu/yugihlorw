@@ -2163,7 +2163,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 						arg_38_1._maxAtkInc = arg_38_1._maxAtkInc + iter_38_15
 					end
 				elseif iter_38_14 == "_atkInc" then
-					if var_38_20._sid == 20853 then
+					if var_38_20._sid == 20853 or var_38_20._sid == 20855 then
 						sum20853AtkInc = sum20853AtkInc + iter_38_15
 					else
 						var_38_5 = var_38_5 + iter_38_15
@@ -3663,15 +3663,16 @@ function var_0_0.isHaloUnderSkillDisabledByShield(arg_51_0, arg_51_1, arg_51_2)
 	end
 
 	if var_51_0._type == Data.CardType.monster or var_51_0._type == Data.CardType.rare then
-		local isPierce12008 = (arg_51_2._sid == 20098 or arg_51_2._sid == 14689 or arg_51_2._sid == 14709 or arg_51_2._sid == 20505 or arg_51_2._sid == 20506 or arg_51_2._sid == 20507 or arg_51_2._sid == 20532 or arg_51_2._sid == 14723 or arg_51_2._sid == 20538 or arg_51_2._sid == 20541 or arg_51_2._sid == 14816 or arg_51_2._sid == 20557 or arg_51_2._sid == 20566 or arg_51_2._sid == 20567 or arg_51_2._sid == 20575 or arg_51_2._sid == 20578 or arg_51_2._sid == 20580 or arg_51_2._sid == 20583 or arg_51_2._sid == 20584 or arg_51_2._sid == 20586 or arg_51_2._sid == 20587 or arg_51_2._sid == 20588 or arg_51_2._sid == 20600 or arg_51_2._sid == 20601 or arg_51_2._sid == 20602 or arg_51_2._sid == 20605 or arg_51_2._sid == 20612 or arg_51_2._sid == 20624 or arg_51_2._sid == 20636 or arg_51_2._sid == 20639 or arg_51_2._sid == 20664 or arg_51_2._sid == 20672 or arg_51_2._sid == 20725 or arg_51_2._sid == 20764 or arg_51_2._sid == 20768 or arg_51_2._sid == 20779 or arg_51_2._sid == 20853)
+		local isPierce12008 = (arg_51_2._sid == 20098 or arg_51_2._sid == 14689 or arg_51_2._sid == 14709 or arg_51_2._sid == 20505 or arg_51_2._sid == 20506 or arg_51_2._sid == 20507 or arg_51_2._sid == 20532 or arg_51_2._sid == 14723 or arg_51_2._sid == 20538 or arg_51_2._sid == 20541 or arg_51_2._sid == 14816 or arg_51_2._sid == 20557 or arg_51_2._sid == 20566 or arg_51_2._sid == 20567 or arg_51_2._sid == 20575 or arg_51_2._sid == 20578 or arg_51_2._sid == 20580 or arg_51_2._sid == 20583 or arg_51_2._sid == 20584 or arg_51_2._sid == 20586 or arg_51_2._sid == 20587 or arg_51_2._sid == 20588 or arg_51_2._sid == 20600 or arg_51_2._sid == 20601 or arg_51_2._sid == 20602 or arg_51_2._sid == 20605 or arg_51_2._sid == 20612 or arg_51_2._sid == 20624 or arg_51_2._sid == 20636 or arg_51_2._sid == 20639 or arg_51_2._sid == 20664 or arg_51_2._sid == 20672 or arg_51_2._sid == 20725 or arg_51_2._sid == 20764 or arg_51_2._sid == 20768 or arg_51_2._sid == 20779 or arg_51_2._sid == 20853 or arg_51_2._sid == 20855 or arg_51_2._sid == 6421)
 		local gh = (type(B) == "table" and B) or BattleHelper
 		local isGrPierce12002 = gh and gh.isGrCard and gh.isGrCard(var_51_0) and (isPierce12008 or arg_51_2._sid == 14827 or arg_51_2._sid == 20071 or arg_51_2._sid == 20073 or arg_51_2._sid == 20085 or arg_51_2._sid == 20191 or arg_51_2._sid == 20337 or arg_51_2._sid == 20338 or arg_51_2._sid == 20340 or arg_51_2._sid == 20341 or arg_51_2._sid == 20343 or arg_51_2._sid == 20344 or arg_51_2._sid == 20349 or arg_51_2._sid == 20350 or arg_51_2._sid == 20351 or arg_51_2._sid == 20376 or arg_51_2._sid == 20377 or arg_51_2._sid == 20493 or arg_51_2._sid == 20494 or arg_51_2._sid == 20621 or arg_51_2._sid == 20626)
-		if isFromOppo and not isGrPierce12002 and arg_51_1:hasBuff(true, BattleData.PositiveType.shieldMonster) then
+		local isDirectPierce12002 = isGrPierce12002 or (arg_51_2._sid == 6421 or arg_51_2._sid == 20855)
+		if isFromOppo and not isDirectPierce12002 and arg_51_1:hasBuff(true, BattleData.PositiveType.shieldMonster) then
 			return true
 		end
 
 		if isFromOppo then
-			if not isGrPierce12002 and (arg_51_1:hasBuff(true, BattleData.PositiveType.shieldExMonster) or arg_51_1:hasBuff(true, BattleData.PositiveType.shieldHaloMonster)) then
+			if not isDirectPierce12002 and (arg_51_1:hasBuff(true, BattleData.PositiveType.shieldExMonster) or arg_51_1:hasBuff(true, BattleData.PositiveType.shieldHaloMonster)) then
 				return true
 			end
 

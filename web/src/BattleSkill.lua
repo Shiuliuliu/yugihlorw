@@ -61,6 +61,10 @@ function var_0_0.castSkill(arg_1_0, arg_1_1, arg_1_2, arg_1_3)
 		return false
 	end
 
+	if var_1_1 and var_1_1._owner and var_1_1._owner._isSkillDisabledBy6421 and (arg_1_2._id == 12002 or arg_1_2._id == 12008) then
+		return false
+	end
+
 	if var_1_1 and var_1_1._owner and var_1_1._owner._isSkillDisabled and arg_1_2._id ~= 20509 and arg_1_2._id ~= 20511 and arg_1_2._id ~= 20514 and arg_1_2._id ~= 20515 and arg_1_2._id ~= 6074 and arg_1_2._id ~= 7746 and arg_1_2._id ~= 11005 and arg_1_2._id ~= 12005 and (not (arg_1_2._id >= 11002) or not (arg_1_2._id <= 11004)) and (not (arg_1_2._id >= 12002) or not (arg_1_2._id <= 12004)) and (not (arg_1_2._id >= 12006) or not (arg_1_2._id <= 12010)) and (arg_1_2._id ~= 11001 and arg_1_2._id ~= 12001 or not var_1_1:hasShieldInType(BattleData.PositiveType.shieldMonster)) and not var_1_1:isAlterMonsterSkill(arg_1_2._id) and (arg_1_2._id ~= 14055 or arg_1_3 ~= Data.SkillMode._2h) and not (B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(var_1_1)) then
 		return
 	end
@@ -13731,7 +13735,7 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 		local iCard = var_4_1 or arg_4_1
 		local pOwner = (iCard and iCard._owner) or arg_4_0
 		var_4_13 = B and B.executeSageIrene20458 and B.executeSageIrene20458(pOwner, iCard, var_4_15 ~= 0 and var_4_15 or var_4_14, arg_4_3) or false
-	elseif var_4_4 == 20476 or var_4_4 == 20477 or var_4_4 == 20480 or var_4_4 == 20482 or var_4_4 == 20484 or var_4_4 == 20485 or var_4_4 == 20486 or var_4_4 == 20487 or var_4_4 == 20489 or var_4_4 == 20490 or var_4_4 == 20491 or var_4_4 == 20493 or var_4_4 == 20494 or var_4_4 == 20495 or var_4_4 == 20498 or var_4_4 == 20499 or var_4_4 == 20500 or var_4_4 == 20501 or var_4_4 == 20502 or var_4_4 == 20508 or var_4_4 == 20509 or var_4_4 == 20524 or var_4_4 == 20529 or var_4_4 == 20530 or var_4_4 == 20531 or var_4_4 == 20532 or var_4_4 == 20533 or var_4_4 == 20535 or var_4_4 == 20541 or var_4_4 == 20543 or var_4_4 == 20544 or var_4_4 == 20545 or var_4_4 == 20549 or var_4_4 == 20550 or var_4_4 == 20551 or var_4_4 == 20552 or var_4_4 == 20553 or var_4_4 == 20556 or var_4_4 == 20559 or var_4_4 == 20560 or var_4_4 == 20566 or var_4_4 == 20569 or var_4_4 == 20570 or var_4_4 == 20571 or var_4_4 == 20577 or var_4_4 == 20578 or var_4_4 == 20579 or var_4_4 == 20587 or var_4_4 == 20590 or var_4_4 == 20606 or var_4_4 == 20611 or var_4_4 == 20612 or var_4_4 == 20614 or var_4_4 == 20615 or var_4_4 == 20619 or var_4_4 == 20620 or var_4_4 == 20622 or var_4_4 == 20623 or var_4_4 == 20625 or var_4_4 == 20626 or var_4_4 == 20627 or var_4_4 == 20628 or var_4_4 == 20629 or var_4_4 == 20630 or var_4_4 == 20631 or var_4_4 == 20632 or var_4_4 == 20635 or var_4_4 == 20636 or var_4_4 == 20637 or var_4_4 == 20639 or var_4_4 == 20640 or var_4_4 == 20646 or var_4_4 == 20648 or var_4_4 == 20649 or var_4_4 == 20650 or var_4_4 == 20651 or var_4_4 == 20654 or var_4_4 == 20660 or var_4_4 == 20661 or var_4_4 == 20663 or var_4_4 == 20666 or var_4_4 == 20668 or var_4_4 == 20669 or var_4_4 == 20670 or var_4_4 == 20671 or var_4_4 == 20673 or var_4_4 == 20675 or var_4_4 == 20676 or var_4_4 == 20678 or var_4_4 == 20679 or var_4_4 == 20680 or var_4_4 == 20681 or var_4_4 == 20682 or var_4_4 == 20683 or var_4_4 == 20686 or var_4_4 == 20689 or var_4_4 == 20691 or var_4_4 == 20693 or var_4_4 == 20694 or var_4_4 == 20695 or var_4_4 == 20697 or var_4_4 == 20699 or var_4_4 == 20705 or var_4_4 == 20706 or var_4_4 == 20708 or var_4_4 == 20709 or var_4_4 == 20711 or var_4_4 == 20712 or var_4_4 == 20714 or var_4_4 == 20715 or (var_4_4 >= 20717 and var_4_4 <= 20726 and var_4_4 ~= 20719) or var_4_4 == 20730 or var_4_4 == 20732 or var_4_4 == 20735 or var_4_4 == 20736 or var_4_4 == 20738 or var_4_4 == 20740 or var_4_4 == 20742 or var_4_4 == 20744 or var_4_4 == 20746 or (var_4_4 >= 20748 and var_4_4 <= 20757) or var_4_4 == 20761 or var_4_4 == 20762 or var_4_4 == 20763 or var_4_4 == 20767 or var_4_4 == 20771 or var_4_4 == 20778 or var_4_4 == 20779 or var_4_4 == 20780 or var_4_4 == 20783 or var_4_4 == 20784 or var_4_4 == 20785 or var_4_4 == 20788 or var_4_4 == 20813 or var_4_4 == 20815 or var_4_4 == 20816 or var_4_4 == 20818 or var_4_4 == 20821 or var_4_4 == 20831 or var_4_4 == 20832 or var_4_4 == 20833 or var_4_4 == 20835 or var_4_4 == 20836 or var_4_4 == 20837 or var_4_4 == 20838 or var_4_4 == 20840 or var_4_4 == 20841 or (var_4_4 >= 20848 and var_4_4 <= 20851) then
+	elseif var_4_4 == 20476 or var_4_4 == 20477 or var_4_4 == 20480 or var_4_4 == 20482 or var_4_4 == 20484 or var_4_4 == 20485 or var_4_4 == 20486 or var_4_4 == 20487 or var_4_4 == 20489 or var_4_4 == 20490 or var_4_4 == 20491 or var_4_4 == 20493 or var_4_4 == 20494 or var_4_4 == 20495 or var_4_4 == 20498 or var_4_4 == 20499 or var_4_4 == 20500 or var_4_4 == 20501 or var_4_4 == 20502 or var_4_4 == 20508 or var_4_4 == 20509 or var_4_4 == 20524 or var_4_4 == 20529 or var_4_4 == 20530 or var_4_4 == 20531 or var_4_4 == 20532 or var_4_4 == 20533 or var_4_4 == 20535 or var_4_4 == 20541 or var_4_4 == 20543 or var_4_4 == 20544 or var_4_4 == 20545 or var_4_4 == 20549 or var_4_4 == 20550 or var_4_4 == 20551 or var_4_4 == 20552 or var_4_4 == 20553 or var_4_4 == 20556 or var_4_4 == 20559 or var_4_4 == 20560 or var_4_4 == 20566 or var_4_4 == 20569 or var_4_4 == 20570 or var_4_4 == 20571 or var_4_4 == 20577 or var_4_4 == 20578 or var_4_4 == 20579 or var_4_4 == 20587 or var_4_4 == 20590 or var_4_4 == 20606 or var_4_4 == 20611 or var_4_4 == 20612 or var_4_4 == 20614 or var_4_4 == 20615 or var_4_4 == 20619 or var_4_4 == 20620 or var_4_4 == 20622 or var_4_4 == 20623 or var_4_4 == 20625 or var_4_4 == 20626 or var_4_4 == 20627 or var_4_4 == 20628 or var_4_4 == 20629 or var_4_4 == 20630 or var_4_4 == 20631 or var_4_4 == 20632 or var_4_4 == 20635 or var_4_4 == 20636 or var_4_4 == 20637 or var_4_4 == 20639 or var_4_4 == 20640 or var_4_4 == 20646 or var_4_4 == 20648 or var_4_4 == 20649 or var_4_4 == 20650 or var_4_4 == 20651 or var_4_4 == 20654 or var_4_4 == 20660 or var_4_4 == 20661 or var_4_4 == 20663 or var_4_4 == 20666 or var_4_4 == 20668 or var_4_4 == 20669 or var_4_4 == 20670 or var_4_4 == 20671 or var_4_4 == 20673 or var_4_4 == 20675 or var_4_4 == 20676 or var_4_4 == 20678 or var_4_4 == 20679 or var_4_4 == 20680 or var_4_4 == 20681 or var_4_4 == 20682 or var_4_4 == 20683 or var_4_4 == 20686 or var_4_4 == 20689 or var_4_4 == 20691 or var_4_4 == 20693 or var_4_4 == 20694 or var_4_4 == 20695 or var_4_4 == 20697 or var_4_4 == 20699 or var_4_4 == 20705 or var_4_4 == 20706 or var_4_4 == 20708 or var_4_4 == 20709 or var_4_4 == 20711 or var_4_4 == 20712 or var_4_4 == 20714 or var_4_4 == 20715 or (var_4_4 >= 20717 and var_4_4 <= 20726 and var_4_4 ~= 20719) or var_4_4 == 20730 or var_4_4 == 20732 or var_4_4 == 20735 or var_4_4 == 20736 or var_4_4 == 20738 or var_4_4 == 20740 or var_4_4 == 20742 or var_4_4 == 20744 or var_4_4 == 20746 or (var_4_4 >= 20748 and var_4_4 <= 20757) or var_4_4 == 20761 or var_4_4 == 20762 or var_4_4 == 20763 or var_4_4 == 20767 or var_4_4 == 20771 or var_4_4 == 20778 or var_4_4 == 20779 or var_4_4 == 20780 or var_4_4 == 20783 or var_4_4 == 20784 or var_4_4 == 20785 or var_4_4 == 20788 or var_4_4 == 20813 or var_4_4 == 20815 or var_4_4 == 20816 or var_4_4 == 20818 or var_4_4 == 20821 or var_4_4 == 20831 or var_4_4 == 20832 or var_4_4 == 20833 or var_4_4 == 20835 or var_4_4 == 20836 or var_4_4 == 20837 or var_4_4 == 20838 or var_4_4 == 20840 or var_4_4 == 20841 or (var_4_4 >= 20848 and var_4_4 <= 20851) or var_4_4 == 20854 then
 		local tCard = var_4_1 or arg_4_1
 		local pOwner = (tCard and tCard._owner) or arg_4_0
 		local choiceVal = var_4_15 ~= 0 and var_4_15 or var_4_14
@@ -13858,6 +13862,7 @@ function var_0_0.castMonsterSpellSkill(arg_4_0, arg_4_1, arg_4_2, arg_4_3)
 			[20849] = function() return B.executeLaoDiec20849(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20850] = function() return B.executeLaoDiec20850(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20851] = function() return B.executeLaoDiec20851(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
+			[20854] = function() return B.executeToMacGia20854(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20689] = function() return B.executeAdmin20689(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20691] = function() return B.executeAdmin20691(pOwner, tCard, choiceVal, arg_4_3, extraIds) end,
 			[20693] = function() return B.executeKirito20693(pOwner, tCard, arg_4_3) end,
@@ -24584,7 +24589,13 @@ function var_0_0.castMonsterHaloSkill(arg_5_0, arg_5_1, arg_5_2, arg_5_3)
 	elseif var_5_4 == 6421 then
 		local turnId = (arg_5_0._round or 0) * 1000 + (var_5_8._round or 0)
 		if arg_5_1:isStatusValSyncSummon() or (arg_5_1._syncSummonTurn == turnId and arg_5_1._summonBySync) then
-			var_5_8._isSkillDisabled = true
+			if B and B.applySynchro6421TurnLock then
+				B.applySynchro6421TurnLock(arg_5_0, arg_5_1)
+			else
+				var_5_8._isSkillDisabled = true
+				var_5_8._isMonsterSkillDisabled = true
+				var_5_8._isSkillDisabledBy6421 = true
+			end
 			var_5_13 = true
 		end
 	elseif var_5_4 == 6422 then
@@ -73878,6 +73889,9 @@ function var_0_0.castOtherSkill(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 			end
 		end
 	elseif var_13_4 == 11002 or var_13_4 == 12002 then
+		if var_13_4 == 12002 and arg_13_1 and arg_13_1._owner and arg_13_1._owner._isSkillDisabledBy6421 then
+			return false
+		end
 		if B and B.isAttackedByTienKiem1017Pierce12002 and B.isAttackedByTienKiem1017Pierce12002(arg_13_1) then
 			return false
 		end
@@ -73958,6 +73972,9 @@ function var_0_0.castOtherSkill(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 			var_13_13 = arg_13_1:disableUnderSkillByDestroy(var_13_5, var_13_4, arg_13_3)
 		end
 	elseif var_13_4 == 12008 then
+		if arg_13_1 and arg_13_1._owner and arg_13_1._owner._isSkillDisabledBy6421 then
+			return false
+		end
 		if arg_13_1:disableUnderSkillByOppoType(Data.SkillType.monsterSpell, var_13_5, var_13_4, arg_13_3) or arg_13_1:disableUnderSkillByOppoType(Data.SkillType.monsterHalo, var_13_5, var_13_4, arg_13_3) or arg_13_1:disableUnderSkillByOppoType(Data.SkillType.monster2Halo, var_13_5, var_13_4, arg_13_3) or arg_13_1:disableUnderSkillByOppoType(Data.SkillType.monster3Halo, var_13_5, var_13_4, arg_13_3) or arg_13_1:disableUnderSkillByOppoType(Data.SkillType.monster4Halo, var_13_5, var_13_4, arg_13_3) or arg_13_1:disableUnderSkillByOppoType(Data.SkillType.attack, var_13_5, var_13_4, arg_13_3) or arg_13_1:disableUnderSkillByOppoType(Data.SkillType.defend, var_13_5, var_13_4, arg_13_3) then
 			var_13_13 = true
 		end
@@ -83305,8 +83322,7 @@ function var_0_0.canUseMagic(arg_22_0, arg_22_1, arg_22_2)
 	elseif var_22_1 == 14652 then
 		local validTargets = {}
 		for _, c in ipairs(arg_22_0:getBoardCards()) do
-			local cat = c._category or (c._info and c._info._category)
-			if c:isMonsterRare() and (cat == 1 or cat == 6 or cat == 25 or c:isKeyword(300)) and not c:isBinded(arg_22_1._infoId) then
+			if c:isMonsterRare() and (c:isKeyword(300) or (c._info and c._info._keyword == 300) or c._keyword == 300) and not c:isBinded(arg_22_1._infoId) then
 				validTargets[#validTargets + 1] = c
 			end
 		end
@@ -83497,8 +83513,7 @@ function var_0_0.canUseMagicOnTarget(arg_25_0, arg_25_1, arg_25_2)
 	end
 
 	if var_25_1 == 14652 then
-		local cat = arg_25_2._category or (arg_25_2._info and arg_25_2._info._category)
-		return arg_25_2:isMonsterRare() and (cat == 1 or cat == 6 or cat == 25 or arg_25_2:isKeyword(300))
+		return arg_25_2:isMonsterRare() and (arg_25_2:isKeyword(300) or (arg_25_2._info and arg_25_2._info._keyword == 300) or arg_25_2._keyword == 300)
 	end
 
 	if var_25_1 == 4025 or var_25_1 == 4026 or var_25_1 == 4043 or var_25_1 == 4062 or var_25_1 == 4076 or var_25_1 == 4097 or var_25_1 == 4208 or var_25_1 == 4321 or var_25_1 == 4340 or var_25_1 == 4385 or var_25_1 == 4410 or var_25_1 == 4476 or var_25_1 == 4478 or var_25_1 == 4548 or var_25_1 == 4587 or var_25_1 == 4591 or var_25_1 == 4601 or var_25_1 == 4676 or var_25_1 == 4757 or var_25_1 == 4768 or var_25_1 == 4838 or var_25_1 == 4943 or var_25_1 == 7003 or var_25_1 == 7008 or var_25_1 == 7009 or var_25_1 == 7015 or var_25_1 == 7024 or var_25_1 == 7025 or var_25_1 == 7028 or var_25_1 == 7029 or var_25_1 == 7030 or var_25_1 == 7031 or var_25_1 == 7036 or var_25_1 == 7037 or var_25_1 == 7038 or var_25_1 == 7042 or var_25_1 == 7044 or var_25_1 == 7045 or var_25_1 == 7048 or var_25_1 == 7052 or var_25_1 == 7055 or var_25_1 == 7056 or var_25_1 == 7058 or var_25_1 == 7072 or var_25_1 == 7095 or var_25_1 == 7122 or var_25_1 == 7189 or var_25_1 == 7203 or var_25_1 == 7348 or var_25_1 == 7350 or var_25_1 == 7366 or var_25_1 == 7393 or var_25_1 == 7417 or var_25_1 == 7423 or var_25_1 == 7459 or var_25_1 == 7461 or var_25_1 == 7472 or var_25_1 == 7481 or var_25_1 == 7526 or var_25_1 == 7608 or var_25_1 == 7664 then
@@ -97303,6 +97318,8 @@ function var_0_0.canUseInitiativeSkill1(arg_37_0, arg_37_1, arg_37_2)
 		return B.canLaoDiec20850Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20851 then
 		return B.canLaoDiec20851Use(arg_37_0, arg_37_1)
+	elseif var_37_0 == 20854 then
+		return B.canToMacGia20854Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20761 then
 		return B.canMje20761Use(arg_37_0, arg_37_1)
 	elseif var_37_0 == 20762 then

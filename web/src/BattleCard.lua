@@ -7761,7 +7761,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 	if (sid1 == 20521 or sid1 == 20614) and arg_158_3 == 12008 then
 		return false
 	end
-	if (sid1 == 20735 or sid1 == 20779 or sid1 == 20840 or sid1 == 20846 or sid1 == 20853) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
+	if (sid1 == 20735 or sid1 == 20779 or sid1 == 20840 or sid1 == 20846 or sid1 == 20853 or sid1 == 20855) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
 		return false
 	end
 	if sid1 == 20191 and ((arg_158_3 == 12002 and (caster158 == nil or casterIsGr)) or arg_158_3 == 11002) then
@@ -11449,7 +11449,7 @@ function var_0_0.getAtk(arg_282_0)
 		local sum = 0
 		if arg_282_0._underSkills then
 			for _, us in ipairs(arg_282_0._underSkills) do
-				if us and us._disabled ~= true and us._sid == 20853 and type(us._atkInc) == "number" then
+				if us and us._disabled ~= true and (us._sid == 20853 or us._sid == 20855) and type(us._atkInc) == "number" then
 					sum = sum + us._atkInc
 				end
 			end

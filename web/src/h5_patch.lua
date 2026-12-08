@@ -323,6 +323,7 @@ local function patchData()
 			for _, rsid in ipairs({ 14637, 14640, 14651, 14664, 14665 }) do
 				if Data._skillInfo[rsid] then Data._skillInfo[rsid]._refCards = { 12314 } end
 			end
+			if Data._skillInfo[14652] then Data._skillInfo[14652]._refCards = { 300 } end
 			if Data._skillInfo[14655] then Data._skillInfo[14655]._refCards = { 21139 } end
 			if Data._skillInfo[14663] then Data._skillInfo[14663]._refCards = { 21135 } end
 			if Data._skillInfo[14674] then
@@ -5287,7 +5288,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 					_refSkills = { 11002 }, _removeMode = { 0 }, _val = { 1 }
 				}
 				Data._skillInfo[20657] = {
-					_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+					_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
 					_descSid = 59584, _effectVal = { 0 }, _targetType = 0, _id = 20657, _isIgnoreDefend = 0,
 					_modes = { 71 }, _nameSid = 59583, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
 					_quality = 4, _refCards = { 307 },
@@ -6506,6 +6507,22 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_quality = 6, _refCards = { 12470 }, _refSkills = { 12002, 12008 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
 					}
 				end
+				if not Data._skillInfo[20854] then
+					Data._skillInfo[20854] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60072, _effectVal = { 0 }, _targetType = 0, _id = 20854, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60071, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 12470 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 2 }
+					}
+				end
+				if not Data._skillInfo[20855] then
+					Data._skillInfo[20855] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60074, _effectVal = { 0 }, _targetType = 0, _id = 20855, _isIgnoreDefend = 7,
+						_modes = { 2 }, _nameSid = 60073, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 5, _refCards = { 40830 }, _refSkills = { 12002, 12008 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
 				if Data._skillInfo[14707] then Data._skillInfo[14707]._refSkills = { 0 } end
@@ -7610,7 +7627,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "#>=3", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 59750, _nature = 2, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "malissqredransompromax", _quality = 5, _recruitable = 1,
-				_skillId = { 9298, 20727, 20728, 20729, 20730, 6018, 20731, 20770, 20771, 13798 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 9298, 20727, 20728, 20729, 20730, 6018, 20731, 20770, 20771, 13798, 20855 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40831] = {
 				_atk = { 3000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59832, _category = 1,
@@ -8370,7 +8387,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_id = 12470, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
 				_maxCount = 1, _nameSid = 60053, _nature = 1, _option = 2, _originId = 0,
 				_packageId = { 0 }, _picId = 0, _py = "tomacgia", _quality = 6, _recruitable = 0,
-				_skillId = { 20853, 3131, 12002, 12003, 12004, 1004, 1006, 1008, 1009, 1010, 1012, 1015, 1017, 1018, 1020, 1021, 1022, 1023, 1033, 1039 },
+				_skillId = { 20853, 20854, 3131, 12002, 12003, 12004, 1004, 1006, 1008, 1009, 1010, 1012, 1015, 1017, 1018, 1020, 1021, 1022, 1023, 1033, 1039 },
 				_skin = { 0 }, _star = 14
 			}
 			Data._monsterInfo[12471] = {
@@ -16348,11 +16365,15 @@ function patchClientData()
 		[60050] = "Khi đối phương tấn công quái thú \"Mục thần ký\" trên sân phe ta hoặc khi lá bài này bị đối phương phá hủy sẽ kích hoạt: Phá hủy tất cả quái thú tư thế tấn công trên sân đối phương (xuyên qua Khiên Chắn Quái, Tường Chắn Quái), hiệu ứng này không thể bị vô hiệu.",
 		[60051] = "Bức tranh kiếm thần - Dư Họa Tiêu Tán",
 		[60052] = "Khi lá bài này vào Mộ từ trên sân, nó sẽ bị loại bỏ.",
-		-- Tô Mặc Già (12470): Skill 20853
+		-- Tô Mặc Già (12470): Skills 20853, 20854
 		[60053] = "Tô Mặc Già",
 		[60054] = "[Chiến Binh / Hiệu Ứng / HR]",
 		[60069] = "Nhất kiếm khai hoàng",
 		[60070] = "Khi được triệu hồi thường lên sân, giảm 1/2 ATK/DEF tất cả quái thú trên sân đối phương (xuyên qua Khiên Chắn Quái, Tường Chắn Quái).",
+		[60071] = "Tô Mặc Già - Nhất Kiếm Phá Trận",
+		[60072] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 bài Phép/Bẫy trên sân đối phương để phá hủy.",
+		[60073] = "Maliss <Q> Tuyệt Mệnh Phản Kích",
+		[60074] = "Khi lá bài này bị phá hủy bởi chiến đấu hoặc hiệu ứng của đối thủ: giảm 1/2 ATK của tất cả quái thú trên sân đối phương (xuyên qua Khiên Chắn Quái, Tường Chắn Quái).",
 		-- Lão điếc (12471) & Token Mục Thần Ký (12472)
 		[60055] = "Lão điếc",
 		[60056] = "[Phù Thủy / Hiệu Ứng / UR]",
@@ -16554,10 +16575,10 @@ function patchClientData()
 		[56921] = "Khi trên tay và trên sân phe ta không có bài: Khi đối phương gây thiệt hại cho phe ta, đưa lá bài này vào Mộ; ngăn chặn thiệt hại đó và trong lượt này phe ta không chịu thêm bất kì thiệt hại nào.",
 		-- Tru tien kiem (21139) & skills (14652, 14668, 14669, 14670, 14671)
 		[56882] = "Tru Tiên Kiếm",
-		[56883] = "Phép trang bị: Trang bị cho quái Chiến Binh/Phù Thủy. Quái trang bị tăng 5000 Công, nhận [Quá Tải], [Liên Trảm], và nhận Tường Chắn Quái/Phép/Bẫy. Sau mỗi lần tấn công: Quái trang bị giảm 1000 Công và Điểm Gốc phe ta chịu 1000 thiệt hại. Hết lượt: quái trang bị tự loại bỏ.",
+		[56883] = "Phép trang bị: Chỉ có thể trang bị dành cho quái \"Tru tiên\". Quái trang bị tăng 5000 Công, nhận [Quá Tải], [Liên Trảm], và nhận Tường Chắn Quái/Phép/Bẫy. Sau mỗi lần tấn công: Quái trang bị giảm 1000 Công và Điểm Gốc phe ta chịu 1000 thiệt hại. Hết lượt: quái trang bị tự loại bỏ.",
 		[56884] = "Tru Tiên Kiếm",
 		[56885] = "Tru Tiên Kiếm-Trảm Tiên Diệt Ma",
-		[56886] = "Phép trang bị: Trang bị dành cho quái Chiến Binh hoặc Phù Thủy trên sân phe ta. Quái trang bị tăng 5000 Điểm Tấn Công.",
+		[56886] = "Phép trang bị: Chỉ có thể trang bị dành cho quái \"Tru tiên\" trên sân phe ta. Quái trang bị tăng 5000 Điểm Tấn Công.",
 		[41453] = "Khi bài này rời khỏi sân; sẽ bị loại bỏ.",
 				[56922] = "Tru Tiên Kiếm-Xuyên Giáp",
 		[56923] = "Quái trang bị nhận được kỹ năng [Xuyên Giáp]: Khi tấn công quái thủ có DEF thấp hơn ATK của nó, gây sát thương chênh lệch cho đối thủ. Hết lượt: tự loại bỏ.",
