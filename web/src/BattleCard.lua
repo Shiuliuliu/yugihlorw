@@ -152,8 +152,8 @@ function var_0_0.baseResetMonsterRare(arg_10_0, arg_10_1)
 	end
 
 	arg_10_0._info = arg_10_0._type == Data.CardType.monster and Data._monsterInfo[arg_10_0._infoId] or Data._rareInfo[arg_10_0._infoId]
-	arg_10_0._maxAtk = arg_10_0._info._atk[arg_10_0._level]
-	arg_10_0._maxHp = arg_10_0._info._hp[arg_10_0._level]
+	arg_10_0._maxAtk = arg_10_0._dynamicMaxAtk ~= nil and arg_10_0._dynamicMaxAtk or arg_10_0._info._atk[arg_10_0._level]
+	arg_10_0._maxHp = arg_10_0._dynamicMaxHp ~= nil and arg_10_0._dynamicMaxHp or arg_10_0._info._hp[arg_10_0._level]
 
 	arg_10_0:baseResetSkills()
 end
@@ -7761,7 +7761,7 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 	if (sid1 == 20521 or sid1 == 20614) and arg_158_3 == 12008 then
 		return false
 	end
-	if (sid1 == 20735 or sid1 == 20779 or sid1 == 20840) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
+	if (sid1 == 20735 or sid1 == 20779 or sid1 == 20840 or sid1 == 20846) and (arg_158_3 == 12002 or arg_158_3 == 12008) then
 		return false
 	end
 	if sid1 == 20191 and ((arg_158_3 == 12002 and (caster158 == nil or casterIsGr)) or arg_158_3 == 11002) then
@@ -11085,7 +11085,11 @@ function var_0_0.getNature(arg_272_0)
 end
 
 function var_0_0.isNature(arg_272_0, arg_272_1)
-	if arg_272_0._info._nature == arg_272_1 then
+	if arg_272_0._nature ~= nil then
+		if arg_272_0._nature == arg_272_1 then
+			return true
+		end
+	elseif arg_272_0._info and arg_272_0._info._nature == arg_272_1 then
 		return true
 	end
 
@@ -11147,13 +11151,23 @@ function var_0_0.isNatureGroup(arg_273_0, arg_273_1)
 	return false
 end
 
+function var_0_0.getCategory(arg_274_0)
+	if arg_274_0._category ~= nil then
+		return arg_274_0._category
+	end
+	return arg_274_0._info and arg_274_0._info._category or 0
+end
+
 function var_0_0.isCategory(arg_274_0, arg_274_1)
-	return (arg_274_0._info and arg_274_0._info._category == arg_274_1) or (arg_274_0._category == arg_274_1)
+	if arg_274_0._category ~= nil then
+		return arg_274_0._category == arg_274_1
+	end
+	return (arg_274_0._info and arg_274_0._info._category == arg_274_1)
 end
 
 function var_0_0.isCategoryGroup(arg_274_0, arg_274_1)
 	for iter_274_0 = 1, #arg_274_1 do
-		if arg_274_0._info._category == arg_274_1[iter_274_0] then
+		if arg_274_0:isCategory(arg_274_1[iter_274_0]) then
 			return true
 		end
 	end
@@ -11556,6 +11570,9 @@ function var_0_0.getFrameId(arg_284_0)
 end
 
 function var_0_0.getBaseStar(arg_285_0)
+	if arg_285_0._dynamicBaseStar ~= nil then
+		return arg_285_0._dynamicBaseStar
+	end
 	return arg_285_0._info._star or 0
 end
 

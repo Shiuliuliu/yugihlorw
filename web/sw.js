@@ -2,7 +2,7 @@
  * Provides instant offline caching and sub-millisecond local loading (Arcana architecture)
  */
 
-var CACHE_NAME = 'yugihlor-cache-20261207v232000';
+var CACHE_NAME = 'yugihlor-cache-20261208v094500';
 var VENDOR_CACHE = 'yugihlor-vendor-cache-v7';
 
 var STATIC_EXTENSIONS = [
@@ -60,9 +60,10 @@ self.addEventListener('fetch', function (event) {
 
 	var url = new URL(req.url);
 
-	// Never intercept web sockets or dynamic backend APIs
+	// Never intercept web sockets, dynamic backend APIs, or byte-range / MP4 video streams
 	if (url.pathname.startsWith('/api') || url.pathname.startsWith('/ws') ||
-	    url.port === '9191' || url.port === '9192' || url.port === '9193' || url.port === '8082') {
+	    url.port === '9191' || url.port === '9192' || url.port === '9193' || url.port === '8082' ||
+	    url.pathname.toLowerCase().endsWith('.mp4') || req.headers.get('range')) {
 		return;
 	}
 

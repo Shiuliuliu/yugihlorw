@@ -5050,6 +5050,9 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_241_0, arg_241_1) then
 		return false
 	end
+	if var_0_0.isOnlyMucThanKySummonLocked and var_0_0.isOnlyMucThanKySummonLocked(arg_241_0, arg_241_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_241_0, arg_241_1) then
 		return false
 	end
@@ -5696,6 +5699,9 @@ function var_0_0.isValidSyncComponents(arg_249_0, arg_249_1, arg_249_2, arg_249_
 	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_249_0, arg_249_1) then
 		return false
 	end
+	if var_0_0.isOnlyMucThanKySummonLocked and var_0_0.isOnlyMucThanKySummonLocked(arg_249_0, arg_249_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_249_0, arg_249_1) then
 		return false
 	end
@@ -6180,6 +6186,9 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 		return false
 	end
 	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_255_0, arg_255_1) then
+		return false
+	end
+	if var_0_0.isOnlyMucThanKySummonLocked and var_0_0.isOnlyMucThanKySummonLocked(arg_255_0, arg_255_1) then
 		return false
 	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_255_0, arg_255_1) then
@@ -6679,6 +6688,14 @@ function var_0_0.isOnlyFairyTailSummonLocked(arg_player, arg_card)
 	return arg_player._onlySummonFairyTailTurn == turnId and not (var_0_0.isFairyTailCard and var_0_0.isFairyTailCard(arg_card))
 end
 
+function var_0_0.isOnlyMucThanKySummonLocked(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	local turnId = var_0_0.getBattleTurnId(arg_player)
+	return arg_player._onlySummonMucThanKyTurn == turnId and not (var_0_0.isMucThanKyKeyword and var_0_0.isMucThanKyKeyword(arg_card))
+end
+
 function var_0_0.isLockedByMalissTb11(arg_card)
 	if not arg_card or not arg_card._owner then
 		return false
@@ -6884,6 +6901,9 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 		return false
 	end
 	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_261_0, arg_261_1) then
+		return false
+	end
+	if var_0_0.isOnlyMucThanKySummonLocked and var_0_0.isOnlyMucThanKySummonLocked(arg_261_0, arg_261_1) then
 		return false
 	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_261_0, arg_261_1) then
@@ -8229,6 +8249,9 @@ function var_0_0.canSpecialSummon(arg_293_0, arg_293_1, arg_293_2, arg_293_3)
 	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_293_0, arg_293_1) then
 		return false
 	end
+	if var_0_0.isOnlyMucThanKySummonLocked and var_0_0.isOnlyMucThanKySummonLocked(arg_293_0, arg_293_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_293_0, arg_293_1) then
 		return false
 	end
@@ -9025,6 +9048,9 @@ function var_0_0.canSummonRareCard(arg_294_0, arg_294_1, arg_294_2, arg_294_3)
 		return false
 	end
 	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_294_0, arg_294_1) then
+		return false
+	end
+	if var_0_0.isOnlyMucThanKySummonLocked and var_0_0.isOnlyMucThanKySummonLocked(arg_294_0, arg_294_1) then
 		return false
 	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_294_0, arg_294_1) then
@@ -23745,6 +23771,7 @@ function var_0_0.isSpellTrapUnnegatableByEffect(arg_castCard)
 		or (arg_castCard.hasSkillFast and (arg_castCard:hasSkillFast(20293) or arg_castCard:hasSkillFast(20433)))
 		or (var_0_0.isSucThon21198Card and var_0_0.isSucThon21198Card(arg_castCard))
 		or (var_0_0.isPaleoTrapUnnegatableByOpabinia and var_0_0.isPaleoTrapUnnegatableByOpabinia(arg_castCard))
+		or (var_0_0.isMucThanKy30632Card and var_0_0.isMucThanKy30632Card(arg_castCard))
 		or false
 end
 
@@ -39886,6 +39913,9 @@ local function isMje20761BlockedByTurnLocks(arg_player, arg_card)
 	if var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_player, arg_card) then
 		return true
 	end
+	if var_0_0.isOnlyMucThanKySummonLocked and var_0_0.isOnlyMucThanKySummonLocked(arg_player, arg_card) then
+		return true
+	end
 	return false
 end
 
@@ -44947,7 +44977,7 @@ function var_0_0.tryTriggerErzaAtaraxia20845OnOppoHand(arg_oppoHandPlayer)
 		return false
 	end
 	local handList = arg_oppoHandPlayer:getBattleCards("H") or {}
-	if #handList < 20 then
+	if #handList < 15 then
 		return false
 	end
 	local toDestroy = {}
@@ -44958,7 +44988,7 @@ function var_0_0.tryTriggerErzaAtaraxia20845OnOppoHand(arg_oppoHandPlayer)
 			table.insert(toDestroy, hc)
 		end
 	end
-	if #toDestroy < 20 then
+	if #toDestroy < 15 then
 		return false
 	end
 	arg_oppoHandPlayer._erza20845Running = true
@@ -45038,4 +45068,632 @@ function var_0_0.tryTriggerErzaAtaraxia20845Flush(arg_stepPlayer)
 		triggered = true
 	end
 	return triggered
+end
+
+-- ============================================================================
+-- Mục thần ký (keyword 320): Bức tranh kiếm thần (30632 / 20846, 20847)
+-- ============================================================================
+function var_0_0.isMucThanKyKeyword(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._keyword == 320 or (arg_card._info and arg_card._info._keyword == 320) then
+		return true
+	end
+	if arg_card.isKeyword and arg_card:isKeyword(320) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isMucThanKy30632Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	return arg_card._infoId == 30632
+		or (arg_card._info and arg_card._info._id == 30632)
+		or (arg_card.isInfoId and arg_card:isInfoId(30632))
+		or (arg_card.hasSkillFast and (arg_card:hasSkillFast(20846) or arg_card:hasSkillFast(20847)))
+		or false
+end
+
+function var_0_0.shouldRedirectMucThanKy30632ToLeave(arg_card, arg_sourceStatus, arg_destStatus)
+	if not var_0_0.isMucThanKy30632Card(arg_card) then
+		return false
+	end
+	if (arg_sourceStatus == BattleData.CardStatus.cover or arg_sourceStatus == BattleData.CardStatus.show)
+		and arg_destStatus == BattleData.CardStatus.grave then
+		return true
+	end
+	return false
+end
+
+local function isNonDestroyStatusValFor30632(arg_card, arg_statusVal)
+	if arg_card then
+		if (arg_card.isStatusValSacrifice and arg_card:isStatusValSacrifice())
+			or (arg_card.isStatusValCost and arg_card:isStatusValCost())
+			or (arg_card.isStatusValLeaveTemp and arg_card:isStatusValLeaveTemp()) then
+			return true
+		end
+	end
+	if arg_statusVal == nil then
+		return false
+	end
+	return arg_statusVal == BattleData.CardStatusVal.sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_oppo_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_sync_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_link_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_summon_sacrifice
+		or arg_statusVal == BattleData.CardStatusVal.b2g_cost
+		or arg_statusVal == BattleData.CardStatusVal.x2gl_cost
+		or arg_statusVal == BattleData.CardStatusVal.x2gl_oppo_cost
+		or arg_statusVal == BattleData.CardStatusVal.h2l_temp
+		or arg_statusVal == BattleData.CardStatusVal.x2l_temp_oppo
+		or arg_statusVal == BattleData.CardStatusVal.d2g_replace
+end
+
+function var_0_0.markMucThanKy30632DestroyByOppoIfApplicable(arg_actor, arg_card, arg_sourceStatus, arg_origDestStatus, arg_statusVal, arg_triggerCard)
+	if not var_0_0.isMucThanKy30632Card(arg_card) then
+		return false
+	end
+	if arg_card._kiemKhaiHoangSelfBanishing or arg_card._kiemKhaiHoangResolved30632 then
+		return false
+	end
+	if arg_sourceStatus ~= BattleData.CardStatus.cover and arg_sourceStatus ~= BattleData.CardStatus.show then
+		return false
+	end
+	if arg_origDestStatus ~= BattleData.CardStatus.grave and arg_statusVal ~= BattleData.CardStatusVal.b2g_destroy then
+		return false
+	end
+	if isNonDestroyStatusValFor30632(arg_card, arg_statusVal) then
+		return false
+	end
+	local owner = arg_card._originOwner or arg_card._owner or arg_actor
+	local oppo = owner and owner._opponent
+	if not owner or not oppo then
+		return false
+	end
+	local actP = arg_actor and arg_actor.getActionPlayer and arg_actor:getActionPlayer() or nil
+	local trig = arg_triggerCard or arg_card._triggerCard or arg_card._dieByCard
+	local isByOppo = false
+	if trig ~= nil and trig._owner ~= nil then
+		isByOppo = (trig._owner == oppo)
+	elseif arg_statusVal == BattleData.CardStatusVal.x2g_oppo or arg_statusVal == BattleData.CardStatusVal.g2l_oppo then
+		isByOppo = true
+	elseif arg_actor == oppo or actP == oppo then
+		isByOppo = true
+	end
+	if not isByOppo then
+		return false
+	end
+	arg_card._pendingDestroyByOppo30632 = true
+	arg_card._pendingDestroyByOppoOwner30632 = owner
+	return true
+end
+
+function var_0_0.canTriggerMucThanKy30632OnAttack(arg_player, arg_trapCard, arg_attacker)
+	if not arg_trapCard or not var_0_0.isMucThanKy30632Card(arg_trapCard) then
+		return false
+	end
+	if arg_trapCard._status ~= BattleData.CardStatus.cover or arg_trapCard._kiemKhaiHoangResolved30632 then
+		return false
+	end
+	if not arg_attacker or not var_0_0.isAlive(arg_attacker) or arg_attacker._owner == arg_trapCard._owner then
+		return false
+	end
+	local targets = arg_attacker._atkTargets or (arg_attacker._atkTarget and { arg_attacker._atkTarget }) or {}
+	for _, tc in ipairs(targets) do
+		if tc and tc._owner == arg_trapCard._owner
+			and tc._status == BattleData.CardStatus.board
+			and var_0_0.isAlive(tc)
+			and var_0_0.isAnyMonster(tc)
+			and var_0_0.isMucThanKyKeyword(tc) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.activateKiemKhaiHoang20846(arg_player, arg_trapCard, arg_mode)
+	if not arg_trapCard or not var_0_0.isMucThanKy30632Card(arg_trapCard) then
+		return false
+	end
+	if arg_trapCard._kiemKhaiHoangResolved30632 then
+		return false
+	end
+	local pendingOppoOwner = nil
+	if arg_mode == Data.SkillMode.bcs2gl then
+		if not arg_trapCard._pendingDestroyByOppo30632 then
+			return false
+		end
+		pendingOppoOwner = arg_trapCard._pendingDestroyByOppoOwner30632
+		arg_trapCard._pendingDestroyByOppo30632 = nil
+		arg_trapCard._pendingDestroyByOppoOwner30632 = nil
+	elseif arg_mode ~= Data.SkillMode.trap then
+		return false
+	end
+	local owner = pendingOppoOwner or arg_trapCard._originOwner or arg_trapCard._owner or arg_player
+	if not owner or owner._dunkleosteusTrapLockedForDuel then
+		return false
+	end
+	arg_trapCard._kiemKhaiHoangResolved30632 = true
+	arg_trapCard._needAccount = true
+	arg_trapCard._pendingKiemKhaiHoang30632 = {
+		player = owner,
+		trapCard = arg_trapCard,
+		mode = arg_mode
+	}
+	return true
+end
+
+local function canDestroyKiemKhaiHoangTarget(arg_target)
+	if not arg_target or not var_0_0.isAnyMonster(arg_target) or not var_0_0.isAlive(arg_target) or arg_target._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if arg_target.hasBuff and arg_target:hasBuff(true, BattleData.PositiveType.defendPosture) then
+		return false
+	end
+	return runWithPvzPierce(arg_target, true, false, function()
+		if arg_target.canChangeToGrave and not arg_target:canChangeToGrave() then
+			return false
+		end
+		if var_0_0.hasTrap12004Shield and var_0_0.hasTrap12004Shield(arg_target) then
+			return false
+		end
+		if arg_target.hasShieldInType and arg_target:hasShieldInType(BattleData.PositiveType.shieldTrap, true) then
+			return false
+		end
+		if var_0_0.filterNoShieldDestroyCards and #var_0_0.filterNoShieldDestroyCards({ arg_target }, true) == 0 then
+			return false
+		end
+		return true
+	end) == true
+end
+
+function var_0_0.flushPendingKiemKhaiHoang30632(arg_stepPlayer)
+	local act = arg_stepPlayer and arg_stepPlayer._actionCard
+	local pending = act and act._pendingKiemKhaiHoang30632
+	if not pending then
+		return false
+	end
+	act._pendingKiemKhaiHoang30632 = nil
+	local owner = pending.player or act._owner or arg_stepPlayer
+	local oppo = owner and owner._opponent
+	local mode = pending.mode or Data.SkillMode.trap
+	if oppo and oppo.getBoardCards then
+		for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards() or {})) do
+			if canDestroyKiemKhaiHoangTarget(oc) then
+				local mOwner = oc._owner or oppo
+				runWithPvzPierce(oc, true, false, function()
+					flushSetCardStatus(mOwner, oc, BattleData.CardStatus.grave, act._id, 20846, mode, BattleData.CardStatusVal.b2g_destroy)
+				end)
+			end
+		end
+	end
+	if act._status == BattleData.CardStatus.cover or act._status == BattleData.CardStatus.show then
+		act._kiemKhaiHoangSelfBanishing = true
+		flushSetCardStatus(owner, act, BattleData.CardStatus.grave, act._id, 20846, mode, BattleData.CardStatusVal.x2gl_cost)
+	end
+	if owner and owner.battleLog then
+		owner:battleLog("[BATTLE] Bức tranh kiếm thần (30632) resolved Attack Position sweep")
+	end
+	return true
+end
+
+-- =========================================================================
+-- Lão điếc (12471) & Token Mục Thần Ký (12472) - Từ khóa: Mục thần ký (320)
+-- Skills: 20848..20852
+-- =========================================================================
+function var_0_0.isLaoDiec12471Card(arg_card)
+	if not arg_card then return false end
+	if arg_card._infoId == 12471 or (arg_card.isInfoId and arg_card:isInfoId(12471)) then
+		return true
+	end
+	if arg_card.hasSkillFast and (arg_card:hasSkillFast(20848) or arg_card:hasSkillFast(20849) or arg_card:hasSkillFast(20850) or arg_card:hasSkillFast(20851) or arg_card:hasSkillFast(20852)) then
+		return true
+	end
+	return false
+end
+
+function var_0_0.isTokenMucThanKy12472Card(arg_card)
+	if not arg_card then return false end
+	return arg_card._infoId == 12472 or (arg_card.isInfoId and arg_card:isInfoId(12472))
+end
+
+function var_0_0.hasOnlyMucThanKyMonstersOrEmptyBoard(arg_player)
+	if not arg_player or not arg_player.getBoardCards then
+		return false
+	end
+	for _, bc in ipairs(arg_player:getBoardCards() or {}) do
+		if bc and bc._status == BattleData.CardStatus.board
+			and bc._destStatus ~= BattleData.CardStatus.grave
+			and bc._destStatus ~= BattleData.CardStatus.leave then
+			if not var_0_0.isMucThanKyKeyword(bc) then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- 20852: Vào lượt lá bài này lên sân, phe ta chỉ có thể triệu hồi quái "Mục thần ký"
+function var_0_0.onLaoDiec12471EnterBoard(arg_player, arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if not var_0_0.isLaoDiec12471Card(arg_card) then
+		return false
+	end
+	if arg_card.isStatusValNotSummon and arg_card:isStatusValNotSummon() then
+		return false
+	end
+	local owner = arg_card._owner or arg_player
+	if not owner then
+		return false
+	end
+	owner._onlySummonMucThanKyTurn = var_0_0.getBattleTurnId(owner)
+	return true
+end
+
+-- 20848: Kĩ năng chủ động tay (1 lượt 1 lần): trên sân phe ta không có quái hoặc chỉ có quái "Mục thần ký" -> SS lên sân
+function var_0_0.canLaoDiec20848Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.hand then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20848] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_hand, 20848) then
+		return false
+	end
+	if not var_0_0.hasOnlyMucThanKyMonstersOrEmptyBoard(arg_player) then
+		return false
+	end
+	if arg_player:getEmptyBoardPos(arg_card) == nil then
+		return false
+	end
+	if arg_player.canSpecialSummon and not arg_player:canSpecialSummon(arg_card) then
+		return false
+	end
+	return true
+end
+
+function var_0_0.executeLaoDiec20848(arg_player, arg_card, arg_mode)
+	if not var_0_0.canLaoDiec20848Use(arg_player, arg_card) then
+		return false
+	end
+	local emptyPos = arg_player:getEmptyBoardPos(arg_card)
+	if emptyPos == nil then
+		return false
+	end
+	arg_player._castedSkillCounts[20848] = (arg_player._castedSkillCounts[20848] or 0) + 1
+	arg_card._saved = { _pos = emptyPos }
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20848, arg_mode or Data.SkillMode.initiative_hand, 0)
+	arg_card._needAccount = true
+	arg_player:accountTarget(arg_card)
+	return true
+end
+
+-- 20849: Kĩ năng chủ động (1 lượt 1 lần): chọn 1 lá bài Phép/Bẫy có từ khóa "Mục thần ký" trong bộ bài phe ta lấy lên tay
+function var_0_0.getLaoDiec20849Cands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBattleCards then
+		return res
+	end
+	for _, dc in ipairs(arg_player:getBattleCards("P") or {}) do
+		if dc and dc._status == BattleData.CardStatus.pile and not dc._isDying then
+			local isST = (dc._type == Data.CardType.magic or dc._type == Data.CardType.trap or (dc.isMagic and dc:isMagic()) or (dc.isTrap and dc:isTrap()))
+			if isST and var_0_0.isMucThanKyKeyword(dc)
+				and (not dc.canChangeToHand or dc:canChangeToHand())
+				and (not dc.hasChangeStatusUnderSkill or not dc:hasChangeStatusUnderSkill({ BattleData.CardStatus.hand })) then
+				table.insert(res, dc)
+				if arg_firstOnly == true then
+					return res
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canLaoDiec20849Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20849] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20849) then
+		return false
+	end
+	return #var_0_0.getLaoDiec20849Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeLaoDiec20849(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canLaoDiec20849Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getLaoDiec20849Cands(arg_player, arg_card)
+	if #cands < 1 then
+		return false
+	end
+	local picked = nil
+	local byId = {}
+	for _, c in ipairs(cands) do
+		byId[c._id] = c
+	end
+	if type(arg_extraIds) == "table" and arg_extraIds[1] then
+		picked = byId[arg_extraIds[1]]
+	end
+	if not picked and arg_choiceVal and arg_choiceVal > 0 then
+		picked = byId[arg_choiceVal]
+	end
+	if not picked then
+		picked = cands[1]
+	end
+	if not picked then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20849] = (arg_player._castedSkillCounts[20849] or 0) + 1
+	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.hand, arg_card._id, 20849, mode, BattleData.CardStatusVal.p2h_show)
+	return true
+end
+
+-- 20850: Kĩ năng chủ động (1 lượt 1 lần): chọn 1 bài Phép/Bẫy trên sân hoặc trong Mộ đối phương, sao chép 1 lá bài tương tự lên tay (không cần sở hữu trong bộ bài)
+function var_0_0.getLaoDiec20850Cands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo or not oppo.getBattleCards then
+		return res
+	end
+	local seen = {}
+	local function addStCand(c)
+		if c and not seen[c] and not c._isDying
+			and (c._status == BattleData.CardStatus.cover or c._status == BattleData.CardStatus.show or c._status == BattleData.CardStatus.field or c._status == BattleData.CardStatus.grave)
+			and (c._type == Data.CardType.magic or c._type == Data.CardType.trap or (c.isMagic and c:isMagic()) or (c.isTrap and c:isTrap())) then
+			seen[c] = true
+			table.insert(res, c)
+			return true
+		end
+		return false
+	end
+	local maxPos = Data.MAX_CARD_COUNT_ON_BOARD or 5
+	for i = 1, maxPos do
+		for _, c in ipairs(oppo:getBattleCards("CS") or {}) do
+			if c._pos == i and addStCand(c) and arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	for _, c in ipairs(oppo:getBattleCards("D") or {}) do
+		if addStCand(c) and arg_firstOnly == true then
+			return res
+		end
+	end
+	for _, c in ipairs(oppo:getBattleCards("CSD") or {}) do
+		if addStCand(c) and arg_firstOnly == true then
+			return res
+		end
+	end
+	for _, c in ipairs(oppo:getBattleCards("G") or {}) do
+		if addStCand(c) and arg_firstOnly == true then
+			return res
+		end
+	end
+	return res
+end
+
+function var_0_0.canLaoDiec20850Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20850] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20850) then
+		return false
+	end
+	return #var_0_0.getLaoDiec20850Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeLaoDiec20850(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canLaoDiec20850Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getLaoDiec20850Cands(arg_player, arg_card)
+	if #cands < 1 then
+		return false
+	end
+	local picked = nil
+	local byId = {}
+	for _, c in ipairs(cands) do
+		byId[c._id] = c
+	end
+	if type(arg_extraIds) == "table" and arg_extraIds[1] then
+		picked = byId[arg_extraIds[1]]
+	end
+	if not picked and arg_choiceVal and arg_choiceVal > 0 then
+		picked = byId[arg_choiceVal]
+	end
+	if not picked then
+		picked = cands[1]
+	end
+	if not picked then
+		return false
+	end
+	local copyCard = var_0_0.createCard(picked._infoId, picked._level or 1, arg_player)
+	if not copyCard then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20850] = (arg_player._castedSkillCounts[20850] or 0) + 1
+	copyCard._owner = arg_player
+	copyCard._originOwner = arg_player
+	copyCard._isTroopCard = false
+	copyCard._status = BattleData.CardStatus.leave
+	copyCard._needAccount = true
+	arg_player:addCardToCards(copyCard)
+	flushSetCardStatus(arg_player, copyCard, BattleData.CardStatus.hand, arg_card._id, 20850, mode, BattleData.CardStatusVal.e2h_self_new)
+	arg_card._needAccount = true
+	arg_player:accountTarget(arg_card)
+	return true
+end
+
+-- 20851: Kĩ năng chủ động (1 lượt 1 lần): chọn 1 quái có từ khóa "Mục thần ký" trên tay/bộ bài phe ta đưa vào Mộ,
+-- triệu hồi đặc biệt 1 token có chỉ số, tộc, hệ và từ khóa tương tự quái vừa chọn (token không mang hiệu ứng quái).
+function var_0_0.getLaoDiec20851Cands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBattleCards then
+		return res
+	end
+	for _, c in ipairs(arg_player:getBattleCards("HP") or {}) do
+		if c and (c._status == BattleData.CardStatus.hand or c._status == BattleData.CardStatus.pile)
+			and not c._isDying
+			and (c._type == Data.CardType.monster or (c.isMonster and c:isMonster()))
+			and not (c.isToken and c:isToken())
+			and var_0_0.isMucThanKyKeyword(c)
+			and (not c.canChangeToGrave or c:canChangeToGrave())
+			and (not c.hasChangeStatusUnderSkill or not c:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave })) then
+			table.insert(res, c)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canLaoDiec20851Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20851] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20851) then
+		return false
+	end
+	if arg_player:getEmptyBoardPos(nil) == nil then
+		return false
+	end
+	if arg_player._isSummonDisabled or arg_player._isSummonDisabledEx or arg_player._isSpecialSummonDisabled
+		or arg_player._isSpecialSummonDisabledBy5618 or (arg_player._opponent and arg_player._opponent._isSpecialSummonDisabledBy5618)
+		or arg_player._isSpecialSummonDisabledBy13423 then
+		return false
+	end
+	local turnId = var_0_0.getBattleTurnId(arg_player)
+	local tokProbe = { _infoId = 12472, _info = Data._monsterInfo[12472], _keyword = 320, isKeyword = function(_, kw) return kw == 320 end }
+	if arg_player._onlyLabrynthSpecialTurn == turnId
+		or arg_player._lockThienKhongHoangOnly == turnId
+		or arg_player._onlySummonMaskedRiderTurn == turnId
+		or arg_player._onlySummonDbTurn == turnId
+		or arg_player._onlySummonTienNghichTurn == turnId
+		or arg_player._onlySummonPvzTurn == turnId
+		or arg_player._onlySummonOnePieceTurn == turnId
+		or arg_player._onlySummonMalissTurn == turnId
+		or (var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_player, tokProbe)) then
+		return false
+	end
+	return #var_0_0.getLaoDiec20851Cands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeLaoDiec20851(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canLaoDiec20851Use(arg_player, arg_card) then
+		return false
+	end
+	local prePos = arg_player:getEmptyBoardPos(nil)
+	if prePos == nil then
+		return false
+	end
+	local cands = var_0_0.getLaoDiec20851Cands(arg_player, arg_card)
+	if #cands < 1 then
+		return false
+	end
+	local picked = nil
+	local byId = {}
+	for _, c in ipairs(cands) do
+		byId[c._id] = c
+	end
+	if type(arg_extraIds) == "table" and arg_extraIds[1] then
+		picked = byId[arg_extraIds[1]]
+	end
+	if not picked and arg_choiceVal and arg_choiceVal > 0 then
+		picked = byId[arg_choiceVal]
+	end
+	if not picked then
+		picked = cands[1]
+	end
+	if not picked then
+		return false
+	end
+	local srcAtk = picked._maxAtk or (picked.getAtk and picked:getAtk()) or (picked._info and picked._info._atk and (picked._info._atk[picked._level or 1] or picked._info._atk[1])) or 0
+	local srcDef = picked._maxHp or (picked.getHp and picked:getHp()) or (picked._info and picked._info._hp and (picked._info._hp[picked._level or 1] or picked._info._hp[1])) or 0
+	local srcStar = (picked.getBaseStar and picked:getBaseStar()) or (picked._info and picked._info._star) or 1
+	local srcCat = (picked.getCategory and picked:getCategory()) or picked._category or (picked._info and picked._info._category) or 1
+	local srcNat = (picked.getNature and picked:getNature()) or picked._nature or (picked._info and picked._info._nature) or 1
+	local srcKw = picked._keyword or (picked._info and picked._info._keyword) or 320
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20851] = (arg_player._castedSkillCounts[20851] or 0) + 1
+	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.grave, arg_card._id, 20851, mode, BattleData.CardStatusVal.x2gl_cost)
+	local token = var_0_0.createCard(12472, 1, arg_player)
+	if not token then
+		return false
+	end
+	token._owner = arg_player
+	token._originOwner = arg_player
+	token._isTroopCard = false
+	token._dynamicMaxAtk = srcAtk
+	token._dynamicMaxHp = srcDef
+	token._dynamicBaseStar = srcStar
+	token._maxAtk = srcAtk
+	token._atk = srcAtk
+	token._maxHp = srcDef
+	token._hp = srcDef
+	token._baseStar = srcStar
+	token._star = srcStar
+	token._category = srcCat
+	token._nature = srcNat
+	token._keyword = srcKw
+	if picked._extraKeywords then
+		token._extraKeywords = {}
+		for k, v in pairs(picked._extraKeywords) do
+			token._extraKeywords[k] = v
+		end
+	end
+	token._copiedSourceId = picked._infoId
+	token._skills = {}
+	local emptyPos = arg_player:getEmptyBoardPos(token) or prePos
+	token._saved = { _pos = emptyPos }
+	token._needAccount = true
+	arg_player:addCardToCards(token)
+	flushSetCardStatus(arg_player, token, BattleData.CardStatus.board, arg_card._id, 20851, mode, 0)
+	arg_card._needAccount = true
+	arg_player:accountTarget(arg_card)
+	return true
 end

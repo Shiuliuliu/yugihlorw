@@ -111,7 +111,9 @@ function var_0_0.createTransferArea(arg_4_0)
 	local var_4_13 = ClientView.createBMFont(ClientView.BMFont.huali_32, Str(STR.MERGE_RESULT))
 
 	var_4_13:setColor(lc.Color3B.white)
-	var_4_13:setAdditionalKerning(10)
+	if var_4_13.setAdditionalKerning then
+		var_4_13:setAdditionalKerning(10)
+	end
 	lc.addChildToPos(var_4_12, var_4_13, cc.p(lc.w(var_4_12) / 2, 40))
 
 	arg_4_0._composeBtn = var_4_12

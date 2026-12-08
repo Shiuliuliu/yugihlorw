@@ -224,6 +224,7 @@ end
 local SPECIAL_SUMMON_VIDEOS = {
 	[40832] = "res/new/thumb/ft/sum.mp4",
 	[40810] = "res/new/thumb/tn/thanhthuy.mp4",
+	[12470] = "res/new/thumb/mtk/tomacgia.mp4",
 }
 
 local function getSpecialSummonVideoSrc(arg_card, arg_destStatus, arg_sourceStatus)

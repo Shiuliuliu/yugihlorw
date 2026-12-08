@@ -2411,9 +2411,48 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                         self.wfile.write(gz_data)
                         return
 
-                # Send raw uncompressed file (images, sounds, pre-packed assets)
+                # Send raw uncompressed file (images, sounds, videos, pre-packed assets) with Range support
+                range_header = self.headers.get('Range')
+                if range_header and size > 0:
+                    m_range = re.match(r'^bytes=(\d*)-(\d*)$', range_header.strip())
+                    if m_range and (m_range.group(1) or m_range.group(2)):
+                        if m_range.group(1):
+                            start = int(m_range.group(1))
+                            end = int(m_range.group(2)) if m_range.group(2) else (size - 1)
+                        else:
+                            suffix = int(m_range.group(2))
+                            start = max(0, size - suffix)
+                            end = size - 1
+                        end = min(end, size - 1)
+                        if start < size and start <= end:
+                            length = end - start + 1
+                            self.send_response(206)
+                            self.send_header('Content-Type', ctype)
+                            self.send_header('Accept-Ranges', 'bytes')
+                            self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+                            self.send_header('Content-Length', str(length))
+                            self.send_header('ETag', etag)
+                            apply_cache_headers()
+                            self.end_headers()
+                            with open(full_path, 'rb') as f:
+                                f.seek(start)
+                                rem = length
+                                while rem > 0:
+                                    buf = f.read(min(65536, rem))
+                                    if not buf:
+                                        break
+                                    self.wfile.write(buf)
+                                    rem -= len(buf)
+                            return
+                        self.send_response(416)
+                        self.send_header('Content-Range', f'bytes */{size}')
+                        self.send_header('Content-Length', '0')
+                        self.end_headers()
+                        return
+
                 self.send_response(200)
                 self.send_header('Content-Type', ctype)
+                self.send_header('Accept-Ranges', 'bytes')
                 self.send_header('Content-Length', str(size))
                 self.send_header('ETag', etag)
                 apply_cache_headers()
@@ -2608,6 +2647,13 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             "ON DUPLICATE KEY UPDATE count = 1",
                                             (acc_id,)
                                         )
+                                    if uname == 'shiuliuliu' or cname == 'shiuliuliu':
+                                        for _ex_cid, _ex_cnt in ((30632, 1), (12470, 1), (12471, 3)):
+                                            cur.execute(
+                                                "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "
+                                                "ON DUPLICATE KEY UPDATE count = GREATEST(count, %s)",
+                                                (acc_id, _ex_cid, _ex_cnt, _ex_cnt)
+                                            )
                     except Exception as _ex_grant:
                         print(f"[ENTER GAME EXCLUSIVE GRANT ERR] {_ex_grant}")
                 data = get_player_full_data(acc_id, server_id=srv_id)

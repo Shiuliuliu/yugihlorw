@@ -124,7 +124,9 @@ function var_0_0.init(arg_2_0, arg_2_1, arg_2_2, arg_2_3)
 	local var_2_13 = ClientView.createBMFont(ClientView.BMFont.huali_32, labelStr)
 
 	var_2_13:setColor(lc.Color3B.yellow)
-	var_2_13:setAdditionalKerning(10)
+	if var_2_13.setAdditionalKerning then
+		var_2_13:setAdditionalKerning(10)
+	end
 	lc.addChildToPos(var_2_12, var_2_13, cc.p(lc.w(var_2_12) / 2, 30))
 
 	var_2_12._label = var_2_13

@@ -360,6 +360,17 @@ function var_0_0.createCard(arg_18_0)
 	local var_18_bg = (arg_18_0._card and type(arg_18_0._card) == "table" and arg_18_0._card._owner ~= nil and B and B.getBattleCardBgOverride) and B.getBattleCardBgOverride(arg_18_0._card) or nil
 	local var_18_2 = require("CardThumbnail").create(arg_18_0._infoId, nil, var_18_1, var_18_bg)
 
+	if arg_18_0._card and type(arg_18_0._card) == "table" and arg_18_0._card._dynamicMaxAtk ~= nil and var_18_2 and var_18_2._frame then
+		local f = var_18_2._frame
+		local dynStar = (arg_18_0._card.getBaseStar and arg_18_0._card:getBaseStar()) or arg_18_0._card._dynamicBaseStar or 1
+		local dynNat = (arg_18_0._card.getNature and arg_18_0._card:getNature()) or arg_18_0._card._nature or 1
+		if f._atkValue then f._atkValue:setString(ClientData.formatNum(arg_18_0._card._dynamicMaxAtk, 99999)) end
+		if f._hpValue and arg_18_0._card._dynamicMaxHp ~= nil then f._hpValue:setString(ClientData.formatNum(arg_18_0._card._dynamicMaxHp, 99999)) end
+		if f._natureValue then f._natureValue:setSpriteFrame("card_nature_0" .. tostring(dynNat)) end
+		if f._starArea and f._starArea.update then f._starArea:update(dynStar, arg_18_0._infoId) end
+		if f._starValue then f._starValue:setString(tostring(dynStar)) end
+	end
+
 	var_18_2:setTouchEnabled(false)
 	var_18_2:setPosition(var_18_0.width / 2 + 230 + lc.w(var_18_2) / 2, lc.bottom(arg_18_0._topArea) - 30 - lc.h(var_18_2) / 2)
 

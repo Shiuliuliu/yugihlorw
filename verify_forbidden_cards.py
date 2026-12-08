@@ -19,6 +19,10 @@ forbidden_cids = {
     12459,                              # Quang Minh Valentine - D4C (Độc quyền LGBT - Không mở bán)
     40832,                              # Natsu Dragneel Fire Fury (Shop Linh Thạch Cao Cấp - Không mở gói)
     40839,                              # Erza Ataraxia (Độc quyền vulapro5 & shiuliuliu - Không mở bán)
+    30632,                              # Bức tranh kiếm thần (Độc quyền shiuliuliu - Hiện tại chưa mở bán)
+    12470,                              # Tô Mặc Già (Độc quyền shiuliuliu - Hiện tại chưa mở bán)
+    12471,                              # Lão điếc (Độc quyền shiuliuliu x3 - Hiện tại chưa mở bán)
+    12472,                              # Token Mục Thần Ký (Triệu hồi bởi Lão điếc)
 }
 
 files = ['char_cards_map.json', 'liya_cards_map.json', 'extra_cards_map.json', 'expansion_cards_map.json', 'fairy_hero_cards_map.json']

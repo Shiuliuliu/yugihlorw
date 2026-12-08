@@ -48,6 +48,52 @@ function var_0_0.castSkillAction(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4)
 		arg_1_0:efcSkillShow(arg_1_1)
 	end
 
+	if var_1_0 == 20846 and arg_1_2 == BattleData.Status.spelling then
+		local battleUi = arg_1_0._battleUi
+		local api = jsbridge and jsbridge.object and jsbridge.object("jdzcApi")
+		if battleUi and not battleUi._exited and not (arg_1_0._player and arg_1_0._player._isReviewing) and api and api.playSpecialVideo then
+			battleUi._waitingSpecialVideo = true
+			if battleUi._specialVideoDelayScheduler ~= nil then
+				lc.Scheduler:unscheduleScriptEntry(battleUi._specialVideoDelayScheduler)
+				battleUi._specialVideoDelayScheduler = nil
+			end
+			local handled = false
+			_G._onSpecialSkillVideoFinished = function()
+				if handled then
+					return
+				end
+				handled = true
+				_G._onSpecialSkillVideoFinished = nil
+				if battleUi._specialVideoDelayScheduler ~= nil then
+					lc.Scheduler:unscheduleScriptEntry(battleUi._specialVideoDelayScheduler)
+					battleUi._specialVideoDelayScheduler = nil
+				end
+				battleUi._waitingSpecialVideo = nil
+				if not battleUi._exited then
+					battleUi:onBattleEventFinished()
+				end
+			end
+			battleUi._specialVideoDelayScheduler = lc.Scheduler:scheduleScriptFunc(function()
+				if battleUi._specialVideoDelayScheduler ~= nil then
+					lc.Scheduler:unscheduleScriptEntry(battleUi._specialVideoDelayScheduler)
+					battleUi._specialVideoDelayScheduler = nil
+				end
+				if handled or battleUi._exited then
+					return
+				end
+				local ok, started = pcall(function()
+					return api:playSpecialVideo("res/new/thumb/mtk/1kiemkhaihoang.mp4", "_onSpecialSkillVideoFinished")
+				end)
+				if not ok or not started then
+					if _G._onSpecialSkillVideoFinished then
+						_G._onSpecialSkillVideoFinished()
+					end
+				end
+			end, 0.8, false)
+			var_1_1 = { 1.4, 0.4 }
+		end
+	end
+
 	if var_1_0 == 1001 then
 		for iter_1_0 = 1, #var_1_4 do
 			local var_1_8 = arg_1_0:getCardSprite(var_1_4[iter_1_0]) or arg_1_0._opponentUi:getCardSprite(var_1_4[iter_1_0])

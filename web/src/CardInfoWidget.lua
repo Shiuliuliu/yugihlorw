@@ -165,7 +165,7 @@ function var_0_0.createCategory(arg_8_0)
 		end
 	end
 
-	local var_8_7 = var_8_0:createText(Str(STR.CARD_CATEGORY_BEGIN + var_8_4._category) .. " - " .. var_8_6, ClientView.COLOR_TEXT_LIGHT, var_8_2 - 24)
+	local var_8_7 = var_8_0:createText(Str(STR.CARD_CATEGORY_BEGIN + ((arg_8_0._card and arg_8_0._card._category) or var_8_4._category)) .. " - " .. var_8_6, ClientView.COLOR_TEXT_LIGHT, var_8_2 - 24)
 
 	lc.addChildToPos(var_8_0, var_8_7, cc.p(var_8_2 / 2, var_8_3))
 
@@ -175,6 +175,7 @@ end
 function var_0_0.createKeyword(arg_9_0)
 	local var_9_0, var_9_1, var_9_2, var_9_3 = arg_9_0:createItemBegin(Str(STR.CARD_KEYWORD))
 	local var_9_4 = Data.getInfo(var_9_1)
+	local kwVal = (arg_9_0._card and arg_9_0._card._keyword) or var_9_4._keyword
 	local kwStr
 	if var_9_4._id == 21146 or var_9_4._id == 30594 or var_9_4._id == 30595 or var_9_4._id == 40742 then
 		kwStr = Str(STR.CARD_KEYWORD_BEGIN + 6) .. ", " .. Str(STR.CARD_KEYWORD_BEGIN + 7)
@@ -183,48 +184,50 @@ function var_0_0.createKeyword(arg_9_0)
 		kwStr = Str(STR.CARD_KEYWORD_BEGIN + 21) .. ", " .. Str(STR.CARD_KEYWORD_BEGIN + 204)
 
 
-	elseif var_9_4._keyword == 300 then
+	elseif kwVal == 300 then
 		kwStr = "Tru tiên"
-	elseif var_9_4._keyword == 301 then
+	elseif kwVal == 301 then
 		kwStr = "Tiên nghịch"
-	elseif var_9_4._keyword == 302 then
+	elseif kwVal == 302 then
 		kwStr = "Hiệp sĩ mặt nạ"
-	elseif var_9_4._keyword == 303 then
+	elseif kwVal == 303 then
 		kwStr = "liqi"
-	elseif var_9_4._keyword == 304 then
+	elseif kwVal == 304 then
 		kwStr = "minecraft"
-	elseif var_9_4._keyword == 54744 then
+	elseif kwVal == 54744 then
 		kwStr = "Thiên Không Hoàng"
-	elseif var_9_4._keyword == 306 then
+	elseif kwVal == 306 then
 		kwStr = "7 viên ngọc rồng"
-	elseif var_9_4._keyword == 307 then
+	elseif kwVal == 307 then
 		kwStr = "shin"
-	elseif var_9_4._keyword == 308 then
+	elseif kwVal == 308 then
 		kwStr = "Labrynth"
-	elseif var_9_4._keyword == 309 then
+	elseif kwVal == 309 then
 		kwStr = "pvz"
-	elseif var_9_4._keyword == 310 then
+	elseif kwVal == 310 then
 		kwStr = "Demon slayer"
-	elseif var_9_4._keyword == 311 then
+	elseif kwVal == 311 then
 		kwStr = "one piece"
-	elseif var_9_4._keyword == 312 then
+	elseif kwVal == 312 then
 		kwStr = "Fairy Tail"
-	elseif var_9_4._keyword == 313 then
+	elseif kwVal == 313 then
 		kwStr = "Sangen"
-	elseif var_9_4._keyword == 314 then
+	elseif kwVal == 314 then
 		kwStr = "Tenpai Dragon"
-	elseif var_9_4._keyword == 315 then
+	elseif kwVal == 315 then
 		kwStr = "bồ cào vườn"
-	elseif var_9_4._keyword == 316 then
+	elseif kwVal == 316 then
 		kwStr = "Blue Archive"
-	elseif var_9_4._keyword == 317 then
+	elseif kwVal == 317 then
 		kwStr = "Sword Art"
-	elseif var_9_4._keyword == 318 then
+	elseif kwVal == 318 then
 		kwStr = "Maliss"
-	elseif var_9_4._keyword == 319 then
+	elseif kwVal == 319 then
 		kwStr = "Đại Cổ sinh"
+	elseif kwVal == 320 then
+		kwStr = "Mục thần ký"
 	else
-		kwStr = Str(STR.CARD_KEYWORD_BEGIN + var_9_4._keyword)
+		kwStr = Str(STR.CARD_KEYWORD_BEGIN + kwVal)
 	end
 	local var_9_5 = var_9_0:createText(kwStr, ClientView.COLOR_TEXT_LIGHT, var_9_2 - 24)
 

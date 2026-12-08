@@ -35,6 +35,23 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 		arg_1_3 = BattleData.CardStatus.leave
 	end
 
+	-- Bức tranh kiếm thần (30632 / 20847): Khi từ trên sân vào Mộ, bị loại bỏ (và đánh dấu nếu bị đối phương phá hủy để kích hoạt 20846)
+	if B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(arg_1_1) then
+		if B.markMucThanKy30632DestroyByOppoIfApplicable then
+			B.markMucThanKy30632DestroyByOppoIfApplicable(arg_1_0, arg_1_1, arg_1_2, origDestStatus, arg_1_4, arg_1_5)
+		end
+		if B.shouldRedirectMucThanKy30632ToLeave and B.shouldRedirectMucThanKy30632ToLeave(arg_1_1, arg_1_2, arg_1_3) then
+			arg_1_3 = BattleData.CardStatus.leave
+		end
+		if arg_1_3 == BattleData.CardStatus.hand or arg_1_3 == BattleData.CardStatus.pile or arg_1_3 == BattleData.CardStatus.cover then
+			arg_1_1._kiemKhaiHoangSelfBanishing = nil
+			arg_1_1._kiemKhaiHoangResolved30632 = nil
+			arg_1_1._pendingDestroyByOppo30632 = nil
+			arg_1_1._pendingDestroyByOppoOwner30632 = nil
+			arg_1_1._pendingKiemKhaiHoang30632 = nil
+		end
+	end
+
 	local has40733 = #arg_1_0:getBattleCardsByInfoId("B", 40733) > 0 or (arg_1_0._opponent and #arg_1_0._opponent:getBattleCardsByInfoId("B", 40733) > 0)
 	if has40733 and arg_1_2 == BattleData.CardStatus.grave and arg_1_3 == BattleData.CardStatus.board then
 		return
@@ -2881,6 +2898,9 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	end
 	if B.onHongDiep40833EnterBoard then
 		B.onHongDiep40833EnterBoard(arg_15_0, arg_15_1)
+	end
+	if B.onLaoDiec12471EnterBoard then
+		B.onLaoDiec12471EnterBoard(arg_15_0, arg_15_1)
 	end
 	if B.onDiaLiet20510EnterBoard then
 		B.onDiaLiet20510EnterBoard(arg_15_0, arg_15_1)

@@ -4529,12 +4529,14 @@ function var_0_0.createPropArea(arg_110_0)
 
 	lc.addChildToPos(var_110_1, var_110_4, cc.p(lc.w(var_110_1) / 2, lc.h(var_110_1) / 2 + 4))
 
-	local var_110_5 = ClientView.createTTF(Str(STR.CARD_CATEGORY_BEGIN + arg_110_0._card._info._category), ClientView.FontSize.S1, ClientView.COLOR_TEXT_DARK)
+	local cardCat = (arg_110_0._card and arg_110_0._card._category) or (arg_110_0._card and arg_110_0._card._info and arg_110_0._card._info._category) or 1
+	local var_110_5 = ClientView.createTTF(Str(STR.CARD_CATEGORY_BEGIN + cardCat), ClientView.FontSize.S1, ClientView.COLOR_TEXT_DARK)
 
 	lc.addChildToPos(var_110_1, var_110_5, cc.p(lc.x(var_110_2), 36))
 	var_110_5:setScale(0.8)
 
-	local var_110_6 = ClientView.createTTF(arg_110_0._card._info._keyword == 54744 and "Thiên Không Hoàng" or arg_110_0._card._info._keyword == 306 and "7 viên ngọc rồng" or arg_110_0._card._info._keyword == 307 and "shin" or arg_110_0._card._info._keyword == 308 and "Labrynth" or arg_110_0._card._info._keyword == 309 and "pvz" or arg_110_0._card._info._keyword == 310 and "Demon slayer" or arg_110_0._card._info._keyword == 311 and "one piece" or arg_110_0._card._info._keyword == 312 and "Fairy Tail" or arg_110_0._card._info._keyword == 313 and "Sangen" or arg_110_0._card._info._keyword == 314 and "Tenpai Dragon" or arg_110_0._card._info._keyword == 315 and "bồ cào vườn" or arg_110_0._card._info._keyword == 316 and "Blue Archive" or arg_110_0._card._info._keyword == 317 and "Sword Art" or arg_110_0._card._info._keyword == 318 and "Maliss" or arg_110_0._card._info._keyword == 319 and "Đại Cổ sinh" or Str(STR.CARD_KEYWORD_BEGIN + arg_110_0._card._info._keyword), ClientView.FontSize.S1, ClientView.COLOR_TEXT_DARK)
+	local cardKw = (arg_110_0._card and arg_110_0._card._keyword) or (arg_110_0._card and arg_110_0._card._info and arg_110_0._card._info._keyword) or 0
+	local var_110_6 = ClientView.createTTF(cardKw == 54744 and "Thiên Không Hoàng" or cardKw == 306 and "7 viên ngọc rồng" or cardKw == 307 and "shin" or cardKw == 308 and "Labrynth" or cardKw == 309 and "pvz" or cardKw == 310 and "Demon slayer" or cardKw == 311 and "one piece" or cardKw == 312 and "Fairy Tail" or cardKw == 313 and "Sangen" or cardKw == 314 and "Tenpai Dragon" or cardKw == 315 and "bồ cào vườn" or cardKw == 316 and "Blue Archive" or cardKw == 317 and "Sword Art" or cardKw == 318 and "Maliss" or cardKw == 319 and "Đại Cổ sinh" or cardKw == 320 and "Mục thần ký" or Str(STR.CARD_KEYWORD_BEGIN + cardKw), ClientView.FontSize.S1, ClientView.COLOR_TEXT_DARK)
 
 	lc.addChildToPos(var_110_1, var_110_6, cc.p(lc.x(var_110_3), 36))
 	var_110_6:setScale(0.8)

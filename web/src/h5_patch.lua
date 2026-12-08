@@ -6439,7 +6439,63 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
 						_descSid = 60047, _effectVal = { 0 }, _targetType = 0, _id = 20845, _isIgnoreDefend = 0,
 						_modes = { 1 }, _nameSid = 60046, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
-						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 20, 5 }
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 15, 5 }
+					}
+				end
+				if not Data._skillInfo[20846] then
+					Data._skillInfo[20846] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60050, _effectVal = { 0 }, _targetType = 0, _id = 20846, _isIgnoreDefend = 7,
+						_modes = { 71, 3 }, _nameSid = 60049, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 30632 }, _refSkills = { 12002, 12008 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+				end
+				if not Data._skillInfo[20847] then
+					Data._skillInfo[20847] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60052, _effectVal = { 0 }, _targetType = 0, _id = 20847, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 60051, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 30632 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+				end
+				if not Data._skillInfo[20848] then
+					Data._skillInfo[20848] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60060, _effectVal = { 0 }, _targetType = 0, _id = 20848, _isIgnoreDefend = 0,
+						_modes = { 33 }, _nameSid = 60059, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 320 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+				end
+				if not Data._skillInfo[20849] then
+					Data._skillInfo[20849] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60062, _effectVal = { 0 }, _targetType = 0, _id = 20849, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60061, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 320 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+				end
+				if not Data._skillInfo[20850] then
+					Data._skillInfo[20850] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60064, _effectVal = { 0 }, _targetType = 0, _id = 20850, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60063, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+				end
+				if not Data._skillInfo[20851] then
+					Data._skillInfo[20851] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60066, _effectVal = { 0 }, _targetType = 0, _id = 20851, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60065, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 320, 12472 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+				end
+				if not Data._skillInfo[20852] then
+					Data._skillInfo[20852] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60068, _effectVal = { 0 }, _targetType = 0, _id = 20852, _isIgnoreDefend = 0,
+						_modes = { 1 }, _nameSid = 60067, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 320 }, _refSkills = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
 					}
 				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
@@ -6824,6 +6880,13 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_nameSid = 59996, _option = 1, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "paleozoiceldonia", _quality = 4, _recruitable = 1,
 				_skillId = { 20826, 20825, 20827, 20828 }, _targetType = 0, _type = 12
+			}
+			Data._trapInfo[30632] = {
+				_available = 1, _briefNameSid = 60048, _descSid = 0, _guideSid = 0,
+				_id = 30632, _isHide = 0, _isSummon = 0, _keyword = 320, _maxCount = 1,
+				_nameSid = 60048, _option = 1, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "buctranhkiemthan", _quality = 6, _recruitable = 1,
+				_skillId = { 20846, 20847 }, _targetType = 0, _type = 12
 			}
 		end
 		if Data._magicInfo then
@@ -8121,7 +8184,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_skillId = { 3131, 3043, 3232, 3079, 6074, 20659, 20660, 20661 },
 				_skin = { 0 }, _star = 10
 			}
-			if Data.CardKeyword then Data.CardKeyword.sao = 317 Data.CardKeyword.maliss = 318 Data.CardKeyword.paleozoic = 319 end
+			if Data.CardKeyword then Data.CardKeyword.sao = 317 Data.CardKeyword.maliss = 318 Data.CardKeyword.paleozoic = 319 Data.CardKeyword.mucthanky = 320 end
 			Data._monsterInfo[12451] = {
 				_atk = { 2100 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59627,
 				_category = 6, _cost = 0, _descSid = 0, _guideSid = 0, _hp = { 1800 },
@@ -8292,6 +8355,33 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_packageId = { 0 }, _picId = 0, _py = "tokenpaleozoiceldonia", _quality = 4, _recruitable = 0,
 				_skillId = { 12002 },
 				_skin = { 0 }, _star = 2
+			}
+			Data._monsterInfo[12470] = {
+				_atk = { 4500 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 60053,
+				_category = 6, _cost = 0, _descSid = 60054, _guideSid = 0, _hp = { 4500 },
+				_id = 12470, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
+				_maxCount = 1, _nameSid = 60053, _nature = 1, _option = 2, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "tomacgia", _quality = 6, _recruitable = 0,
+				_skillId = { 3131, 12002, 12003, 12004, 1004, 1006, 1008, 1009, 1010, 1012, 1015, 1017, 1018, 1020, 1021, 1022, 1023, 1033, 1039 },
+				_skin = { 0 }, _star = 14
+			}
+			Data._monsterInfo[12471] = {
+				_atk = { 1500 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 60055,
+				_category = 1, _cost = 0, _descSid = 60056, _guideSid = 0, _hp = { 1700 },
+				_id = 12471, _isHide = 0, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
+				_maxCount = 3, _nameSid = 60055, _nature = 1, _option = 2, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "laodiec", _quality = 4, _recruitable = 0,
+				_skillId = { 20848, 20849, 20850, 20851, 20852 },
+				_skin = { 0 }, _star = 7
+			}
+			Data._monsterInfo[12472] = {
+				_atk = { 0 }, _attackEffect = 1, _available = 1, _bgId = 101, _briefNameSid = 60057,
+				_category = 1, _cost = 0, _descSid = 60058, _guideSid = 0, _hp = { 0 },
+				_id = 12472, _isHide = 1, _isSummon = 0, _joinResult = { 0 }, _keyword = 320,
+				_maxCount = 0, _nameSid = 60057, _nature = 1, _option = 262145, _originId = 0,
+				_packageId = { 0 }, _picId = 0, _py = "tokenmucthanky", _quality = 4, _recruitable = 0,
+				_skillId = { 0 },
+				_skin = { 0 }, _star = 1
 			}
 			Data._monsterInfo[40825] = {
 				_atk = { 4000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 59640,
@@ -13810,7 +13900,7 @@ function patchClientData()
 				[20525] = true, [20804] = true, [20805] = true, [20806] = true, [20807] = true,
 				[20808] = true, [20809] = true, [20810] = true, [30439] = true, [11309] = true,
 				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true,
-				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true, [40839] = true
+				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true, [40839] = true, [30632] = true, [12470] = true, [12471] = true, [12472] = true
 			}
 			local cardPackMap = {}
 			local cardPackSeen = {}
@@ -16243,7 +16333,31 @@ function patchClientData()
 		[60044] = "Erza Ataraxia - Song Kiếm Cuồng Bạo",
 		[60045] = "Sau khi tấn công và phá hủy quái thú, lượt này được x2 ATK và tấn công thêm 1 lần nữa.",
 		[60046] = "Erza Ataraxia - Trừng Phạt Thư Viện",
-		[60047] = "Khi lá bài này ở trong Bộ bài thêm và đối phương có từ 20 lá trở lên trên tay sẽ kích hoạt: Phá hủy tất cả bài trên tay đối phương, sau đó đối phương rút 5 lá.",
+		[60047] = "Khi lá bài này ở trong Bộ bài thêm và đối phương có từ 15 lá trở lên trên tay sẽ kích hoạt: Phá hủy tất cả bài trên tay đối phương, sau đó đối phương rút 5 lá.",
+		-- Bức tranh kiếm thần (30632): Skills 20846, 20847
+		[60048] = "Bức tranh kiếm thần",
+		[60049] = "Bức tranh kiếm thần - Kiếm Khai Hoang",
+		[60050] = "Khi đối phương tấn công quái thú \"Mục thần ký\" trên sân phe ta hoặc khi lá bài này bị đối phương phá hủy sẽ kích hoạt: Phá hủy tất cả quái thú tư thế tấn công trên sân đối phương (xuyên qua Khiên Chắn Quái, Tường Chắn Quái), hiệu ứng này không thể bị vô hiệu.",
+		[60051] = "Bức tranh kiếm thần - Dư Họa Tiêu Tán",
+		[60052] = "Khi lá bài này vào Mộ từ trên sân, nó sẽ bị loại bỏ.",
+		-- Tô Mặc Già (12470)
+		[60053] = "Tô Mặc Già",
+		[60054] = "[Chiến Binh / Hiệu Ứng / HR]",
+		-- Lão điếc (12471) & Token Mục Thần Ký (12472)
+		[60055] = "Lão điếc",
+		[60056] = "[Phù Thủy / Hiệu Ứng / UR]",
+		[60057] = "Token Mục Thần Ký",
+		[60058] = "[Thường / Token / Mục Thần Ký]",
+		[60059] = "Lão điếc - Hiện Thân",
+		[60060] = "Kĩ năng chủ động tay: 1 lượt 1 lần, trên sân phe ta không có quái hoặc chỉ có quái có từ khóa \"Mục thần ký\" có thể kích hoạt: Triệu hồi đặc biệt lá bài này lên sân.",
+		[60061] = "Lão điếc - Tàng Bảo Thuật",
+		[60062] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 lá bài Phép/Bẫy có từ khóa \"Mục thần ký\" trong bộ bài phe ta lấy lên tay.",
+		[60063] = "Lão điếc - Thiên Thủ Sao Ảnh",
+		[60064] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 lá bài Phép/Bẫy trên sân hoặc trong Mộ đối phương, sao chép 1 lá bài tương tự lên tay (không cần sở hữu lá bài đó trong bộ bài phe ta).",
+		[60065] = "Lão điếc - Huyễn Ảnh Hóa Thân",
+		[60066] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái thú có từ khóa \"Mục thần ký\" trên tay hoặc trong bộ bài phe ta đưa nó vào Mộ, triệu hồi đặc biệt 1 Token có chỉ số, tộc, hệ và từ khóa tương tự quái thú vừa chọn (Token không mang hiệu ứng quái).",
+		[60067] = "Lão điếc - Mục Thần Giới Hạn",
+		[60068] = "Vào lượt lá bài này lên sân, phe ta chỉ có thể triệu hồi quái thú \"Mục thần ký\".",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",
@@ -21344,9 +21458,17 @@ local function patchBattleStep(BattleStep)
 	if not target or not target.resetWhenBattleStart then return end
 	local oldReset = target.resetWhenBattleStart
 	target.resetWhenBattleStart = function(self, arg_1_0, ...)
-		if arg_1_0 then
-			arg_1_0._troopSkins = arg_1_0._troopSkins or {}
-			arg_1_0._extraSkills = arg_1_0._extraSkills or {}
+		local playerObj = (type(self) == "table") and self or arg_1_0
+		if type(playerObj) == "table" then
+			playerObj._troopCards = playerObj._troopCards or {}
+			playerObj._troopLevels = playerObj._troopLevels or {}
+			playerObj._troopSkins = playerObj._troopSkins or {}
+			playerObj._extraSkills = playerObj._extraSkills or {}
+			for _, sk in ipairs(playerObj._troopSkins) do
+				if type(sk) == "table" and type(sk.effect_ids) ~= "table" then
+					sk.effect_ids = {}
+				end
+			end
 		end
 		return oldReset(self, arg_1_0, ...)
 	end

@@ -964,6 +964,9 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 		if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(pOwner, arg_7_1) then
 			return
 		end
+		if B and B.isOnlyMucThanKySummonLocked and B.isOnlyMucThanKySummonLocked(pOwner, arg_7_1) then
+			return
+		end
 		if B and B.isProMax40830BlockingCard and B.isProMax40830BlockingCard(pOwner, arg_7_1) then
 			return
 		end

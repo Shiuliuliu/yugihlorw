@@ -254,6 +254,11 @@ function var_0_0.onExit(arg_17_0)
 	arg_17_0._exited = true
 	arg_17_0._waitingSpecialVideo = nil
 	_G._onSpecialSummonVideoFinished = nil
+	_G._onSpecialSkillVideoFinished = nil
+	if arg_17_0._specialVideoDelayScheduler ~= nil then
+		lc.Scheduler:unscheduleScriptEntry(arg_17_0._specialVideoDelayScheduler)
+		arg_17_0._specialVideoDelayScheduler = nil
+	end
 	local api = jsbridge and jsbridge.object and jsbridge.object("jdzcApi")
 	if api and api.stopSpecialVideo then
 		pcall(function() api:stopSpecialVideo() end)
@@ -1275,6 +1280,11 @@ function var_0_0.resetWhenBattleStart(arg_36_0)
 	arg_36_0._isAddingBoardCard = false
 	arg_36_0._waitingSpecialVideo = nil
 	_G._onSpecialSummonVideoFinished = nil
+	_G._onSpecialSkillVideoFinished = nil
+	if arg_36_0._specialVideoDelayScheduler ~= nil then
+		lc.Scheduler:unscheduleScriptEntry(arg_36_0._specialVideoDelayScheduler)
+		arg_36_0._specialVideoDelayScheduler = nil
+	end
 	arg_36_0._isBattleFinished = false
 	arg_36_0._isBattleEndSended = false
 	arg_36_0._isWaitting = false
@@ -1852,6 +1862,16 @@ function var_0_0.onBattleEvent(arg_60_0, arg_60_1)
 		var_60_5 = arg_60_0:initialDeal(var_60_5)
 	elseif var_60_1 == BattleData.Status.spelling or var_60_1 == BattleData.Status.under_spell_damage or var_60_1 == BattleData.Status.account_spell or var_60_1 == BattleData.Status.after_spell or var_60_1 == BattleData.Status.end_spell or var_60_1 == BattleData.Status.before_attack or var_60_1 == BattleData.Status.attacking or var_60_1 == BattleData.Status.under_attack or var_60_1 == BattleData.Status.under_attack_damage or var_60_1 == BattleData.Status.ac_under_attack_damage or var_60_1 == BattleData.Status.account_attack or var_60_1 == BattleData.Status.end_attack then
 		var_60_5 = var_60_3:accountAction(var_60_5, var_60_1, var_60_2)
+		if var_60_1 == BattleData.Status.spelling and arg_60_0._waitingSpecialVideo then
+			arg_60_0._battleEvent = {}
+			arg_60_0._battleEvent._type = arg_60_1._type
+			arg_60_0._battleEvent._sender = arg_60_1._sender
+			if arg_60_0._statusScheduler ~= nil then
+				lc.Scheduler:unscheduleScriptEntry(arg_60_0._statusScheduler)
+				arg_60_0._statusScheduler = nil
+			end
+			return
+		end
 	elseif var_60_1 == BattleData.Status.account_status then
 		var_60_5 = var_60_4:accountStatus(var_60_2, var_60_5)
 
@@ -4605,24 +4625,26 @@ function var_0_0.preloadEffects(arg_133_0, arg_133_1)
 			end
 		end
 
-		if not isLowMemDevice and var_133_0 and var_133_0._troopSkins then
+		if not isLowMemDevice and var_133_0 and type(var_133_0._troopSkins) == "table" then
 			for iter_133_1, iter_133_2 in ipairs(var_133_0._troopSkins) do
-				local var_133_1 = iter_133_2.effect_ids
+				local var_133_1 = type(iter_133_2) == "table" and iter_133_2.effect_ids or nil
 
-				for iter_133_3, iter_133_4 in ipairs(var_133_1) do
-					local var_133_2 = Data._skinInfo[iter_133_4]
+				if type(var_133_1) == "table" then
+					for iter_133_3, iter_133_4 in ipairs(var_133_1) do
+						local var_133_2 = Data._skinInfo[iter_133_4]
 
-					if var_133_2 and var_133_2._isHide == 0 and var_133_2._type > 0 then
-						local var_133_3 = string.split(var_133_2._effect, "|")
+						if var_133_2 and var_133_2._isHide == 0 and var_133_2._type > 0 then
+							local var_133_3 = string.split(var_133_2._effect, "|")
 
-						for iter_133_5, iter_133_6 in ipairs(var_133_3) do
-							if #iter_133_6 > 1 and iter_133_6[#iter_133_6 - 1] == "1" and (not ClientData._dragonBonesTexture[iter_133_6] or ClientData._dragonBonesTexture[iter_133_6] == 0) then
-								if arg_133_1 then
-									local var_133_4 = DragonBones.create(iter_133_6)
+							for iter_133_5, iter_133_6 in ipairs(var_133_3) do
+								if #iter_133_6 > 1 and iter_133_6[#iter_133_6 - 1] == "1" and (not ClientData._dragonBonesTexture[iter_133_6] or ClientData._dragonBonesTexture[iter_133_6] == 0) then
+									if arg_133_1 then
+										local var_133_4 = DragonBones.create(iter_133_6)
 
-									ClientData._dragonBonesTexture[iter_133_6] = (ClientData._dragonBonesTexture[iter_133_6] or 0) + 1
-								else
-									ClientData.unloadDragonBones(iter_133_6)
+										ClientData._dragonBonesTexture[iter_133_6] = (ClientData._dragonBonesTexture[iter_133_6] or 0) + 1
+									else
+										ClientData.unloadDragonBones(iter_133_6)
+									end
 								end
 							end
 						end
