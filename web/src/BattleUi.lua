@@ -3686,6 +3686,7 @@ function var_0_0.onPvpPeerDropped(arg_107_0, arg_107_1, arg_107_2, arg_107_3, ar
 	local oppoSlot = arg_107_0:getOppoPvpSlot()
 	if droppedSlot == "" or droppedSlot == oppoSlot then
 		arg_107_0._isOppoDisconnected = true
+		arg_107_0._hasShownOppoDisconnectToast = true
 		arg_107_0._oppoTimeOutTimes = math.max(arg_107_0._oppoTimeOutTimes or 0, 1)
 		if ToastManager and ToastManager.push then
 			ToastManager.push("Đối thủ tạm thời mất kết nối, các lượt sau giảm còn 15s...")
@@ -3714,15 +3715,18 @@ function var_0_0.onPvpPeerResumed(arg_107_0, arg_107_1, arg_107_2, arg_107_3, ar
 	local oppoSlot = arg_107_0:getOppoPvpSlot()
 	local mySlot = arg_107_0:getMyPvpSlot()
 	if resumedSlot == "" or resumedSlot == oppoSlot then
+		local shouldToast = arg_107_0._isOppoDisconnected or arg_107_0._hasShownOppoDisconnectToast
 		arg_107_0._isOppoDisconnected = false
+		arg_107_0._hasShownOppoDisconnectToast = nil
 		arg_107_0._oppoTimeOutTimes = 0
-		if ToastManager and ToastManager.push then
+		if shouldToast and ToastManager and ToastManager.push then
 			ToastManager.push("Đối thủ đã kết nối lại trận đấu!")
 		end
 	elseif resumedSlot == mySlot then
+		local shouldToastSelf = arg_107_0._isPlayerDisconnected
 		arg_107_0._isPlayerDisconnected = false
 		arg_107_0._timeOutTimes = 0
-		if ToastManager and ToastManager.push then
+		if shouldToastSelf and ToastManager and ToastManager.push then
 			ToastManager.push("Đã kết nối lại trận đấu!")
 		end
 	end

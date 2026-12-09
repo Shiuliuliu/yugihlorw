@@ -11,7 +11,7 @@
 
 	<meta charset="utf-8">
 
-	<script>window.JDZC_CONFIG = { version: '20261208v180500' };</script>
+	<script>window.JDZC_CONFIG = { version: '20261209v110000' };</script>
 
 	<title>Yugihlor - Trading "Nạp" Game</title>
 
@@ -560,7 +560,7 @@
 
 	<script>
 
-	window.JDZC_ASSET_VERSION = (window.JDZC_CONFIG && window.JDZC_CONFIG.version) || '20261208v180500';
+	window.JDZC_ASSET_VERSION = (window.JDZC_CONFIG && window.JDZC_CONFIG.version) || '20261209v100000';
 
 	document.ccConfig = {
 
@@ -2277,15 +2277,21 @@
 
 			var self = this;
 			var nextMatchId = String(matchId || '');
+			var nextUserId = String(userId || '');
+			var sameConn = (self.matchId === nextMatchId && self.userId === nextUserId && Boolean(self.isWatcher) === isWatcher && self.ws && (self.ws.readyState === WebSocket.OPEN || self.ws.readyState === WebSocket.CONNECTING));
 			var isNewMatch = (self.matchId !== nextMatchId);
 
 			self.matchId = nextMatchId;
 
-			self.userId = String(userId || '');
+			self.userId = nextUserId;
 
 			self.isAttacker = isAttacker;
 
 			self.isWatcher = isWatcher;
+
+			if (isNewMatch) {
+				self._oppoDropToastShown = false;
+			}
 
 			if (self._nextMetaMatchId === nextMatchId) {
 				self.matchMeta = self._nextMatchMeta || null;
@@ -2317,8 +2323,6 @@
 
 			self._reconnectAttempts = 0;
 
-			self._pendingQueue = [];
-
 			if (self._reconnectTimer) {
 
 				clearTimeout(self._reconnectTimer);
@@ -2327,12 +2331,19 @@
 
 			}
 
-			if (self.ws) {
-
-				try { self.ws.close(); } catch(e) {}
-
-				self.ws = null;
-
+			if (!sameConn) {
+				self._pendingQueue = [];
+				if (self.ws) {
+					var staleWs = self.ws;
+					self.ws = null;
+					try {
+						staleWs.onopen = null;
+						staleWs.onmessage = null;
+						staleWs.onerror = null;
+						staleWs.onclose = null;
+						staleWs.close();
+					} catch(e) {}
+				}
 			}
 
 
@@ -2550,6 +2561,9 @@
 						if (pkt.t === "bind_ok") {
 							self.recoverSeq = null;
 						}
+						if (pkt.t === "peer_ready") {
+							self._oppoDropToastShown = false;
+						}
 
 						luaStateSync(pkt);
 
@@ -2624,6 +2638,7 @@
 					} else if (pkt.t === "peer_dropped") {
 
 						console.log('[PVP JS] Peer dropped connection, waiting for reconnect...');
+						self._oppoDropToastShown = true;
 
 						if (window.jdzcLua && window.jdzcLua.run) {
 
@@ -2651,6 +2666,9 @@
 							self._lastPeerSeqByFrom[String(pkt.slot)] = 0;
 						}
 
+						var hadOppoDropToast = Boolean(self._oppoDropToastShown);
+						self._oppoDropToastShown = false;
+
 						luaStateSync(pkt);
 
 						if (window.jdzcLua && window.jdzcLua.run) {
@@ -2667,7 +2685,9 @@
 
 							var rp2 = (pkt.p2_offline === undefined) ? "nil" : (pkt.p2_offline ? "true" : "false");
 
-							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpPeerResumed) == "function" then bUi:onPvpPeerResumed(' + rSlot + ', ' + rLeft + ', ' + rDur + ', ' + rTurn + ', ' + rp1 + ', ' + rp2 + ') elseif ToastManager and ToastManager.push then ToastManager.push("Đối thủ đã kết nối lại trận đấu!") end end)');
+							var showFallbackToast = hadOppoDropToast ? 'elseif ToastManager and ToastManager.push then ToastManager.push("Đối thủ đã kết nối lại trận đấu!") ' : '';
+
+							window.jdzcLua.run('pcall(function() local sc = lc._runningScene or ClientView._scene; local bUi = sc and sc._battleUi; if bUi and not bUi._isBattleFinished and type(bUi.onPvpPeerResumed) == "function" then bUi:onPvpPeerResumed(' + rSlot + ', ' + rLeft + ', ' + rDur + ', ' + rTurn + ', ' + rp1 + ', ' + rp2 + ') ' + showFallbackToast + 'end end)');
 
 						}
 
@@ -3060,7 +3080,7 @@
 
 	<script src="vendor/CCBoot.js?v=20261201v202500"></script>
 
-	<script src="js/boot.js?v=20261208v180500"></script>
+	<script src="js/boot.js?v=20261209v100000"></script>
 
 
 

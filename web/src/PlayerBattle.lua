@@ -1271,7 +1271,7 @@ function var_0_0.incAtk(arg_10_0, arg_10_1, arg_10_2, arg_10_3, arg_10_4, arg_10
 			return
 		end
 	end
-	local isIgnore = (arg_10_5 == 14673 or arg_10_5 == 14787 or arg_10_5 == 20377 or arg_10_4 == arg_10_1._id)
+	local isIgnore = (arg_10_5 == 14673 or arg_10_5 == 14787 or arg_10_5 == 20377 or arg_10_5 == 20865 or arg_10_4 == arg_10_1._id)
 	table.insert(arg_10_1._underSkills, {
 		_cid = arg_10_4,
 		_sid = arg_10_5,
@@ -2163,7 +2163,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 						arg_38_1._maxAtkInc = arg_38_1._maxAtkInc + iter_38_15
 					end
 				elseif iter_38_14 == "_atkInc" then
-					if var_38_20._sid == 20853 or var_38_20._sid == 20855 then
+					if var_38_20._sid == 20853 or var_38_20._sid == 20855 or var_38_20._sid == 20865 then
 						sum20853AtkInc = sum20853AtkInc + iter_38_15
 					else
 						var_38_5 = var_38_5 + iter_38_15
@@ -2476,6 +2476,19 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				arg_38_1._maxAtk = 8000
 				arg_38_1._atk = math.max(0, 8000 + var_38_5)
 			end
+		elseif (arg_38_1._infoId == 40842 or arg_38_1:hasSkillFast(20875)) and arg_38_1._status == BattleData.CardStatus.board then
+			local xyzCount = 0
+			if not arg_38_1.canCastMonsterSkill or arg_38_1:canCastMonsterSkill() then
+				xyzCount = math.max(0, (arg_38_1.getBuffValue and arg_38_1:getBuffValue(true, BattleData.PositiveType.xyzMark)) or 0)
+			end
+			local bAtk = 3000 + xyzCount * 500
+			arg_38_1._maxAtk = bAtk
+			arg_38_1._atk = math.max(0, bAtk + var_38_5)
+		elseif (arg_38_1._infoId == 40843 or arg_38_1:hasSkillFast(20878)) and arg_38_1._status == BattleData.CardStatus.board then
+			local bonus = (arg_38_1._bachPham20878AtkBonus and (not arg_38_1.canCastMonsterSkill or arg_38_1:canCastMonsterSkill())) and arg_38_1._bachPham20878AtkBonus or 0
+			local bAtk = 5000 + bonus
+			arg_38_1._maxAtk = bAtk
+			arg_38_1._atk = math.max(0, bAtk + var_38_5)
 		elseif (arg_38_1._infoId == 40736 or arg_38_1:hasSkillFast(14750)) and arg_38_1._status == BattleData.CardStatus.board then
 			local owner = arg_38_1._owner or arg_38_0
 			local count = 0
@@ -2915,7 +2928,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				arg_38_1._atk = (arg_38_1._atk or 0) + erza40839AtkBonus
 			end
 			arg_38_1._erza40839AtkBonus = erza40839AtkBonus
-			local erzaDoubleBonus = (B.isErza20844DoubleAtkActive and B.isErza20844DoubleAtkActive(arg_38_1)) and math.max(0, arg_38_1._atk or 0) or 0
+			local erzaDoubleBonus = (B.getErza20844AtkGainAmount and B.getErza20844AtkGainAmount(arg_38_1)) or 0
 			if erzaDoubleBonus > 0 then
 				arg_38_1._atk = (arg_38_1._atk or 0) + erzaDoubleBonus
 			end
@@ -2923,8 +2936,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			if sum20853AtkInc ~= 0 then
 				arg_38_1._atk = math.max(0, (arg_38_1._atk or 0) + sum20853AtkInc)
 			end
-			local hasFt12007 = (B.hasDaiHoi2119312007 and B.hasDaiHoi2119312007(arg_38_1))
-				or (B.hasSucThon20514Shield and B.hasSucThon20514Shield(arg_38_1))
+			local hasFt12007 = (B.hasSucThon20514Shield and B.hasSucThon20514Shield(arg_38_1))
 			if hasFt12007 then
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldEffectDestroy] = true
 				arg_38_1._ft12007Applied = true
@@ -2938,7 +2950,8 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				or (B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_38_1))
 				or (B.hasTuDoNam20502Shield and B.hasTuDoNam20502Shield(arg_38_1))
 				or (B.hasBinNguyen20645Shield and B.hasBinNguyen20645Shield(arg_38_1))
-				or (B.hasMirajane40823Shield and B.hasMirajane40823Shield(arg_38_1))
+				or (B and B.hasMirajane40823Shield and B.hasMirajane40823Shield(arg_38_1))
+				or (B and B.hasThanhSuong20862Shield and B.hasThanhSuong20862Shield(arg_38_1))
 			if hasTn12002 then
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldExMonster] = true
 				arg_38_1._positiveStatus[BattleData.PositiveType.shieldExMagic] = true

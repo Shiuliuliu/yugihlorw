@@ -2648,7 +2648,10 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             (acc_id,)
                                         )
                                     if uname == 'shiuliuliu' or cname == 'shiuliuliu':
-                                        for _ex_cid, _ex_cnt in ((30632, 1), (12470, 1), (12471, 3)):
+                                        for _ex_cid, _ex_cnt in (
+                                            (30632, 1), (12470, 1), (12471, 3),
+                                            (12473, 3), (12474, 3), (40840, 3), (40841, 3), (40842, 3), (40843, 3),
+                                        ):
                                             cur.execute(
                                                 "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "
                                                 "ON DUPLICATE KEY UPDATE count = GREATEST(count, %s)",
@@ -4586,12 +4589,16 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             ACTIVE_MATCHES[match_id] = {
                                 "p1": None, "p2": None,
                                 "p1_user": p1_uid, "p2_user": p2_uid,
+                                "p1_bound": False, "p2_bound": False,
+                                "p1_dropped_notified": False, "p2_dropped_notified": False,
                                 "p1_reconnect_token": 0, "p2_reconnect_token": 0,
                                 "turn_bonus": 0, "pending_actions": [],
                                 "pending_actions_by_slot": {},
                                 "watchers": set(),
+                                "action_seq": 0,
                                 "last_action_time": time.time(),
-                                "created_at": time.time()
+                                "created_at": time.time(),
+                                "ready_at": None
                             }
                             print(f"[PVP MATCH ({my_mode})] Paired {my_name} with {matched_oppo['name']}! Match ID: {match_id} (other_first={other_first})")
 
@@ -5083,13 +5090,17 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                             ACTIVE_MATCHES[match_id] = {
                                 "p1": None, "p2": None,
                                 "p1_user": str(first_player_id or ""), "p2_user": str(second_player_id or ""),
+                                "p1_bound": False, "p2_bound": False,
+                                "p1_dropped_notified": False, "p2_dropped_notified": False,
                                 "p1_reconnect_token": 0, "p2_reconnect_token": 0,
                                 "turn_bonus": 0, "pending_actions": [],
                                 "pending_actions_by_slot": {},
                                 "watchers": set(),
                                 "action_history": [],
+                                "action_seq": 0,
                                 "last_action_time": time.time(),
-                                "created_at": time.time()
+                                "created_at": time.time(),
+                                "ready_at": None
                             }
 
                             room['status'] = "battle"
@@ -6854,13 +6865,19 @@ async def ws_handler(websocket):
                             "p2": websocket if slot == "p2" else None,
                             "p1_user": user_id if slot == "p1" else None,
                             "p2_user": user_id if slot == "p2" else None,
+                            "p1_bound": (slot == "p1"),
+                            "p2_bound": (slot == "p2"),
+                            "p1_dropped_notified": False,
+                            "p2_dropped_notified": False,
                             "p1_reconnect_token": 0, "p2_reconnect_token": 0,
                             "turn_bonus": 0, "pending_actions": [],
                             "pending_actions_by_slot": {},
                             "watchers": {websocket} if is_watcher else set(),
                             "action_history": [],
+                            "action_seq": 0,
                             "last_action_time": time.time(),
-                            "created_at": time.time()
+                            "created_at": time.time(),
+                            "ready_at": None
                         }
                         WS_CLIENT_META[websocket] = {"match_id": match_id, "user_id": user_id, "is_attacker": is_attacker, "is_watcher": is_watcher}
                         if is_watcher:
@@ -6908,9 +6925,12 @@ async def ws_handler(websocket):
                                     print(f"[PVP WATCHER HIST ERR] {e}")
                         else:
                             old_ws = match.get(slot)
-                            if old_ws != websocket:
-                                if old_ws is not None:
-                                    reconnected = True
+                            already_bound = bool(match.get(f"{slot}_bound"))
+                            was_dropped_notified = bool(match.get(f"{slot}_dropped_notified"))
+                            match[f"{slot}_bound"] = True
+                            match[f"{slot}_dropped_notified"] = False
+                            if old_ws != websocket or was_dropped_notified:
+                                reconnected = bool(already_bound and was_dropped_notified)
                                 match[slot] = websocket
                                 if match.get("turn_ws") == old_ws:
                                     match["turn_ws"] = websocket
@@ -6926,6 +6946,7 @@ async def ws_handler(websocket):
                                         asyncio.create_task(peer_ws.send(make_pvp_frame({
                                             "t": "peer_resumed",
                                             "match_id": match_id,
+                                            "slot": slot,
                                             "msg": "Đối thủ đã kết nối lại trận đấu!"
                                         })))
                                     except Exception:
@@ -6935,8 +6956,9 @@ async def ws_handler(websocket):
 
                             p1 = match.get("p1")
                             p2 = match.get("p2")
-                            if p1 and p2 and not match.get("ready_sent"):
+                            if p1 and p2 and match.get("p1_bound") and match.get("p2_bound") and not match.get("ready_sent"):
                                 match["ready_sent"] = True
+                                match["ready_at"] = time.time()
                                 ready_msg = make_pvp_frame({"t": "peer_ready"})
                                 try: asyncio.create_task(p1.send(ready_msg))
                                 except: pass
@@ -7135,14 +7157,16 @@ async def ws_handler(websocket):
 
                     # Update activity timestamp and turn
                     match["last_action_time"] = time.time()
+                    match[f"{sender_slot}_bound"] = True
                     ints = pkt.get("ints", [])
                     card_id = ints[0] if len(ints) > 0 else 0
+                    if card_id == 999998:
+                        continue
+                    match["action_seq"] = int(match.get("action_seq", 0) or 0) + 1
                     if card_id == 1:
                         match["turn_ws"] = peer_ws
                         match["turn_bonus"] = 0
                         print(f"[PVP TURN] Match {match_id}: round ended, turn switched to peer, bonus reset to 0")
-                    elif card_id == 999998:
-                        continue
                     elif card_id not in (1, 2) and card_id != 0:
                         match["turn_ws"] = websocket
                         cur_bonus = match.get("turn_bonus", 0)
@@ -7286,6 +7310,14 @@ async def ws_handler(websocket):
             is_p2 = (match.get("p2") == websocket)
             slot_key = "p1" if is_p1 else ("p2" if is_p2 else None)
             if slot_key:
+                now_dc = time.time()
+                was_slot_bound = bool(match.get(f"{slot_key}_bound"))
+                ref_ts = match.get("ready_at") or match.get("created_at") or now_dc
+                in_startup_grace = (
+                    (not was_slot_bound)
+                    or (not match.get("ready_sent"))
+                    or (int(match.get("action_seq", 0) or 0) == 0 and (now_dc - float(ref_ts)) < 18.0)
+                )
                 match[slot_key] = None
                 peer_key = "p2" if slot_key == "p1" else "p1"
                 token_key = f"{slot_key}_reconnect_token"
@@ -7293,15 +7325,37 @@ async def ws_handler(websocket):
                 match[token_key] = current_token
 
                 peer_ws = match.get(peer_key)
-                if peer_ws:
+                if peer_ws and not in_startup_grace:
+                    match[f"{slot_key}_dropped_notified"] = True
                     try:
                         asyncio.create_task(peer_ws.send(make_pvp_frame({
                             "t": "peer_dropped",
                             "match_id": match_id,
+                            "slot": slot_key,
                             "msg": "Đối thủ mất kết nối, đang chờ kết nối lại..."
                         })))
                     except Exception:
                         pass
+                elif in_startup_grace:
+                    async def delayed_startup_drop_notify(m_id, s_key, p_key, expected_token):
+                        await asyncio.sleep(8.0)
+                        m = ACTIVE_MATCHES.get(m_id)
+                        if m and m.get(s_key) is None and m.get(f"{s_key}_reconnect_token") == expected_token:
+                            if not m.get("ready_sent") and not m.get(f"{p_key}_bound"):
+                                return
+                            p_ws = m.get(p_key)
+                            if p_ws:
+                                m[f"{s_key}_dropped_notified"] = True
+                                try:
+                                    await p_ws.send(make_pvp_frame({
+                                        "t": "peer_dropped",
+                                        "match_id": m_id,
+                                        "slot": s_key,
+                                        "msg": "Đối thủ mất kết nối, đang chờ kết nối lại..."
+                                    }))
+                                except Exception:
+                                    pass
+                    asyncio.create_task(delayed_startup_drop_notify(match_id, slot_key, peer_key, current_token))
 
                 async def delayed_peer_left(m_id, s_key, expected_token):
                     # Grace period 60s to allow player reconnect

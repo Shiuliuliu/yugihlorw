@@ -40,6 +40,53 @@ CHAT_HTTP_PORT = int(os.environ.get("CHAT_HTTP_PORT", 8084))
 NORMAL_TURN_DURATION = 90
 OFFLINE_TURN_DURATION = 15
 DISCONNECT_FORFEIT_SECONDS = 180.0
+STARTUP_DROP_GRACE_SECONDS = 8.0
+STARTUP_MATCH_AGE_SECONDS = 18.0
+
+
+def is_in_startup_grace(match, now_ts=None):
+    if not isinstance(match, dict):
+        return False
+    if not match.get("ready_sent"):
+        return True
+    now_val = time.time() if now_ts is None else now_ts
+    ref_ts = match.get("ready_at") or match.get("created_at") or now_val
+    return int(match.get("action_seq", 0) or 0) == 0 and (now_val - float(ref_ts)) < STARTUP_MATCH_AGE_SECONDS
+
+
+def apply_and_build_peer_dropped_frame(match_id, match, slot_key, now_dc=None):
+    dc_ts = time.time() if now_dc is None else now_dc
+    match[f"{slot_key}_offline"] = True
+    match[f"{slot_key}_dc_time"] = dc_ts
+    match[f"{slot_key}_offline_timeouts"] = 0
+    match[f"{slot_key}_timeouts"] = max(int(match.get(f"{slot_key}_timeouts", 0)), 1)
+    match[f"{slot_key}_dropped_notified"] = True
+
+    if match.get("turn_slot") == slot_key and not match.get("ended"):
+        match["turn_ws"] = None
+        old_start = float(match.get("turn_start_time", dc_ts))
+        old_dur = float(match.get("turn_duration", NORMAL_TURN_DURATION))
+        old_deadline = old_start + old_dur
+        cur_rem = max(0.0, old_deadline - dc_ts)
+        match["dc_saved_slot"] = slot_key
+        match["dc_saved_deadline"] = old_deadline
+        match["dc_saved_bonus"] = float(match.get("turn_bonus", 0.0))
+        # Rút ngắn thời gian chờ lượt hiện tại khi ngắt kết nối tối đa 15s (vẫn bảo lưu deadline nếu kết nối lại kịp)
+        if cur_rem > OFFLINE_TURN_DURATION:
+            match["turn_start_time"] = dc_ts
+            match["turn_duration"] = float(OFFLINE_TURN_DURATION)
+
+    cur_tl_dc = max(0.0, float(match.get("turn_duration", NORMAL_TURN_DURATION)) - max(0.0, dc_ts - float(match.get("turn_start_time", dc_ts))))
+    dropped_pkt = {
+        "t": "peer_dropped",
+        "match_id": match_id,
+        "slot": slot_key,
+        "offline_turn_duration": OFFLINE_TURN_DURATION,
+        "time_left": int(round(cur_tl_dc)),
+        "msg": "Đối thủ mất kết nối, các lượt sau sẽ giảm còn 15s..."
+    }
+    dropped_pkt.update(build_match_state_fields(match))
+    return make_pvp_frame(dropped_pkt)
 
 # State trận đấu trong RAM
 ACTIVE_MATCHES = {}
@@ -360,6 +407,8 @@ async def battle_ws_handler(websocket):
                             "p2": websocket if slot == "p2" else None,
                             "p1_user": user_id if slot == "p1" else None,
                             "p2_user": user_id if slot == "p2" else None,
+                            "p1_bound": (slot == "p1"), "p2_bound": (slot == "p2"),
+                            "p1_dropped_notified": False, "p2_dropped_notified": False,
                             "p1_reconnect_token": 0, "p2_reconnect_token": 0,
                             "p1_offline": False, "p2_offline": False,
                             "p1_timeouts": 0, "p2_timeouts": 0,
@@ -374,6 +423,8 @@ async def battle_ws_handler(websocket):
                             "turn_start_time": time.time(),
                             "turn_duration": NORMAL_TURN_DURATION,
                             "last_action_time": time.time(),
+                            "created_at": time.time(),
+                            "ready_at": None,
                             "spectators": set()
                         }
                         if isinstance(incoming_meta, dict):
@@ -409,13 +460,14 @@ async def battle_ws_handler(websocket):
                         peer_slot = "p2" if slot == "p1" else "p1"
                         peer_ws = match.get(peer_slot)
                         old_ws = match.get(slot)
-                        was_dropped = (
-                            bool(match.get(f"{slot}_offline"))
-                            or (is_reconnect and old_ws is None)
-                            or (old_ws is not None and old_ws != websocket)
-                        )
+                        already_bound = bool(match.get(f"{slot}_bound"))
+                        was_dropped_notified = bool(match.get(f"{slot}_dropped_notified"))
+                        was_offline = bool(match.get(f"{slot}_offline"))
+                        match[f"{slot}_bound"] = True
+                        match[f"{slot}_dropped_notified"] = False
+                        was_dropped = already_bound and (was_offline or was_dropped_notified)
                         if was_dropped:
-                            reconnected = True
+                            reconnected = was_dropped_notified
                             now_r = time.time()
                             match[slot] = websocket
                             paused_rem = match.pop("both_paused_left", None)
@@ -441,28 +493,34 @@ async def battle_ws_handler(websocket):
                                 match[f"{slot}_user"] = user_id
                             token_key = f"{slot}_reconnect_token"
                             match[token_key] = match.get(token_key, 0) + 1
-                            print(f"[BATTLE WS] Match {match_id}: {slot} reconnected (user {user_id}, token={match[token_key]})")
+                            print(f"[BATTLE WS] Match {match_id}: {slot} reconnected (user {user_id}, token={match[token_key]}, notified={was_dropped_notified})")
 
-                            cur_tl = max(0.0, float(match.get("turn_duration", NORMAL_TURN_DURATION)) - (now_r - float(match.get("turn_start_time", now_r))))
-                            resumed_pkt = {
-                                "t": "peer_resumed",
-                                "match_id": match_id,
-                                "slot": slot,
-                                "time_left": int(round(cur_tl)),
-                                "msg": "Đối thủ đã kết nối lại trận đấu!"
-                            }
-                            resumed_pkt.update(build_match_state_fields(match))
-                            resumed_frame = make_pvp_frame(resumed_pkt)
-                            peer_ws = match.get(peer_slot)
-                            if peer_ws:
-                                asyncio.create_task(safe_send(peer_ws, resumed_frame))
-                            for spec_ws in list(match.get("spectators", set())):
-                                asyncio.create_task(safe_send(spec_ws, resumed_frame))
+                            if was_dropped_notified:
+                                cur_tl = max(0.0, float(match.get("turn_duration", NORMAL_TURN_DURATION)) - (now_r - float(match.get("turn_start_time", now_r))))
+                                resumed_pkt = {
+                                    "t": "peer_resumed",
+                                    "match_id": match_id,
+                                    "slot": slot,
+                                    "time_left": int(round(cur_tl)),
+                                    "msg": "Đối thủ đã kết nối lại trận đấu!"
+                                }
+                                resumed_pkt.update(build_match_state_fields(match))
+                                resumed_frame = make_pvp_frame(resumed_pkt)
+                                peer_ws = match.get(peer_slot)
+                                if peer_ws:
+                                    asyncio.create_task(safe_send(peer_ws, resumed_frame))
+                                for spec_ws in list(match.get("spectators", set())):
+                                    asyncio.create_task(safe_send(spec_ws, resumed_frame))
                         else:
                             match[slot] = websocket
                             match[f"{slot}_offline"] = False
+                            match.pop(f"{slot}_dc_time", None)
+                            token_key = f"{slot}_reconnect_token"
+                            match[token_key] = match.get(token_key, 0) + 1
                             if user_id:
                                 match[f"{slot}_user"] = user_id
+                            if match.get("turn_slot") == slot and (match.get("turn_ws") is None or old_ws != websocket):
+                                match["turn_ws"] = websocket
                             if slot == "p1" and match.get("turn_ws") is None and match.get("turn_slot", "p1") == "p1":
                                 match["turn_slot"] = "p1"
                                 match["turn_ws"] = websocket
@@ -473,8 +531,9 @@ async def battle_ws_handler(websocket):
 
                         p1 = match.get("p1")
                         p2 = match.get("p2")
-                        if p1 and p2 and not match.get("ready_sent"):
+                        if p1 and p2 and match.get("p1_bound") and match.get("p2_bound") and not match.get("ready_sent"):
                             match["ready_sent"] = True
+                            match["ready_at"] = time.time()
                             if match.get("turn_ws") is None:
                                 match["turn_slot"] = "p1"
                                 match["turn_ws"] = p1
@@ -896,6 +955,8 @@ async def battle_ws_handler(websocket):
                     ACTIVE_MATCHES[match_id] = {
                         "p1": p1_ws, "p2": p2_ws,
                         "p1_user": p1_user, "p2_user": p2_user,
+                        "p1_bound": False, "p2_bound": False,
+                        "p1_dropped_notified": False, "p2_dropped_notified": False,
                         "p1_reconnect_token": 0, "p2_reconnect_token": 0,
                         "p1_offline": False, "p2_offline": False,
                         "p1_timeouts": 0, "p2_timeouts": 0,
@@ -910,6 +971,8 @@ async def battle_ws_handler(websocket):
                         "turn_start_time": time.time(),
                         "turn_duration": NORMAL_TURN_DURATION,
                         "last_action_time": time.time(),
+                        "created_at": time.time(),
+                        "ready_at": None,
                         "spectators": set()
                     }
                     WS_CLIENT_META[p1_ws] = {"match_id": match_id, "user_id": p1_user, "slot": "p1"}
@@ -990,6 +1053,8 @@ async def battle_ws_handler(websocket):
                         ACTIVE_MATCHES[match_id] = {
                             "p1": p1_ws, "p2": p2_ws,
                             "p1_user": p1_u, "p2_user": p2_u,
+                            "p1_bound": False, "p2_bound": False,
+                            "p1_dropped_notified": False, "p2_dropped_notified": False,
                             "p1_reconnect_token": 0, "p2_reconnect_token": 0,
                             "p1_offline": False, "p2_offline": False,
                             "p1_timeouts": 0, "p2_timeouts": 0,
@@ -1004,6 +1069,8 @@ async def battle_ws_handler(websocket):
                             "turn_start_time": time.time(),
                             "turn_duration": NORMAL_TURN_DURATION,
                             "last_action_time": time.time(),
+                            "created_at": time.time(),
+                            "ready_at": None,
                             "spectators": set()
                         }
                         WS_CLIENT_META[p1_ws] = {"match_id": match_id, "user_id": p1_u, "slot": "p1"}
@@ -1107,50 +1174,43 @@ async def battle_ws_handler(websocket):
                 slot_key = "p1" if is_p1 else ("p2" if is_p2 else None)
                 if slot_key:
                     now_dc = time.time()
+                    was_slot_bound = bool(match.get(f"{slot_key}_bound"))
+                    in_startup_grace = (not was_slot_bound) or is_in_startup_grace(match, now_dc)
                     match[slot_key] = None
-                    match[f"{slot_key}_offline"] = True
-                    match[f"{slot_key}_dc_time"] = now_dc
-                    match[f"{slot_key}_offline_timeouts"] = 0
-                    match[f"{slot_key}_timeouts"] = max(int(match.get(f"{slot_key}_timeouts", 0)), 1)
+                    if match.get("turn_slot") == slot_key and match.get("turn_ws") == websocket:
+                        match["turn_ws"] = None
                     peer_key = "p2" if slot_key == "p1" else "p1"
                     token_key = f"{slot_key}_reconnect_token"
                     current_token = match.get(token_key, 0) + 1
                     match[token_key] = current_token
 
-                    if match.get("turn_slot") == slot_key and not match.get("ended"):
-                        match["turn_ws"] = None
-                        old_start = float(match.get("turn_start_time", now_dc))
-                        old_dur = float(match.get("turn_duration", NORMAL_TURN_DURATION))
-                        old_deadline = old_start + old_dur
-                        cur_rem = max(0.0, old_deadline - now_dc)
-                        match["dc_saved_slot"] = slot_key
-                        match["dc_saved_deadline"] = old_deadline
-                        match["dc_saved_bonus"] = float(match.get("turn_bonus", 0.0))
-                        # Rút ngắn thời gian chờ lượt hiện tại khi ngắt kết nối tối đa 15s (vẫn bảo lưu deadline nếu kết nối lại kịp)
-                        if cur_rem > OFFLINE_TURN_DURATION:
-                            match["turn_start_time"] = now_dc
-                            match["turn_duration"] = float(OFFLINE_TURN_DURATION)
-
-                    cur_tl_dc = max(0.0, float(match.get("turn_duration", NORMAL_TURN_DURATION)) - max(0.0, now_dc - float(match.get("turn_start_time", now_dc))))
-                    dropped_pkt = {
-                        "t": "peer_dropped",
-                        "match_id": match_id,
-                        "slot": slot_key,
-                        "offline_turn_duration": OFFLINE_TURN_DURATION,
-                        "time_left": int(round(cur_tl_dc)),
-                        "msg": "Đối thủ mất kết nối, các lượt sau sẽ giảm còn 15s..."
-                    }
-                    dropped_pkt.update(build_match_state_fields(match))
-                    dropped_frame = make_pvp_frame(dropped_pkt)
-
-                    peer_ws = match.get(peer_key)
-                    if peer_ws:
-                        try:
-                            asyncio.create_task(safe_send(peer_ws, dropped_frame))
-                        except Exception:
-                            pass
-                    for spec_ws in list(match.get("spectators", set())):
-                        asyncio.create_task(safe_send(spec_ws, dropped_frame))
+                    if not in_startup_grace:
+                        dropped_frame = apply_and_build_peer_dropped_frame(match_id, match, slot_key, now_dc)
+                        peer_ws = match.get(peer_key)
+                        if peer_ws:
+                            try:
+                                asyncio.create_task(safe_send(peer_ws, dropped_frame))
+                            except Exception:
+                                pass
+                        for spec_ws in list(match.get("spectators", set())):
+                            asyncio.create_task(safe_send(spec_ws, dropped_frame))
+                    else:
+                        async def delayed_startup_drop_notify(m_id, s_key, p_key, expected_token):
+                            await asyncio.sleep(STARTUP_DROP_GRACE_SECONDS)
+                            m = ACTIVE_MATCHES.get(m_id)
+                            if m and not m.get("ended") and m.get(s_key) is None and m.get(f"{s_key}_reconnect_token") == expected_token:
+                                if not m.get("ready_sent") and not m.get(f"{p_key}_bound"):
+                                    return
+                                frame = apply_and_build_peer_dropped_frame(m_id, m, s_key, time.time())
+                                p_ws = m.get(p_key)
+                                if p_ws:
+                                    try:
+                                        asyncio.create_task(safe_send(p_ws, frame))
+                                    except Exception:
+                                        pass
+                                for s_ws in list(m.get("spectators", set())):
+                                    asyncio.create_task(safe_send(s_ws, frame))
+                        asyncio.create_task(delayed_startup_drop_notify(match_id, slot_key, peer_key, current_token))
 
                     async def delayed_peer_left(m_id, s_key, expected_token):
                         # Chờ tối đa 180s nếu người chơi rời trận hoàn toàn (trong lúc đó mỗi lượt của người rớt mạng vẫn chạy 15s)

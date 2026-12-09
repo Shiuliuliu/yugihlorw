@@ -5,7 +5,7 @@ import os
 import random
 import re
 
-LIMITED_NON_PACK_CARD_IDS = frozenset((40805, 40806, 12451, 40825, 12458, 40831, 12459, 40839, 30632, 12470, 12471, 12472))
+LIMITED_NON_PACK_CARD_IDS = frozenset((40805, 40806, 12451, 40825, 12458, 40831, 12459, 40839, 30632, 12437, 12470, 12471, 12472, 12473, 40840, 40841, 12474, 40842, 40843, 12475))
 NON_PACK_EXCLUSIVE_CARD_IDS = LIMITED_NON_PACK_CARD_IDS | frozenset((40832,))
 
 SHOP_DATA_FILE_MAP = {
@@ -131,6 +131,8 @@ def resolve_shop_card_item(
     """Resolve (normalized_shop_type, card_id, cost, cost_type, is_legit) strictly within shop_type."""
     if shop_type == 'month_card5':
         shop_type = 'privilege'
+    if card_id and int(card_id) in LIMITED_NON_PACK_CARD_IDS:
+        return shop_type, int(card_id), 0, 1, False
 
     pool = all_shop_products.get(shop_type, {})
     if prod_id > 0 and prod_id in pool:
@@ -138,6 +140,8 @@ def resolve_shop_card_item(
         cid = int(pinfo.get('cardId', 0) or pinfo.get('infoId', 0))
         c_cost = int(pinfo.get('cost', 0) or pinfo.get('price', 0))
         c_type = _parse_res_type(pinfo.get('resType', 1))
+        if cid in LIMITED_NON_PACK_CARD_IDS:
+            return shop_type, cid, 0, 1, False
         if cid > 0 and c_cost > 0 and (card_id <= 0 or card_id == cid):
             return shop_type, cid, c_cost, c_type, True
 

@@ -118,7 +118,7 @@ function var_0_0.castSkillAction(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4)
 		local var_1_11 = arg_1_0._isController and 180 or 0
 
 		arg_1_0:efcDragonBones3("guanchuan", "effect2", 1, true, arg_1_1, true, cc.p(0, 20)):setRotation(var_1_11)
-	elseif var_1_0 == 2002 or var_1_0 == 2006 or var_1_0 == 9718 then
+	elseif var_1_0 == 2002 or var_1_0 == 2006 or var_1_0 == 9718 or var_1_0 == 20856 then
 		arg_1_0:efcDragonBones3("wlfy", "effect", 2.4, true, arg_1_1, false, cc.p(0, -10))
 	elseif var_1_0 == 1095 or var_1_0 == 2013 or var_1_0 == 3001 or var_1_0 == 3100 or var_1_0 >= 3279 and var_1_0 <= 3287 or var_1_0 == 3918 or var_1_0 == 6343 or var_1_0 == 8063 or var_1_0 == 8146 or var_1_0 == 9821 or var_1_0 == 13509 or var_1_0 == 14728 or var_1_0 == 14772 or var_1_0 == 2036 and var_1_3._lastCount ~= nil then
 		local var_1_12 = "effect"

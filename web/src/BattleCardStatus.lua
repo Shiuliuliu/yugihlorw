@@ -46,7 +46,7 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 		if B.shouldRedirectMucThanKy30632ToLeave and B.shouldRedirectMucThanKy30632ToLeave(arg_1_1, arg_1_2, arg_1_3) then
 			arg_1_3 = BattleData.CardStatus.leave
 		end
-		if arg_1_3 == BattleData.CardStatus.hand or arg_1_3 == BattleData.CardStatus.pile or arg_1_3 == BattleData.CardStatus.cover then
+		if arg_1_3 == BattleData.CardStatus.hand or arg_1_3 == BattleData.CardStatus.pile or arg_1_3 == BattleData.CardStatus.cover or arg_1_3 == BattleData.CardStatus.rare then
 			arg_1_1._kiemKhaiHoangSelfBanishing = nil
 			arg_1_1._kiemKhaiHoangResolved30632 = nil
 			arg_1_1._pendingDestroyByOppo30632 = nil
@@ -469,6 +469,9 @@ function var_0_0.removeCardFromHand(arg_5_0, arg_5_1)
 end
 
 function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
+	if arg_6_1 then
+		arg_6_1._lastBoardAtk20844 = (arg_6_1.getAtk and arg_6_1:getAtk()) or arg_6_1._atk or arg_6_1._maxAtk or 0
+	end
 	if B and B.tryTriggerZeref20456OnLeaveBoard then
 		B.tryTriggerZeref20456OnLeaveBoard(arg_6_0, arg_6_1)
 	end
@@ -500,6 +503,18 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	arg_6_1._thuthanEnterDone = nil
 	arg_6_1._hongDiep20781EnterDone = nil
 	arg_6_1._hongDiep20782AtkZeroExpireSum = nil
+	arg_6_1._thanhSuong20863EnterDone = nil
+	arg_6_1._bachPhamUsedThanhThuy40810 = nil
+	arg_6_1._bachPham20878Applied = nil
+	arg_6_1._bachPham20878AtkBonus = nil
+	if arg_6_1._saved then
+		arg_6_1._saved._bachPhamUsedThanhThuy40810 = nil
+	end
+	if arg_6_1._thanhSuong20862ExpireSum ~= nil and arg_6_1._destStatus ~= BattleData.CardStatus.board then
+		if B and B.expireThanhSuong20862ShieldsOnCard then
+			B.expireThanhSuong20862ShieldsOnCard(arg_6_1, arg_6_0, true)
+		end
+	end
 	if (arg_6_1._infoId == 12459 or (arg_6_1.isInfoId and arg_6_1:isInfoId(12459))) and arg_6_1._destStatus ~= BattleData.CardStatus.board then
 		if B and B.expireD4C20777TurnShields then
 			B.expireD4C20777TurnShields(arg_6_1, arg_6_0, true)
@@ -603,6 +618,14 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if arg_6_1._infoId == 40830 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20855)) then
 		arg_6_1._promax20855Triggered = nil
 		arg_6_1._canTrigger20855OnDie = arg_6_1:canCastMonsterSkill(nil, 20855)
+	end
+	if arg_6_1._infoId == 12473 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20861)) then
+		arg_6_1._lmu20861DestroyHandled = nil
+		arg_6_1._canTrigger20861OnDie = arg_6_1:canCastMonsterSkill(nil, 20861)
+	end
+	if arg_6_1._infoId == 40840 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20864)) then
+		arg_6_1._thanhSuong20864DestroyHandled = nil
+		arg_6_1._canTrigger20864OnDie = arg_6_1:canCastMonsterSkill(nil, 20864)
 	end
 	arg_6_1._gray20385LockExpireSum = nil
 	arg_6_1._gray20386BuffTurn = nil
@@ -723,6 +746,7 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	arg_6_1._trident20499ExtraAtksTurn = nil
 	arg_6_1._erza20844TriggeredTurn = nil
 	arg_6_1._erza20844DoubleTurn = nil
+	arg_6_1._erza20844AtkGain = nil
 	arg_6_1._erza20844DoubleBonus = nil
 	arg_6_1._erza20844ExtraAtks = nil
 	arg_6_1._erza20844ExtraAtksTurn = nil
@@ -1460,7 +1484,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 		if isUniqueBlocked then
 			var_15_0 = nil
-		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or arg_15_1._infoId == 40839 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
+		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or arg_15_1._infoId == 40839 or arg_15_1._infoId == 40840 or arg_15_1._infoId == 40843 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
 			var_15_0 = arg_15_1._saved._pos and (arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) or arg_15_0:isBoardPosEmpty(arg_15_1._saved._pos)) and arg_15_1._saved._pos or (arg_15_0:getEmptyLinkPos(arg_15_1) or arg_15_0:getEmptyBoardPos(arg_15_1))
 		elseif arg_15_1:isStatusValLinkSummon() then
 			var_15_0 = arg_15_1._saved._pos and arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) and arg_15_1._saved._pos or arg_15_0:getEmptyLinkPos(arg_15_1)
@@ -1796,9 +1820,13 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 			end
 			if (arg_15_1:hasSkillFast(12008) or (arg_15_1._info and B.tableContain(arg_15_1._info._skillId, 12008))) and not arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] then
 				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = true
-				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
-				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = true
-				arg_15_0:incShield(arg_15_1, { 12008, 12009, 12010 }, false, false, arg_15_1._id, 12008, Data.SkillMode.using)
+				if B and B.isPaleozoicTokenMonster and B.isPaleozoicTokenMonster(arg_15_1) then
+					arg_15_0:incShield(arg_15_1, { 12008 }, false, false, arg_15_1._id, 12008, Data.SkillMode.using)
+				else
+					arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
+					arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = true
+					arg_15_0:incShield(arg_15_1, { 12008, 12009, 12010 }, false, false, arg_15_1._id, 12008, Data.SkillMode.using)
+				end
 			end
 			if not (arg_15_1:hasSkillFast(12008) or (arg_15_1._info and B.tableContain(arg_15_1._info._skillId, 12008))) and arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] and (arg_15_1:isKeyword(21) or arg_15_1:isKeyword(204) or (arg_15_1._info and (arg_15_1._info._keyword == 21 or arg_15_1._info._keyword == 204))) then
 				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = false
@@ -2001,7 +2029,12 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 			if arg_15_1._saved._addSkills ~= nil then
 				for iter_15_0 = 1, #arg_15_1._saved._addSkills do
-					arg_15_1:addSkill(arg_15_1._saved._addSkills[iter_15_0], 1, BattleData.SkillProvider.given)
+					local addedSid = arg_15_1._saved._addSkills[iter_15_0]
+					arg_15_1:addSkill(addedSid, 1, BattleData.SkillProvider.given)
+					if addedSid == 4339 then
+						arg_15_0:incPositiveStatus(arg_15_1, { BattleData.PositiveType.extraSkill }, true, arg_15_1._id, 20877, Data.SkillMode.once)
+						arg_15_0:incPositiveValue(arg_15_1, BattleData.PositiveType.extraSkill, 65536 + 4339, Data.AggregateType.table, arg_15_1._id, 20877, Data.SkillMode.once)
+					end
 				end
 
 				arg_15_1._saved._addSkills = nil
@@ -2010,9 +2043,13 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 			if (arg_15_1:hasSkillFast(12008) or (arg_15_1._info and B.tableContain(arg_15_1._info._skillId, 12008)))
 				and not arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] then
 				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMonster] = true
-				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
-				arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = true
-				arg_15_0:incShield(arg_15_1, { 12008, 12009, 12010 }, false, false, arg_15_1._id, 12008, Data.SkillMode.using)
+				if B and B.isPaleozoicTokenMonster and B.isPaleozoicTokenMonster(arg_15_1) then
+					arg_15_0:incShield(arg_15_1, { 12008 }, false, false, arg_15_1._id, 12008, Data.SkillMode.using)
+				else
+					arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoMagic] = true
+					arg_15_1._positiveStatus[BattleData.PositiveType.shieldOppoTrap] = true
+					arg_15_0:incShield(arg_15_1, { 12008, 12009, 12010 }, false, false, arg_15_1._id, 12008, Data.SkillMode.using)
+				end
 			end
 
 			if arg_15_1._mark9600_2 then
@@ -2071,6 +2108,18 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 				arg_15_1._hp = arg_15_1._hp + arg_15_1._hpInc + arg_15_1._saved._addHp
 				arg_15_1._saved._addHp = nil
+			end
+
+			if arg_15_1._saved._addXyzMarks ~= nil then
+				local xCount = arg_15_1._saved._addXyzMarks
+				local xSid = arg_15_1._saved._addXyzMarksSid or 0
+				local xMode = arg_15_1._saved._addXyzMarksMode or Data.SkillMode.once
+				arg_15_1._saved._addXyzMarks = nil
+				arg_15_1._saved._addXyzMarksSid = nil
+				arg_15_1._saved._addXyzMarksMode = nil
+				if arg_15_1.addXYZMark then
+					arg_15_1:addXYZMark(xCount, arg_15_1, arg_15_1._id, xSid, xMode)
+				end
 			end
 
 			if arg_15_1._saved._isDisabelBoardSkill then
@@ -2843,6 +2892,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	arg_15_1._trident20499ExtraAtksTurn = nil
 	arg_15_1._erza20844TriggeredTurn = nil
 	arg_15_1._erza20844DoubleTurn = nil
+	arg_15_1._erza20844AtkGain = nil
 	arg_15_1._erza20844DoubleBonus = nil
 	arg_15_1._erza20844ExtraAtks = nil
 	arg_15_1._erza20844ExtraAtksTurn = nil
@@ -2912,11 +2962,20 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.onHongDiep40833EnterBoard then
 		B.onHongDiep40833EnterBoard(arg_15_0, arg_15_1)
 	end
+	if B.onThanhSuong40840EnterBoard then
+		B.onThanhSuong40840EnterBoard(arg_15_0, arg_15_1)
+	end
+	if B.onBachPham40843EnterBoard then
+		B.onBachPham40843EnterBoard(arg_15_0, arg_15_1)
+	end
 	if B.onToMacGia12470EnterBoard then
 		B.onToMacGia12470EnterBoard(arg_15_0, arg_15_1)
 	end
 	if B.onLaoDiec12471EnterBoard then
 		B.onLaoDiec12471EnterBoard(arg_15_0, arg_15_1)
+	end
+	if B.onDieuTichTuyet20870CardSummoned then
+		B.onDieuTichTuyet20870CardSummoned(arg_15_0, arg_15_1)
 	end
 	if B.onDiaLiet20510EnterBoard then
 		B.onDiaLiet20510EnterBoard(arg_15_0, arg_15_1)
@@ -3420,6 +3479,17 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 
 		return
 	end
+	if B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(arg_16_1) then
+		if B.markMucThanKy30632DestroyByOppoIfApplicable then
+			B.markMucThanKy30632DestroyByOppoIfApplicable(arg_16_0, arg_16_1, arg_16_1._sourceStatus or arg_16_1._dieFromStatus, arg_16_1._origDestStatus or BattleData.CardStatus.grave, arg_16_1._statusVal, arg_16_1._triggerCard or arg_16_1._dieByCard)
+		end
+		if B.shouldRedirectMucThanKy30632ToLeave and B.shouldRedirectMucThanKy30632ToLeave(arg_16_1, arg_16_1._sourceStatus or arg_16_1._dieFromStatus, BattleData.CardStatus.grave) then
+			arg_16_1._leavingBoardWith4339 = nil
+			arg_16_1._destStatus = BattleData.CardStatus.leave
+			arg_16_0:addCardToLeave(arg_16_1)
+			return
+		end
+	end
 	arg_16_1._leavingBoardWith4339 = nil
 
 		if (arg_16_1._infoId == 12348 or arg_16_1:hasSkillFast(14822)) and arg_16_1._sourceStatus == BattleData.CardStatus.board then
@@ -3564,6 +3634,12 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.tryTriggerProMax20855OnDestroyed then
 		B.tryTriggerProMax20855OnDestroyed(arg_16_1)
 	end
+	if B and B.tryTriggerLmuTanNuong20861OnDestroyed then
+		B.tryTriggerLmuTanNuong20861OnDestroyed(arg_16_1)
+	end
+	if B and B.tryTriggerThanhSuong20864OnDestroyed then
+		B.tryTriggerThanhSuong20864OnDestroyed(arg_16_1)
+	end
 	if B and B.tryTriggerElsu20672OnDestroyed then
 		B.tryTriggerElsu20672OnDestroyed(arg_16_1)
 	end
@@ -3626,6 +3702,9 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	if arg_17_1._statusVal ~= BattleData.CardStatusVal.l2l_oppo then
 		arg_17_1:setDieStat()
 	end
+	if B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(arg_17_1) and B.markMucThanKy30632DestroyByOppoIfApplicable then
+		B.markMucThanKy30632DestroyByOppoIfApplicable(arg_17_0, arg_17_1, arg_17_1._sourceStatus or arg_17_1._dieFromStatus, arg_17_1._origDestStatus or BattleData.CardStatus.grave, arg_17_1._statusVal, arg_17_1._triggerCard or arg_17_1._dieByCard)
+	end
 	if B and B.tryTriggerEmblem20427OnDestroy then
 		B.tryTriggerEmblem20427OnDestroy(arg_17_1)
 	end
@@ -3637,6 +3716,12 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	end
 	if B and B.tryTriggerProMax20855OnDestroyed then
 		B.tryTriggerProMax20855OnDestroyed(arg_17_1)
+	end
+	if B and B.tryTriggerLmuTanNuong20861OnDestroyed then
+		B.tryTriggerLmuTanNuong20861OnDestroyed(arg_17_1)
+	end
+	if B and B.tryTriggerThanhSuong20864OnDestroyed then
+		B.tryTriggerThanhSuong20864OnDestroyed(arg_17_1)
 	end
 	if B and B.tryTriggerElsu20672OnDestroyed then
 		B.tryTriggerElsu20672OnDestroyed(arg_17_1)

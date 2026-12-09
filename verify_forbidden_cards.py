@@ -23,6 +23,14 @@ forbidden_cids = {
     12470,                              # Tô Mặc Già (Độc quyền shiuliuliu - Hiện tại chưa mở bán)
     12471,                              # Lão điếc (Độc quyền shiuliuliu x3 - Hiện tại chưa mở bán)
     12472,                              # Token Mục Thần Ký (Triệu hồi bởi Lão điếc)
+    12437,                              # Token Tiên Nghịch (Forbidden)
+    12473,                              # Lý Mộ Uyển - Tân nương (Độc quyền Bảo Ngọc - Không mở bán)
+    40840,                              # Thanh sương (Độc quyền Bảo Ngọc - Không mở bán)
+    40841,                              # Hồng Điệp - chuyển thế (Độc quyền Bảo Ngọc - Không mở bán)
+    12474,                              # Diêu tích tuyết (Độc quyền Bảo Ngọc - Không mở bán)
+    40842,                              # Vương Lâm - Tán ma (Độc quyền Bảo Ngọc - Không mở bán)
+    40843,                              # Tiên đế Bạch Phàm (Độc quyền Bảo Ngọc - Không mở bán)
+    12475,                              # Token Tát Đậu Thành Binh (Triệu hồi bởi Tiên đế Bạch Phàm)
 }
 
 files = ['char_cards_map.json', 'liya_cards_map.json', 'extra_cards_map.json', 'expansion_cards_map.json', 'fairy_hero_cards_map.json']
@@ -50,7 +58,44 @@ for k, qdata in qmap.items():
             if cid in forbidden_cids:
                 violations.append(('pack_quality_distribution', k, qk, cid))
 
+all_shop_products = {}
+for stype, fname in shop_catalog_helper.SHOP_DATA_FILE_MAP.items():
+    p = shop_catalog_helper.parse_lua_products(f'web/data/{fname}')
+    all_shop_products[stype] = p
+    for pid, pinfo in p.items():
+        cid = int(pinfo.get('cardId', 0) or pinfo.get('infoId', 0) or 0)
+        if cid in shop_catalog_helper.LIMITED_NON_PACK_CARD_IDS:
+            violations.append((f'web/data/{fname}', stype, pid, cid))
+
+with open('fixed_depot_prices.json', 'r', encoding='utf-8') as f:
+    raw_fixed = json.load(f)
+fixed_depot_prices = {int(k): int(v) for k, v in raw_fixed.items()}
+for cid in fixed_depot_prices:
+    if cid in shop_catalog_helper.LIMITED_NON_PACK_CARD_IDS:
+        violations.append(('fixed_depot_prices.json', cid))
+
+for stype, overrides in shop_catalog_helper._SPECIAL_FIXED_BY_SHOP.items():
+    for pid, entry in overrides.items():
+        if entry[0] in shop_catalog_helper.LIMITED_NON_PACK_CARD_IDS:
+            violations.append(('shop_catalog_helper._SPECIAL_FIXED_BY_SHOP', stype, pid, entry[0]))
+
+for cid in shop_catalog_helper._BASE_SPECIAL_CARD_PRICES:
+    if cid in shop_catalog_helper.LIMITED_NON_PACK_CARD_IDS:
+        violations.append(('shop_catalog_helper._BASE_SPECIAL_CARD_PRICES', cid))
+
+tien_nghich_exclusives = (12437, 12473, 12474, 12475, 40840, 40841, 40842, 40843)
+for cid in tien_nghich_exclusives:
+    if cid not in shop_catalog_helper.LIMITED_NON_PACK_CARD_IDS:
+        violations.append(('MISSING_FROM_LIMITED_NON_PACK_CARD_IDS', cid))
+    for stype in shop_catalog_helper.SHOP_DATA_FILE_MAP:
+        _, _, _, _, is_legit = shop_catalog_helper.resolve_shop_card_item(
+            stype, 0, cid, all_shop_products, fixed_depot_prices
+        )
+        if is_legit:
+            violations.append(('resolve_shop_card_item_allowed', stype, cid))
+
 if violations:
     print(f"FAILED! Found {len(violations)} forbidden cards:", violations)
+    sys.exit(1)
 else:
-    print("SUCCESS: 0 FORBIDDEN CARDS FOUND ACROSS ALL PACKS AND QUALITY MAPS!")
+    print("SUCCESS: 0 FORBIDDEN CARDS FOUND ACROSS ALL PACKS, QUALITY MAPS, AND SHOPS!")
