@@ -1550,6 +1550,7 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 			or (B and B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_40_0))
 			or (B and B.hasMirajane40823Shield and B.hasMirajane40823Shield(arg_40_0))
 			or (B and B.hasThanhSuong20862Shield and B.hasThanhSuong20862Shield(arg_40_0))
+			or (B and B.hasThienVanTu20883Shield and B.hasThienVanTu20883Shield(arg_40_0))
 			or (B and B.hasVuongLamTanMa40842XyzShield and B.hasVuongLamTanMa40842XyzShield(arg_40_0))
 			or (B and B.hasMarchHare3043 and B.hasMarchHare3043(arg_40_0))) then
 			return true
@@ -1629,7 +1630,7 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 	end
 	local piercePvz12008 = arg_41_0._pvzPierce12002And12008 or arg_41_0._pvzPierce12008
 	local pierceTheEnd1017 = B and B.isAttackedByTheEnd1017Pierce and B.isAttackedByTheEnd1017Pierce(arg_41_0)
-	local pierceTienKiem1017 = B and B.isAttackedByTienKiem1017Pierce12002 and B.isAttackedByTienKiem1017Pierce12002(arg_41_0)
+	local pierceTienKiem1017 = (B and B.isAttackedByTienKiem1017Pierce12002 and B.isAttackedByTienKiem1017Pierce12002(arg_41_0)) or (arg_41_0._pierce12002Only == true)
 	local pierceTienKiemMon12002 = pierceTienKiem1017 and isPvzMonShield
 	local isMonShield = (arg_41_1 == BattleData.PositiveType.shieldMonster)
 	if not pierceTienKiemMon12002 and not (pierceTheEnd1017 and (isMonShield or arg_41_1 == BattleData.PositiveType.shieldExMonster)) and (
@@ -1688,6 +1689,7 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 			or (B and B.hasLyNguyen20528MaiHoaShield and B.hasLyNguyen20528MaiHoaShield(arg_41_0))
 			or (B and B.hasMirajane40823Shield and B.hasMirajane40823Shield(arg_41_0))
 			or (B and B.hasThanhSuong20862Shield and B.hasThanhSuong20862Shield(arg_41_0))
+			or (B and B.hasThienVanTu20883Shield and B.hasThienVanTu20883Shield(arg_41_0))
 			or (B and B.hasMarchHare3043 and B.hasMarchHare3043(arg_41_0))) then
 			if (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap)
 				or (arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap) then
@@ -5793,7 +5795,11 @@ function var_0_0.getSkillsByMode(arg_118_0, arg_118_1, arg_118_2)
 		local hasPending30632 = (arg_118_1 == Data.SkillMode.bcs2gl)
 			and B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(arg_118_0)
 			and arg_118_0._pendingDestroyByOppo30632 and not arg_118_0._kiemKhaiHoangResolved30632
+		local hasPending30633 = (arg_118_1 == Data.SkillMode.bcs2gl or arg_118_1 == Data.SkillMode.bcs2_)
+			and B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_118_0)
+			and arg_118_0._pendingLeaveByOppo30633 and not arg_118_0._quyTac30633Resolved20889 and not arg_118_0._quyTac30633SelfBanishing
 		local found20846InTrap = false
+		local found20889InTrap = false
 		for iter_118_179 = 1, #arg_118_0._skills do
 			local var_118_376 = arg_118_0._skills[iter_118_179]
 
@@ -5801,11 +5807,17 @@ function var_0_0.getSkillsByMode(arg_118_0, arg_118_1, arg_118_2)
 				if hasPending30632 and var_118_376 and var_118_376._id == 20846 then
 					found20846InTrap = true
 				end
+				if hasPending30633 and var_118_376 and var_118_376._id == 20889 then
+					found20889InTrap = true
+				end
 				table.insert(var_118_0, var_118_376)
 			end
 		end
 		if hasPending30632 and not found20846InTrap then
 			table.insert(var_118_0, B.createSkill(20846, 1, arg_118_0))
+		end
+		if hasPending30633 and not found20889InTrap then
+			table.insert(var_118_0, B.createSkill(20889, 1, arg_118_0))
 		end
 
 		if arg_118_1 == Data.SkillMode.under_spell_damage and (arg_118_0._status == BattleData.CardStatus.cover or arg_118_0._status == BattleData.CardStatus.show) then
@@ -7490,7 +7502,11 @@ function var_0_0.canCastMonsterSkill(arg_156_0, arg_156_1, arg_156_2)
 end
 
 function var_0_0._realCanCastMonsterSkill(arg_156_0, arg_156_1, arg_156_2)
-	if arg_156_2 == 20586 or arg_156_2 == 20587 or arg_156_2 == 20761
+	local earlyOwner = arg_156_0._owner or arg_156_0._originOwner
+	if earlyOwner and B and B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(earlyOwner) then
+		return false
+	end
+	if arg_156_2 == 20586 or arg_156_2 == 20587 or arg_156_2 == 20761 or arg_156_2 == 20884
 		or (arg_156_2 == 20725 and B and B.canHeartsCrypter20725Unnegatable and B.canHeartsCrypter20725Unnegatable(arg_156_0)) then
 		return true
 	end
@@ -7816,7 +7832,10 @@ function var_0_0.disableUnderSkill(arg_158_0, arg_158_1, arg_158_2, arg_158_3, a
 		and arg_158_3 == 12008 then
 		return false
 	end
-	if sid1 == 20509 or sid1 == 20511 or sid1 == 20513 or sid1 == 20514 or sid1 == 20515 then
+	if sid1 == 20509 or sid1 == 20511 or sid1 == 20513 or sid1 == 20514 or sid1 == 20515 or sid1 == 20884 then
+		return false
+	end
+	if (sid1 == 20886 or sid1 == 20888 or sid1 == 20889) and arg_158_3 == 12002 then
 		return false
 	end
 	if (sid1 == 20521 or sid1 == 20614) and arg_158_3 == 12008 then
@@ -9050,7 +9069,7 @@ function var_0_0.canAttack(arg_215_0, arg_215_1)
 	if B.isNegatedByShank20350(arg_215_0) or (B.isLockedByYakuma20433 and B.isLockedByYakuma20433(arg_215_0)) or (B.isLockedByMalissTb11 and B.isLockedByMalissTb11(arg_215_0)) then
 		return false
 	end
-	if not immuneOppoLock and ((B.isLockedByGray20385 and B.isLockedByGray20385(arg_215_0)) or (B.isLockedByEmblem20426 and B.isLockedByEmblem20426(arg_215_0)) or (B.isLockedByBangTuyet20444 and B.isLockedByBangTuyet20444(arg_215_0))) then
+	if not immuneOppoLock and ((B.isLockedByGray20385 and B.isLockedByGray20385(arg_215_0)) or (B.isLockedByEmblem20426 and B.isLockedByEmblem20426(arg_215_0)) or (B.isLockedByBangTuyet20444 and B.isLockedByBangTuyet20444(arg_215_0)) or (B.isLockedByThienVanTu20886 and B.isLockedByThienVanTu20886(arg_215_0))) then
 		return false
 	end
 	-- Heino x Dolia (40782 / 20239): Phong Toa Khong Gian: khong the tan cong trong 1 luot

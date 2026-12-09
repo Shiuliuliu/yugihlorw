@@ -54,6 +54,9 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 			arg_1_1._pendingKiemKhaiHoang30632 = nil
 		end
 	end
+	if B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_1_1) and B.markQuyTac30633LeaveByOppoIfApplicable then
+		B.markQuyTac30633LeaveByOppoIfApplicable(arg_1_0, arg_1_1, arg_1_2, origDestStatus, arg_1_4, arg_1_5)
+	end
 
 	local has40733 = #arg_1_0:getBattleCardsByInfoId("B", 40733) > 0 or (arg_1_0._opponent and #arg_1_0._opponent:getBattleCardsByInfoId("B", 40733) > 0)
 	if has40733 and arg_1_2 == BattleData.CardStatus.grave and arg_1_3 == BattleData.CardStatus.board then
@@ -151,7 +154,7 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 		-- LABRYNTH STOVIE TORBIE (12372 / 20138): Mỗi lượt chỉ 1 lần. Khi bài này nằm trong mộ, khi đối thủ lấy bài vào tay, sẽ loại bỏ bản thân bài này và bài đối thủ vừa lấy được.
 		if arg_1_3 == BattleData.CardStatus.hand and arg_1_2 ~= BattleData.CardStatus.hand then
 			local isDuelRound = (arg_1_0._round and arg_1_0._round > 0) and (arg_1_0._macroStatus ~= BattleData.Status.initial_deal) and (not arg_1_1.isStatusValDeal or not arg_1_1:isStatusValDeal())
-			if isDuelRound and oppo then
+			if isDuelRound and oppo and not oppo._isSkillDisabled then
 				local turnId = (arg_1_0._round or 0) * 1000 + (oppo._round or 0)
 				if oppo._stovieBanishTurn ~= turnId and (oppo._castedSkillCounts[20138] or 0) == 0 then
 					local stovieCard = nil
@@ -240,7 +243,11 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 		end
 	end
 
-	if arg_1_2 == BattleData.CardStatus.pile and arg_1_3 == BattleData.CardStatus.hand and (arg_1_0._round or 0) > 0 and arg_1_0._macroStatus ~= BattleData.Status.initial_deal and not arg_1_0._isTurnStartDealTransition then
+	local skipDauDaoNiemDraw = arg_1_1 and arg_1_1._isDauDaoNiemDraw
+	if arg_1_1 then
+		arg_1_1._isDauDaoNiemDraw = nil
+	end
+	if not skipDauDaoNiemDraw and arg_1_2 == BattleData.CardStatus.pile and arg_1_3 == BattleData.CardStatus.hand and (arg_1_0._round or 0) > 0 and arg_1_0._macroStatus ~= BattleData.Status.initial_deal and not arg_1_0._isTurnStartDealTransition then
 		if B and B.recordAndCheckDuaHauBang20608ExtraDraw and B.recordAndCheckDuaHauBang20608ExtraDraw(arg_1_0) == false then
 			return
 		end
@@ -513,6 +520,12 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if arg_6_1._thanhSuong20862ExpireSum ~= nil and arg_6_1._destStatus ~= BattleData.CardStatus.board then
 		if B and B.expireThanhSuong20862ShieldsOnCard then
 			B.expireThanhSuong20862ShieldsOnCard(arg_6_1, arg_6_0, true)
+		end
+	end
+	arg_6_1._thienVanTu20886LockTurn = nil
+	if arg_6_1._thienVanTu20883ExpireSum ~= nil and arg_6_1._destStatus ~= BattleData.CardStatus.board then
+		if B and B.expireThienVanTu20883ShieldsOnCard then
+			B.expireThienVanTu20883ShieldsOnCard(arg_6_1, arg_6_0, true)
 		end
 	end
 	if (arg_6_1._infoId == 12459 or (arg_6_1.isInfoId and arg_6_1:isInfoId(12459))) and arg_6_1._destStatus ~= BattleData.CardStatus.board then
@@ -1209,6 +1222,9 @@ function var_0_0.removeCardFromCover(arg_9_0, arg_9_1)
 	if not arg_9_1._lynguyen20527Countered and B and B.markPhaDiet20517OnRemoveFromCover then
 		B.markPhaDiet20517OnRemoveFromCover(arg_9_0, arg_9_1)
 	end
+	if B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_9_1) and B.markQuyTac30633LeaveByOppoIfApplicable then
+		B.markQuyTac30633LeaveByOppoIfApplicable(arg_9_0, arg_9_1, arg_9_1._sourceStatus or BattleData.CardStatus.cover, arg_9_1._destStatus, arg_9_1._statusVal, arg_9_1._triggerCard)
+	end
 	if arg_9_1._destStatus ~= BattleData.CardStatus.show then
 		arg_9_1._lynguyenCountedThisActivation = nil
 		arg_9_1:saveAndReset()
@@ -1262,6 +1278,12 @@ function var_0_0.removeCardFromShow(arg_10_0, arg_10_1)
 	arg_10_1._prevSamuraiMarkCount = arg_10_1:getBuffValue(true, BattleData.PositiveType.samuraiMark)
 
 	local wasMaiHoa = B and B.isMaiHoa30615Card and B.isMaiHoa30615Card(arg_10_1)
+	if B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_10_1) then
+		arg_10_1._quyTac30633ExpireSum = nil
+		if B.markQuyTac30633LeaveByOppoIfApplicable then
+			B.markQuyTac30633LeaveByOppoIfApplicable(arg_10_0, arg_10_1, arg_10_1._sourceStatus or BattleData.CardStatus.show, arg_10_1._destStatus, arg_10_1._statusVal, arg_10_1._triggerCard)
+		end
+	end
 	arg_10_1._lynguyenCountedThisActivation = nil
 	arg_10_1:saveAndReset()
 	if wasMaiHoa and B.refreshMaiHoaBoardAuras then
@@ -2977,6 +2999,9 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.onDieuTichTuyet20870CardSummoned then
 		B.onDieuTichTuyet20870CardSummoned(arg_15_0, arg_15_1)
 	end
+	if B.onThienVanTu20886CardSummoned then
+		B.onThienVanTu20886CardSummoned(arg_15_0, arg_15_1)
+	end
 	if B.onDiaLiet20510EnterBoard then
 		B.onDiaLiet20510EnterBoard(arg_15_0, arg_15_1)
 	end
@@ -3490,6 +3515,12 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 			return
 		end
 	end
+	if B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_16_1) then
+		if B.markQuyTac30633LeaveByOppoIfApplicable then
+			B.markQuyTac30633LeaveByOppoIfApplicable(arg_16_0, arg_16_1, arg_16_1._sourceStatus or arg_16_1._dieFromStatus, arg_16_1._origDestStatus or BattleData.CardStatus.grave, arg_16_1._statusVal, arg_16_1._triggerCard or arg_16_1._dieByCard)
+		end
+		arg_16_1._quyTac30633SelfBanishing = nil
+	end
 	arg_16_1._leavingBoardWith4339 = nil
 
 		if (arg_16_1._infoId == 12348 or arg_16_1:hasSkillFast(14822)) and arg_16_1._sourceStatus == BattleData.CardStatus.board then
@@ -3705,6 +3736,12 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	if B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(arg_17_1) and B.markMucThanKy30632DestroyByOppoIfApplicable then
 		B.markMucThanKy30632DestroyByOppoIfApplicable(arg_17_0, arg_17_1, arg_17_1._sourceStatus or arg_17_1._dieFromStatus, arg_17_1._origDestStatus or BattleData.CardStatus.grave, arg_17_1._statusVal, arg_17_1._triggerCard or arg_17_1._dieByCard)
 	end
+	if B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_17_1) then
+		if B.markQuyTac30633LeaveByOppoIfApplicable then
+			B.markQuyTac30633LeaveByOppoIfApplicable(arg_17_0, arg_17_1, arg_17_1._sourceStatus or arg_17_1._dieFromStatus, arg_17_1._origDestStatus or BattleData.CardStatus.leave, arg_17_1._statusVal, arg_17_1._triggerCard or arg_17_1._dieByCard)
+		end
+		arg_17_1._quyTac30633SelfBanishing = nil
+	end
 	if B and B.tryTriggerEmblem20427OnDestroy then
 		B.tryTriggerEmblem20427OnDestroy(arg_17_1)
 	end
@@ -3780,6 +3817,12 @@ function var_0_0.addCardToCover(arg_18_0, arg_18_1)
 	arg_18_1._emblem20427Triggered = nil
 	arg_18_1._rauDiep20581Countered = nil
 	arg_18_1._bangTuyet30612Resolved = nil
+	arg_18_1._quyTac30633ExpireSum = nil
+	arg_18_1._quyTac30633SelfBanishing = nil
+	arg_18_1._pendingLeaveByOppo30633 = nil
+	arg_18_1._pendingLeaveByOppoOwner30633 = nil
+	arg_18_1._quyTac30633Resolved20889 = nil
+	arg_18_1._pendingQuyTacSweep30633 = nil
 	arg_18_1._lynguyen20527Countered = nil
 	arg_18_1._vl20537Countered = nil
 	arg_18_1._vl20537CounterTarget = nil
@@ -3813,6 +3856,16 @@ function var_0_0.addCardToShow(arg_19_0, arg_19_1)
 
 		if arg_19_1:hasSkillFast(4151) then
 			arg_19_1._round4151 = arg_19_1._owner._round + Data._skillInfo[4151]._val[1] - 1
+		end
+		if B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_19_1) then
+			arg_19_1._quyTac30633SelfBanishing = nil
+			arg_19_1._pendingLeaveByOppo30633 = nil
+			arg_19_1._pendingLeaveByOppoOwner30633 = nil
+			arg_19_1._quyTac30633Resolved20889 = nil
+			arg_19_1._pendingQuyTacSweep30633 = nil
+			if B.onQuyTac30633EnterShow then
+				B.onQuyTac30633EnterShow(arg_19_0, arg_19_1)
+			end
 		end
 
 		if arg_19_1._saved._addSkills ~= nil then

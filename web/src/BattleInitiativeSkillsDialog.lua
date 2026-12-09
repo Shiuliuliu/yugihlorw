@@ -583,6 +583,9 @@ function var_0_0.createItem(arg_9_0, arg_9_1, arg_9_2)
 			[20879] = "Tiên thuật thượng phẩm - Hô phong + hoán vũ",
 			[20880] = "Tát đậu thành binh",
 			[20881] = "Tiên thuật thượng phẩm - Sơn Băng + địa liệt",
+			[20883] = "Thiên Vận Tử - Thánh Vận Hộ Thể",
+			[20884] = "Thiên Vận Tử - Nghịch Chuyển Càn Khôn",
+			[20885] = "Thiên Vận Tử - Thôn Phệ Thiên Đạo",
 		}
 		local var_9_8 = Data._skillInfo[iter_9_1._id]
 		local var_9_9 = dbSkillNames[iter_9_1._id] or (var_9_8 and Str(var_9_8._nameSid))

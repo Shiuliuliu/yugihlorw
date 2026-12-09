@@ -330,7 +330,7 @@ local function checkLyNguyen20527And20525Intercept(player, targetCard, cid, sid,
 			end
 		end
 	end
-	if srcCard and sid ~= 20537 and sid ~= 20509 and sid ~= 20511 and sid ~= 20505 and sid ~= 20506 and sid ~= 20507 and sid ~= Data.ATTACKING_SKILL_ID and mode ~= Data.SkillMode.halo then
+	if srcCard and sid ~= 20537 and sid ~= 20509 and sid ~= 20511 and sid ~= 20505 and sid ~= 20506 and sid ~= 20507 and sid ~= 20884 and sid ~= Data.ATTACKING_SKILL_ID and mode ~= Data.SkillMode.halo then
 		if B.tryTriggerVuongLam20537Negate and B.isCardTargetedBySkill and B.isCardTargetedBySkill(srcCard._owner or player, targetCard, srcCard, srcCard) then
 			if B.tryTriggerVuongLam20537Negate(targetCard, srcCard, sid, mode) then
 				return true
@@ -401,7 +401,7 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 		end
 	end
 
-	if arg_7_4 ~= 20527 and arg_7_4 ~= 20509 and arg_7_4 ~= 20511 and arg_7_6 ~= BattleData.CardStatusVal.b2g_kill_by_attack and (arg_7_2 ~= BattleData.CardStatus.board or arg_7_6 == BattleData.CardStatusVal.b2b_oppo_forever or arg_7_6 == BattleData.CardStatusVal.b2b_oppo_once) and checkLyNguyen20527And20525Intercept(arg_7_0, arg_7_1, arg_7_3, arg_7_4, arg_7_5) then
+	if arg_7_4 ~= 20527 and arg_7_4 ~= 20509 and arg_7_4 ~= 20511 and arg_7_4 ~= 20884 and arg_7_6 ~= BattleData.CardStatusVal.b2g_kill_by_attack and (arg_7_2 ~= BattleData.CardStatus.board or arg_7_6 == BattleData.CardStatusVal.b2b_oppo_forever or arg_7_6 == BattleData.CardStatusVal.b2b_oppo_once) and checkLyNguyen20527And20525Intercept(arg_7_0, arg_7_1, arg_7_3, arg_7_4, arg_7_5) then
 		return
 	end
 

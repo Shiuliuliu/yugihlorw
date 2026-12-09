@@ -675,7 +675,7 @@ function var_0_0.onTouchEnded(arg_3_0, arg_3_1)
 								end
 							elseif var_3_1:isInfoId(21165) or var_3_1:isInfoId(21166) or var_3_1:hasSkillFast(20086) or var_3_1:hasSkillFast(20087) then
 								var_3_3:showChoiceWish(var_3_0, var_3_4)
-							elseif var_3_1:hasSkillFast(14758) or var_3_1:isInfoId(30595) or var_3_1:isInfoId(30613) or var_3_1:hasSkillFast(20472) or var_3_1:isInfoId(30615) or var_3_1:hasSkillFast(20518) then
+							elseif var_3_1:hasSkillFast(14758) or var_3_1:isInfoId(30595) or var_3_1:isInfoId(30613) or var_3_1:hasSkillFast(20472) or var_3_1:isInfoId(30615) or var_3_1:hasSkillFast(20518) or var_3_1:isInfoId(30634) or var_3_1:hasSkillFast(20890) then
 								var_3_3:sendEvent(PlayerUi.EventType.send_use_card, {
 									_choice = 0,
 									_card = var_3_0._card

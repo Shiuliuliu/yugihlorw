@@ -520,6 +520,7 @@ function var_0_0.resetWhenRoundBegin(arg_2_0)
 	end
 
 	arg_2_0._roundUseCardCount = 0
+	arg_2_0._dauDaoNiemHadNoPriorAction = nil
 
 	if arg_2_0._isSkillDisabled or arg_2_0._isMonsterSkillDisabled or arg_2_0._opponent._isMonsterSkillDisabled or arg_2_0._mark6599 or arg_2_0._opponent._mark6599 or arg_2_0._mark9105 or arg_2_0._opponent._mark9105 or arg_2_0._mark9517 or arg_2_0._opponent._mark9517 or arg_2_0._mark2548 or arg_2_0._opponent._mark2548 or arg_2_0._opponent._mark9598 then
 		B._lastAccount = nil
@@ -891,7 +892,7 @@ function var_0_0.resetWhenRoundBegin(arg_2_0)
 		arg_2_0._castedSkillCounts[shin_sid] = nil
 		arg_2_0._opponent._castedSkillCounts[shin_sid] = nil
 	end
-	for _, op_sid in ipairs({ 20321, 20322, 20323, 20324, 20325, 20326, 20327, 20328, 20329, 20330, 20331, 20332, 20333, 20334, 20335, 20336, 20337, 20338, 20339, 20340, 20341, 20342, 20343, 20344, 20345, 20346, 20347, 20348, 20349, 20350, 20351, 20352, 20353, 20354, 20355, 20356, 20357, 20358, 20359, 20360, 20361, 20362, 20363, 20364, 20365, 20366, 20367, 20368, 20369, 20370, 20371, 20372, 20373, 20374, 20375, 20376, 20377, 20378, 20379, 20380, 20381, 20382, 20384, 20385, 20386, 20387, 20388, 20389, 20390, 20391, 20392, 20393, 20394, 20395, 20396, 20397, 20398, 20399, 20400, 20401, 20402, 20403, 20404, 20405, 20406, 20407, 20408, 20409, 20410, 20411, 20412, 20413, 20414, 20415, 20416, 20417, 20418, 20419, 20420, 20421, 20422, 20423, 20424, 20425, 20426, 20427, 20428, 20429, 20430, 20431, 20432, 20433, 20434, 20435, 20443, 20444, 20445, 20446, 20447, 20448, 20449, 20450, 20451, 20452, 20453, 20454, 20455, 20456, 20457, 20458, 20459, 20460, 20461, 20462, 20463, 20464, 20465, 20466, 20467, 20468, 20469, 20470, 20471, 20472, 20473, 20474, 20475, 20476, 20477, 20478, 20479, 20480, 20481, 20482, 20483, 20484, 20485, 20486, 20487, 20488, 20489, 20490, 20491, 20492, 20493, 20494, 20495, 20496, 20497, 20498, 20499, 20500, 20501, 20502, 20503, 20504, 20505, 20506, 20507, 20508, 20509, 20510, 20511, 20512, 20513, 20514, 20515, 20516, 20517, 20518, 20519, 20520, 20521, 20522, 20523, 20524, 20525, 20526, 20527, 20528, 20529, 20530, 20531, 20532, 20533, 20534, 20535, 20536, 20537, 20538, 20539, 20540, 20541, 20542, 20543, 20544, 20545, 20546, 20547, 20548, 20549, 20550, 20551, 20552, 20553, 20554, 20555, 20556, 20557, 20558, 20559, 20560, 20562, 20563, 20565, 20566, 20567, 20568, 20569, 20570, 20571, 20572, 20573, 20574, 20575, 20576, 20577, 20578, 20579, 20580, 20581, 20582, 20583, 20584, 20585, 20586, 20587, 20588, 20589, 20590, 20591, 20592, 20593, 20594, 20598, 20599, 20604, 20606, 20609, 20610, 20611, 20612, 20614, 20615, 20616, 20618, 20619, 20620, 20622, 20625, 20626, 20627, 20628, 20630, 20631, 20632, 20633, 20634, 20635, 20636, 20637, 20638, 20639, 20663, 20664, 20666, 20667, 20668, 20669, 20670, 20671, 20672, 20673, 20675, 20676, 20677, 20678, 20679, 20680, 20681, 20682, 20683, 20686, 20687, 20689, 20691, 20692, 20693, 20694, 20695, 20697, 20699, 20705, 20706, 20708, 20709, 20711, 20712, 20714, 20715, 20717, 20718, 20720, 20721, 20722, 20723, 20724, 20725, 20730, 20732, 20735, 20736, 20737, 20738, 20739, 20740, 20741, 20742, 20743, 20744, 14709, 14710, 14717, 14723, 14724, 20758, 20759, 20760, 20761, 20771, 13798, 13800, 20778, 20779, 20780, 20783, 20784, 20785, 20788, 20791, 20795, 20799, 20803, 20807, 20811, 20815, 20821, 20823, 20827, 20829, 20832, 20833, 20835, 20836, 20837, 20838, 20840, 20841, 20842, 20848, 20849, 20850, 20851, 20853, 20854, 20858, 20859, 20860, 20861, 20862, 20863, 20866, 20867, 20868, 20869, 20871, 20872, 20877, 20879, 20881, 20882 }) do
+	for _, op_sid in ipairs({ 20321, 20322, 20323, 20324, 20325, 20326, 20327, 20328, 20329, 20330, 20331, 20332, 20333, 20334, 20335, 20336, 20337, 20338, 20339, 20340, 20341, 20342, 20343, 20344, 20345, 20346, 20347, 20348, 20349, 20350, 20351, 20352, 20353, 20354, 20355, 20356, 20357, 20358, 20359, 20360, 20361, 20362, 20363, 20364, 20365, 20366, 20367, 20368, 20369, 20370, 20371, 20372, 20373, 20374, 20375, 20376, 20377, 20378, 20379, 20380, 20381, 20382, 20384, 20385, 20386, 20387, 20388, 20389, 20390, 20391, 20392, 20393, 20394, 20395, 20396, 20397, 20398, 20399, 20400, 20401, 20402, 20403, 20404, 20405, 20406, 20407, 20408, 20409, 20410, 20411, 20412, 20413, 20414, 20415, 20416, 20417, 20418, 20419, 20420, 20421, 20422, 20423, 20424, 20425, 20426, 20427, 20428, 20429, 20430, 20431, 20432, 20433, 20434, 20435, 20443, 20444, 20445, 20446, 20447, 20448, 20449, 20450, 20451, 20452, 20453, 20454, 20455, 20456, 20457, 20458, 20459, 20460, 20461, 20462, 20463, 20464, 20465, 20466, 20467, 20468, 20469, 20470, 20471, 20472, 20473, 20474, 20475, 20476, 20477, 20478, 20479, 20480, 20481, 20482, 20483, 20484, 20485, 20486, 20487, 20488, 20489, 20490, 20491, 20492, 20493, 20494, 20495, 20496, 20497, 20498, 20499, 20500, 20501, 20502, 20503, 20504, 20505, 20506, 20507, 20508, 20509, 20510, 20511, 20512, 20513, 20514, 20515, 20516, 20517, 20518, 20519, 20520, 20521, 20522, 20523, 20524, 20525, 20526, 20527, 20528, 20529, 20530, 20531, 20532, 20533, 20534, 20535, 20536, 20537, 20538, 20539, 20540, 20541, 20542, 20543, 20544, 20545, 20546, 20547, 20548, 20549, 20550, 20551, 20552, 20553, 20554, 20555, 20556, 20557, 20558, 20559, 20560, 20562, 20563, 20565, 20566, 20567, 20568, 20569, 20570, 20571, 20572, 20573, 20574, 20575, 20576, 20577, 20578, 20579, 20580, 20581, 20582, 20583, 20584, 20585, 20586, 20587, 20588, 20589, 20590, 20591, 20592, 20593, 20594, 20598, 20599, 20604, 20606, 20609, 20610, 20611, 20612, 20614, 20615, 20616, 20618, 20619, 20620, 20622, 20625, 20626, 20627, 20628, 20630, 20631, 20632, 20633, 20634, 20635, 20636, 20637, 20638, 20639, 20663, 20664, 20666, 20667, 20668, 20669, 20670, 20671, 20672, 20673, 20675, 20676, 20677, 20678, 20679, 20680, 20681, 20682, 20683, 20686, 20687, 20689, 20691, 20692, 20693, 20694, 20695, 20697, 20699, 20705, 20706, 20708, 20709, 20711, 20712, 20714, 20715, 20717, 20718, 20720, 20721, 20722, 20723, 20724, 20725, 20730, 20732, 20735, 20736, 20737, 20738, 20739, 20740, 20741, 20742, 20743, 20744, 14709, 14710, 14717, 14723, 14724, 20758, 20759, 20760, 20761, 20771, 13798, 13800, 20778, 20779, 20780, 20783, 20784, 20785, 20788, 20791, 20795, 20799, 20803, 20807, 20811, 20815, 20821, 20823, 20827, 20829, 20832, 20833, 20835, 20836, 20837, 20838, 20840, 20841, 20842, 20848, 20849, 20850, 20851, 20853, 20854, 20858, 20859, 20860, 20861, 20862, 20863, 20866, 20867, 20868, 20869, 20871, 20872, 20877, 20879, 20881, 20882, 20883, 20884, 20885 }) do
 		arg_2_0._castedSkillCounts[op_sid] = nil
 		if arg_2_0._opponent then arg_2_0._opponent._castedSkillCounts[op_sid] = nil end
 	end
@@ -996,7 +997,7 @@ function var_0_0.resetWhenRoundBegin(arg_2_0)
 		arg_2_0._castedSkillCounts[shin_sid] = nil
 		arg_2_0._opponent._castedSkillCounts[shin_sid] = nil
 	end
-	for _, op_sid in ipairs({ 20321, 20322, 20323, 20324, 20325, 20326, 20327, 20328, 20329, 20330, 20331, 20332, 20333, 20334, 20335, 20336, 20337, 20338, 20339, 20340, 20341, 20342, 20343, 20344, 20345, 20346, 20347, 20348, 20349, 20350, 20351, 20352, 20353, 20354, 20355, 20356, 20357, 20358, 20359, 20360, 20361, 20362, 20363, 20364, 20365, 20366, 20367, 20368, 20369, 20370, 20371, 20372, 20373, 20374, 20375, 20376, 20377, 20378, 20379, 20380, 20381, 20382, 20384, 20385, 20386, 20387, 20388, 20389, 20390, 20391, 20392, 20393, 20394, 20395, 20396, 20397, 20398, 20399, 20400, 20401, 20402, 20403, 20404, 20405, 20406, 20407, 20408, 20409, 20410, 20411, 20412, 20413, 20414, 20415, 20416, 20417, 20418, 20419, 20420, 20421, 20422, 20423, 20424, 20425, 20426, 20427, 20428, 20429, 20430, 20431, 20432, 20433, 20434, 20435, 20443, 20444, 20445, 20446, 20447, 20448, 20449, 20450, 20451, 20452, 20453, 20454, 20455, 20456, 20457, 20458, 20459, 20460, 20461, 20462, 20463, 20464, 20465, 20466, 20467, 20468, 20469, 20470, 20471, 20472, 20473, 20474, 20475, 20476, 20477, 20478, 20479, 20480, 20481, 20482, 20483, 20484, 20485, 20486, 20487, 20488, 20489, 20490, 20491, 20492, 20493, 20494, 20495, 20496, 20497, 20498, 20499, 20500, 20501, 20502, 20503, 20504, 20505, 20506, 20507, 20508, 20509, 20510, 20511, 20512, 20513, 20514, 20515, 20516, 20517, 20518, 20519, 20520, 20521, 20522, 20523, 20524, 20525, 20526, 20527, 20528, 20529, 20530, 20531, 20532, 20533, 20534, 20535, 20536, 20537, 20538, 20539, 20540, 20541, 20542, 20543, 20544, 20545, 20546, 20547, 20548, 20549, 20550, 20551, 20552, 20553, 20554, 20555, 20556, 20557, 20558, 20559, 20560, 20562, 20563, 20565, 20566, 20567, 20568, 20569, 20570, 20571, 20572, 20573, 20574, 20575, 20576, 20577, 20578, 20579, 20580, 20581, 20582, 20583, 20584, 20585, 20586, 20587, 20588, 20589, 20590, 20591, 20592, 20593, 20594, 20598, 20599, 20604, 20606, 20609, 20610, 20611, 20612, 20614, 20615, 20616, 20618, 20619, 20620, 20622, 20625, 20626, 20627, 20628, 20630, 20631, 20632, 20633, 20634, 20635, 20636, 20637, 20638, 20639, 20663, 20664, 20666, 20667, 20668, 20669, 20670, 20671, 20672, 20673, 20675, 20676, 20677, 20678, 20679, 20680, 20681, 20682, 20683, 20686, 20687, 20689, 20691, 20692, 20693, 20694, 20695, 20697, 20699, 20705, 20706, 20708, 20709, 20711, 20712, 20714, 20715, 20717, 20718, 20720, 20721, 20722, 20723, 20724, 20725, 20730, 20732, 20735, 20736, 20737, 20738, 20739, 20740, 20741, 20742, 20743, 20744, 14709, 14710, 14717, 14723, 14724, 20758, 20759, 20760, 20761, 20771, 13798, 13800, 20778, 20779, 20780, 20783, 20784, 20785, 20788, 20791, 20795, 20799, 20803, 20807, 20811, 20815, 20821, 20823, 20827, 20829, 20832, 20833, 20835, 20836, 20837, 20838, 20840, 20841, 20842, 20848, 20849, 20850, 20851, 20853, 20854, 20858, 20859, 20860, 20861, 20862, 20863, 20866, 20867, 20868, 20869, 20871, 20872, 20877, 20879, 20881, 20882 }) do
+	for _, op_sid in ipairs({ 20321, 20322, 20323, 20324, 20325, 20326, 20327, 20328, 20329, 20330, 20331, 20332, 20333, 20334, 20335, 20336, 20337, 20338, 20339, 20340, 20341, 20342, 20343, 20344, 20345, 20346, 20347, 20348, 20349, 20350, 20351, 20352, 20353, 20354, 20355, 20356, 20357, 20358, 20359, 20360, 20361, 20362, 20363, 20364, 20365, 20366, 20367, 20368, 20369, 20370, 20371, 20372, 20373, 20374, 20375, 20376, 20377, 20378, 20379, 20380, 20381, 20382, 20384, 20385, 20386, 20387, 20388, 20389, 20390, 20391, 20392, 20393, 20394, 20395, 20396, 20397, 20398, 20399, 20400, 20401, 20402, 20403, 20404, 20405, 20406, 20407, 20408, 20409, 20410, 20411, 20412, 20413, 20414, 20415, 20416, 20417, 20418, 20419, 20420, 20421, 20422, 20423, 20424, 20425, 20426, 20427, 20428, 20429, 20430, 20431, 20432, 20433, 20434, 20435, 20443, 20444, 20445, 20446, 20447, 20448, 20449, 20450, 20451, 20452, 20453, 20454, 20455, 20456, 20457, 20458, 20459, 20460, 20461, 20462, 20463, 20464, 20465, 20466, 20467, 20468, 20469, 20470, 20471, 20472, 20473, 20474, 20475, 20476, 20477, 20478, 20479, 20480, 20481, 20482, 20483, 20484, 20485, 20486, 20487, 20488, 20489, 20490, 20491, 20492, 20493, 20494, 20495, 20496, 20497, 20498, 20499, 20500, 20501, 20502, 20503, 20504, 20505, 20506, 20507, 20508, 20509, 20510, 20511, 20512, 20513, 20514, 20515, 20516, 20517, 20518, 20519, 20520, 20521, 20522, 20523, 20524, 20525, 20526, 20527, 20528, 20529, 20530, 20531, 20532, 20533, 20534, 20535, 20536, 20537, 20538, 20539, 20540, 20541, 20542, 20543, 20544, 20545, 20546, 20547, 20548, 20549, 20550, 20551, 20552, 20553, 20554, 20555, 20556, 20557, 20558, 20559, 20560, 20562, 20563, 20565, 20566, 20567, 20568, 20569, 20570, 20571, 20572, 20573, 20574, 20575, 20576, 20577, 20578, 20579, 20580, 20581, 20582, 20583, 20584, 20585, 20586, 20587, 20588, 20589, 20590, 20591, 20592, 20593, 20594, 20598, 20599, 20604, 20606, 20609, 20610, 20611, 20612, 20614, 20615, 20616, 20618, 20619, 20620, 20622, 20625, 20626, 20627, 20628, 20630, 20631, 20632, 20633, 20634, 20635, 20636, 20637, 20638, 20639, 20663, 20664, 20666, 20667, 20668, 20669, 20670, 20671, 20672, 20673, 20675, 20676, 20677, 20678, 20679, 20680, 20681, 20682, 20683, 20686, 20687, 20689, 20691, 20692, 20693, 20694, 20695, 20697, 20699, 20705, 20706, 20708, 20709, 20711, 20712, 20714, 20715, 20717, 20718, 20720, 20721, 20722, 20723, 20724, 20725, 20730, 20732, 20735, 20736, 20737, 20738, 20739, 20740, 20741, 20742, 20743, 20744, 14709, 14710, 14717, 14723, 14724, 20758, 20759, 20760, 20761, 20771, 13798, 13800, 20778, 20779, 20780, 20783, 20784, 20785, 20788, 20791, 20795, 20799, 20803, 20807, 20811, 20815, 20821, 20823, 20827, 20829, 20832, 20833, 20835, 20836, 20837, 20838, 20840, 20841, 20842, 20848, 20849, 20850, 20851, 20853, 20854, 20858, 20859, 20860, 20861, 20862, 20863, 20866, 20867, 20868, 20869, 20871, 20872, 20877, 20879, 20881, 20882, 20883, 20884, 20885 }) do
 		arg_2_0._castedSkillCounts[op_sid] = nil
 		if arg_2_0._opponent then arg_2_0._opponent._castedSkillCounts[op_sid] = nil end
 	end
@@ -1597,6 +1598,11 @@ function var_0_0.checkFinish(arg_13_0)
 		return true
 	end
 
+	-- Instant win check for Đấu đạo niệm (30634 / 20890)
+	if arg_13_0._winByDauDaoNiem or (arg_13_0._opponent and arg_13_0._opponent._winByDauDaoNiem) then
+		return true
+	end
+
 	-- Instant loss check for fortress destruction (battle damage or effect burn)
 	if (arg_13_0._fortress and arg_13_0._fortress._hp <= 0) or (arg_13_0._opponent and arg_13_0._opponent._fortress and arg_13_0._opponent._fortress._hp <= 0) then
 		return true
@@ -1668,6 +1674,10 @@ function var_0_0.getIsLose(arg_15_0)
 	if checkHayateWin(arg_15_0._opponent) then
 		arg_15_0._opponent._winByHayate = true
 
+		return true
+	end
+
+	if arg_15_0._opponent._winByDauDaoNiem then
 		return true
 	end
 
@@ -1973,9 +1983,9 @@ function var_0_0.finish(arg_24_0)
 		local selfFortressDead = (arg_24_0._fortress and arg_24_0._fortress._hp <= 0)
 		local oppoFortressDead = (arg_24_0._opponent and arg_24_0._opponent._fortress and arg_24_0._opponent._fortress._hp <= 0)
 
-		if arg_24_0._winBy3190 or arg_24_0._winBy3798 or arg_24_0._winByHayate then
+		if arg_24_0._winBy3190 or arg_24_0._winBy3798 or arg_24_0._winByHayate or arg_24_0._winByDauDaoNiem then
 			var_24_0 = Data.BattleResult.win
-		elseif arg_24_0._opponent and (arg_24_0._opponent._winBy3190 or arg_24_0._opponent._winBy3798 or arg_24_0._opponent._winByHayate) then
+		elseif arg_24_0._opponent and (arg_24_0._opponent._winBy3190 or arg_24_0._opponent._winBy3798 or arg_24_0._opponent._winByHayate or arg_24_0._opponent._winByDauDaoNiem) then
 			var_24_0 = Data.BattleResult.lose
 		elseif not selfFortressDead and oppoFortressDead then
 			var_24_0 = Data.BattleResult.win
@@ -1997,7 +2007,7 @@ function var_0_0.finish(arg_24_0)
 			end
 		end
 
-		if (arg_24_0._isUseCardFinish or arg_24_0._opponent._isUseCardFinish) and not oppoFortressDead and not arg_24_0._winBy3190 and not arg_24_0._winBy3798 and not arg_24_0._winByHayate and not (arg_24_0._opponent and arg_24_0._opponent._winByHayate) then
+		if (arg_24_0._isUseCardFinish or arg_24_0._opponent._isUseCardFinish) and not oppoFortressDead and not arg_24_0._winBy3190 and not arg_24_0._winBy3798 and not arg_24_0._winByHayate and not arg_24_0._winByDauDaoNiem and not (arg_24_0._opponent and (arg_24_0._opponent._winByHayate or arg_24_0._opponent._winByDauDaoNiem)) then
 			var_24_0 = Data.BattleResult.illegal
 		end
 
@@ -2120,6 +2130,9 @@ function var_0_0.roundBegin(arg_26_0)
 		arg_26_0._haloDone = false
 
 		arg_26_0:resetWhenRoundBegin()
+		if B and B.syncDauDaoNiemRoundBeginLocks then
+			B.syncDauDaoNiemRoundBeginLocks(arg_26_0)
+		end
 		if arg_26_0._opponent then
 			-- Expire each side's 20348 Life Barrier (triggered on Shank summon) at the end of that side's next turn (right when opponent's ensuing turn begins).
 			local endedPlayer = arg_26_0._opponent
@@ -3208,6 +3221,12 @@ function var_0_0.roundEnd(arg_30_0)
 			if B and B.expireThanhSuong20862OnRoundEnd then
 				B.expireThanhSuong20862OnRoundEnd(arg_30_0)
 			end
+			if B and B.expireThienVanTu20883OnRoundEnd then
+				B.expireThienVanTu20883OnRoundEnd(arg_30_0)
+			end
+			if B and B.expireQuyTac30633OnRoundEnd then
+				B.expireQuyTac30633OnRoundEnd(arg_30_0)
+			end
 
 			local var_30_11 = arg_30_0:getBattleCards("SD")
 
@@ -3361,6 +3380,10 @@ function var_0_0.roundEnd(arg_30_0)
 			B.syncTimedBoardLocks(arg_30_0)
 		end
 
+		if B and B.tryFlushDauDaoNiemEndTurnSelfReset then
+			B.tryFlushDauDaoNiemEndTurnSelfReset(arg_30_0)
+		end
+
 		if not arg_30_0._isReviewing then
 			return arg_30_0:sendEvent(BattleData.Status.round_end)
 		end
@@ -3478,6 +3501,15 @@ function var_0_0.roundEnd(arg_30_0)
 
 			return arg_30_0:step()
 		end
+	end
+
+	if B and B.finalizeDauDaoNiemEndTurnSelfReset and B.finalizeDauDaoNiemEndTurnSelfReset(arg_30_0) then
+		arg_30_0._stepStatus = BattleData.Status.before_account_status
+		return arg_30_0:step()
+	end
+	if B and B.evaluateDauDaoNiemLpWinnerOnRoundEnd and B.evaluateDauDaoNiemLpWinnerOnRoundEnd(arg_30_0) then
+		arg_30_0._stepStatus = BattleData.Status.before_account_finish
+		return arg_30_0:step()
 	end
 
 	arg_30_0._cardInAction = nil
@@ -4002,6 +4034,12 @@ function var_0_0.afterAccountStatus(arg_33_0)
 	if next(arg_33_0._cardStatusToChange) == nil and B and B.flushFallbackPending30632 then
 		B.flushFallbackPending30632(arg_33_0)
 	end
+	if next(arg_33_0._cardStatusToChange) == nil and B and B.flushFallbackPending30633 then
+		B.flushFallbackPending30633(arg_33_0)
+	end
+	if next(arg_33_0._cardStatusToChange) == nil and B and B.tryTriggerQuyTac30633InAccountTrap then
+		B.tryTriggerQuyTac30633InAccountTrap(arg_33_0)
+	end
 
 	if next(arg_33_0._cardStatusToChange) ~= nil then
 		arg_33_0._stepStatus = BattleData.Status.before_account_status
@@ -4290,6 +4328,7 @@ function var_0_0.abortUseCard(arg_52_0)
 	end
 	arg_52_0._useCardTarget = nil
 	arg_52_0._actionCard = nil
+	arg_52_0._dauDaoNiemHadNoPriorAction = nil
 	arg_52_0._roundUseCardCount = math.max(0, (arg_52_0._roundUseCardCount or 1) - 1)
 	arg_52_0._stepStatus = BattleData.Status.use
 	arg_52_0._normalStatus = BattleData.Status.default
@@ -4312,6 +4351,12 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 	arg_52_0:resetActionCard()
 	arg_52_0:resetAccount()
 	arg_52_0:battleLog("[BATTLE] <USE CARD> %d, %d, %d", arg_52_1 and arg_52_1._infoId or 0, arg_52_2 and arg_52_2._infoId or 0, arg_52_3 or 0)
+
+	if arg_52_1 and B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_52_1) then
+		arg_52_0._dauDaoNiemHadNoPriorAction = not B.hasDauDaoNiemPlayerActedThisTurn(arg_52_0)
+	else
+		arg_52_0._dauDaoNiemHadNoPriorAction = nil
+	end
 
 	arg_52_0._roundUseCardCount = arg_52_0._roundUseCardCount + 1
 	B._mark5370 = nil
@@ -4384,7 +4429,7 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 		local var_52_6_pre = var_52_5 > 0 and arg_52_1._skills and arg_52_1._skills[var_52_5] or nil
 
 		if var_52_5 > 0 and arg_52_1:hasSkillInMode(Data.SkillMode.initiative_hand) and (not var_52_6_pre or not (B and B.skillHasMode) or B.skillHasMode(var_52_6_pre, Data.SkillMode.initiative_hand)) then
-			if B and B.isHandSkillBlockedByVuongLamPT and B.isHandSkillBlockedByVuongLamPT(arg_52_0) then
+			if B and ((B.isHandSkillBlockedByVuongLamPT and B.isHandSkillBlockedByVuongLamPT(arg_52_0)) or (B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(arg_52_0))) then
 				return arg_52_0:abortUseCard()
 			end
 			arg_52_0._actionCard = arg_52_1
@@ -4396,6 +4441,9 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 		elseif arg_52_1._choice == BattleData.ChoiceId.drop then
 			arg_52_0:changeCardStatus(arg_52_1, BattleData.CardStatus.hand, BattleData.CardStatus.grave, BattleData.CardStatusVal.h2g_drop)
 		elseif arg_52_1._type == Data.CardType.magic then
+			if B and B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(arg_52_0) then
+				return arg_52_0:abortUseCard()
+			end
 			if arg_52_1:isFieldMagic() then
 				arg_52_0:changeCardStatus(arg_52_1, BattleData.CardStatus.hand, BattleData.CardStatus.field)
 			elseif arg_52_1._info._type == Data.MagicTrapType.once then
@@ -4404,11 +4452,17 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 				arg_52_0:changeCardStatus(arg_52_1, BattleData.CardStatus.hand, BattleData.CardStatus.show)
 			end
 		elseif arg_52_1._type == Data.CardType.trap then
-			if (arg_52_1:isInfoId(30613) or arg_52_1._infoId == 30613 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20472))) and B and B.hasSangenKaihoOnField and B.hasSangenKaihoOnField(arg_52_0, arg_52_1) then
+			if B and B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(arg_52_0) then
+				return arg_52_0:abortUseCard()
+			elseif (arg_52_1:isInfoId(30613) or arg_52_1._infoId == 30613 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20472))) and B and B.hasSangenKaihoOnField and B.hasSangenKaihoOnField(arg_52_0, arg_52_1) then
 				return arg_52_0:abortUseCard()
 			elseif B and B.isMaiHoa30615Card and B.isMaiHoa30615Card(arg_52_1) and B.hasMaiHoaOnField and B.hasMaiHoaOnField(arg_52_0, arg_52_1) then
 				return arg_52_0:abortUseCard()
-			elseif arg_52_1._info._type == Data.MagicTrapType.once or (arg_52_1._infoId >= 30599 and arg_52_1._infoId <= 30605 and arg_52_1._infoId ~= 30603) or arg_52_1._infoId == 30608 or arg_52_1._infoId == 30616 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20588)) or (B and B.isMalissActiveTrap and B.isMalissActiveTrap(arg_52_1)) or (B and B.isPaleozoicActiveTrap and B.isPaleozoicActiveTrap(arg_52_1)) then
+			elseif B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_52_1) and B.hasQuyTac30633OnField and B.hasQuyTac30633OnField(arg_52_0, arg_52_1) then
+				return arg_52_0:abortUseCard()
+			elseif B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_52_1) and (not B.canDauDaoNiem20890Use or not B.canDauDaoNiem20890Use(arg_52_0, arg_52_1)) then
+				return arg_52_0:abortUseCard()
+			elseif arg_52_1._info._type == Data.MagicTrapType.once or (arg_52_1._infoId >= 30599 and arg_52_1._infoId <= 30605 and arg_52_1._infoId ~= 30603) or arg_52_1._infoId == 30608 or arg_52_1._infoId == 30616 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20588)) or (B and B.isMalissActiveTrap and B.isMalissActiveTrap(arg_52_1)) or (B and B.isPaleozoicActiveTrap and B.isPaleozoicActiveTrap(arg_52_1)) or (B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_52_1)) then
 				arg_52_0:changeCardStatus(arg_52_1, BattleData.CardStatus.hand, BattleData.CardStatus.grave, BattleData.CardStatusVal.h2g_trap)
 			elseif arg_52_1._info._type == Data.MagicTrapType.show or arg_52_1._infoId == 30596 or arg_52_1._infoId == 30597 or arg_52_1._infoId == 30603 then
 				arg_52_0:changeCardStatus(arg_52_1, BattleData.CardStatus.hand, BattleData.CardStatus.show)
@@ -4789,6 +4843,9 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 		local var_52_32 = arg_52_1._choice and math.floor(arg_52_1._choice / BattleData.ChoiceId.stage_3) % BattleData.ChoiceId.stage_size_3 or 0
 
 		if var_52_32 > 0 then
+			if B and B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(arg_52_0) then
+				return arg_52_0:abortUseCard()
+			end
 			arg_52_0._actionCard = arg_52_1
 
 			local var_52_33 = arg_52_1._skills[var_52_32]
@@ -4848,12 +4905,23 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 		if (arg_52_1:isTrap() or arg_52_1._type == Data.CardType.trap) and ((trapUseOwner and trapUseOwner._dunkleosteusTrapLockedForDuel) or (B and B.isTrapUseBlockedByLyNguyen and B.isTrapUseBlockedByLyNguyen(trapUseOwner))) then
 			return arg_52_0:abortUseCard()
 		end
-		if arg_52_1._info and (arg_52_1._info._type == Data.MagicTrapType.show or (arg_52_1._infoId >= 30596 and arg_52_1._infoId <= 30605) or arg_52_1._infoId == 30608 or arg_52_1._infoId == 30616 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20588)) or (B and B.isMalissActiveTrap and B.isMalissActiveTrap(arg_52_1)) or (B and B.isPaleozoicActiveTrap and B.isPaleozoicActiveTrap(arg_52_1))) then
+		if B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_52_1) then
+			if not B.canDauDaoNiem20890Use or not B.canDauDaoNiem20890Use(arg_52_0, arg_52_1) then
+				return arg_52_0:abortUseCard()
+			end
+		end
+		if B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_52_1) then
+			if not B.hasMonster5000AtkOnEitherField or not B.hasMonster5000AtkOnEitherField(trapUseOwner)
+				or (B.hasQuyTac30633OnField and B.hasQuyTac30633OnField(trapUseOwner, arg_52_1, "S")) then
+				return arg_52_0:abortUseCard()
+			end
+		end
+		if arg_52_1._info and (arg_52_1._info._type == Data.MagicTrapType.show or (arg_52_1._infoId >= 30596 and arg_52_1._infoId <= 30605) or arg_52_1._infoId == 30608 or arg_52_1._infoId == 30616 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20588)) or (B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_52_1)) or (B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_52_1)) or (B and B.isMalissActiveTrap and B.isMalissActiveTrap(arg_52_1)) or (B and B.isPaleozoicActiveTrap and B.isPaleozoicActiveTrap(arg_52_1))) then
 			arg_52_0:changeCardStatus(arg_52_1, BattleData.CardStatus.cover, BattleData.CardStatus.show)
 			arg_52_0._actionCard = arg_52_1
-			if B and B.isPaleozoicActiveTrap and B.isPaleozoicActiveTrap(arg_52_1) then
+			if (B and B.isPaleozoicActiveTrap and B.isPaleozoicActiveTrap(arg_52_1)) or (B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_52_1)) then
 				var_52_4 = BattleData.Status.before_account_status
-			elseif (arg_52_1._infoId >= 30598 and arg_52_1._infoId <= 30605 and arg_52_1._infoId ~= 30603 and arg_52_1._infoId ~= 30601) or arg_52_1._infoId == 30608 or arg_52_1._infoId == 30616 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20588)) or (B and B.isMalissActiveTrap and B.isMalissActiveTrap(arg_52_1)) then
+			elseif (arg_52_1._infoId >= 30598 and arg_52_1._infoId <= 30605 and arg_52_1._infoId ~= 30603 and arg_52_1._infoId ~= 30601) or arg_52_1._infoId == 30608 or arg_52_1._infoId == 30616 or (arg_52_1.hasSkillFast and arg_52_1:hasSkillFast(20588)) or (B and B.isQuyTac30633Card and B.isQuyTac30633Card(arg_52_1)) or (B and B.isMalissActiveTrap and B.isMalissActiveTrap(arg_52_1)) then
 				local trapOwner = arg_52_1._owner or arg_52_0
 				trapOwner._trapActivatedRound = trapOwner._round
 				trapOwner._trapActivatedTurnId = tostring(trapOwner._round or 0) .. ":" .. tostring(trapOwner._opponent and trapOwner._opponent._round or 0)
@@ -4900,6 +4968,9 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 		end
 
 		if var_52_34 > 0 then
+			if B and B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(arg_52_0) then
+				return arg_52_0:abortUseCard()
+			end
 			arg_52_0._actionCard = arg_52_1
 
 			local var_52_35 = arg_52_1._skills and arg_52_1._skills[var_52_34]
@@ -5114,6 +5185,11 @@ function var_0_0.accountStatus(arg_57_0)
 	end
 	if var_57_2._sourceStatus == BattleData.CardStatus.cover and var_57_2._destStatus ~= BattleData.CardStatus.show and B and B.flushPendingPhaDiet20517 then
 		B.flushPendingPhaDiet20517()
+	end
+	if (var_57_2._sourceStatus == BattleData.CardStatus.cover or var_57_2._sourceStatus == BattleData.CardStatus.show)
+		and var_57_2._destStatus ~= BattleData.CardStatus.cover and var_57_2._destStatus ~= BattleData.CardStatus.show
+		and B and B.flushFallbackPending30633 then
+		B.flushFallbackPending30633(arg_57_0)
 	end
 
 	if arg_57_0:checkFinish() then
@@ -5349,6 +5425,9 @@ function var_0_0.spelling(arg_59_0)
 			if B and B.tryTriggerBachPham20882Negate then
 				B.tryTriggerBachPham20882Negate(var_59_0, var_59_0._owner._opponent, nil, arg_59_0._spellType)
 			end
+			if B and B.tryTriggerThienVanTu20887SpellTrapNegate then
+				B.tryTriggerThienVanTu20887SpellTrapNegate(var_59_0, var_59_0._owner._opponent, nil, arg_59_0._spellType)
+			end
 		end
 		arg_59_0._stepStatus = BattleData.Status.after_account_spell
 
@@ -5362,13 +5441,15 @@ function var_0_0.spelling(arg_59_0)
 
 	local countered20882 = var_59_0._bachPham20882Countered
 	var_59_0._bachPham20882Countered = nil
-	if not var_59_0._needAccount or var_59_0._paleo20797Countered or var_59_0._paleo20829Countered or countered20882 then
+	local countered20887 = var_59_0._thienVanTu20887Countered
+	var_59_0._thienVanTu20887Countered = nil
+	if not var_59_0._needAccount or var_59_0._paleo20797Countered or var_59_0._paleo20829Countered or countered20882 or countered20887 then
 		arg_59_0._stepStatus = BattleData.Status.end_spell
 
 		return arg_59_0:step()
 	else
 		var_59_0._spellingSkill = var_59_1
-		arg_59_0._stepStatus = (Data._skillInfo[var_59_1._id]._isIgnoreDefend == 1 or Data._skillInfo[var_59_1._id]._isIgnoreDefend == 9 or var_59_1._id == 20509 or var_59_1._id == 20511 or var_59_1._id == 20846) and BattleData.Status.account_spell or BattleData.Status.under_spell_damage
+		arg_59_0._stepStatus = (Data._skillInfo[var_59_1._id]._isIgnoreDefend == 1 or Data._skillInfo[var_59_1._id]._isIgnoreDefend == 9 or var_59_1._id == 20509 or var_59_1._id == 20511 or var_59_1._id == 20846 or var_59_1._id == 20884 or var_59_1._id == 20890) and BattleData.Status.account_spell or BattleData.Status.under_spell_damage
 
 		if not arg_59_0._isReviewing then
 			return arg_59_0:sendEvent(BattleData.Status.spelling)
@@ -5446,6 +5527,9 @@ function var_0_0.accountSpell(arg_61_0)
 	if arg_61_0._normalStatus ~= BattleData.Status.account_spell then
 		if B and B.flushPendingKiemKhaiHoang30632 then
 			B.flushPendingKiemKhaiHoang30632(arg_61_0)
+		end
+		if B and B.flushPendingQuyTac30633 then
+			B.flushPendingQuyTac30633(arg_61_0)
 		end
 		if arg_61_0._fieldCard then
 			arg_61_0._fieldCard._liqi20644ReplacedThisStep = nil
@@ -5597,6 +5681,10 @@ function var_0_0.endSpell(arg_63_0)
 		if not arg_63_0._isReviewing then
 			return arg_63_0:sendEvent(BattleData.Status.end_spell)
 		end
+	end
+
+	if next(arg_63_0._cardStatusToChange) == nil and B and B.flushPendingDauDaoNiemDraw then
+		B.flushPendingDauDaoNiemDraw(arg_63_0)
 	end
 
 	if next(arg_63_0._cardStatusToChange) ~= nil then
@@ -5806,6 +5894,13 @@ function var_0_0.beforeAttack(arg_64_0)
 	end
 
 	if B.isAlive(var_64_2) and arg_64_0:checkCanAttack(var_64_2) and B and B.tryTriggerDieuTichTuyet20871BeforeAttack and B.tryTriggerDieuTichTuyet20871BeforeAttack(arg_64_0, var_64_2, var_64_2._owner and var_64_2._owner._opponent) then
+		if next(arg_64_0._cardStatusToChange) ~= nil then
+			arg_64_0._stepStatus = BattleData.Status.before_account_status
+			return arg_64_0:step()
+		end
+	end
+
+	if B.isAlive(var_64_2) and arg_64_0:checkCanAttack(var_64_2) and B and B.tryTriggerQuyTac30633BeforeAttack and B.tryTriggerQuyTac30633BeforeAttack(arg_64_0, var_64_2) then
 		if next(arg_64_0._cardStatusToChange) ~= nil then
 			arg_64_0._stepStatus = BattleData.Status.before_account_status
 			return arg_64_0:step()
@@ -6637,6 +6732,9 @@ function var_0_0.accountTrap(arg_73_0)
 
 	if next(arg_73_0._cardStatusToChange) == nil and B and B.tryTriggerMaiHoa30615InAccountTrap then
 		B.tryTriggerMaiHoa30615InAccountTrap(arg_73_0, arg_73_0._actionCard)
+	end
+	if next(arg_73_0._cardStatusToChange) == nil and B and B.tryTriggerQuyTac30633InAccountTrap then
+		B.tryTriggerQuyTac30633InAccountTrap(arg_73_0)
 	end
 
 	if next(arg_73_0._cardStatusToChange) ~= nil then
