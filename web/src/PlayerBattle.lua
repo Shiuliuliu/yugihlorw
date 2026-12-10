@@ -1962,6 +1962,12 @@ function var_0_0.account(arg_37_0)
 		end
 		arg_37_0._syncingOnePiece20326 = nil
 	end
+	if B and B.refreshTrickStar40847Lp25000Aura then
+		B.refreshTrickStar40847Lp25000Aura(arg_37_0)
+		if arg_37_0._opponent then
+			B.refreshTrickStar40847Lp25000Aura(arg_37_0._opponent)
+		end
+	end
 end
 
 function var_0_0.accountTarget(arg_38_0, arg_38_1)

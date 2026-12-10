@@ -586,6 +586,21 @@ function var_0_0.createItem(arg_9_0, arg_9_1, arg_9_2)
 			[20883] = "Thiên Vận Tử - Thánh Vận Hộ Thể",
 			[20884] = "Thiên Vận Tử - Nghịch Chuyển Càn Khôn",
 			[20885] = "Thiên Vận Tử - Thôn Phệ Thiên Đạo",
+			[20891] = "TrickStar-Rhyder - Giáng Lâm Sân Khấu",
+			[20892] = "TrickStar-Rhyder - Tiếng Hát Triệu Tập",
+			[20893] = "TrickStar-Rhyder - Hợp Âm Trục Xuất",
+			[20894] = "Hỗ Trợ TrickStar",
+			[20898] = "TrickStar-Phuong Amecica Cheese - Đảo Lộn Vận Mệnh",
+			[20904] = "TrickStar-chây chín bẩy - Hiến Tế Ngôi Sao",
+			[20906] = "TrickStar-Rô Sè - Hoàn Sinh Chiếu Sáng",
+			[20907] = "TrickStar-Rô Sè - Hoa Hồng Khởi Sinh",
+			[20909] = "Es Karmael - Khải Huyền CS",
+			[20911] = "Es Karmael - Hồi Âm Thánh Vực",
+			[20912] = "Es Karmael - Tái Lâm Thiên Sứ",
+			[20913] = "ES - Betrayal - Tuyển Binh CS",
+			[20914] = "ES - Betrayal - Triệu Hồi Đồng Thanh",
+			[20917] = "Es - Stella-Chan - Tinh Linh Triệu Hồi",
+			[20918] = "Es - Stella-Chan - Xyz Tiếp Ứng",
 		}
 		local var_9_8 = Data._skillInfo[iter_9_1._id]
 		local var_9_9 = dbSkillNames[iter_9_1._id] or (var_9_8 and Str(var_9_8._nameSid))

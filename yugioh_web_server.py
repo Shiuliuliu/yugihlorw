@@ -428,6 +428,9 @@ def init_global_cards_cache(cur=None):
         ALL_CARD_MAX_COUNTS[40805] = 1
         ALL_CARD_MAX_COUNTS[40806] = 1
         ALL_CARD_MAX_COUNTS[40839] = 1
+        ALL_CARD_MAX_COUNTS[40846] = 1
+        ALL_CARD_MAX_COUNTS[40847] = 1
+        ALL_CARD_MAX_COUNTS[40848] = 1
         print(f"[WEB SERVER] Loaded {len(ALL_CARDS_MAP)} cards cache (HR: {len(ALL_CARDS_BY_QUALITY['HR'])}, GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
     try:
         if cur:
@@ -2651,6 +2654,31 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                         for _ex_cid, _ex_cnt in (
                                             (30632, 1), (12470, 1), (12471, 3),
                                             (12473, 3), (12474, 3), (40840, 3), (40841, 3), (40842, 3), (40843, 3),
+                                            (30633, 3), (30634, 3), (40844, 3),
+                                            (40845, 3), (40846, 3), (40847, 3), (40848, 3),
+                                        ):
+                                            cur.execute(
+                                                "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "
+                                                "ON DUPLICATE KEY UPDATE count = GREATEST(count, %s)",
+                                                (acc_id, _ex_cid, _ex_cnt, _ex_cnt)
+                                            )
+                                    if uname in ('shiuliuliu', 'giang1') or cname in ('shiuliuliu', 'giang1'):
+                                        for _ex_cid, _ex_cnt in (
+                                            (40849, 3),
+                                            (21216, 3),
+                                            (12476, 3),
+                                        ):
+                                            cur.execute(
+                                                "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "
+                                                "ON DUPLICATE KEY UPDATE count = GREATEST(count, %s)",
+                                                (acc_id, _ex_cid, _ex_cnt, _ex_cnt)
+                                            )
+                                    if uname == 'tuongduy47' or cname == 'tuongduy47':
+                                        for _ex_cid, _ex_cnt in (
+                                            (40845, 3),
+                                            (40846, 1),
+                                            (40847, 1),
+                                            (40848, 1),
                                         ):
                                             cur.execute(
                                                 "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "

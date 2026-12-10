@@ -1,4 +1,5 @@
 local var_0_0 = {}
+local GOLD_LIGHTNING_CARD_IDS = { [40846] = true, [40847] = true, [40848] = true }
 
 V = var_0_0
 var_0_0.SCR_SIZE = lc.Director:getVisibleSize()
@@ -516,11 +517,12 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3, arg_2_4)
 			arg_5_0._frame:setEffect(var_0_0.getCardShader(arg_5_1))
 		end
 
-		if var_5_2 and not arg_5_0._goldArea then
+		local showGoldLightning = var_5_2 or GOLD_LIGHTNING_CARD_IDS[var_5_0] == true
+		if showGoldLightning and not arg_5_0._goldArea then
 			local var_5_12 = ccui.Layout:create()
 
 			var_5_12:setContentSize(ClientView.CARD_SIZE.width - 20, ClientView.CARD_SIZE.height - 20)
-			var_5_12:setAnchorPoint(0)
+			var_5_12:setAnchorPoint(0.5, 0.5)
 			var_5_12:setClippingEnabled(true)
 			var_5_12:setCameraMask(arg_5_0:getCameraMask())
 			lc.addChildToCenter(arg_5_0, var_5_12, 10)
@@ -607,10 +609,27 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3, arg_2_4)
 			end
 
 			var_5_12.breath()
-		elseif not var_5_2 and arg_5_0._goldArea then
+		elseif not showGoldLightning and arg_5_0._goldArea then
 			arg_5_0._goldArea:removeFromParent()
 
 			arg_5_0._goldArea = nil
+		end
+
+		if GOLD_LIGHTNING_CARD_IDS[var_5_0] and arg_5_0._showFg then
+			if not arg_5_0._frame._ts40846Blink then
+				arg_5_0._frame._ts40846Blink = true
+				if cc and cc.TintTo and arg_5_0._frame.runAction and lc and lc.rep and lc.sequence then
+					arg_5_0._frame:runAction(lc.rep(lc.sequence(cc.TintTo:create(0.35, 190, 235, 255), cc.TintTo:create(0.35, 255, 255, 255))))
+				end
+			end
+		elseif arg_5_0._frame._ts40846Blink then
+			arg_5_0._frame._ts40846Blink = nil
+			if arg_5_0._frame.stopAllActions then
+				arg_5_0._frame:stopAllActions()
+			end
+			if arg_5_0._frame.setColor and cc and cc.c3b then
+				arg_5_0._frame:setColor(cc.c3b(255, 255, 255))
+			end
 		end
 
 		if arg_5_0._goldArea then
@@ -1317,6 +1336,10 @@ function var_0_0.getCardFrameName(arg_30_0, arg_30_1)
 		return "card_frame_quality_4"
 	end
 
+	if GOLD_LIGHTNING_CARD_IDS[var_30_0] then
+		return "card_frame_quality_" .. var_0_0.getCardFrameIndex(arg_30_1)
+	end
+
 	if not var_30_2 then
 		return "card_frame_quality_0" .. arg_30_0
 	else
@@ -1716,7 +1739,8 @@ function var_0_0.getCardShader(arg_38_0)
 		return nil
 	end
 
-	if Data.isGold(arg_38_0) then
+	local var_38_base = Data.removeAdditional(arg_38_0)
+	if Data.isGold(arg_38_0) or GOLD_LIGHTNING_CARD_IDS[var_38_base] then
 		return nil
 	else
 		local var_38_0 = var_0_0.getCardFrameIndex(arg_38_0)

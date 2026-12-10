@@ -402,7 +402,11 @@ function var_0_0.removeCardFromRare(arg_3_0, arg_3_1)
 end
 
 function var_0_0.removeCardFromPile(arg_4_0, arg_4_1)
-	if arg_4_1._statusVal == BattleData.CardStatusVal.x2g_oppo or arg_4_1._statusVal == BattleData.CardStatusVal.x2l_temp_oppo or arg_4_1._statusVal == BattleData.CardStatusVal.x2gl_oppo_cost or arg_4_1._statusVal == BattleData.CardStatusVal.p2h_oppo then
+	if arg_4_1._statusVal == BattleData.CardStatusVal.x2g_oppo or arg_4_1._statusVal == BattleData.CardStatusVal.x2l_temp_oppo or arg_4_1._statusVal == BattleData.CardStatusVal.x2gl_oppo_cost or arg_4_1._statusVal == BattleData.CardStatusVal.p2h_oppo or (arg_4_1._saved and (arg_4_1._saved._toOppoPile20898 or arg_4_1._saved._toOppoBoard20904)) then
+		if arg_4_1._saved then
+			arg_4_1._saved._toOppoPile20898 = nil
+			arg_4_1._saved._toOppoBoard20904 = nil
+		end
 		arg_4_1._owner:removeCardToOppo(arg_4_1)
 	end
 
@@ -514,6 +518,14 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	arg_6_1._bachPhamUsedThanhThuy40810 = nil
 	arg_6_1._bachPham20878Applied = nil
 	arg_6_1._bachPham20878AtkBonus = nil
+	if B and arg_6_1._destStatus ~= BattleData.CardStatus.board then
+		if B.onTrickStar40846LeaveBoard then
+			B.onTrickStar40846LeaveBoard(arg_6_0, arg_6_1)
+		end
+		if B.onTrickStar40847LeaveBoard then
+			B.onTrickStar40847LeaveBoard(arg_6_0, arg_6_1)
+		end
+	end
 	if arg_6_1._saved then
 		arg_6_1._saved._bachPhamUsedThanhThuy40810 = nil
 	end
@@ -1370,7 +1382,7 @@ function var_0_0.addCardToRare(arg_12_0, arg_12_1)
 end
 
 function var_0_0.addCardToPile(arg_13_0, arg_13_1)
-	if arg_13_1._triggerCard and (arg_13_1._triggerCard:hasSkillFast(9310) or arg_13_1._triggerCard:hasSkillFast(9694) or arg_13_1._triggerCard:hasSkillFast(7405)) then
+	if arg_13_1._triggerCard and (arg_13_1._triggerCard:hasSkillFast(9310) or arg_13_1._triggerCard:hasSkillFast(9694) or arg_13_1._triggerCard:hasSkillFast(7405) or arg_13_1._triggerCard:hasSkillFast(20898)) then
 		arg_13_1._saved._pos = 1
 	elseif arg_13_1._triggerCard and (arg_13_1._triggerCard:hasSkillFast(9343) or arg_13_1._triggerCard:hasSkillFast(4853) or arg_13_1._triggerCard:hasSkillFast(8139) or arg_13_1._triggerCard:hasSkillFast(14740) or arg_13_1._triggerCard:isInfoId(12330)) then
 		arg_13_1._saved._pos = #arg_13_0._pileCards + 1
@@ -1506,7 +1518,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 		if isUniqueBlocked then
 			var_15_0 = nil
-		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or arg_15_1._infoId == 40839 or arg_15_1._infoId == 40840 or arg_15_1._infoId == 40843 or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
+		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or arg_15_1._infoId == 40839 or arg_15_1._infoId == 40840 or arg_15_1._infoId == 40843 or arg_15_1._infoId == 40846 or arg_15_1._infoId == 40847 or arg_15_1._infoId == 40848 or (B and B.isTrickStarCustomLinkCard and B.isTrickStarCustomLinkCard(arg_15_1)) or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
 			var_15_0 = arg_15_1._saved._pos and (arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) or arg_15_0:isBoardPosEmpty(arg_15_1._saved._pos)) and arg_15_1._saved._pos or (arg_15_0:getEmptyLinkPos(arg_15_1) or arg_15_0:getEmptyBoardPos(arg_15_1))
 		elseif arg_15_1:isStatusValLinkSummon() then
 			var_15_0 = arg_15_1._saved._pos and arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) and arg_15_1._saved._pos or arg_15_0:getEmptyLinkPos(arg_15_1)
@@ -2224,9 +2236,10 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				else
 					arg_15_1._summonByNormal = true
 
-					if arg_15_1._triggerCard == nil or not arg_15_1._triggerCard:hasSkillFast(3687) and not arg_15_1._triggerCard:hasSkillFast(5527) and not arg_15_1._triggerCard:hasSkillFast(13463) and not arg_15_1._triggerCard:hasSkillFast(13464) then
+					if (arg_15_1._triggerCard == nil or not arg_15_1._triggerCard:hasSkillFast(3687) and not arg_15_1._triggerCard:hasSkillFast(5527) and not arg_15_1._triggerCard:hasSkillFast(13463) and not arg_15_1._triggerCard:hasSkillFast(13464) and not arg_15_1._triggerCard:hasSkillFast(20914)) and not arg_15_1._es20914ExtraNormal then
 						var_15_9._normalSummonedCards[#var_15_9._normalSummonedCards + 1] = arg_15_1
 					end
+					arg_15_1._es20914ExtraNormal = nil
 
 					var_15_9._isNormalSummoned = true
 					var_15_9._isNormalSummonedInRound[var_15_9._round] = true
@@ -3002,6 +3015,15 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.onThienVanTu20886CardSummoned then
 		B.onThienVanTu20886CardSummoned(arg_15_0, arg_15_1)
 	end
+	if B.onHoTroTrickStar20894CardSummoned then
+		B.onHoTroTrickStar20894CardSummoned(arg_15_0, arg_15_1)
+	end
+	if B.onTrickStar40846EnterBoard then
+		B.onTrickStar40846EnterBoard(arg_15_0, arg_15_1)
+	end
+	if B.onTrickStar40847EnterBoard then
+		B.onTrickStar40847EnterBoard(arg_15_0, arg_15_1)
+	end
 	if B.onDiaLiet20510EnterBoard then
 		B.onDiaLiet20510EnterBoard(arg_15_0, arg_15_1)
 	end
@@ -3697,6 +3719,9 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	end
 	if B and B.onPaleoCardZoneChanged then
 		B.onPaleoCardZoneChanged(arg_16_0, arg_16_1)
+	end
+	if B and B.tryTriggerEsBetrayal20915Banish then
+		B.tryTriggerEsBetrayal20915Banish(arg_16_0, arg_16_1)
 	end
 end
 
