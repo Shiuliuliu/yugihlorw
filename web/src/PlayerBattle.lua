@@ -954,6 +954,11 @@ function var_0_0.setCardStatus(arg_7_0, arg_7_1, arg_7_2, arg_7_3, arg_7_4, arg_
 				return
 			end
 		end
+		if arg_7_1._infoId == 12470 or (arg_7_1.isInfoId and arg_7_1:isInfoId(12470)) or (arg_7_1.hasSkillFast and arg_7_1:hasSkillFast(20853)) then
+			if arg_7_6 ~= BattleData.CardStatusVal.h2b_sacrifice and arg_7_6 ~= BattleData.CardStatusVal.h2b_normal then
+				return
+			end
+		end
 		local isHandNormal = (arg_7_6 == BattleData.CardStatusVal.h2b_normal or arg_7_6 == BattleData.CardStatusVal.h2b_oppo_normal) and arg_7_4 == nil and arg_7_3 == nil
 		if arg_7_4 ~= 20511 and pOwner._onlyLabrynthSpecialTurn == turnId and not isHandNormal and not (arg_7_1:isKeyword(308) or (arg_7_1._info and arg_7_1._info._keyword == 308)) then
 			return

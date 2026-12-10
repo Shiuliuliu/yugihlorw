@@ -6749,7 +6749,18 @@ function var_0_0.isOnlyFairyTailSummonLocked(arg_player, arg_card)
 		return false
 	end
 	local turnId = var_0_0.getBattleTurnId(arg_player)
-	return arg_player._onlySummonFairyTailTurn == turnId and not (var_0_0.isFairyTailCard and var_0_0.isFairyTailCard(arg_card))
+	if arg_player._onlySummonFairyTailTurn == turnId and not (var_0_0.isFairyTailCard and var_0_0.isFairyTailCard(arg_card)) then
+		return true
+	end
+	if arg_player._onlySummonDragonOrFT20407Turn == turnId then
+		local isFT = var_0_0.isFairyTailCard and var_0_0.isFairyTailCard(arg_card)
+		local cat = arg_card._category or (arg_card._info and arg_card._info._category)
+		local isDragon = (cat == 2 or cat == Data.CardCategory.dragon or (arg_card.isCategory and (arg_card:isCategory(2) or arg_card:isCategory(Data.CardCategory.dragon))))
+		if not isFT and not isDragon then
+			return true
+		end
+	end
+	return false
 end
 
 function var_0_0.isOnlyMucThanKySummonLocked(arg_player, arg_card)
@@ -8373,6 +8384,9 @@ function var_0_0.canSpecialSummon(arg_293_0, arg_293_1, arg_293_2, arg_293_3)
 		return false
 	end
 	if arg_293_1._infoId == 12440 or (arg_293_1.isInfoId and arg_293_1:isInfoId(12440)) or (arg_293_1.hasSkillFast and arg_293_1:hasSkillFast(20585)) then
+		return false
+	end
+	if arg_293_1._infoId == 12470 or (arg_293_1.isInfoId and arg_293_1:isInfoId(12470)) or (arg_293_1.hasSkillFast and arg_293_1:hasSkillFast(20853)) then
 		return false
 	end
 	if arg_293_0._onlySummonOnePieceTurn == turnId and not var_0_0.isOnePieceCard(arg_293_1) then
@@ -19882,6 +19896,9 @@ function var_0_0.canErza20393Use(arg_player, arg_card)
 	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20393) then
 		return false
 	end
+	if (arg_card.actioned and arg_card:actioned()) or (arg_card.hasAttackedOnBoard and arg_card:hasAttackedOnBoard()) then
+		return false
+	end
 	if arg_card.canBeSacrificed and not arg_card:canBeSacrificed(true, false) then
 		return false
 	end
@@ -21116,6 +21133,7 @@ function var_0_0.executeWendy40804(arg_player, arg_card, arg_choiceVal, arg_mode
 	arg_card._saved = arg_card._saved or {}
 	arg_card._saved._pos = emptyPos
 	arg_player:setCardStatus(arg_card, BattleData.CardStatus.board, arg_card._id, 20407, useMode, BattleData.CardStatusVal.r2b_compose)
+	arg_player._onlySummonDragonOrFT20407Turn = var_0_0.getBattleTurnId(arg_player)
 	return true
 end
 
@@ -21157,7 +21175,7 @@ function var_0_0.onWendy40804SpecialSummon(arg_player, arg_card)
 		return false
 	end
 	local bounced = 0
-	local nBounce = math.min(2, #pool)
+	local nBounce = math.min(1, #pool)
 	for _ = 1, nBounce do
 		local chosen, idx = pOwner:randomOne(pool)
 		if chosen then
@@ -21541,18 +21559,19 @@ function var_0_0.getFairyTailEmblem30611StatBonus(arg_card)
 	if emblemCount == 0 then
 		return 0, 0
 	end
-	local ftTotal = 0
+	local boardFtCount = 0
 	for _, bc in ipairs(owner:getBoardCards()) do
 		if bc and var_0_0.isAlive(bc) and var_0_0.isFairyTailMonster(bc) then
-			ftTotal = ftTotal + 1
+			boardFtCount = boardFtCount + 1
 		end
 	end
+	local graveFtCount = 0
 	for _, gc in ipairs(owner:getBattleCards("G")) do
 		if gc and var_0_0.isFairyTailMonster(gc) then
-			ftTotal = ftTotal + 1
+			graveFtCount = graveFtCount + 1
 		end
 	end
-	local bonus = emblemCount * ftTotal * 100
+	local bonus = emblemCount * (boardFtCount * 200 + graveFtCount * 50)
 	return bonus, bonus
 end
 
@@ -22209,6 +22228,9 @@ function var_0_0.canYakuma20433Use(arg_player, arg_magicCard)
 	if not arg_player then
 		return false
 	end
+	if (arg_player._castedSkillCounts[20433] or 0) > 0 then
+		return false
+	end
 	return var_0_0.hasUnactedMinerva12428(arg_player)
 end
 
@@ -22224,6 +22246,7 @@ function var_0_0.executeYakuma20433(arg_player, arg_magicCard, arg_mode)
 		return false
 	end
 	local useMode = arg_mode or Data.SkillMode.magic
+	arg_player._castedSkillCounts[20433] = (arg_player._castedSkillCounts[20433] or 0) + 1
 	local srcId = arg_magicCard and arg_magicCard._id or 0
 	local oppo = arg_player._opponent
 	if oppo then
@@ -23525,6 +23548,7 @@ function var_0_0.executeSageIrene20458(arg_player, arg_card, arg_choiceVal, arg_
 		return false
 	end
 	local sacAtk = math.max(0, getCardEffectiveAtk(picked))
+	local gainAtk = math.floor(sacAtk / 2)
 	local useMode = arg_mode or Data.SkillMode.initiative_bcs
 	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.grave, arg_card._id, 20458, useMode, BattleData.CardStatusVal.b2g_sacrifice)
 	local curTurnId = var_0_0.getBattleTurnId(arg_player)
@@ -23532,7 +23556,10 @@ function var_0_0.executeSageIrene20458(arg_player, arg_card, arg_choiceVal, arg_
 		arg_card._sageIrene20458Turn = curTurnId
 		arg_card._sageIrene20458Atk = 0
 	end
-	arg_card._sageIrene20458Atk = (arg_card._sageIrene20458Atk or 0) + sacAtk
+	arg_card._sageIrene20458Atk = (arg_card._sageIrene20458Atk or 0) + gainAtk
+	if gainAtk > 0 and arg_player._fortress and arg_player.incHp then
+		arg_player:incHp(arg_player._fortress, gainAtk, false, arg_card._id, 20458, useMode)
+	end
 	arg_card._needAccount = true
 	if arg_player.accountTarget then
 		arg_player:accountTarget(arg_card)
@@ -34821,22 +34848,17 @@ function var_0_0.executeShinChonSai20657(arg_player, arg_trapCard, arg_atkCard, 
 		return false
 	end
 	local mode = arg_mode or Data.SkillMode.before_account_trap_when_attack
-	local stepActor = (opp and opp._stepStatus ~= BattleData.Status.default and opp._stepStatus ~= BattleData.Status.wait_opponent) and opp or pOwner:getActionPlayer() or pOwner
 	atkCard._attackNegatedBy20657 = true
 	if arg_trapCard._status ~= BattleData.CardStatus.grave and arg_trapCard._status ~= BattleData.CardStatus.leave then
-		stepActor:changeCardStatus(arg_trapCard, arg_trapCard._status, BattleData.CardStatus.grave, BattleData.CardStatusVal.x2gl_cost, arg_trapCard, 20657, mode)
+		flushSetCardStatus(pOwner, arg_trapCard, BattleData.CardStatus.grave, arg_trapCard._id, 20657, mode, BattleData.CardStatusVal.x2gl_cost)
 	end
 	local shinPool = sangenCollectCands(pOwner, "P", function(c)
 		return var_0_0.isShinCard(c) and #pOwner:filterCanChangeToHandCards({ c }) > 0
 	end)
 	if #shinPool > 0 then
-		local rIdx = 1
-		if #shinPool > 1 and pOwner.getRandom then
-			rIdx = math.max(1, math.min(#shinPool, pOwner:getRandom(#shinPool) or 1))
-		end
-		local picked = shinPool[rIdx]
+		local picked = (pOwner.randomOne and pOwner:randomOne(shinPool)) or shinPool[1]
 		if picked then
-			stepActor:changeCardStatus(picked, BattleData.CardStatus.pile, BattleData.CardStatus.hand, BattleData.CardStatusVal.p2h_draw, arg_trapCard, 20657, mode)
+			flushSetCardStatus(pOwner, picked, BattleData.CardStatus.hand, arg_trapCard._id, 20657, mode, BattleData.CardStatusVal.p2h_draw)
 		end
 	end
 	return true

@@ -525,6 +525,18 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 		if B.onTrickStar40847LeaveBoard then
 			B.onTrickStar40847LeaveBoard(arg_6_0, arg_6_1)
 		end
+		if arg_6_1._maliss40830GrantedShields then
+			for _, gsid in ipairs(arg_6_1._maliss40830GrantedShields) do
+				if arg_6_1.removeSkill then
+					arg_6_1:removeSkill(gsid, BattleData.SkillProvider.given)
+				end
+				local st = B.getShieldTypeBySkillId and B.getShieldTypeBySkillId(gsid, false) or nil
+				if st and arg_6_1._positiveStatus then
+					arg_6_1._positiveStatus[st] = false
+				end
+			end
+			arg_6_1._maliss40830GrantedShields = nil
+		end
 	end
 	if arg_6_1._saved then
 		arg_6_1._saved._bachPhamUsedThanhThuy40810 = nil

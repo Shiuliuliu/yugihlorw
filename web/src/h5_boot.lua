@@ -83,7 +83,8 @@ if lc.animate then
 			return originalAnimate(prefix, delay, loops)
 		end
 		local frames = {}
-		for i = 1, 5 do
+		local maxFrames = (prefix == "sd") and 4 or 5
+		for i = 1, maxFrames do
 			local name = string.format("%s_%02d", prefix, i)
 			local frame = lc.FrameCache:getSpriteFrame(name)
 			if frame == nil then break end

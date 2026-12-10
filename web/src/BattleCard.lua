@@ -11736,6 +11736,10 @@ function var_0_0.getCeremonyStar(arg_289_0, arg_289_1)
 end
 
 function var_0_0.getSacrificeCount(arg_290_0)
+	if arg_290_0:isInfoId(12470) or arg_290_0._infoId == 12470 or arg_290_0:hasSkillFast(20853) then
+		return 5
+	end
+
 	if arg_290_0._owner._mark7415 and arg_290_0:isDual() then
 		return 0
 	end

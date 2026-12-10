@@ -3086,9 +3086,9 @@
 		var clean = path.replace(/^res\//, ''), name = clean.split('/').pop().replace(/\.lcres$/, '');
 		var data = loadEffectData((config.resBase || 'res/') + clean + '/', name, name);
 		/* sd's native atlas uses DragonBones names (sd_prats/sd1..sd4),
-		 * while Lua's legacy lc.animate asks for sd_01..sd_05. */
+		 * while Lua's legacy lc.animate asks for sd_01..sd_04 (exclude white glare part 'g'). */
 		if (data && name === 'sd') {
-			['sd1', 'sd2', 'sd3', 'sd4', 'g'].forEach(function (part, i) {
+			['sd1', 'sd2', 'sd3', 'sd4'].forEach(function (part, i) {
 				var q = data.atlas.regions['sd_prats/' + part];
 				if (!q) return;
 				cc.spriteFrameCache.addSpriteFrame(

@@ -48,6 +48,7 @@ function var_0_0.resetWhenBattleStart(arg_1_0)
 	arg_1_0._summonedMonsterCounts = {}
 	arg_1_0._onlySummonOnePieceTurn = nil
 	arg_1_0._onlySummonFairyTailTurn = nil
+	arg_1_0._onlySummonDragonOrFT20407Turn = nil
 	arg_1_0._onlySummonMucThanKyTurn = nil
 	arg_1_0._onlySummonTrickStarTurn = nil
 	arg_1_0._roundBattleDmgTaken = 0
@@ -917,6 +918,8 @@ function var_0_0.resetWhenRoundBegin(arg_2_0)
 	if arg_2_0._opponent then arg_2_0._opponent._onlySummonPvzTurn = nil end
 	arg_2_0._onlySummonFairyTailTurn = nil
 	if arg_2_0._opponent then arg_2_0._opponent._onlySummonFairyTailTurn = nil end
+	arg_2_0._onlySummonDragonOrFT20407Turn = nil
+	if arg_2_0._opponent then arg_2_0._opponent._onlySummonDragonOrFT20407Turn = nil end
 	arg_2_0._onlySummonMucThanKyTurn = nil
 	if arg_2_0._opponent then arg_2_0._opponent._onlySummonMucThanKyTurn = nil end
 	arg_2_0._onlySummonTrickStarTurn = nil
@@ -1040,6 +1043,8 @@ function var_0_0.resetWhenRoundBegin(arg_2_0)
 	if arg_2_0._opponent then arg_2_0._opponent._onlySummonMalissTurn = nil end
 	arg_2_0._onlySummonFairyTailTurn = nil
 	if arg_2_0._opponent then arg_2_0._opponent._onlySummonFairyTailTurn = nil end
+	arg_2_0._onlySummonDragonOrFT20407Turn = nil
+	if arg_2_0._opponent then arg_2_0._opponent._onlySummonDragonOrFT20407Turn = nil end
 	arg_2_0._onlySummonMucThanKyTurn = nil
 	if arg_2_0._opponent then arg_2_0._opponent._onlySummonMucThanKyTurn = nil end
 	arg_2_0._onlySummonTrickStarTurn = nil
@@ -4522,7 +4527,11 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 			end
 			if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_52_0, arg_52_1) then
 				if ToastManager then
-					ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Fairy Tail'!")
+					if arg_52_0._onlySummonDragonOrFT20407Turn == turnId then
+						ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái Tộc Rồng hoặc 'Fairy Tail'!")
+					else
+						ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Fairy Tail'!")
+					end
 				end
 				return arg_52_0:abortUseCard()
 			end
@@ -4615,7 +4624,11 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 				end
 				if B and B.isOnlyFairyTailSummonLocked and B.isOnlyFairyTailSummonLocked(arg_52_0, arg_52_1) then
 					if ToastManager then
-						ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Fairy Tail'!")
+						if arg_52_0._onlySummonDragonOrFT20407Turn == turnId then
+							ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái Tộc Rồng hoặc 'Fairy Tail'!")
+						else
+							ToastManager.push("Trong lượt này chỉ có thể triệu hồi quái có từ khóa 'Fairy Tail'!")
+						end
 					end
 					return arg_52_0:abortUseCard()
 				end
@@ -4774,7 +4787,7 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 
 				local var_52_25
 
-				if var_52_7 == 5 then
+				if var_52_7 == 5 and not (arg_52_1:isInfoId(12470) or arg_52_1._infoId == 12470 or arg_52_1:hasSkillFast(20853)) then
 					if arg_52_1:hasSkills({
 						3572,
 						6302

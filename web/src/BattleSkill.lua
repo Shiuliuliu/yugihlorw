@@ -32923,6 +32923,23 @@ function var_0_0.castMonster2HaloSkill(arg_6_0, arg_6_1, arg_6_2, arg_6_3)
 				end
 			end
 
+			local usedRedRansomFor40830 = false
+			if (var_6_190:isInfoId(40830) or var_6_190._infoId == 40830 or var_6_190:hasSkillFast(20729))
+				and not (arg_6_0._isSkillDisabled or arg_6_0._isMonsterSkillDisabled)
+				and (not var_6_190.canCastMonsterSkill or var_6_190:canCastMonsterSkill(arg_6_3, 20729)) then
+				for _, matCard in ipairs(var_6_191) do
+					if matCard and (matCard._infoId == 40827 or (matCard.isInfoId and matCard:isInfoId(40827))) then
+						usedRedRansomFor40830 = true
+						break
+					end
+				end
+				if usedRedRansomFor40830 then
+					var_6_213[#var_6_213 + 1] = 12002
+					var_6_213[#var_6_213 + 1] = 12003
+					var_6_213[#var_6_213 + 1] = 12004
+				end
+			end
+
 			if #var_6_213 > 0 then
 				var_6_190._saved._addSkills = var_6_213
 			end
@@ -32947,6 +32964,12 @@ function var_0_0.castMonster2HaloSkill(arg_6_0, arg_6_1, arg_6_2, arg_6_3)
 				for iter_6_48 = 1, 3 do
 					var_6_214[#var_6_214 + 1] = B.getShieldTypeBySkillId(Data._skillInfo[13592]._refSkills[iter_6_48], false)
 				end
+			end
+
+			if usedRedRansomFor40830 then
+				var_6_214[#var_6_214 + 1] = BattleData.PositiveType.shieldMonster
+				var_6_214[#var_6_214 + 1] = BattleData.PositiveType.shieldMagic
+				var_6_214[#var_6_214 + 1] = BattleData.PositiveType.shieldTrap
 			end
 
 			if #var_6_214 > 0 then
@@ -75714,6 +75737,9 @@ function var_0_0.canUseMonster7113(arg_18_0, arg_18_1)
 end
 
 function var_0_0.canUseMonsterSpecial(arg_19_0, arg_19_1, arg_19_2)
+	if arg_19_1._infoId == 12470 or (arg_19_1.isInfoId and arg_19_1:isInfoId(12470)) or (arg_19_1.hasSkillFast and arg_19_1:hasSkillFast(20853)) then
+		return false
+	end
 	if B.isDoumaHandLocked(arg_19_0, arg_19_1) then
 		return false
 	end
