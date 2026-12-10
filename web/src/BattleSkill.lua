@@ -294,7 +294,7 @@ function var_0_0.castSkill(arg_1_0, arg_1_1, arg_1_2, arg_1_3)
 
 	-- Mèo Bắt Tay (12330 / 14740) Hand Trap Negation
 	local oppo_meo = (var_1_1 and var_1_1._owner and var_1_1._owner._opponent) or (arg_1_0 and arg_1_0._opponent)
-	if oppo_meo and var_1_1 and var_1_1._owner and var_1_1._owner == oppo_meo._opponent and arg_1_2 and arg_1_2._id ~= 14740 and arg_1_2._id ~= 20514 and arg_1_2._id ~= 20515 and arg_1_2._id ~= 20586 and arg_1_2._id ~= 20587 and arg_1_2._id ~= 20884 and not (B and B.isSucThon21198Card and B.isSucThon21198Card(var_1_1)) and not (B and B.isPaleoTrapUnnegatableByOpabinia and B.isPaleoTrapUnnegatableByOpabinia(var_1_1)) and not oppo_meo._isSkillDisabled and not oppo_meo._isMonsterSkillDisabled then
+	if oppo_meo and var_1_1 and var_1_1._owner and var_1_1._owner == oppo_meo._opponent and arg_1_2 and arg_1_2._id ~= 14740 and arg_1_2._id ~= 20514 and arg_1_2._id ~= 20515 and arg_1_2._id ~= 20586 and arg_1_2._id ~= 20587 and arg_1_2._id ~= 20884 and arg_1_2._id ~= 20890 and not (B and B.isSpellTrapUnnegatableByEffect and B.isSpellTrapUnnegatableByEffect(var_1_1)) and not oppo_meo._isSkillDisabled and not oppo_meo._isMonsterSkillDisabled then
 		if var_1_0 ~= Data.SkillType.attack and arg_1_3 ~= Data.SkillMode.attack and arg_1_3 ~= Data.SkillMode.attacking then
 			local isHandEffect = false
 			if var_1_1._status == BattleData.CardStatus.hand then
@@ -452,7 +452,7 @@ function var_0_0.castSkill(arg_1_0, arg_1_1, arg_1_2, arg_1_3)
 	end
 
 	local oppo_40730 = (var_1_1 and var_1_1._owner and var_1_1._owner._opponent) or (arg_1_0 and arg_1_0._opponent)
-	if oppo_40730 and var_1_0 ~= Data.SkillType.attack and arg_1_3 ~= Data.SkillMode.attack and arg_1_3 ~= Data.SkillMode.attacking and (not arg_1_2 or (arg_1_2._id ~= 20509 and arg_1_2._id ~= 20511 and arg_1_2._id ~= 20514 and arg_1_2._id ~= 20515 and arg_1_2._id ~= 20586 and arg_1_2._id ~= 20587 and arg_1_2._id ~= 20761 and arg_1_2._id ~= 20884)) and not (B and B.isSucThon21198Card and B.isSucThon21198Card(var_1_1)) and not (B and B.isPaleoTrapUnnegatableByOpabinia and B.isPaleoTrapUnnegatableByOpabinia(var_1_1)) and not (arg_1_2 and arg_1_2._id == 20725 and B and B.canHeartsCrypter20725Unnegatable and B.canHeartsCrypter20725Unnegatable(var_1_1)) then
+	if oppo_40730 and var_1_0 ~= Data.SkillType.attack and arg_1_3 ~= Data.SkillMode.attack and arg_1_3 ~= Data.SkillMode.attacking and (not arg_1_2 or (arg_1_2._id ~= 20509 and arg_1_2._id ~= 20511 and arg_1_2._id ~= 20514 and arg_1_2._id ~= 20515 and arg_1_2._id ~= 20586 and arg_1_2._id ~= 20587 and arg_1_2._id ~= 20761 and arg_1_2._id ~= 20884 and arg_1_2._id ~= 20890)) and not (B and B.isSpellTrapUnnegatableByEffect and B.isSpellTrapUnnegatableByEffect(var_1_1)) and not (arg_1_2 and arg_1_2._id == 20725 and B and B.canHeartsCrypter20725Unnegatable and B.canHeartsCrypter20725Unnegatable(var_1_1)) then
 		local ts = nil
 		local oppo_b = oppo_40730._boardCards
 		if oppo_b then
@@ -83877,20 +83877,20 @@ function var_0_0.canUseTrap(arg_27_0, arg_27_1, arg_27_2)
 	if B and B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(arg_27_0) then
 		return false
 	end
-	if arg_27_0 and arg_27_0._dunkleosteusTrapLockedForDuel then
+	local isDdn30634 = B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_27_1)
+	if arg_27_0 and arg_27_0._dunkleosteusTrapLockedForDuel and not isDdn30634 then
 		return false
 	end
-	if B and B.isTrapUseBlockedByLyNguyen and B.isTrapUseBlockedByLyNguyen(arg_27_0) then
+	if B and B.isTrapUseBlockedByLyNguyen and B.isTrapUseBlockedByLyNguyen(arg_27_0) and not isDdn30634 then
 		return false
 	end
-	if B.isDoumaHandLocked(arg_27_0, arg_27_1) then
+	if B.isDoumaHandLocked(arg_27_0, arg_27_1) and not isDdn30634 then
 		return false
 	end
 	if arg_27_0._battleType == Data.BattleType.PVP_room and arg_27_0._round == 1 and not arg_27_1:isInfoId(20236) then
 		return false
 	end
 
-	local isDdn30634 = B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_27_1)
 	if arg_27_0._opponent and not isDdn30634 then
 		local var_oppo_al = arg_27_0._opponent:getBattleCardsBySkillFast("B", 14632)
 		for iter_al = 1, #var_oppo_al do
@@ -83914,11 +83914,11 @@ function var_0_0.canUseTrap(arg_27_0, arg_27_1, arg_27_2)
 		return false
 	end
 
-	if arg_27_0._isUseHandCardDisabled then
+	if arg_27_0._isUseHandCardDisabled and not isDdn30634 then
 		return false
 	end
 
-	if arg_27_1._mark6863 then
+	if arg_27_1._mark6863 and not isDdn30634 then
 		return false
 	end
 
@@ -86835,13 +86835,13 @@ function var_0_0.canTrapEffect(arg_30_0, arg_30_1)
 	if B and B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(arg_30_0) then
 		return false
 	end
+	if B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_30_1) then
+		return true
+	end
 	if arg_30_0 and arg_30_0._dunkleosteusTrapLockedForDuel then
 		return false
 	end
 	if B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(arg_30_1) then
-		return true
-	end
-	if B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_30_1) then
 		return true
 	end
 	if B and B.isPaleoTrapUnnegatableByOpabinia and B.isPaleoTrapUnnegatableByOpabinia(arg_30_1) then
@@ -86890,6 +86890,9 @@ end
 function var_0_0.canTriggerTrap(arg_31_0, arg_31_1)
 	if B and B.isAllCardEffectActivationLocked and B.isAllCardEffectActivationLocked(arg_31_0) then
 		return false
+	end
+	if B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_31_1) then
+		return arg_31_0:canTrapEffect(arg_31_1)
 	end
 	if arg_31_1 and arg_31_1._status ~= BattleData.CardStatus.show and ((arg_31_1.isInfoId and arg_31_1:isInfoId(30508)) or (arg_31_1.hasSkillFast and arg_31_1:hasSkillFast(8121))) then
 		local gateOwner = arg_31_1._owner or arg_31_0
@@ -87029,7 +87032,7 @@ function var_0_0.canTriggerTrapWhenStatusChange(arg_32_0, arg_32_1, arg_32_2)
 		return false
 	end
 
-	if arg_32_2 and (arg_32_2:isInfoId(21182) or arg_32_2:hasSkillFast(20293) or arg_32_2:isInfoId(21191) or arg_32_2:hasSkillFast(20433) or (B and B.isSucThon21198Card and B.isSucThon21198Card(arg_32_2))) and arg_32_1 and arg_32_1._owner ~= arg_32_2._owner then
+	if arg_32_2 and ((B and B.isSpellTrapUnnegatableByEffect and B.isSpellTrapUnnegatableByEffect(arg_32_2)) or arg_32_2:isInfoId(21182) or arg_32_2:hasSkillFast(20293) or arg_32_2:isInfoId(21191) or arg_32_2:hasSkillFast(20433) or (B and B.isSucThon21198Card and B.isSucThon21198Card(arg_32_2))) and arg_32_1 and arg_32_1._owner ~= arg_32_2._owner then
 		return false
 	end
 

@@ -7428,6 +7428,7 @@ local function var_0_9()
 						local isExodia = (bUi._player and bUi._player._winBy3190) or (bUi._opponent and bUi._opponent._winBy3190)
 						local isGodWin = (bUi._player and bUi._player._winBy3798) or (bUi._opponent and bUi._opponent._winBy3798)
 						local isHayateWin = (bUi._player and bUi._player._winByHayate) or (bUi._opponent and bUi._opponent._winByHayate)
+						local isDauDaoNiemWin = (bUi._player and bUi._player._winByDauDaoNiem) or (bUi._opponent and bUi._opponent._winByDauDaoNiem)
 						local isDeckOut = (bUi._player and (bUi._player._deckOut or bUi._player:getIsPileEmpty())) or (bUi._opponent and (bUi._opponent._deckOut or bUi._opponent:getIsPileEmpty()))
 
 						local myRes = (tostring(peerResult) == "1" and Data.BattleResult.win or Data.BattleResult.lose)
@@ -7435,7 +7436,7 @@ local function var_0_9()
 							myRes = Data.BattleResult.win
 						elseif isLocalSurrender or (playerHp and playerHp <= 0 and (not oppoHp or oppoHp > 0)) then
 							myRes = Data.BattleResult.lose
-						elseif tostring(peerResult) == "2" and not (isLocalSurrender or (playerHp and playerHp <= 0) or isExodia or isGodWin or isHayateWin or isDeckOut) then
+						elseif tostring(peerResult) == "2" and not (isLocalSurrender or (playerHp and playerHp <= 0) or isExodia or isGodWin or isHayateWin or isDauDaoNiemWin or isDeckOut) then
 							print("[PVP END] Rejected premature peer loss: Player HP is " .. tostring(playerHp) .. ", Oppo HP is " .. tostring(oppoHp))
 							return
 						end
@@ -9228,10 +9229,11 @@ local function var_0_9()
 					local isExodia = (arg_410_0._player and arg_410_0._player._winBy3190) or (arg_410_0._opponent and arg_410_0._opponent._winBy3190)
 					local isGodWin = (arg_410_0._player and arg_410_0._player._winBy3798) or (arg_410_0._opponent and arg_410_0._opponent._winBy3798)
 					local isHayateWin = (arg_410_0._player and arg_410_0._player._winByHayate) or (arg_410_0._opponent and arg_410_0._opponent._winByHayate)
+					local isDauDaoNiemWin = (arg_410_0._player and arg_410_0._player._winByDauDaoNiem) or (arg_410_0._opponent and arg_410_0._opponent._winByDauDaoNiem)
 					local isDeckOut = (arg_410_0._player and (arg_410_0._player._deckOut or arg_410_0._player:getIsPileEmpty())) or (arg_410_0._opponent and (arg_410_0._opponent._deckOut or arg_410_0._opponent:getIsPileEmpty()))
 					local isRoundExceed = (arg_410_0._player and arg_410_0._player:getIsRoundExceed()) or (arg_410_0._opponent and arg_410_0._opponent:getIsRoundExceed())
 
-					if not (isHpDead or isSurrender or isExodia or isGodWin or isHayateWin or isDeckOut or isRoundExceed) then
+					if not (isHpDead or isSurrender or isExodia or isGodWin or isHayateWin or isDauDaoNiemWin or isDeckOut or isRoundExceed) then
 						print("[jdzc:sendBattleEnd] PREVENTED premature end! Player HP:", playerHp, "Oppo HP:", oppoHp)
 						arg_410_0._offlineResultShown = false
 						arg_410_0._isBattleEndSended = false

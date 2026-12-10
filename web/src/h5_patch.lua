@@ -7186,7 +7186,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 			}
 			Data._trapInfo[30634] = {
 				_available = 1, _briefNameSid = 60161, _descSid = 60162, _guideSid = 0,
-				_id = 30634, _isHide = 0, _isSummon = 0, _keyword = 301, _maxCount = 1,
+				_id = 30634, _isHide = 0, _isSummon = 0, _keyword = 301, _maxCount = 2,
 				_nameSid = 60161, _option = 1, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "daudaoniem", _quality = 6, _recruitable = 0,
 				_skillId = { 20890 }, _targetType = 0, _type = 12
@@ -11652,6 +11652,7 @@ function patchClientData()
 					local isExodia = (bUi._player and bUi._player._winBy3190) or (bUi._opponent and bUi._opponent._winBy3190)
 					local isGodWin = (bUi._player and bUi._player._winBy3798) or (bUi._opponent and bUi._opponent._winBy3798)
 					local isHayateWin = (bUi._player and bUi._player._winByHayate) or (bUi._opponent and bUi._opponent._winByHayate)
+					local isDauDaoNiemWin = (bUi._player and bUi._player._winByDauDaoNiem) or (bUi._opponent and bUi._opponent._winByDauDaoNiem)
 					local isDeckOut = (bUi._player and (bUi._player._deckOut or bUi._player:getIsPileEmpty())) or (bUi._opponent and (bUi._opponent._deckOut or bUi._opponent:getIsPileEmpty()))
 
 					local myRes = (tostring(peerResult) == "1" and Data.BattleResult.win or Data.BattleResult.lose)
@@ -11659,11 +11660,11 @@ function patchClientData()
 						myRes = Data.BattleResult.win
 					elseif isLocalSurrender or (playerHp and playerHp <= 0 and (not oppoHp or oppoHp > 0)) then
 						myRes = Data.BattleResult.lose
-					elseif tostring(peerResult) == "2" and not (isLocalSurrender or (playerHp and playerHp <= 0) or isExodia or isGodWin or isHayateWin or isDeckOut) then
+					elseif tostring(peerResult) == "2" and not (isLocalSurrender or (playerHp and playerHp <= 0) or isExodia or isGodWin or isHayateWin or isDauDaoNiemWin or isDeckOut) then
 						print("[PVP END] Rejected premature peer loss: Player HP is " .. tostring(playerHp) .. ", Oppo HP is " .. tostring(oppoHp))
 						return
 					end
-					if myRes == Data.BattleResult.win and not (oppoHp and oppoHp <= 0) and not isExodia and not isGodWin and not isHayateWin and not isDeckOut then
+					if myRes == Data.BattleResult.win and not (oppoHp and oppoHp <= 0) and not isExodia and not isGodWin and not isHayateWin and not isDauDaoNiemWin and not isDeckOut then
 						if bUi._opponent then bUi._opponent._isSurrender = true end
 					end
 					if isHayateWin and not bUi._hayateVideoPlayed then
@@ -16760,7 +16761,7 @@ function patchClientData()
 		[60081] = "Tân Nương - Đồng Tâm Kết Bái",
 		[60082] = "Kĩ năng chủ động tay: 1 lượt 1 lần, chọn từ bộ bài 1 <Vương Lâm - phân thân> hoặc <Vương Lâm - bản tôn cổ thần> triệu hồi đặc biệt bản thân và quái mục tiêu lên sân.",
 		[60083] = "Tân Nương - Tiên Pháp Dẫn Linh",
-		[60084] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 bài phép từ khóa \"Tiên nghịch\" từ bộ bài phe ta lên tay.",
+		[60084] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 bài phép/bẫy từ khóa \"Tiên nghịch\" từ bộ bài phe ta lên tay.",
 		[60085] = "Tân Nương - Đạo Lữ Triệu Lâm",
 		[60086] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái từ khóa \"Tiên nghịch\" trên tay phe ta, triệu hồi đặc biệt lên sân.",
 		[60087] = "Tân Nương - Sinh Tử Tương Y",
@@ -16848,7 +16849,7 @@ function patchClientData()
 		[60161] = "Đấu đạo niệm",
 		[60162] = "[Bài Bẫy / Thông Thường]\nĐộc quyền: Bảo Ngọc",
 		[60163] = "Đấu Đạo Niệm",
-		[60164] = "Chỉ có thể kích hoạt khi phe ta chưa hành động. Hiệu ứng này không thể bị vô hiệu hóa. Lượt này đối phương không thể kích hoạt bất kì hiệu quả bài nào, đẩy tất cả bài trong mộ/mộ loại bỏ/trên sân/trên tay 2 bên về bộ bài chủ sở hữu sau đó 2 bên rút 6 lá, đặt LP 2 bên thành 100000. Khi kết thúc lượt này đẩy tất cả bài trong mộ/mộ loại bỏ/trên sân/trên tay phe ta về lại bộ bài. Trong lượt kế của đối phương phe ta không thể kích hoạt bất kì hiệu quả bài nào. Khi kết thúc lượt kế của đối phương, bên nào còn nhiều LP hơn sẽ lập tức chiến thắng trận đấu.",
+		[60164] = "Chỉ có thể kích hoạt khi phe ta chưa hành động. Hiệu ứng này không thể bị vô hiệu hóa. Lượt này đối phương không thể kích hoạt bất kì hiệu quả bài nào, đẩy tất cả bài trong mộ/mộ loại bỏ/trên sân/trên tay 2 bên về bộ bài chủ sở hữu sau đó 2 bên rút 6 lá, đặt LP 2 bên thành 100000. Khi kết thúc lượt này đẩy tất cả bài trong mộ/mộ loại bỏ/trên sân/trên tay phe ta về lại bộ bài. Trong lượt kế của đối phương phe ta không thể kích hoạt bất kì hiệu quả bài nào. Khi kết thúc lượt kế của đối phương, bên nào còn nhiều LP hơn sẽ lập tức chiến thắng trận đấu. Sau khi kích hoạt, trận đấu chỉ có thể phân định thắng thua bởi hiệu quả của lá bài này (hiệu ứng chiến thắng của Exodia, Hayate - Thứ nguyên vệ thần và các lá bài khác sẽ bị vô hiệu).",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",
@@ -20930,10 +20931,11 @@ local oldSendBattleEnd = BattleUi.sendBattleEnd
 			local isExodia = (self._player and self._player._winBy3190) or (self._opponent and self._opponent._winBy3190)
 			local isGodWin = (self._player and self._player._winBy3798) or (self._opponent and self._opponent._winBy3798)
 			local isHayateWin = (self._player and self._player._winByHayate) or (self._opponent and self._opponent._winByHayate)
+			local isDauDaoNiemWin = (self._player and self._player._winByDauDaoNiem) or (self._opponent and self._opponent._winByDauDaoNiem)
 			local isDeckOut = (self._player and (self._player._deckOut or self._player:getIsPileEmpty())) or (self._opponent and (self._opponent._deckOut or self._opponent:getIsPileEmpty()))
 			local isRoundExceed = (self._player and self._player:getIsRoundExceed()) or (self._opponent and self._opponent:getIsRoundExceed())
 
-			if not (isHpDead or isSurrender or isExodia or isGodWin or isHayateWin or isDeckOut or isRoundExceed) then
+			if not (isHpDead or isSurrender or isExodia or isGodWin or isHayateWin or isDauDaoNiemWin or isDeckOut or isRoundExceed) then
 				print("[h5_patch:sendBattleEnd] PREVENTED premature end! Player HP:", playerHp, "Oppo HP:", oppoHp)
 				self._offlineResultShown = false
 				self._isBattleEndSended = false
@@ -21043,14 +21045,14 @@ local oldSendBattleEnd = BattleUi.sendBattleEnd
 				local curRound = (self._player and self._player._round) or 5
 
 				local curSec = math.floor(ClientData.getCurrentTime())
-				if res == Data.BattleResult.win and (not oppoHp or oppoHp > 0) and not isExodia and not isGodWin and not isHayateWin and not isDeckOut then
+				if res == Data.BattleResult.win and (not oppoHp or oppoHp > 0) and not isExodia and not isGodWin and not isHayateWin and not isDauDaoNiemWin and not isDeckOut then
 					if not (self._opponent and self._opponent._hasRecordedRetreat) then
 						table.insert(oRecOps, BattleData.UseCardId.retreat)
 						table.insert(oRecOps, BattleData.UseCardId.none)
 						table.insert(oRecOps, BattleData.UseCardId.none)
 						table.insert(oRecOps, curSec)
 					end
-				elseif res == Data.BattleResult.lose and (not playerHp or playerHp > 0) and not isExodia and not isGodWin and not isHayateWin and not isDeckOut then
+				elseif res == Data.BattleResult.lose and (not playerHp or playerHp > 0) and not isExodia and not isGodWin and not isHayateWin and not isDauDaoNiemWin and not isDeckOut then
 					if not (self._player and self._player._hasRecordedRetreat) then
 						table.insert(pRecOps, BattleData.UseCardId.retreat)
 						table.insert(pRecOps, BattleData.UseCardId.none)

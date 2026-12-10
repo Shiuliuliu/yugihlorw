@@ -3941,7 +3941,7 @@ function var_0_0.showChoiceGrave(arg_85_0, arg_85_1, arg_85_2, arg_85_3, arg_85_
 			mtk_20851_mon = "Chọn 1 quái thú có từ khóa \"Mục thần ký\" trên tay hoặc Bộ bài phe ta đưa vào Mộ để triệu hồi Token",
 			mtk_20854_oppo_st = "Chọn tối đa 2 lá bài Phép/Bẫy trên sân đối phương để phá hủy",
 			tn_12473_20858_deck = "Chọn 1 <Vương Lâm - phân thân> hoặc <Vương Lâm - bản tôn cổ thần> từ Bộ bài để Triệu hồi Đặc biệt cùng bản thân",
-			tn_12473_20859_deck = "Chọn lấy 1 lá bài Phép từ khóa \"Tiên nghịch\" từ Bộ bài lên tay",
+			tn_12473_20859_deck = "Chọn lấy 1 lá bài Phép/Bẫy từ khóa \"Tiên nghịch\" từ Bộ bài lên tay",
 			tn_12473_20860_hand = "Chọn 1 quái thú từ khóa \"Tiên nghịch\" trên tay phe ta để Triệu hồi Đặc biệt lên sân",
 			tn_40840_20862_board = "Chọn 1 quái thú từ khóa \"Tiên nghịch\" trên sân phe ta nhận 12002, 12003, 12004 trong 1 lượt",
 			tn_40841_20866_hand = "Chọn 1 quái thú từ khóa \"Tiên nghịch\" trên tay phe ta để đưa vào Mộ",

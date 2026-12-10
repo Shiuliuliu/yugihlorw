@@ -27307,6 +27307,9 @@ function var_0_0.tryTriggerLyNguyen20527Counter(arg_targetCard, arg_trapCard, ar
 	if not ((arg_targetCard.hasSkillFast and arg_targetCard:hasSkillFast(20527)) or var_0_0.isLyNguyen12438Card(arg_targetCard)) then
 		return false
 	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_trapCard) then
+		return false
+	end
 	if not var_0_0.isAnyTrapCard(arg_trapCard) then
 		return false
 	end
@@ -29820,6 +29823,9 @@ function var_0_0.tryTriggerCreeperXyz20568OnAffected(arg_targetCard, arg_srcCard
 		return false
 	end
 	if arg_sid and (arg_sid == 3043 or arg_sid == 3851 or arg_sid == 6318 or arg_sid == 6753 or (arg_sid >= 11001 and arg_sid <= 12010)) then
+		return false
+	end
+	if var_0_0.isSpellTrapUnnegatableByEffect and var_0_0.isSpellTrapUnnegatableByEffect(arg_srcCard) then
 		return false
 	end
 	if not var_0_0.isCreeperXyz40811Card(arg_targetCard) then
@@ -46200,7 +46206,7 @@ end
 -- =========================================================================
 -- Lý Mộ Uyển - Tân nương (12473) - Từ khóa: Tiên nghịch (301)
 -- Skills: 20857 (xem như 12329), 20858 (hand active SS self + 12328/12326),
---         20859 (board active search Tiên nghịch Spell), 20860 (board active SS Tiên nghịch Monster from hand),
+--         20859 (board active search Tiên nghịch Spell/Trap), 20860 (board active SS Tiên nghịch Monster from hand),
 --         20861 (destroyed by battle/oppo effect -> SS 1 <12328> and 1 <12326> from P/G/H)
 -- =========================================================================
 function var_0_0.isLmuTanNuong12473Card(arg_card)
@@ -46333,7 +46339,7 @@ function var_0_0.executeLmuTanNuong20858(arg_player, arg_card, arg_choiceVal, ar
 	return okSelf or okTarget
 end
 
--- 20859: Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 bài phép từ khóa: tiên nghịch từ bộ bài phe ta lên tay
+-- 20859: Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 bài phép/bẫy từ khóa: tiên nghịch từ bộ bài phe ta lên tay
 function var_0_0.getLmuTanNuong20859Cands(arg_player, arg_card, arg_firstOnly)
 	if type(arg_card) == "boolean" and arg_firstOnly == nil then
 		arg_firstOnly = arg_card
@@ -46345,7 +46351,9 @@ function var_0_0.getLmuTanNuong20859Cands(arg_player, arg_card, arg_firstOnly)
 	end
 	for _, dc in ipairs(arg_player:getBattleCards("P") or {}) do
 		if dc and dc._status == BattleData.CardStatus.pile and not dc._isDying
-			and (dc._type == Data.CardType.magic or (dc.isMagic and dc:isMagic()) or (dc._info and dc._info._type == Data.CardType.magic))
+			and (dc._type == Data.CardType.magic or dc._type == Data.CardType.trap
+				or (dc.isMagic and dc:isMagic()) or (dc.isTrap and dc:isTrap())
+				or (dc._info and (dc._info._type == Data.CardType.magic or dc._info._type == Data.CardType.trap)))
 			and var_0_0.isTienNghichKeyword(dc)
 			and (not dc.canChangeToHand or dc:canChangeToHand())
 			and (not dc.hasChangeStatusUnderSkill or not dc:hasChangeStatusUnderSkill({ BattleData.CardStatus.hand })) then
@@ -49058,6 +49066,19 @@ function var_0_0.isAllCardEffectActivationLocked(arg_player)
 	return var_0_0.getBattleTurnSum(arg_player) == arg_player._dauDaoNiemLockTurnSum
 end
 
+function var_0_0.isDauDaoNiemOnlyWinActive(arg_player)
+	if not arg_player then
+		return false
+	end
+	if arg_player._dauDaoNiemOnlyWinActive then
+		return true
+	end
+	if arg_player._opponent and arg_player._opponent._dauDaoNiemOnlyWinActive then
+		return true
+	end
+	return false
+end
+
 function var_0_0.applyDauDaoNiemEffectLock(arg_player, arg_turnSum)
 	if not arg_player then
 		return
@@ -49281,6 +49302,10 @@ function var_0_0.executeDauDaoNiem20890(arg_player, arg_trapCard, arg_mode)
 	arg_player._dauDaoNiemLockTurnSum = curSum + 1
 	arg_player._dauDaoNiemLpJudgeTurnSum = curSum + 1
 	arg_player._dauDaoNiemEndTurnCard = arg_trapCard
+	arg_player._dauDaoNiemOnlyWinActive = true
+	if oppo then
+		oppo._dauDaoNiemOnlyWinActive = true
+	end
 
 	local zones = { "C", "S", "F", "B", "G", "L", "H" }
 	queueDauDaoNiemReturnZonesToOwnerDeck(arg_player, { arg_player, oppo }, zones, arg_trapCard, mode, true)

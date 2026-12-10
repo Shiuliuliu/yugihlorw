@@ -293,6 +293,8 @@ function var_0_0.resetWhenBattleStart(arg_1_0)
 	arg_1_0._winBy3190 = nil
 	arg_1_0._winBy3798 = nil
 	arg_1_0._winByHayate = nil
+	arg_1_0._winByDauDaoNiem = nil
+	arg_1_0._dauDaoNiemOnlyWinActive = nil
 	arg_1_0._disableTrapBy4127 = nil
 	arg_1_0._magicTrapCastedCount = 0
 	arg_1_0._lockSpecialSummonDefPosture = nil
@@ -1506,6 +1508,7 @@ function var_0_0.resume(arg_12_0)
 end
 
 local function checkExodia(player)
+	if B and B.isDauDaoNiemOnlyWinActive and B.isDauDaoNiemOnlyWinActive(player) then return false end
 	if not player or not player._hasExodiaDeck or not player._handCards or #player._handCards < 5 then return false end
 	local found = { [10356] = false, [10318] = false, [10319] = false, [10354] = false, [10355] = false }
 	local count = 0
@@ -1522,6 +1525,7 @@ local function checkExodia(player)
 end
 
 local function checkGodWin(player)
+	if B and B.isDauDaoNiemOnlyWinActive and B.isDauDaoNiemOnlyWinActive(player) then return false end
 	if not player or not player._hasHaraktiDeck then return false end
 
 	local godsFound = { [10270] = false, [10293] = false, [10763] = false }
@@ -1541,6 +1545,7 @@ local function checkGodWin(player)
 end
 
 local function checkHayateWin(player)
+	if B and B.isDauDaoNiemOnlyWinActive and B.isDauDaoNiemOnlyWinActive(player) then return false end
 	if not player or not player._opponent or not player._opponent._fortress then return false end
 	local threshold = (Data._skillInfo[20220] and Data._skillInfo[20220]._val and Data._skillInfo[20220]._val[1]) or 20000
 	if player._opponent._fortress._hp <= threshold then return false end
@@ -1681,25 +1686,27 @@ function var_0_0.getIsLose(arg_15_0)
 		return true
 	end
 
-	if arg_15_0._opponent._macroStatus == BattleData.Status.round_end then
-		local var_15_7 = arg_15_0._opponent:getBattleCardsBySkillFast("B", 2234)
+	if not (B and B.isDauDaoNiemOnlyWinActive and B.isDauDaoNiemOnlyWinActive(arg_15_0)) then
+		if arg_15_0._opponent._macroStatus == BattleData.Status.round_end then
+			local var_15_7 = arg_15_0._opponent:getBattleCardsBySkillFast("B", 2234)
 
-		for iter_15_3 = 1, #var_15_7 do
-			if var_15_7[iter_15_3]:getBuffValue(true, BattleData.PositiveType.xyzMark) == 0 and arg_15_0._fortress._hp <= Data._skillInfo[2234]._val[1] then
-				arg_15_0._opponent._winBy2234 = true
+			for iter_15_3 = 1, #var_15_7 do
+				if var_15_7[iter_15_3]:getBuffValue(true, BattleData.PositiveType.xyzMark) == 0 and arg_15_0._fortress._hp <= Data._skillInfo[2234]._val[1] then
+					arg_15_0._opponent._winBy2234 = true
+
+					return true
+				end
+			end
+		end
+
+		local var_15_8 = arg_15_0._opponent:getBattleCardsBySkillFast("B", 2237)
+
+		for iter_15_4 = 1, #var_15_8 do
+			if var_15_8[iter_15_4]:getBuffValue(true, BattleData.PositiveType.fateMark) >= Data._skillInfo[2237]._val[1] then
+				arg_15_0._opponent._winBy2237 = true
 
 				return true
 			end
-		end
-	end
-
-	local var_15_8 = arg_15_0._opponent:getBattleCardsBySkillFast("B", 2237)
-
-	for iter_15_4 = 1, #var_15_8 do
-		if var_15_8[iter_15_4]:getBuffValue(true, BattleData.PositiveType.fateMark) >= Data._skillInfo[2237]._val[1] then
-			arg_15_0._opponent._winBy2237 = true
-
-			return true
 		end
 	end
 
@@ -3672,7 +3679,7 @@ function var_0_0.afterAccountStatus(arg_33_0)
 		local var_33_6 = var_33_3._sourceStatus
 		local var_33_7 = var_33_3._destStatus
 
-		if not var_33_3._negatedByNamCham20616 and (B.isMagicCasting(var_33_3) or B.isTrapTriggering(var_33_3)) and not (var_33_3:isInfoId(21182) or var_33_3:hasSkillFast(20293) or var_33_3:isInfoId(21191) or var_33_3:hasSkillFast(20433) or (B.isSucThon21198Card and B.isSucThon21198Card(var_33_3))) then
+		if not var_33_3._negatedByNamCham20616 and (B.isMagicCasting(var_33_3) or B.isTrapTriggering(var_33_3)) and not (var_33_3:isInfoId(21182) or var_33_3:hasSkillFast(20293) or var_33_3:isInfoId(21191) or var_33_3:hasSkillFast(20433) or (B.isSucThon21198Card and B.isSucThon21198Card(var_33_3)) or (B.isSpellTrapUnnegatableByEffect and B.isSpellTrapUnnegatableByEffect(var_33_3))) then
 			arg_33_0._spellType = Data.SkillMode.before_magic_trap
 			arg_33_0._stepStatus = BattleData.Status.before_account_spell
 
@@ -4902,7 +4909,8 @@ function var_0_0.useCard(arg_52_0, arg_52_1, arg_52_2, arg_52_3, arg_52_4)
 			return arg_52_0:abortUseCard()
 		end
 		local trapUseOwner = arg_52_1._owner or arg_52_0
-		if (arg_52_1:isTrap() or arg_52_1._type == Data.CardType.trap) and ((trapUseOwner and trapUseOwner._dunkleosteusTrapLockedForDuel) or (B and B.isTrapUseBlockedByLyNguyen and B.isTrapUseBlockedByLyNguyen(trapUseOwner))) then
+		local isDdn30634Cover = B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_52_1)
+		if (arg_52_1:isTrap() or arg_52_1._type == Data.CardType.trap) and not isDdn30634Cover and ((trapUseOwner and trapUseOwner._dunkleosteusTrapLockedForDuel) or (B and B.isTrapUseBlockedByLyNguyen and B.isTrapUseBlockedByLyNguyen(trapUseOwner))) then
 			return arg_52_0:abortUseCard()
 		end
 		if B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_52_1) then
