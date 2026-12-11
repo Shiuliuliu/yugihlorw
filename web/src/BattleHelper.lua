@@ -5057,6 +5057,9 @@ function var_0_0.isValidMergeComponents(arg_241_0, arg_241_1, arg_241_2, arg_241
 	if var_0_0.isOnlyTrickStarSummonLocked and var_0_0.isOnlyTrickStarSummonLocked(arg_241_0, arg_241_1) then
 		return false
 	end
+	if var_0_0.isOnlyEsSummonLocked and var_0_0.isOnlyEsSummonLocked(arg_241_0, arg_241_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_241_0, arg_241_1) then
 		return false
 	end
@@ -5709,6 +5712,9 @@ function var_0_0.isValidSyncComponents(arg_249_0, arg_249_1, arg_249_2, arg_249_
 	if var_0_0.isOnlyTrickStarSummonLocked and var_0_0.isOnlyTrickStarSummonLocked(arg_249_0, arg_249_1) then
 		return false
 	end
+	if var_0_0.isOnlyEsSummonLocked and var_0_0.isOnlyEsSummonLocked(arg_249_0, arg_249_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_249_0, arg_249_1) then
 		return false
 	end
@@ -6233,6 +6239,9 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 	if var_0_0.isOnlyTrickStarSummonLocked and var_0_0.isOnlyTrickStarSummonLocked(arg_255_0, arg_255_1) then
 		return false
 	end
+	if var_0_0.isOnlyEsSummonLocked and var_0_0.isOnlyEsSummonLocked(arg_255_0, arg_255_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_255_0, arg_255_1) then
 		return false
 	end
@@ -6535,7 +6544,7 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		return {}
 	end
 
-	local var_260_0 = arg_260_1._infoId == 40712 or arg_260_1._infoId == 40725 or arg_260_1._infoId == 40726 or arg_260_1._infoId == 40729 or arg_260_1._infoId == 40731 or arg_260_1._infoId == 40738 or arg_260_1._infoId == 40744 or arg_260_1._infoId == 40746 or arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 or arg_260_1._infoId == 40776 or arg_260_1._infoId == 40796 or arg_260_1._infoId == 40805 or arg_260_1._infoId == 40810 or arg_260_1._infoId == 40817 or arg_260_1._infoId == 40833 or arg_260_1._infoId == 40836 or arg_260_1._infoId == 40838 or arg_260_1._infoId == 40840 or arg_260_1._infoId == 40843 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) or (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_260_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_260_1)) or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20607))
+	local var_260_0 = arg_260_1._infoId == 40712 or arg_260_1._infoId == 40725 or arg_260_1._infoId == 40726 or arg_260_1._infoId == 40729 or arg_260_1._infoId == 40731 or arg_260_1._infoId == 40738 or arg_260_1._infoId == 40744 or arg_260_1._infoId == 40746 or arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 or arg_260_1._infoId == 40776 or arg_260_1._infoId == 40796 or arg_260_1._infoId == 40805 or arg_260_1._infoId == 40810 or arg_260_1._infoId == 40817 or arg_260_1._infoId == 40833 or arg_260_1._infoId == 40836 or arg_260_1._infoId == 40838 or arg_260_1._infoId == 40840 or arg_260_1._infoId == 40843 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) or (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_260_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_260_1)) or (var_0_0.isEsDanChu40853Card and var_0_0.isEsDanChu40853Card(arg_260_1)) or (var_0_0.isEsChiChiEmEm40854Card and var_0_0.isEsChiChiEmEm40854Card(arg_260_1)) or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20607))
 	local var_260_1 = B.filterCanBeLinkedCards(arg_260_0:getBattleCards(arg_260_2), arg_260_1, var_260_0)
 
 	if arg_260_1._infoId == 40748 or arg_260_1._infoId == 40751 or arg_260_1._infoId == 40752 or arg_260_1._infoId == 40753 then
@@ -6556,6 +6565,8 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		var_260_1 = B.filterInKeywordCards(var_260_1, 309)
 	elseif var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_260_1) then
 		var_260_1 = B.filterInKeywordCards(var_260_1, 260)
+	elseif (var_0_0.isEsDanChu40853Card and var_0_0.isEsDanChu40853Card(arg_260_1)) or (var_0_0.isEsChiChiEmEm40854Card and var_0_0.isEsChiChiEmEm40854Card(arg_260_1)) then
+		var_260_1 = B.filterInKeywordCards(var_260_1, 254)
 	end
 
 	if arg_260_1._infoId == 40709 then
@@ -6574,7 +6585,7 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		B.appendTable(var_260_1, B.filterCanBeLinkedCards(B.filterNotActionedCards(B.filterInKeywordCards(arg_260_0:getBattleCardsByType("B", Data.CardType.rare), Data._skillInfo[13461]._refCards[1])), arg_260_1, true))
 	elseif arg_260_1._infoId == 40636 or arg_260_1._infoId == 40638 or arg_260_1._infoId == 40660 then
 		B.appendTable(var_260_1, B.filterCanBeLinkedCards(B.filterNotActionedCards(B.filterInKeywordCards(arg_260_0:getBattleCardsByType("B", Data.CardType.rare), Data._skillInfo[13749]._refCards[1])), arg_260_1, true))
-	elseif arg_260_1._infoId == 40655 or arg_260_1._infoId == 40656 or arg_260_1._infoId == 40657 or arg_260_1._infoId == 40699 then
+	elseif arg_260_1._infoId == 40655 or arg_260_1._infoId == 40656 or arg_260_1._infoId == 40657 or arg_260_1._infoId == 40699 or arg_260_1._infoId == 40853 or arg_260_1._infoId == 40854 or (var_0_0.isEsDanChu40853Card and var_0_0.isEsDanChu40853Card(arg_260_1)) or (var_0_0.isEsChiChiEmEm40854Card and var_0_0.isEsChiChiEmEm40854Card(arg_260_1)) or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(13885)) then
 		B.appendTable(var_260_1, B.filterCanBeLinkedCards(B.filterNotActionedCards(B.filterInKeywordCards(arg_260_0:getBattleCardsByType("B", Data.CardType.rare), Data._skillInfo[13885]._refCards[1])), arg_260_1, true))
 	elseif arg_260_1._infoId == 40820 or arg_260_1._infoId == 40824 or (arg_260_1.hasSkillFast and arg_260_1:hasSkillFast(20634)) then
 		local ftExtraMats = {}
@@ -6657,7 +6668,7 @@ function var_0_0.getLinkCandidates(arg_260_0, arg_260_1, arg_260_2, arg_260_3, a
 		local var_260_5 = var_260_1[iter_260_1]
 		local id5 = (var_260_5 and var_260_5._id) or var_260_5
 
-		if not var_260_4[id5] and (arg_260_1._infoId == 40729 and B.isThanhKyMonster(var_260_5) or (arg_260_1._infoId == 40744 and (var_260_5:isKeyword(204) or var_260_5:isKeyword(21) or (var_260_5._info and (var_260_5._info._keyword == 204 or var_260_5._info._keyword == 21)))) or (arg_260_1._infoId == 40745 and (var_260_5._info and var_260_5._info._quality == 5 and ((var_260_5._info and var_260_5._info._keyword == 303) or var_260_5:isKeyword(303)))) or (arg_260_1._infoId == 40748 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304) or var_260_5._keyword == 304)) or (arg_260_1._infoId == 40751 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40752 and (var_260_5._infoId == 40751 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40753 and (var_260_5._infoId == 40752 or var_260_5._infoId == 12339 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40776 and (var_260_5:isKeyword(306) or (var_260_5._info and var_260_5._info._keyword == 306))) or (arg_260_1._infoId == 40731 and B.isLiqiCard(var_260_5)) or (arg_260_1._infoId == 40796 and B.isOnePieceCard(var_260_5)) or (arg_260_1._infoId == 40805 and B.isFairyTailCard(var_260_5)) or (arg_260_1._infoId == 40826 and B.isSaoCard(var_260_5)) or (arg_260_1._infoId == 40810 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40833 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40840 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40843 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40836 and var_0_0.isPaleozoicKeyword(var_260_5)) or (arg_260_1._infoId == 40838 and var_0_0.isPaleozoicKeyword(var_260_5)) or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) or (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_260_1) and B.isFairyTailCard(var_260_5)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_260_1) and var_0_0.isTrickStarKeyword(var_260_5)) or (arg_260_1._infoId ~= 40729 and arg_260_1._infoId ~= 40731 and arg_260_1._infoId ~= 40744 and arg_260_1._infoId ~= 40745 and arg_260_1._infoId ~= 40748 and arg_260_1._infoId ~= 40751 and arg_260_1._infoId ~= 40752 and arg_260_1._infoId ~= 40753 and arg_260_1._infoId ~= 40805 and arg_260_1._infoId ~= 40826 and arg_260_1._infoId ~= 40810 and arg_260_1._infoId ~= 40833 and arg_260_1._infoId ~= 40840 and arg_260_1._infoId ~= 40843 and arg_260_1._infoId ~= 40836 and arg_260_1._infoId ~= 40838 and not (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) and not (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) and not (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_260_1)) and not (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) and not (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) and not (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_260_1)) and (arg_260_1._linkCandidateNode and arg_260_1._linkCandidateNode:value(var_260_5) or not arg_260_1._linkCandidateNode))) then
+		if not var_260_4[id5] and (arg_260_1._infoId == 40729 and B.isThanhKyMonster(var_260_5) or (arg_260_1._infoId == 40744 and (var_260_5:isKeyword(204) or var_260_5:isKeyword(21) or (var_260_5._info and (var_260_5._info._keyword == 204 or var_260_5._info._keyword == 21)))) or (arg_260_1._infoId == 40745 and (var_260_5._info and var_260_5._info._quality == 5 and ((var_260_5._info and var_260_5._info._keyword == 303) or var_260_5:isKeyword(303)))) or (arg_260_1._infoId == 40748 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304) or var_260_5._keyword == 304)) or (arg_260_1._infoId == 40751 and (var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40752 and (var_260_5._infoId == 40751 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40753 and (var_260_5._infoId == 40752 or var_260_5._infoId == 12339 or var_260_5:isKeyword(304) or (var_260_5._info and var_260_5._info._keyword == 304))) or (arg_260_1._infoId == 40776 and (var_260_5:isKeyword(306) or (var_260_5._info and var_260_5._info._keyword == 306))) or (arg_260_1._infoId == 40731 and B.isLiqiCard(var_260_5)) or (arg_260_1._infoId == 40796 and B.isOnePieceCard(var_260_5)) or (arg_260_1._infoId == 40805 and B.isFairyTailCard(var_260_5)) or (arg_260_1._infoId == 40826 and B.isSaoCard(var_260_5)) or (arg_260_1._infoId == 40810 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40833 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40840 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40843 and var_0_0.isTienNghichMonster(var_260_5)) or (arg_260_1._infoId == 40836 and var_0_0.isPaleozoicKeyword(var_260_5)) or (arg_260_1._infoId == 40838 and var_0_0.isPaleozoicKeyword(var_260_5)) or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) or (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_260_1) and B.isFairyTailCard(var_260_5)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) or (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_260_1) and var_0_0.isTrickStarKeyword(var_260_5)) or (var_0_0.isEsDanChu40853Card and var_0_0.isEsDanChu40853Card(arg_260_1) and var_0_0.isCsKeyword and var_0_0.isCsKeyword(var_260_5)) or (var_0_0.isEsChiChiEmEm40854Card and var_0_0.isEsChiChiEmEm40854Card(arg_260_1) and var_0_0.isCsKeyword and var_0_0.isCsKeyword(var_260_5)) or (arg_260_1._infoId ~= 40729 and arg_260_1._infoId ~= 40731 and arg_260_1._infoId ~= 40744 and arg_260_1._infoId ~= 40745 and arg_260_1._infoId ~= 40748 and arg_260_1._infoId ~= 40751 and arg_260_1._infoId ~= 40752 and arg_260_1._infoId ~= 40753 and arg_260_1._infoId ~= 40805 and arg_260_1._infoId ~= 40826 and arg_260_1._infoId ~= 40810 and arg_260_1._infoId ~= 40833 and arg_260_1._infoId ~= 40840 and arg_260_1._infoId ~= 40843 and arg_260_1._infoId ~= 40836 and arg_260_1._infoId ~= 40838 and not (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_260_1)) and not (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_260_1)) and not (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_260_1)) and not (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_260_1)) and not (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_260_1)) and not (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_260_1)) and not (var_0_0.isEsDanChu40853Card and var_0_0.isEsDanChu40853Card(arg_260_1)) and not (var_0_0.isEsChiChiEmEm40854Card and var_0_0.isEsChiChiEmEm40854Card(arg_260_1)) and (arg_260_1._linkCandidateNode and arg_260_1._linkCandidateNode:value(var_260_5) or not arg_260_1._linkCandidateNode))) then
 			var_260_4[id5] = true
 			var_260_3[#var_260_3 + 1] = var_260_5
 		end
@@ -7035,6 +7046,75 @@ function var_0_0.isValidTrickStar40846Comb(arg_player, arg_rareCard, arg_cards, 
 	return var_0_0.isValidTrickStarCustomLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice)
 end
 
+local function allCsCardsInList(cards)
+	if not cards or #cards == 0 then return false end
+	for _, c in ipairs(cards) do
+		if not (var_0_0.isCsKeyword and var_0_0.isCsKeyword(c)) then
+			return false
+		end
+	end
+	return true
+end
+
+function var_0_0.isValidEsDanChu40853Comb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice)
+	if not arg_strict then
+		local validCards = {}
+		for _, c in ipairs(arg_cards or {}) do
+			if var_0_0.isCsKeyword and var_0_0.isCsKeyword(c) then
+				table.insert(validCards, c)
+			end
+		end
+		local ok, err, _, comb = isValidKeywordLinkComb(arg_player, arg_rareCard, validCards, false, arg_getChoice, 2, 4, 4, allCsCardsInList)
+		if not ok then
+			return false
+		end
+		if arg_getChoice then
+			local var_261_6 = arg_rareCard:getSkillIndexById(9298) or 1
+			local var_261_7 = B.getChoiceByCandidatePos(arg_cards, comb)
+			return true, err, var_261_6 * BattleData.ChoiceId.stage_3 + var_261_7 * BattleData.ChoiceId.stage_2, comb
+		end
+		return true
+	end
+	return isValidKeywordLinkComb(arg_player, arg_rareCard, arg_cards, true, arg_getChoice, 2, 4, 4, allCsCardsInList)
+end
+
+function var_0_0.isValidEsChiChiEmEm40854Comb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice)
+	if not arg_strict then
+		local validCards = {}
+		for _, c in ipairs(arg_cards or {}) do
+			if var_0_0.isCsKeyword and var_0_0.isCsKeyword(c) then
+				table.insert(validCards, c)
+			end
+		end
+		if #validCards < 4 then
+			return false
+		end
+		local origOrder = {}
+		for idx, c in ipairs(validCards) do
+			origOrder[c] = idx
+		end
+		table.sort(validCards, function(a, b)
+			local la = (a.getLink and a:getLink()) or 1
+			local lb = (b.getLink and b:getLink()) or 1
+			if la ~= lb then
+				return la > lb
+			end
+			return (origOrder[a] or 0) < (origOrder[b] or 0)
+		end)
+		local ok, err, _, comb = isValidKeywordLinkComb(arg_player, arg_rareCard, validCards, false, arg_getChoice, 4, 10, 10, allCsCardsInList)
+		if not ok then
+			return false
+		end
+		if arg_getChoice then
+			local var_261_6 = arg_rareCard:getSkillIndexById(9298) or 1
+			local var_261_7 = B.getChoiceByCandidatePos(arg_cards, comb)
+			return true, err, var_261_6 * BattleData.ChoiceId.stage_3 + var_261_7 * BattleData.ChoiceId.stage_2, comb
+		end
+		return true
+	end
+	return isValidKeywordLinkComb(arg_player, arg_rareCard, arg_cards, true, arg_getChoice, 4, 10, 10, allCsCardsInList)
+end
+
 function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_3, arg_261_4, arg_261_5)
 	local turnId = (arg_261_0._round or 0) * 1000 + (arg_261_0._opponent and arg_261_0._opponent._round or 0)
 	if arg_261_0._onlySummonDbTurn == turnId and not arg_261_1:isKeyword(306) then
@@ -7059,6 +7139,9 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 		return false
 	end
 	if var_0_0.isOnlyTrickStarSummonLocked and var_0_0.isOnlyTrickStarSummonLocked(arg_261_0, arg_261_1) then
+		return false
+	end
+	if var_0_0.isOnlyEsSummonLocked and var_0_0.isOnlyEsSummonLocked(arg_261_0, arg_261_1) then
 		return false
 	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_261_0, arg_261_1) then
@@ -7124,7 +7207,7 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 
 	local var_261_4 = arg_261_0:getEmptyLinkPos() == nil
 
-	if arg_261_1._infoId == 40729 or arg_261_1._infoId == 40731 or arg_261_1._infoId == 40748 or arg_261_1._infoId == 40751 or arg_261_1._infoId == 40752 or arg_261_1._infoId == 40753 or arg_261_1._infoId == 40776 or arg_261_1._infoId == 40796 or arg_261_1._infoId == 40805 or arg_261_1._infoId == 40810 or arg_261_1._infoId == 40824 or arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838 or arg_261_1._infoId == 40840 or arg_261_1._infoId == 40843 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_261_1)) or (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_261_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_261_1)) or (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_261_1)) then
+	if arg_261_1._infoId == 40729 or arg_261_1._infoId == 40731 or arg_261_1._infoId == 40748 or arg_261_1._infoId == 40751 or arg_261_1._infoId == 40752 or arg_261_1._infoId == 40753 or arg_261_1._infoId == 40776 or arg_261_1._infoId == 40796 or arg_261_1._infoId == 40805 or arg_261_1._infoId == 40810 or arg_261_1._infoId == 40824 or arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838 or arg_261_1._infoId == 40840 or arg_261_1._infoId == 40843 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_261_1)) or (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_261_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_261_1)) or (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_261_1)) or (var_0_0.isEsDanChu40853Card and var_0_0.isEsDanChu40853Card(arg_261_1)) or (var_0_0.isEsChiChiEmEm40854Card and var_0_0.isEsChiChiEmEm40854Card(arg_261_1)) then
 		if not arg_261_0:getEmptyBoardPos() and not arg_261_0:getEmptyLinkPos() and #B.filterBoardCards(arg_261_2) == 0 then
 			return false
 		end
@@ -7156,6 +7239,12 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 		end
 		if var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_261_1) then
 			return var_0_0.isValidTrickStarCustomLinkComb(arg_261_0, arg_261_1, arg_261_2, true, false)
+		end
+		if var_0_0.isEsDanChu40853Card and var_0_0.isEsDanChu40853Card(arg_261_1) then
+			return var_0_0.isValidEsDanChu40853Comb(arg_261_0, arg_261_1, arg_261_2, true, false)
+		end
+		if var_0_0.isEsChiChiEmEm40854Card and var_0_0.isEsChiChiEmEm40854Card(arg_261_1) then
+			return var_0_0.isValidEsChiChiEmEm40854Comb(arg_261_0, arg_261_1, arg_261_2, true, false)
 		end
 
 		if arg_261_1._infoId == 40731 then
@@ -7400,6 +7489,12 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 		end
 		if var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_261_1) then
 			return var_0_0.isValidTrickStarCustomLinkComb(arg_261_0, arg_261_1, arg_261_2, false, arg_261_4)
+		end
+		if var_0_0.isEsDanChu40853Card and var_0_0.isEsDanChu40853Card(arg_261_1) then
+			return var_0_0.isValidEsDanChu40853Comb(arg_261_0, arg_261_1, arg_261_2, false, arg_261_4)
+		end
+		if var_0_0.isEsChiChiEmEm40854Card and var_0_0.isEsChiChiEmEm40854Card(arg_261_1) then
+			return var_0_0.isValidEsChiChiEmEm40854Comb(arg_261_0, arg_261_1, arg_261_2, false, arg_261_4)
 		end
 
 		if arg_261_1._infoId == 40731 then
@@ -8423,6 +8518,9 @@ function var_0_0.canSpecialSummon(arg_293_0, arg_293_1, arg_293_2, arg_293_3)
 	if var_0_0.isOnlyTrickStarSummonLocked and var_0_0.isOnlyTrickStarSummonLocked(arg_293_0, arg_293_1) then
 		return false
 	end
+	if var_0_0.isOnlyEsSummonLocked and var_0_0.isOnlyEsSummonLocked(arg_293_0, arg_293_1) then
+		return false
+	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_293_0, arg_293_1) then
 		return false
 	end
@@ -9225,6 +9323,9 @@ function var_0_0.canSummonRareCard(arg_294_0, arg_294_1, arg_294_2, arg_294_3)
 		return false
 	end
 	if var_0_0.isOnlyTrickStarSummonLocked and var_0_0.isOnlyTrickStarSummonLocked(arg_294_0, arg_294_1) then
+		return false
+	end
+	if var_0_0.isOnlyEsSummonLocked and var_0_0.isOnlyEsSummonLocked(arg_294_0, arg_294_1) then
 		return false
 	end
 	if var_0_0.isProMax40830BlockingCard and var_0_0.isProMax40830BlockingCard(arg_294_0, arg_294_1) then
@@ -40188,6 +40289,9 @@ local function isMje20761BlockedByTurnLocks(arg_player, arg_card)
 	if var_0_0.isOnlyTrickStarSummonLocked and var_0_0.isOnlyTrickStarSummonLocked(arg_player, arg_card) then
 		return true
 	end
+	if var_0_0.isOnlyEsSummonLocked and var_0_0.isOnlyEsSummonLocked(arg_player, arg_card) then
+		return true
+	end
 	return false
 end
 
@@ -46229,7 +46333,8 @@ function var_0_0.canLaoDiec20851Use(arg_player, arg_card)
 		or arg_player._onlySummonPvzTurn == turnId
 		or arg_player._onlySummonOnePieceTurn == turnId
 		or arg_player._onlySummonMalissTurn == turnId
-		or (var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_player, tokProbe)) then
+		or (var_0_0.isOnlyFairyTailSummonLocked and var_0_0.isOnlyFairyTailSummonLocked(arg_player, tokProbe))
+		or (var_0_0.isOnlyEsSummonLocked and var_0_0.isOnlyEsSummonLocked(arg_player, tokProbe)) then
 		return false
 	end
 	return #var_0_0.getLaoDiec20851Cands(arg_player, arg_card, true) >= 1
@@ -52699,6 +52804,833 @@ function var_0_0.tryTriggerTrickStar20929OnDirectAttackDamage(arg_battleStep, ar
 		arg_defPlayer:battleLog("[BATTLE] TrickStar-cantarella (40852 / 20929) banished self from GY on direct attack -> dmg %d -> %d, oppo also takes %d", dmg, halvedDmg, halvedDmg)
 	end
 	return halvedDmg
+end
+
+-- =============================================================================
+-- ES-Dân chủ (40853 - Chiến Binh / Hiệu Ứng / Link 4 / Quang / GR) - Độc quyền: Linh Nhi
+--   Skills: 20930 (considered 40657), 13885, 12002,
+--           20931 (ATK + sum of CS/ES mat ATK),
+--           20932 (1+ ES Link mat -> 12003, 12004),
+--           20933 (2+ ES Link mats -> 12003, 12004, 1 stack 11001),
+--           13911, 13913, 13916, 13917, 20908 (Siêu phản sát thương), 13923, 13951,
+--           20934 (Board HOPT: destroy oppo monster pierce 12002; draw 1 if target has kw "ES"),
+--           20935 (ED 1/duel: search 1 "ES" monster Deck -> Hand)
+-- =============================================================================
+function var_0_0.isEsDanChu40853Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 40853 or (arg_card._info and arg_card._info._id == 40853) or (arg_card.isInfoId and arg_card:isInfoId(40853)) then
+		return true
+	end
+	return arg_card.hasSkillFast ~= nil and (
+		arg_card:hasSkillFast(20930)
+		or arg_card:hasSkillFast(20931)
+		or arg_card:hasSkillFast(20932)
+		or arg_card:hasSkillFast(20933)
+		or arg_card:hasSkillFast(20934)
+		or arg_card:hasSkillFast(20935)
+	)
+end
+
+local function grantEsDanChu40853Shields(arg_owner, arg_card, arg_sourceSid, arg_grant11001)
+	if not arg_owner or not arg_card then
+		return
+	end
+	arg_card._es40853GrantedSids = arg_card._es40853GrantedSids or {}
+	local baseShields = { 12003, 12004 }
+	for _, gsid in ipairs(baseShields) do
+		if arg_card.addSkill and (not arg_card.hasSkillFast or not arg_card:hasSkillFast(gsid)) then
+			arg_card:addSkill(gsid, 1, BattleData.SkillProvider.given)
+			table.insert(arg_card._es40853GrantedSids, gsid)
+		end
+	end
+	local neededSids, neededTypes = {}, {}
+	for _, ssid in ipairs(baseShields) do
+		local st = var_0_0.getShieldTypeBySkillId(ssid, false)
+		if st and not (arg_card.hasBuff and arg_card:hasBuff(true, st)) then
+			table.insert(neededSids, ssid)
+			table.insert(neededTypes, st)
+		end
+	end
+	if #neededSids > 0 and arg_owner.incShield then
+		arg_owner:incShield(arg_card, neededSids, false, false, arg_card._id, arg_sourceSid, Data.SkillMode.board)
+		arg_card._positiveStatus = arg_card._positiveStatus or {}
+		for _, st in ipairs(neededTypes) do
+			arg_card._positiveStatus[st] = true
+		end
+	end
+	if arg_grant11001 and not arg_card._es40853_11001Granted and arg_owner.incShield then
+		arg_card._es40853_11001Granted = true
+		arg_owner:incShield(arg_card, { 11001 }, false, false, arg_card._id, arg_sourceSid, Data.SkillMode.board)
+	end
+	arg_card._needAccount = true
+	if arg_owner.accountTarget then
+		arg_owner:accountTarget(arg_card)
+	end
+end
+
+function var_0_0.onEsDanChu40853EnterBoard(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if not (var_0_0.isEsDanChu40853Card(arg_card) or (arg_card.hasSkillFast and (arg_card:hasSkillFast(20931) or arg_card:hasSkillFast(20932) or arg_card:hasSkillFast(20933)))) then
+		return false
+	end
+	local owner = arg_card._owner or arg_player
+	if not owner or owner._isSkillDisabled or owner._isMonsterSkillDisabled then
+		return false
+	end
+
+	local matAtkSum = arg_card._es40853MatAtkSum or (arg_card._saved and arg_card._saved._es40853MatAtkSum)
+	local esLinkCount = arg_card._es40853EsLinkCount or (arg_card._saved and arg_card._saved._es40853EsLinkCount)
+	if matAtkSum == nil or esLinkCount == nil then
+		matAtkSum = 0
+		esLinkCount = 0
+		if type(arg_card._linkComponents) == "table" then
+			for _, mc in ipairs(arg_card._linkComponents) do
+				if mc and var_0_0.isCsKeyword and var_0_0.isCsKeyword(mc) then
+					local mAtk = tonumber((mc.getAtk and mc:getAtk()) or mc._atk or mc._maxAtk or (mc._info and mc._info._atk and mc._info._atk[1])) or 0
+					matAtkSum = matAtkSum + math.max(0, mAtk)
+					if isMonsterLinkType(mc) then
+						esLinkCount = esLinkCount + 1
+					end
+				end
+			end
+		end
+	end
+
+	local triggered = false
+
+	-- 20931: Khi lên sân, tăng ATK bằng tổng ATK quái "CS" / "ES" dùng làm nguyên liệu triệu hồi
+	if not arg_card._es40853_20931Applied and matAtkSum > 0
+		and (arg_card:hasSkillFast(20931) or var_0_0.isEsDanChu40853Card(arg_card))
+		and (not arg_card.canCastMonsterSkill or arg_card:canCastMonsterSkill(Data.SkillMode.board, 20931)) then
+		arg_card._es40853_20931Applied = true
+		arg_card._es40853_20931AtkBonus = matAtkSum
+		arg_card._needAccount = true
+		if owner.accountTarget then
+			owner:accountTarget(arg_card)
+		end
+		if owner.battleLog then
+			owner:battleLog("[BATTLE] ES-Dân chủ (40853 / 20931) gained +%d ATK from CS Link materials", matAtkSum)
+		end
+		triggered = true
+	end
+
+	-- 20932: Khi dùng 1 quái Link "ES" làm nguyên liệu -> nhận 12003, 12004
+	-- 20933: Khi dùng 2 quái Link "ES" làm nguyên liệu -> nhận 12003, 12004, 1 tầng 11001
+	local can20933 = esLinkCount >= 2
+		and not arg_card._es40853_20933Applied
+		and (arg_card:hasSkillFast(20933) or var_0_0.isEsDanChu40853Card(arg_card))
+		and (not arg_card.canCastMonsterSkill or arg_card:canCastMonsterSkill(Data.SkillMode.board, 20933))
+	local can20932 = esLinkCount >= 1
+		and not arg_card._es40853_20932Applied
+		and (arg_card:hasSkillFast(20932) or var_0_0.isEsDanChu40853Card(arg_card))
+		and (not arg_card.canCastMonsterSkill or arg_card:canCastMonsterSkill(Data.SkillMode.board, 20932))
+
+	if can20933 then
+		arg_card._es40853_20933Applied = true
+		if can20932 then
+			arg_card._es40853_20932Applied = true
+		end
+		grantEsDanChu40853Shields(owner, arg_card, 20933, true)
+		if owner.battleLog then
+			owner:battleLog("[BATTLE] ES-Dân chủ (40853 / 20933) Link Summoned with %d ES Link mats -> gained 12003/12004 & 1 layer 11001", esLinkCount)
+		end
+		triggered = true
+	elseif can20932 then
+		arg_card._es40853_20932Applied = true
+		grantEsDanChu40853Shields(owner, arg_card, 20932, false)
+		if owner.battleLog then
+			owner:battleLog("[BATTLE] ES-Dân chủ (40853 / 20932) Link Summoned with %d ES Link mat -> gained 12003/12004", esLinkCount)
+		end
+		triggered = true
+	end
+
+	return triggered
+end
+
+function var_0_0.onEsDanChu40853LeaveBoard(arg_player, arg_card)
+	if not arg_card then
+		return
+	end
+	local owner = arg_card._owner or arg_player
+	local was11001 = arg_card._es40853_11001Granted
+	arg_card._es40853MatAtkSum = nil
+	arg_card._es40853EsLinkCount = nil
+	arg_card._es40853_20931AtkBonus = nil
+	arg_card._es40853_20931Applied = nil
+	arg_card._es40853_20932Applied = nil
+	arg_card._es40853_20933Applied = nil
+	arg_card._es40853_11001Granted = nil
+	if arg_card._saved then
+		arg_card._saved._es40853MatAtkSum = nil
+		arg_card._saved._es40853EsLinkCount = nil
+	end
+	if arg_card._es40853GrantedSids or was11001 then
+		if arg_card._underSkills then
+			for i = #arg_card._underSkills, 1, -1 do
+				local us = arg_card._underSkills[i]
+				if us and (us._sid == 20932 or us._sid == 20933) then
+					table.remove(arg_card._underSkills, i)
+				end
+			end
+		end
+		revokeTrickStarSkillGroup(owner, arg_card, { 12003, 12004 }, "_es40853GrantedSids", 20932)
+		if was11001 then
+			local st11001 = BattleData.PositiveType.shieldAttack
+			if st11001 then
+				arg_card._shieldAttackStacks = nil
+				if arg_card._positiveStatus then
+					arg_card._positiveStatus[st11001] = false
+				end
+				if arg_card.resetBuffAfterRemove then
+					arg_card:resetBuffAfterRemove(true, st11001)
+				end
+			end
+		end
+	end
+end
+
+-- 20934: Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối thủ để phá hủy (xuyên qua 12002),
+--        nếu quái bị phá hủy là quái có từ khóa "ES" phe ta rút 1 lá.
+function var_0_0.getEsDanChu20934OppoCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player or not arg_player._opponent then
+		return {}
+	end
+	local res = {}
+	for _, oc in ipairs(arg_player._opponent:getBattleCards("B") or {}) do
+		if var_0_0.canDestroyMonsterPierce12002Only(oc, arg_card) then
+			table.insert(res, oc)
+			if arg_firstOnly then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canEsDanChu20934Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or arg_card._isDying then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20934] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20934) then
+		return false
+	end
+	return #var_0_0.getEsDanChu20934OppoCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeEsDanChu20934(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canEsDanChu20934Use(arg_player, arg_card) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local cands = var_0_0.getEsDanChu20934OppoCands(arg_player, arg_card)
+	local picked = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not picked or not var_0_0.canDestroyMonsterPierce12002Only(picked, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local isEsTarget = var_0_0.isCsKeyword and var_0_0.isCsKeyword(picked)
+	arg_player._castedSkillCounts[20934] = 1
+	var_0_0.runWithPierce12002Only(picked, function()
+		flushSetCardStatus(oppo, picked, BattleData.CardStatus.grave, arg_card._id, 20934, mode, 0)
+	end)
+	local wasDestroyed = (picked._status ~= BattleData.CardStatus.board)
+		or isCardQueuedOrInStatus(oppo, picked, BattleData.CardStatus.grave)
+		or isCardQueuedOrInStatus(oppo, picked, BattleData.CardStatus.leave)
+	local drewId = 0
+	if isEsTarget and wasDestroyed and (not arg_player.canDrawCards or arg_player:canDrawCards()) and #(arg_player._handCards or {}) < Data.MAX_CARD_COUNT_IN_HAND then
+		local pc = findNextDrawablePileCard(arg_player, 0)
+		if pc then
+			pc._drawnByDrawEffect = true
+			flushSetCardStatus(arg_player, pc, BattleData.CardStatus.hand, arg_card._id, 20934, mode, BattleData.CardStatusVal.p2h_draw)
+			drewId = pc._infoId or 0
+		end
+	end
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] ES-Dân chủ (40853 / 20934) destroyed #%d (pierce 12002)%s", picked._infoId or 0, drewId > 0 and (" (ES -> drew #" .. tostring(drewId) .. ")") or "")
+	end
+	return true
+end
+
+-- 20935: Kĩ năng chủ động Bộ Bài Thêm: Mỗi trận chỉ có thể kích hoạt 1 lần, chọn lấy 1 lá quái thú "ES" từ Bộ bài lên tay.
+function var_0_0.getEsDanChu20935DeckCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player then
+		return {}
+	end
+	local res = {}
+	for _, dc in ipairs(arg_player:getBattleCards("P") or {}) do
+		if dc and not dc._isDying and var_0_0.isAnyMonster(dc) and var_0_0.isCsKeyword and var_0_0.isCsKeyword(dc)
+			and (not dc.canChangeToHand or dc:canChangeToHand())
+			and (not dc.hasChangeStatusUnderSkill or not dc:hasChangeStatusUnderSkill({ BattleData.CardStatus.hand })) then
+			table.insert(res, dc)
+			if arg_firstOnly then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canEsDanChu20935Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare or arg_card._isDying then
+		return false
+	end
+	if arg_player._es40853_20935DuelUsed or (arg_player._castedSkillCounts[20935] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20935) then
+		return false
+	end
+	if #(arg_player._handCards or {}) >= Data.MAX_CARD_COUNT_IN_HAND then
+		return false
+	end
+	return #var_0_0.getEsDanChu20935DeckCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeEsDanChu20935(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canEsDanChu20935Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getEsDanChu20935DeckCands(arg_player, arg_card)
+	local picked = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not picked or picked._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	arg_player._es40853_20935DuelUsed = true
+	arg_player._castedSkillCounts[20935] = 1
+	arg_player._skillTotalCastedTimes = arg_player._skillTotalCastedTimes or {}
+	arg_player._skillTotalCastedTimes[20935] = (arg_player._skillTotalCastedTimes[20935] or 0) + 1
+	if arg_card.getSkillById then
+		local sk = arg_card:getSkillById(20935)
+		if sk then
+			sk._totalCastedTimes = (sk._totalCastedTimes or 0) + 1
+		end
+	end
+	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.hand, arg_card._id, 20935, mode, BattleData.CardStatusVal.p2h_normal)
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] ES-Dân chủ (40853 / 20935) 1/duel searched ES monster #%d from Deck to Hand", picked._infoId or 0)
+	end
+	return true
+end
+
+-- =============================================================================
+-- ES-Chị chị em em (40854 - Chiến Binh / Hiệu Ứng / Link 10 / Quang / HR) - Độc quyền: Linh Nhi
+--   Skills: 13885, 12002, 12003, 12004,
+--           20936 (ATK +3000 per ES Link mat, +1000 per other mat),
+--           13911, 20937 (12007 for 1 turn when Link Summoned),
+--           13913, 13916, 13917, 20908 (Siêu phản sát thương), 13923, 13951,
+--           20938 (1/duel on battle or oppo effect destroy -> SS up to 5 random non-Link ES from GY in DEF + 4339),
+--           20939 (Board HOPT: destroy up to 2 oppo monsters pierce 12002),
+--           20940 (ED 1/duel: mill up to 2 ES from Deck -> GY, draw same count; turn ES summon lock)
+-- =============================================================================
+function var_0_0.isEsChiChiEmEm40854Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 40854 or (arg_card._info and arg_card._info._id == 40854) or (arg_card.isInfoId and arg_card:isInfoId(40854)) then
+		return true
+	end
+	return arg_card.hasSkillFast ~= nil and (
+		arg_card:hasSkillFast(20936)
+		or arg_card:hasSkillFast(20937)
+		or arg_card:hasSkillFast(20938)
+		or arg_card:hasSkillFast(20939)
+		or arg_card:hasSkillFast(20940)
+	)
+end
+
+function var_0_0.isOnlyEsSummonLocked(arg_player, arg_card)
+	if not arg_player or not arg_card then
+		return false
+	end
+	local turnId = var_0_0.getBattleTurnId(arg_player)
+	return arg_player._onlySummonEsTurn == turnId and not (var_0_0.isCsKeyword and var_0_0.isCsKeyword(arg_card))
+end
+
+function var_0_0.hasEsChiChiEmEm20937Shield(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if arg_card._es40854_20937ExpireSum == nil then
+		return false
+	end
+	local owner = arg_card._owner or arg_card._originOwner
+	return owner ~= nil and var_0_0.getBattleTurnSum(owner) <= arg_card._es40854_20937ExpireSum
+end
+
+function var_0_0.expireEsChiChiEmEm20937ShieldsOnCard(arg_card, arg_fallbackPlayer, arg_force)
+	if not arg_card or arg_card._es40854_20937ExpireSum == nil then
+		return false
+	end
+	local checkPlayer = arg_fallbackPlayer or arg_card._owner or arg_card._originOwner
+	if not arg_force and checkPlayer and var_0_0.getBattleTurnSum(checkPlayer) < arg_card._es40854_20937ExpireSum then
+		return false
+	end
+	arg_card._es40854_20937ExpireSum = nil
+	if arg_card._es40854_20937Granted12007 and arg_card.removeSkill then
+		arg_card:removeSkill(12007, BattleData.SkillProvider.given)
+	end
+	arg_card._es40854_20937Granted12007 = nil
+	if arg_card._underSkills then
+		for i = #arg_card._underSkills, 1, -1 do
+			local us = arg_card._underSkills[i]
+			if us and us._sid == 20937 then
+				table.remove(arg_card._underSkills, i)
+			end
+		end
+	end
+	local owner = arg_card._owner or arg_fallbackPlayer
+	if owner and owner.decShield then
+		owner:decShield(arg_card, { 12007 }, false, arg_card._id, 20937)
+	end
+	local st12007 = BattleData.PositiveType.shieldEffectDestroy
+	if st12007 then
+		if arg_card._positiveStatus then
+			arg_card._positiveStatus[st12007] = false
+		end
+		if arg_card.resetBuffAfterRemove then
+			arg_card:resetBuffAfterRemove(true, st12007)
+		end
+	end
+	arg_card._needAccount = true
+	if owner and owner.accountTarget then
+		owner:accountTarget(arg_card)
+	end
+	return true
+end
+
+function var_0_0.expireEsChiChiEmEm20937OnRoundEnd(arg_roundPlayer)
+	if not arg_roundPlayer then return false end
+	local cleared = false
+	for _, p in ipairs({ arg_roundPlayer, arg_roundPlayer._opponent }) do
+		if p and p.getBoardCards then
+			for _, bc in ipairs(p:getBoardCards() or {}) do
+				if bc and bc._es40854_20937ExpireSum ~= nil then
+					if var_0_0.expireEsChiChiEmEm20937ShieldsOnCard(bc, arg_roundPlayer, false) then
+						cleared = true
+					end
+				end
+			end
+		end
+	end
+	return cleared
+end
+
+function var_0_0.onEsChiChiEmEm40854EnterBoard(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if not (var_0_0.isEsChiChiEmEm40854Card(arg_card) or (arg_card.hasSkillFast and (arg_card:hasSkillFast(20936) or arg_card:hasSkillFast(20937)))) then
+		return false
+	end
+	local owner = arg_card._owner or arg_player
+	if not owner or owner._isSkillDisabled or owner._isMonsterSkillDisabled then
+		return false
+	end
+
+	local triggered = false
+
+	-- 20936: Nhận 3000 ATK cho mỗi quái Link ES sử dụng làm nguyên liệu, các lá bài khác tăng 1000 ATK
+	local bonusSum = arg_card._es40854LinkAtkBonusSum or (arg_card._saved and arg_card._saved._es40854LinkAtkBonusSum)
+	if bonusSum == nil and type(arg_card._linkComponents) == "table" then
+		bonusSum = 0
+		for _, mc in ipairs(arg_card._linkComponents) do
+			if mc then
+				if isMonsterLinkType(mc) and var_0_0.isCsKeyword and var_0_0.isCsKeyword(mc) then
+					bonusSum = bonusSum + 3000
+				else
+					bonusSum = bonusSum + 1000
+				end
+			end
+		end
+	end
+	bonusSum = bonusSum or 0
+	if not arg_card._es40854_20936Applied and bonusSum > 0
+		and ((arg_card.hasSkillFast and arg_card:hasSkillFast(20936)) or var_0_0.isEsChiChiEmEm40854Card(arg_card))
+		and (not arg_card.canCastMonsterSkill or arg_card:canCastMonsterSkill(Data.SkillMode.board, 20936)) then
+		arg_card._es40854_20936Applied = true
+		arg_card._es40854_20936AtkBonus = bonusSum
+		arg_card._needAccount = true
+		if owner.accountTarget then
+			owner:accountTarget(arg_card)
+		end
+		if owner.battleLog then
+			owner:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20936) gained +%d ATK from Link materials", bonusSum)
+		end
+		triggered = true
+	end
+
+	-- 20937: Khi được triệu hồi Link lên sân, nhận 12007 trong 1 lượt
+	if (arg_card.isStatusValLinkSummon and arg_card:isStatusValLinkSummon())
+		and arg_card._es40854_20937ExpireSum == nil
+		and ((arg_card.hasSkillFast and arg_card:hasSkillFast(20937)) or var_0_0.isEsChiChiEmEm40854Card(arg_card))
+		and (not arg_card.canCastMonsterSkill or arg_card:canCastMonsterSkill(Data.SkillMode.board, 20937)) then
+		arg_card._es40854_20937ExpireSum = var_0_0.getBattleTurnSum(owner) + 1
+		if arg_card.addSkill and (not arg_card.hasSkillFast or not arg_card:hasSkillFast(12007)) then
+			arg_card:addSkill(12007, 1, BattleData.SkillProvider.given)
+			arg_card._es40854_20937Granted12007 = true
+		end
+		if owner.incShield then
+			owner:incShield(arg_card, { 12007 }, true, false, arg_card._id, 20937, Data.SkillMode.board)
+		end
+		local st12007 = BattleData.PositiveType.shieldEffectDestroy
+		if st12007 then
+			arg_card._positiveStatus = arg_card._positiveStatus or {}
+			arg_card._positiveStatus[st12007] = true
+		end
+		arg_card._needAccount = true
+		if owner.accountTarget then
+			owner:accountTarget(arg_card)
+		end
+		if owner.battleLog then
+			owner:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20937) Link Summoned -> gained 12007 for 1 turn")
+		end
+		triggered = true
+	end
+
+	return triggered
+end
+
+function var_0_0.onEsChiChiEmEm40854LeaveBoard(arg_player, arg_card)
+	if not arg_card then
+		return
+	end
+	arg_card._es40854LinkAtkBonusSum = nil
+	arg_card._es40854_20936AtkBonus = nil
+	arg_card._es40854_20936Applied = nil
+	if arg_card._saved then
+		arg_card._saved._es40854LinkAtkBonusSum = nil
+	end
+	if arg_card._es40854_20937ExpireSum ~= nil then
+		var_0_0.expireEsChiChiEmEm20937ShieldsOnCard(arg_card, arg_player, true)
+	end
+end
+
+-- 20938: Chỉ kích hoạt duy nhất 1 lần trong trận đấu, khi bị phá hủy bởi chiến đấu hoặc hiệu ứng của đối thủ:
+--        triệu hồi đặc biệt tối đa 5 quái "ES" (không phải Link) ngẫu nhiên trong Mộ phe ta lên sân trong thế thủ và nhận 4339.
+function var_0_0.tryTriggerEsChiChiEmEm20938OnDestroyed(arg_card)
+	if not arg_card or arg_card._es40854_20938DestroyHandled then
+		return false
+	end
+	if not (var_0_0.isEsChiChiEmEm40854Card(arg_card) or (arg_card.hasSkillFast and arg_card:hasSkillFast(20938))) then
+		return false
+	end
+	local fromStatus = arg_card._dieFromStatus or arg_card._sourceStatus
+	if fromStatus ~= BattleData.CardStatus.board then
+		return false
+	end
+	local dstStatus = arg_card._destStatus or arg_card._status
+	if dstStatus ~= BattleData.CardStatus.grave and dstStatus ~= BattleData.CardStatus.leave then
+		return false
+	end
+	local sv = arg_card._statusVal
+	local isNonDestroy = (arg_card.isStatusValSacrifice and arg_card:isStatusValSacrifice())
+		or (arg_card.isStatusValCost and arg_card:isStatusValCost())
+		or (arg_card.isStatusValLeaveTemp and arg_card:isStatusValLeaveTemp())
+		or (sv ~= nil and (
+			sv == BattleData.CardStatusVal.sacrifice
+			or sv == BattleData.CardStatusVal.b2g_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_oppo_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_sync_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_link_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_summon_sacrifice
+			or sv == BattleData.CardStatusVal.x2gl_cost
+			or sv == BattleData.CardStatusVal.x2gl_oppo_cost
+			or sv == BattleData.CardStatusVal.h2l_temp
+			or sv == BattleData.CardStatusVal.x2l_temp_oppo
+			or sv == BattleData.CardStatusVal.h2g_drop
+			or sv == BattleData.CardStatusVal.d2g_replace
+			or sv == BattleData.CardStatusVal.x2g_oppo
+		))
+	if isNonDestroy then
+		return false
+	end
+	local isBattleDestroy = (arg_card._dieByAttack == true) or (sv == BattleData.CardStatusVal.b2g_kill_by_attack)
+	if dstStatus == BattleData.CardStatus.leave and not isBattleDestroy and not arg_card._dieByEffect and arg_card._origDestStatus == BattleData.CardStatus.leave then
+		return false
+	end
+	local owner = arg_card._originOwner or arg_card._owner
+	local oppo = owner and owner._opponent
+	if not owner or not oppo then
+		return false
+	end
+	if owner._es40854_20938DuelUsed or (owner._castedSkillCounts and (owner._castedSkillCounts[20938] or 0) > 0) then
+		return false
+	end
+	if arg_card._canTrigger20938OnDie == false or owner._isSkillDisabled or owner._isMonsterSkillDisabled or arg_card._isSkillDisabled or arg_card._isCardSkillDisabledInRound then
+		return false
+	end
+	local isOppoEffectDestroy = false
+	if not isBattleDestroy and arg_card._dieByEffect then
+		local byOppo = arg_card._dieByOppo
+			or (arg_card._triggerCard ~= nil and arg_card._triggerCard._owner == oppo)
+			or (arg_card._dieByCard ~= nil and arg_card._dieByCard._owner == oppo)
+		if not byOppo and owner.getActionPlayer then
+			local actP = owner:getActionPlayer()
+			if actP == oppo and arg_card._triggerCard == nil and arg_card._dieByCard == nil then
+				byOppo = true
+			end
+		end
+		isOppoEffectDestroy = (byOppo == true)
+	end
+	if not isBattleDestroy and not isOppoEffectDestroy then
+		return false
+	end
+
+	local cands = {}
+	for _, gc in ipairs(owner:getBattleCards("G") or {}) do
+		if gc and gc ~= arg_card and gc._status == BattleData.CardStatus.grave and not gc._isDying
+			and var_0_0.isAnyMonster(gc)
+			and var_0_0.isCsKeyword and var_0_0.isCsKeyword(gc)
+			and not isMonsterLinkType(gc)
+			and not isBoardSummonBlockedForCard(owner, gc) then
+			table.insert(cands, gc)
+		end
+	end
+	if #cands == 0 then
+		return false
+	end
+	if findNextEmptyBoardSlot(owner, cands[1], nil) == nil then
+		local hasAnySlot = false
+		for _, gc in ipairs(cands) do
+			if findNextEmptyBoardSlot(owner, gc, nil) ~= nil then
+				hasAnySlot = true
+				break
+			end
+		end
+		if not hasAnySlot then
+			return false
+		end
+	end
+
+	arg_card._es40854_20938DestroyHandled = true
+	owner._es40854_20938DuelUsed = true
+	owner._castedSkillCounts = owner._castedSkillCounts or {}
+	owner._castedSkillCounts[20938] = 1
+	owner._skillTotalCastedTimes = owner._skillTotalCastedTimes or {}
+	owner._skillTotalCastedTimes[20938] = (owner._skillTotalCastedTimes[20938] or 0) + 1
+	if arg_card.getSkillById then
+		local sk = arg_card:getSkillById(20938)
+		if sk then
+			sk._totalCastedTimes = (sk._totalCastedTimes or 0) + 1
+		end
+	end
+
+	for i = #cands, 2, -1 do
+		local j = math.random(1, i)
+		cands[i], cands[j] = cands[j], cands[i]
+	end
+
+	local usedSlots = {}
+	local summoned = 0
+	for _, mc in ipairs(cands) do
+		if summoned >= 5 then
+			break
+		end
+		local pos = findNextEmptyBoardSlot(owner, mc, usedSlots)
+		if pos then
+			usedSlots[pos] = true
+			mc._saved = mc._saved or {}
+			mc._saved._pos = pos
+			mc._saved._addSkills = mc._saved._addSkills or {}
+			table.insert(mc._saved._addSkills, 4339)
+			mc._needAccount = true
+			flushSetCardStatus(owner, mc, BattleData.CardStatus.board, arg_card._id, 20938, Data.SkillMode.dying, BattleData.CardStatusVal.g2b_def)
+			if mc._status == BattleData.CardStatus.board or isCardQueuedOrInStatus(owner, mc, BattleData.CardStatus.board) then
+				if mc.addSkill and (not mc.hasSkillFast or not mc:hasSkillFast(4339)) then
+					mc:addSkill(4339, 1, BattleData.SkillProvider.given)
+				end
+				if owner.incPositiveStatus then
+					owner:incPositiveStatus(mc, { BattleData.PositiveType.extraSkill }, true, mc._id, 20938, Data.SkillMode.once)
+				end
+				if owner.incPositiveValue then
+					owner:incPositiveValue(mc, BattleData.PositiveType.extraSkill, 65536 + 4339, Data.AggregateType.table, mc._id, 20938, Data.SkillMode.once)
+				end
+				mc._needAccount = true
+				if owner.accountTarget then
+					owner:accountTarget(mc)
+				end
+				summoned = summoned + 1
+			end
+		end
+	end
+
+	if owner.battleLog then
+		owner:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20938) 1/duel destroyed -> Special Summoned %d non-Link ES monster(s) in DEF + 4339", summoned)
+	end
+	return summoned > 0
+end
+
+-- 20939: Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 quái trên sân đối thủ để phá hủy (xuyên qua 12002).
+function var_0_0.getEsChiChiEmEm20939OppoCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player or not arg_player._opponent then
+		return {}
+	end
+	local res = {}
+	for _, oc in ipairs(arg_player._opponent:getBattleCards("B") or {}) do
+		if var_0_0.canDestroyMonsterPierce12002Only(oc, arg_card) then
+			table.insert(res, oc)
+			if arg_firstOnly then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canEsChiChiEmEm20939Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or arg_card._isDying then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20939] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20939) then
+		return false
+	end
+	return #var_0_0.getEsChiChiEmEm20939OppoCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeEsChiChiEmEm20939(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canEsChiChiEmEm20939Use(arg_player, arg_card) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local cands = var_0_0.getEsChiChiEmEm20939OppoCands(arg_player, arg_card)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	local validPicks = {}
+	for _, tc in ipairs(picks) do
+		if tc and var_0_0.canDestroyMonsterPierce12002Only(tc, arg_card) then
+			table.insert(validPicks, tc)
+		end
+	end
+	if #validPicks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20939] = 1
+	local destroyed = 0
+	for _, tc in ipairs(validPicks) do
+		if tc._status == BattleData.CardStatus.board and not tc._isDying and var_0_0.canDestroyMonsterPierce12002Only(tc, arg_card) then
+			var_0_0.runWithPierce12002Only(tc, function()
+				flushSetCardStatus(oppo, tc, BattleData.CardStatus.grave, arg_card._id, 20939, mode, 0)
+			end)
+			if tc._status ~= BattleData.CardStatus.board
+				or isCardQueuedOrInStatus(oppo, tc, BattleData.CardStatus.grave)
+				or isCardQueuedOrInStatus(oppo, tc, BattleData.CardStatus.leave) then
+				destroyed = destroyed + 1
+			end
+		end
+	end
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20939) destroyed %d opponent monster(s) (pierce 12002)", destroyed)
+	end
+	return destroyed > 0
+end
+
+-- 20940: Kĩ năng chủ động Bộ Bài Thêm: Mỗi trận chỉ có thể kích hoạt 1 lần, chọn lấy tối đa 2 lá quái thú "ES"
+--        từ Bộ bài phe ta đưa vào Mộ, phe ta rút bài bằng số quái đã chọn. Lượt này phe ta chỉ có thể triệu hồi quái "ES".
+function var_0_0.getEsChiChiEmEm20940DeckCands(arg_player, arg_card, arg_firstOnly)
+	if not arg_player then
+		return {}
+	end
+	local res = {}
+	for _, dc in ipairs(arg_player:getBattleCards("P") or {}) do
+		if dc and not dc._isDying and var_0_0.isAnyMonster(dc) and var_0_0.isCsKeyword and var_0_0.isCsKeyword(dc)
+			and (not dc.canChangeToGrave or dc:canChangeToGrave())
+			and (not dc.hasChangeStatusUnderSkill or not dc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave })) then
+			table.insert(res, dc)
+			if arg_firstOnly then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canEsChiChiEmEm20940Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare or arg_card._isDying then
+		return false
+	end
+	if arg_player._es40854_20940DuelUsed or (arg_player._castedSkillCounts[20940] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20940) then
+		return false
+	end
+	return #var_0_0.getEsChiChiEmEm20940DeckCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeEsChiChiEmEm20940(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canEsChiChiEmEm20940Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getEsChiChiEmEm20940DeckCands(arg_player, arg_card)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 2)
+	local validPicks = {}
+	for _, dc in ipairs(picks) do
+		if dc and dc._status == BattleData.CardStatus.pile and not dc._isDying then
+			table.insert(validPicks, dc)
+		end
+	end
+	if #validPicks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	arg_player._es40854_20940DuelUsed = true
+	arg_player._castedSkillCounts[20940] = 1
+	arg_player._skillTotalCastedTimes = arg_player._skillTotalCastedTimes or {}
+	arg_player._skillTotalCastedTimes[20940] = (arg_player._skillTotalCastedTimes[20940] or 0) + 1
+	if arg_card.getSkillById then
+		local sk = arg_card:getSkillById(20940)
+		if sk then
+			sk._totalCastedTimes = (sk._totalCastedTimes or 0) + 1
+		end
+	end
+
+	local sentCount = 0
+	for _, dc in ipairs(validPicks) do
+		if dc._status == BattleData.CardStatus.pile then
+			flushSetCardStatus(arg_player, dc, BattleData.CardStatus.grave, arg_card._id, 20940, mode, 0)
+			sentCount = sentCount + 1
+		end
+	end
+
+	local drewCount = 0
+	if sentCount > 0 then
+		for i = 1, sentCount do
+			if drawOneCardSafe(arg_player, arg_card._id, 20940, mode, i - 1) then
+				drewCount = drewCount + 1
+			else
+				break
+			end
+		end
+	end
+
+	arg_player._onlySummonEsTurn = var_0_0.getBattleTurnId(arg_player)
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20940) 1/duel milled %d ES monster(s) -> drew %d, ES summon lock active", sentCount, drewCount)
+	end
+	return sentCount > 0
 end
 
 end)()

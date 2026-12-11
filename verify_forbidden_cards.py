@@ -43,6 +43,8 @@ forbidden_cids = {
     40850,                              # TrickStar-The Shorekeeper (Độc quyền TuongDuy - Không mở bán)
     40851,                              # TrickStar-Thanh Tiêu (Độc quyền TuongDuy - Không mở bán)
     40852,                              # TrickStar-cantarella (Độc quyền TuongDuy - Không mở bán)
+    40853,                              # ES-Dân chủ (Độc quyền Linh Nhi - Không mở bán)
+    40854,                              # ES-Chị chị em em (Độc quyền Linh Nhi - Không mở bán)
 }
 
 files = ['char_cards_map.json', 'liya_cards_map.json', 'extra_cards_map.json', 'expansion_cards_map.json', 'fairy_hero_cards_map.json']

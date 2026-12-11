@@ -2500,6 +2500,16 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			local bAtk = 5000 + bonus
 			arg_38_1._maxAtk = bAtk
 			arg_38_1._atk = math.max(0, bAtk + var_38_5)
+		elseif (arg_38_1._infoId == 40853 or arg_38_1:hasSkillFast(20931)) and arg_38_1._status == BattleData.CardStatus.board then
+			local bonus = (arg_38_1._es40853_20931AtkBonus and (not arg_38_1.canCastMonsterSkill or arg_38_1:canCastMonsterSkill())) and arg_38_1._es40853_20931AtkBonus or 0
+			local bAtk = 4200 + bonus
+			arg_38_1._maxAtk = bAtk
+			arg_38_1._atk = math.max(0, bAtk + var_38_5)
+		elseif (arg_38_1._infoId == 40854 or arg_38_1:hasSkillFast(20936)) and arg_38_1._status == BattleData.CardStatus.board then
+			local bonus = (arg_38_1._es40854_20936AtkBonus and (not arg_38_1.canCastMonsterSkill or arg_38_1:canCastMonsterSkill())) and arg_38_1._es40854_20936AtkBonus or 0
+			local bAtk = 6000 + bonus
+			arg_38_1._maxAtk = bAtk
+			arg_38_1._atk = math.max(0, bAtk + var_38_5)
 		elseif (arg_38_1._infoId == 40736 or arg_38_1:hasSkillFast(14750)) and arg_38_1._status == BattleData.CardStatus.board then
 			local owner = arg_38_1._owner or arg_38_0
 			local count = 0

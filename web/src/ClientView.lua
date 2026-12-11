@@ -338,9 +338,9 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3, arg_2_4)
 	var_2_12:setScale(1.2)
 
 	var_2_7._hpValue = var_2_12
-	local isLinkCardInit = (var_2_4 and ((var_2_4._link and var_2_4._link[1] ~= 0) or (var_2_4._option and band(var_2_4._option, Data.MonsterOption.is_link) ~= 0) or var_2_4._id == 40776)) or arg_2_0 == 40776
+	local isLinkCardInit = (var_2_4 and ((var_2_4._link and var_2_4._link[1] ~= 0) or (var_2_4._option and band(var_2_4._option, Data.MonsterOption.is_link) ~= 0) or var_2_4._id == 40776 or var_2_4._id == 40854)) or arg_2_0 == 40776 or arg_2_0 == 40854
 	if isLinkCardInit then
-		local linkValInit = (var_2_4 and var_2_4._id == 40776 or arg_2_0 == 40776) and 5 or (var_2_4 and var_2_4._link and var_2_4._link[1] ~= 0 and #var_2_4._link or 1)
+		local linkValInit = (var_2_4 and var_2_4._id == 40854 or arg_2_0 == 40854) and 10 or ((var_2_4 and var_2_4._id == 40776 or arg_2_0 == 40776) and 5 or (var_2_4 and var_2_4._link and var_2_4._link[1] ~= 0 and #var_2_4._link or 1))
 		var_2_12:setString(linkValInit)
 	end
 
@@ -691,8 +691,8 @@ function var_0_0.createCardFrame(arg_2_0, arg_2_1, arg_2_2, arg_2_3, arg_2_4)
 			local var_5_18 = var_5_4._option
 
 			arg_5_0._atkValue:setString(var_5_18 ~= nil and band(var_5_18, Data.MonsterOption.hide_atk) > 0 and "?" or ClientData.formatNum(var_5_4._atk[1], 99999))
-			local linkCountText = (var_5_4._id == 40776) and 5 or (var_5_4._link and var_5_4._link[1] ~= 0 and #var_5_4._link or 1)
-			arg_5_0._hpValue:setString(var_5_18 ~= nil and band(var_5_18, Data.MonsterOption.hide_def) > 0 and "?" or ((var_5_4._link and var_5_4._link[1] ~= 0) or var_5_4._id == 40776) and linkCountText or ClientData.formatNum(var_5_4._hp[1], 99999))
+			local linkCountText = (var_5_4._id == 40854) and 10 or ((var_5_4._id == 40776) and 5 or (var_5_4._link and var_5_4._link[1] ~= 0 and #var_5_4._link or 1))
+			arg_5_0._hpValue:setString(var_5_18 ~= nil and band(var_5_18, Data.MonsterOption.hide_def) > 0 and "?" or ((var_5_4._link and var_5_4._link[1] ~= 0) or var_5_4._id == 40776 or var_5_4._id == 40854) and linkCountText or ClientData.formatNum(var_5_4._hp[1], 99999))
 
 			if arg_5_0._showInBattle and var_5_3 and var_5_3 > 0 then
 				arg_5_0._extraBg:setVisible(true)

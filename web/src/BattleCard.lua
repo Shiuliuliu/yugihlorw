@@ -296,12 +296,12 @@ function var_0_0.resetMonster(arg_17_0)
 		arg_17_0._dslHoiThoUntilOppoRound = nil
 	end
 
-	if (arg_17_0:isInfoId(12402) or arg_17_0._infoId == 12402) and arg_17_0._status == BattleData.CardStatus.board then
+	if (arg_17_0:isInfoId(12402) or arg_17_0._infoId == 12402 or arg_17_0._infoId == 40853 or (B and B.isEsDanChu40853Card and B.isEsDanChu40853Card(arg_17_0))) and arg_17_0._status == BattleData.CardStatus.board then
 		arg_17_0._positiveStatus[BattleData.PositiveType.shieldExMonster] = true
 	elseif (arg_17_0:isInfoId(40784) or arg_17_0._infoId == 40784) and arg_17_0._status == BattleData.CardStatus.board then
 		arg_17_0._positiveStatus[BattleData.PositiveType.shieldExMagic] = true
 		arg_17_0._positiveStatus[BattleData.PositiveType.shieldExTrap] = true
-	elseif (arg_17_0:hasSkillFast(12002) or (arg_17_0._info and B.tableContain(arg_17_0._info._skillId, 12002)) or arg_17_0:isInfoId(40737) or arg_17_0:isInfoId(40739) or arg_17_0:isInfoId(40745) or arg_17_0._infoId == 40745 or arg_17_0:isInfoId(40753) or arg_17_0._infoId == 40753) and arg_17_0._status == BattleData.CardStatus.board then
+	elseif arg_17_0._infoId ~= 40853 and not (B and B.isEsDanChu40853Card and B.isEsDanChu40853Card(arg_17_0)) and (arg_17_0:hasSkillFast(12002) or (arg_17_0._info and B.tableContain(arg_17_0._info._skillId, 12002)) or arg_17_0:isInfoId(40737) or arg_17_0:isInfoId(40739) or arg_17_0:isInfoId(40745) or arg_17_0._infoId == 40745 or arg_17_0:isInfoId(40753) or arg_17_0._infoId == 40753) and arg_17_0._status == BattleData.CardStatus.board then
 		arg_17_0._positiveStatus[BattleData.PositiveType.shieldExMonster] = true
 		arg_17_0._positiveStatus[BattleData.PositiveType.shieldExMagic] = true
 		arg_17_0._positiveStatus[BattleData.PositiveType.shieldExTrap] = true
@@ -1578,13 +1578,13 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 			and B and B.isErza40799AttackingShieldActive and B.isErza40799AttackingShieldActive(arg_40_0) then
 			return true
 		end
-
 		-- Juvia Lockser (12425 / 20410) & Fairy Sphere (30610 / 20415): Quai "Fairy Tail" nhan 12007 (shieldEffectDestroy)
 		if arg_40_1 == BattleData.PositiveType.shieldEffectDestroy
 			and B and ((B.hasJuvia20410GrayAura and B.hasJuvia20410GrayAura(arg_40_0))
 			or (B.hasFairySphere12007 and B.hasFairySphere12007(arg_40_0))
 			or (B.hasDormouse12007 and B.hasDormouse12007(arg_40_0))
 			or (B.hasSucThon20514Shield and B.hasSucThon20514Shield(arg_40_0))
+			or (B.hasEsChiChiEmEm20937Shield and B.hasEsChiChiEmEm20937Shield(arg_40_0))
 			or arg_40_0:isInfoId(12320) or arg_40_0:hasSkillFast(12007)) then
 			return true
 		end
@@ -1747,6 +1747,12 @@ function var_0_0.hasShieldExInType(arg_41_0, arg_41_1, arg_41_2)
 					return (arg_41_1 >= BattleData.PositiveType.shieldMonster and arg_41_1 <= BattleData.PositiveType.shieldTrap) or (arg_41_1 >= BattleData.PositiveType.shieldExMonster and arg_41_1 <= BattleData.PositiveType.shieldExTrap)
 				end
 			end
+		end
+
+		-- ES-Chị chị em em (40854 / 20937): Khi được triệu hồi Link lên sân, nhận 12007 trong 1 lượt
+		if arg_41_1 == BattleData.PositiveType.shieldEffectDestroy
+			and B and B.hasEsChiChiEmEm20937Shield and B.hasEsChiChiEmEm20937Shield(arg_41_0) then
+			return true
 		end
 	end
 
@@ -6648,6 +6654,9 @@ function var_0_0.hasSkillFast(arg_127_0, arg_127_1)
 	if (arg_127_1 == 12002 or arg_127_1 == 12003 or arg_127_1 == 12004) and arg_127_0._duaHauBang12002Granted then
 		return true
 	end
+	if arg_127_1 == 12007 and B and B.hasEsChiChiEmEm20937Shield and B.hasEsChiChiEmEm20937Shield(arg_127_0) then
+		return true
+	end
 	if (arg_127_1 == 12008 or arg_127_1 == 12009 or arg_127_1 == 12010) and (arg_127_0._duaHauBang12008Granted or arg_127_0:isInfoId(40734) or arg_127_0._infoId == 40734 or arg_127_0:isInfoId(40736) or arg_127_0._infoId == 40736 or (arg_127_0._info and B.tableContain(arg_127_0._info._skillId, arg_127_1))) then
 		return true
 	end
@@ -10230,6 +10239,8 @@ function var_0_0.canBeLinked(arg_262_0, arg_262_1, arg_262_2)
 		-- Allowed for Thanh Thuy Tien Quan and Hong Diep if it is a Tien Nghich monster (still subject to actioned/attacked/lock checks)
 	elseif arg_262_1 and ((B and B.isPaleozoicCambroraster40836Card and B.isPaleozoicCambroraster40836Card(arg_262_1)) or arg_262_1._infoId == 40836 or (B and B.isPaleozoicDunkleosteus40838Card and B.isPaleozoicDunkleosteus40838Card(arg_262_1)) or arg_262_1._infoId == 40838) and B and B.isPaleozoicKeyword and (B.isPaleozoicKeyword(arg_262_0) or (B.isPaleozoicTokenMonster and B.isPaleozoicTokenMonster(arg_262_0))) then
 		-- Allowed for Paleozoic Cambroraster if material has keyword Paleozoic (including Paleozoic Tokens/Xyz)
+	elseif arg_262_1 and (arg_262_1._infoId == 40853 or arg_262_1._infoId == 40854 or (B and B.isEsDanChu40853Card and B.isEsDanChu40853Card(arg_262_1)) or (B and B.isEsChiChiEmEm40854Card and B.isEsChiChiEmEm40854Card(arg_262_1)) or (arg_262_1.hasSkillFast and arg_262_1:hasSkillFast(13885))) and B and B.isCsKeyword and B.isCsKeyword(arg_262_0) then
+		-- Allowed for ES-Dân chủ / ES-Chị chị em em / 13885 if material has keyword ES / CS (including Fusion/Xyz/Link)
 	elseif not arg_262_2 and not (arg_262_1 and (arg_262_1._infoId == 40817 or (arg_262_1.hasSkillFast and arg_262_1:hasSkillFast(20607))) and B and B.isPvzCard and B.isPvzCard(arg_262_0)) and not (arg_262_1 and (arg_262_1._infoId == 40820 or arg_262_1._infoId == 40824 or (arg_262_1.hasSkillFast and arg_262_1:hasSkillFast(20634))) and (arg_262_0._infoId == 40819 or (arg_262_0.isInfoId and arg_262_0:isInfoId(40819)) or (arg_262_0:isMerge() and B and B.isFairyTailCard and B.isFairyTailCard(arg_262_0)))) and not (arg_262_1 and B and B.isMalissLinkProMax and B.isMalissLinkProMax(arg_262_1) and B.isMalissCard and B.isMalissCard(arg_262_0)) and (arg_262_0:isMerge() and not arg_262_0:hasSkillFast(14389) or arg_262_0:isSync() or arg_262_0:isXYZ()) then
 		return false
 	end
@@ -10691,7 +10702,8 @@ local var_0_5 = {
 	13819,
 	14572,
 	20857,
-	20916
+	20916,
+	20930
 }
 local var_0_6 = {
 	3113,
@@ -12089,6 +12101,9 @@ function var_0_0.get4620InfoId(arg_314_0)
 end
 
 function var_0_0.getLink(arg_315_0)
+	if arg_315_0._infoId == 40854 or (arg_315_0._info and arg_315_0._info._id == 40854) then
+		return 10
+	end
 	if arg_315_0._infoId == 40776 or (arg_315_0._info and arg_315_0._info._id == 40776) then
 		return 5
 	end

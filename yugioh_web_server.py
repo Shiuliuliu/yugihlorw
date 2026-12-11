@@ -2667,6 +2667,8 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             (40849, 3),
                                             (21216, 3),
                                             (12476, 3),
+                                            (40853, 3),
+                                            (40854, 3),
                                         ):
                                             cur.execute(
                                                 "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "
