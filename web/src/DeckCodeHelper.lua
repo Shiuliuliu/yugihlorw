@@ -256,7 +256,7 @@ function var_0_0.applyDeckCodeToTroop(scene, troopIndex, deckCodeStr)
 	end
 
 	local maxMain = Data.MAX_TROOP_CARD_COUNT or 60
-	local maxExtra = Data.MAX_RARE_TROOP_CARD_COUNT or 20
+	local maxExtra = Data.MAX_RARE_TROOP_CARD_COUNT or 25
 
 	local newTroop = {}
 	local totalReqMain = 0

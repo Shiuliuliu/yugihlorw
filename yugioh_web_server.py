@@ -2742,7 +2742,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                 remaining_counts[cid] -= 1
                                 deck_counts[cid] = deck_counts.get(cid, 0) + 1
 
-                        clean_extra = clean_extra[:20]
+                        clean_extra = clean_extra[:25]
 
                         req_is_active = req.get('is_active')
                         if srv_id == SERVER_2_ID:

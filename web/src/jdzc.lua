@@ -697,7 +697,7 @@ local function var_0_9()
 			return false
 		end
 
-		if var_25_1 > (tonumber(Data.MAX_RARE_TROOP_CARD_COUNT) or 20) then
+		if var_25_1 > (tonumber(Data.MAX_RARE_TROOP_CARD_COUNT) or 25) then
 			return false
 		end
 
