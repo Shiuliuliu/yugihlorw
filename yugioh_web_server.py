@@ -428,9 +428,9 @@ def init_global_cards_cache(cur=None):
         ALL_CARD_MAX_COUNTS[40805] = 1
         ALL_CARD_MAX_COUNTS[40806] = 1
         ALL_CARD_MAX_COUNTS[40839] = 1
-        ALL_CARD_MAX_COUNTS[40846] = 1
-        ALL_CARD_MAX_COUNTS[40847] = 1
-        ALL_CARD_MAX_COUNTS[40848] = 1
+        ALL_CARD_MAX_COUNTS[40846] = 2
+        ALL_CARD_MAX_COUNTS[40847] = 2
+        ALL_CARD_MAX_COUNTS[40848] = 2
         print(f"[WEB SERVER] Loaded {len(ALL_CARDS_MAP)} cards cache (HR: {len(ALL_CARDS_BY_QUALITY['HR'])}, GR: {len(ALL_CARDS_BY_QUALITY['GR'])}, UR: {len(ALL_CARDS_BY_QUALITY['UR'])}, SR: {len(ALL_CARDS_BY_QUALITY['SR'])}, R: {len(ALL_CARDS_BY_QUALITY['R'])}, N: {len(ALL_CARDS_BY_QUALITY['N'])}).")
     try:
         if cur:
@@ -2676,9 +2676,9 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                     if uname == 'tuongduy47' or cname == 'tuongduy47':
                                         for _ex_cid, _ex_cnt in (
                                             (40845, 3),
-                                            (40846, 1),
-                                            (40847, 1),
-                                            (40848, 1),
+                                            (40846, 2),
+                                            (40847, 2),
+                                            (40848, 2),
                                         ):
                                             cur.execute(
                                                 "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "

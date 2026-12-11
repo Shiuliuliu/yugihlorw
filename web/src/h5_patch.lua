@@ -8222,7 +8222,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 60174, _guideSid = 0, _hp = { 0 }, _id = 40846, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 260, _link = { 1, 2, 3, 8 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==260", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
-				_maxCount = 1, _nameSid = 60173, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_maxCount = 2, _nameSid = 60173, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "trickstarphuongamecicacheese", _quality = 4, _recruitable = 0,
 				_skillId = { 14218, 14234, 20895, 20896, 20897, 14253, 20898, 14260, 3191, 20899 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
@@ -8231,7 +8231,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 60188, _guideSid = 0, _hp = { 0 }, _id = 40847, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 260, _link = { 1, 3, 8 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==260", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
-				_maxCount = 1, _nameSid = 60187, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_maxCount = 2, _nameSid = 60187, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "trickstarchaychinbay", _quality = 4, _recruitable = 0,
 				_skillId = { 14218, 14234, 20900, 20901, 20902, 20903, 14253, 20904, 20905, 3191 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
@@ -8240,7 +8240,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 60202, _guideSid = 0, _hp = { 0 }, _id = 40848, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 260, _link = { 4, 6 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==260", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
-				_maxCount = 1, _nameSid = 60201, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_maxCount = 2, _nameSid = 60201, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "trickstarrose", _quality = 4, _recruitable = 0,
 				_skillId = { 14218, 14234, 14239, 20906, 20907 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
