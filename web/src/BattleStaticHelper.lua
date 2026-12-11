@@ -320,6 +320,8 @@ function var_0_0.getShieldTypeBySkillId(arg_18_0, arg_18_1)
 		var_18_0 = arg_18_1 and BattleData.PositiveType.shieldHaloDestroy or BattleData.PositiveType.shieldDestroy
 	elseif arg_18_0 == 12007 then
 		var_18_0 = arg_18_1 and BattleData.PositiveType.shieldHaloEffectDestroy or BattleData.PositiveType.shieldEffectDestroy
+	elseif arg_18_0 == 20944 then
+		var_18_0 = arg_18_1 and BattleData.PositiveType.shieldHaloHalfHp or BattleData.PositiveType.shieldHalfHp
 	elseif arg_18_0 >= 12008 then
 		var_18_0 = (arg_18_1 and BattleData.PositiveType.shieldHaloOppoMonster or BattleData.PositiveType.shieldOppoMonster) + arg_18_0 - 12008
 	else
@@ -338,6 +340,8 @@ function var_0_0.getSkillIdByShieldType(arg_19_0)
 		return 12006
 	elseif arg_19_0 == BattleData.PositiveType.shieldEffectDestroy or arg_19_0 == BattleData.PositiveType.shieldHaloEffectDestroy then
 		return 12007
+	elseif arg_19_0 == BattleData.PositiveType.shieldHalfHp or arg_19_0 == BattleData.PositiveType.shieldHaloHalfHp then
+		return 20944
 	elseif arg_19_0 == BattleData.PositiveType.shieldOppoMonster or arg_19_0 == BattleData.PositiveType.shieldHaloOppoMonster then
 		return 12008
 	elseif arg_19_0 == BattleData.PositiveType.shieldOppoMagic or arg_19_0 == BattleData.PositiveType.shieldHaloOppoMagic then

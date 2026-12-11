@@ -5577,6 +5577,10 @@ function var_0_0.underSpellDamage(arg_60_0)
 			if var_60_2:hasBuff(true, BattleData.PositiveType.shieldExHp) or var_60_2:hasBuff(true, BattleData.PositiveType.shieldHaloHp) then
 				var_60_2._owner:castSkill(var_60_2, B.createSkill(12005, 1, var_60_2), Data.SkillMode.under_spell_damage)
 			end
+
+			if B and B.hasFortressCritBlock20944 and B.hasFortressCritBlock20944(var_60_2._owner, var_60_2) then
+				var_60_2._owner:castSkill(var_60_2, B.createSkill(20944, 1, var_60_2), Data.SkillMode.under_spell_damage)
+			end
 		end
 	end
 
@@ -6364,6 +6368,10 @@ function var_0_0.underAttack(arg_66_0)
 
 			if var_66_1:hasBuff(true, BattleData.PositiveType.shieldExHp) or var_66_1:hasBuff(true, BattleData.PositiveType.shieldHaloHp) then
 				var_66_1._owner:castSkill(var_66_1, B.createSkill(12005, 1, var_66_1), Data.SkillMode.under_attack)
+			end
+
+			if B and B.hasFortressCritBlock20944 and B.hasFortressCritBlock20944(var_66_1._owner, var_66_1) then
+				var_66_1._owner:castSkill(var_66_1, B.createSkill(20944, 1, var_66_1), Data.SkillMode.under_attack)
 			end
 		end
 	end

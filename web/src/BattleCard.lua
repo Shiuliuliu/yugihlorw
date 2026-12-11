@@ -1501,6 +1501,10 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 		return true
 	end
 
+	if arg_40_1 == BattleData.PositiveType.shieldHalfHp and arg_40_0:hasBuff(true, BattleData.PositiveType.shieldHaloHalfHp) then
+		return true
+	end
+
 	-- Gyomei Himejima (40784 / 20292): Quai "Demon slayer" nhan Khiên Chắn Quái (12002 / shieldExMonster)
 	if not pierceTheEnd1017 and not pierceTienKiem1017 and not arg_40_0._pvzPierce12002And12008 and (arg_40_1 == BattleData.PositiveType.shieldMonster or arg_40_1 == BattleData.PositiveType.shieldExMonster) and arg_40_0._status == BattleData.CardStatus.board and B.isDemonSlayerMonster(arg_40_0) and arg_40_0:hasDslGyomeiShield() then
 		return true
@@ -1776,6 +1780,10 @@ function var_0_0.decShieldWhenRoundBegin(arg_42_0)
 		if arg_42_0:hasBuff(true, iter_42_2) then
 			arg_42_0:removeSingleRoundShield(iter_42_2)
 		end
+	end
+
+	if arg_42_0:hasBuff(true, BattleData.PositiveType.shieldHalfHp) then
+		arg_42_0:removeSingleRoundShield(BattleData.PositiveType.shieldHalfHp)
 	end
 end
 

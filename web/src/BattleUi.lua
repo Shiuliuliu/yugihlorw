@@ -1853,6 +1853,7 @@ function var_0_0.onBattleEvent(arg_60_0, arg_60_1)
 				if curLabel ~= ui._player._fortress._hp then
 					ui:updateFortressHp(ui._player._fortress._hp)
 				end
+				ui._player._fortress._dauDaoNiemForceUiHpSync = nil
 			end
 		end
 		arg_60_0:syncFortressShields()
@@ -1862,6 +1863,16 @@ function var_0_0.onBattleEvent(arg_60_0, arg_60_1)
 		var_60_5 = arg_60_0:initialDeal(var_60_5)
 	elseif var_60_1 == BattleData.Status.spelling or var_60_1 == BattleData.Status.under_spell_damage or var_60_1 == BattleData.Status.account_spell or var_60_1 == BattleData.Status.after_spell or var_60_1 == BattleData.Status.end_spell or var_60_1 == BattleData.Status.before_attack or var_60_1 == BattleData.Status.attacking or var_60_1 == BattleData.Status.under_attack or var_60_1 == BattleData.Status.under_attack_damage or var_60_1 == BattleData.Status.ac_under_attack_damage or var_60_1 == BattleData.Status.account_attack or var_60_1 == BattleData.Status.end_attack then
 		var_60_5 = var_60_3:accountAction(var_60_5, var_60_1, var_60_2)
+		if var_60_1 == BattleData.Status.account_spell or var_60_1 == BattleData.Status.end_spell then
+			for _, ui in ipairs({ arg_60_0._playerUi, arg_60_0._opponentUi }) do
+				if ui and ui._player and ui._player._fortress and ui._player._fortress._dauDaoNiemForceUiHpSync then
+					ui:updateFortressHp(ui._player._fortress._hp)
+					if var_60_1 == BattleData.Status.end_spell then
+						ui._player._fortress._dauDaoNiemForceUiHpSync = nil
+					end
+				end
+			end
+		end
 		if var_60_1 == BattleData.Status.spelling and arg_60_0._waitingSpecialVideo then
 			arg_60_0._battleEvent = {}
 			arg_60_0._battleEvent._type = arg_60_1._type
@@ -1874,6 +1885,12 @@ function var_0_0.onBattleEvent(arg_60_0, arg_60_1)
 		end
 	elseif var_60_1 == BattleData.Status.account_status then
 		var_60_5 = var_60_4:accountStatus(var_60_2, var_60_5)
+
+		for _, ui in ipairs({ arg_60_0._playerUi, arg_60_0._opponentUi }) do
+			if ui and ui._player and ui._player._fortress and ui._player._fortress._dauDaoNiemForceUiHpSync then
+				ui:updateFortressHp(ui._player._fortress._hp)
+			end
+		end
 
 		var_60_3:updateBoardCardsInitialSkills()
 		arg_60_0:syncFortressShields()

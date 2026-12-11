@@ -75,7 +75,7 @@ function var_0_0.castSkill(arg_1_0, arg_1_1, arg_1_2, arg_1_3)
 		return false
 	end
 
-	if var_1_1 and var_1_1._owner and var_1_1._owner._isSkillDisabled and arg_1_2._id ~= 20509 and arg_1_2._id ~= 20511 and arg_1_2._id ~= 20514 and arg_1_2._id ~= 20515 and arg_1_2._id ~= 20884 and arg_1_2._id ~= 20890 and arg_1_2._id ~= 6074 and arg_1_2._id ~= 7746 and arg_1_2._id ~= 11005 and arg_1_2._id ~= 12005 and (not (arg_1_2._id >= 11002) or not (arg_1_2._id <= 11004)) and (not (arg_1_2._id >= 12002) or not (arg_1_2._id <= 12004)) and (not (arg_1_2._id >= 12006) or not (arg_1_2._id <= 12010)) and (arg_1_2._id ~= 11001 and arg_1_2._id ~= 12001 or not var_1_1:hasShieldInType(BattleData.PositiveType.shieldMonster)) and not var_1_1:isAlterMonsterSkill(arg_1_2._id) and (arg_1_2._id ~= 14055 or arg_1_3 ~= Data.SkillMode._2h) and not (B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(var_1_1)) and not (B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(var_1_1)) then
+	if var_1_1 and var_1_1._owner and var_1_1._owner._isSkillDisabled and arg_1_2._id ~= 20509 and arg_1_2._id ~= 20511 and arg_1_2._id ~= 20514 and arg_1_2._id ~= 20515 and arg_1_2._id ~= 20884 and arg_1_2._id ~= 20890 and arg_1_2._id ~= 6074 and arg_1_2._id ~= 7746 and arg_1_2._id ~= 11005 and arg_1_2._id ~= 12005 and arg_1_2._id ~= 20944 and (not (arg_1_2._id >= 11002) or not (arg_1_2._id <= 11004)) and (not (arg_1_2._id >= 12002) or not (arg_1_2._id <= 12004)) and (not (arg_1_2._id >= 12006) or not (arg_1_2._id <= 12010)) and (arg_1_2._id ~= 11001 and arg_1_2._id ~= 12001 or not var_1_1:hasShieldInType(BattleData.PositiveType.shieldMonster)) and not var_1_1:isAlterMonsterSkill(arg_1_2._id) and (arg_1_2._id ~= 14055 or arg_1_3 ~= Data.SkillMode._2h) and not (B and B.isMucThanKy30632Card and B.isMucThanKy30632Card(var_1_1)) and not (B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(var_1_1)) then
 		return
 	end
 
@@ -48752,7 +48752,7 @@ function var_0_0.castMonster4HaloSkill(arg_8_0, arg_8_1, arg_8_2, arg_8_3)
 	elseif var_8_4 == 14700 then
 		if arg_8_1._status == BattleData.CardStatus.board then
 			local player = arg_8_1._owner or arg_8_0
-			local cur_lp = arg_8_1._htAtk or (player and player._fortress and player._fortress._hp) or 8000
+			local cur_lp = math.min(10000, math.max(0, (player and player._fortress and player._fortress._hp) or arg_8_1._htAtk or 8000))
 			arg_8_1._htAtk = cur_lp
 			arg_8_1._maxAtk = 0
 			arg_8_1._atk = cur_lp
@@ -65926,7 +65926,7 @@ function var_0_0.castOtherSkill(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 		return
 	end
 
-	if arg_13_3 == Data.SkillMode.under_attack and var_13_3:hasDisableMagicBeforeAttackSkills(true) and var_13_4 ~= 11005 and var_13_4 ~= 12005 then
+	if arg_13_3 == Data.SkillMode.under_attack and var_13_3:hasDisableMagicBeforeAttackSkills(true) and var_13_4 ~= 11005 and var_13_4 ~= 12005 and var_13_4 ~= 20944 then
 		return
 	end
 
@@ -74163,6 +74163,14 @@ function var_0_0.castOtherSkill(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 			end
 
 			var_13_13 = true
+		end
+	elseif var_13_4 == 20944 then
+		local var_13_946 = arg_13_0._fortress
+
+		if var_13_946 and var_13_946._underSkills and B and B.applyCritBlock20944OnFortressUnderSkills then
+			if B.applyCritBlock20944OnFortressUnderSkills(arg_13_0, var_13_946, false) then
+				var_13_13 = true
+			end
 		end
 	elseif var_13_4 == 12006 or var_13_4 == 12007 then
 		if (arg_13_1:isMonsterRare() or arg_13_1:isMonster()) and arg_13_1:canCastMonsterSkill(arg_13_3) then

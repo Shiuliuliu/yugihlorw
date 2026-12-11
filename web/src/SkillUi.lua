@@ -944,7 +944,7 @@ function var_0_0.efcBossPositiveStatus(arg_52_0, arg_52_1, arg_52_2)
 end
 
 function var_0_0.efcFortressPositiveStatus(arg_53_0, arg_53_1, arg_53_2)
-	if arg_53_2:hasShieldInType(BattleData.PositiveType.shieldHp) or arg_53_2:hasShieldInType(BattleData.PositiveType.shieldExHp) then
+	if arg_53_2:hasShieldInType(BattleData.PositiveType.shieldHp) or arg_53_2:hasShieldInType(BattleData.PositiveType.shieldExHp) or arg_53_2:hasShieldInType(BattleData.PositiveType.shieldHalfHp) then
 		if not arg_53_1._statusEfc or not arg_53_1._statusEfc.shieldHp then
 			CardSprite.efcShieldBegin(arg_53_1, "shieldHp")
 		end

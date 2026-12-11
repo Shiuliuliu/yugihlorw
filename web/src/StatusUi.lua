@@ -1,5 +1,12 @@
 local var_0_0 = PlayerUi
 
+local function resolveStatusUiCardSprite(arg_ui, arg_card)
+	if not arg_ui or not arg_card then
+		return nil
+	end
+	return arg_ui:getCardSprite(arg_card) or (arg_ui._opponentUi and arg_ui._opponentUi:getCardSprite(arg_card))
+end
+
 function var_0_0.removeCardFromLeave(arg_1_0, arg_1_1)
 	local var_1_0 = arg_1_0:createCardSprite(arg_1_1)
 
@@ -22,14 +29,18 @@ end
 function var_0_0.removeCardFromHand(arg_3_0, arg_3_1)
 	local var_3_0, var_3_1 = arg_3_0:getHandCardSprite(arg_3_1)
 
-	table.remove(arg_3_0._pHandCards, var_3_1)
+	if var_3_1 ~= nil then
+		table.remove(arg_3_0._pHandCards, var_3_1)
+	end
 end
 
 function var_0_0.removeCardFromBoard(arg_4_0, arg_4_1)
 	if arg_4_1:isMonsterRare() then
 		local var_4_0, var_4_1 = arg_4_0:getBoardCardSprite(arg_4_1)
 
-		arg_4_0._pBoardCards[var_4_1] = nil
+		if var_4_1 ~= nil then
+			arg_4_0._pBoardCards[var_4_1] = nil
+		end
 
 		local floCount = #arg_4_1._owner:getBattleCardsByInfoId("B", 40731) + #arg_4_1._owner._opponent:getBattleCardsByInfoId("B", 40731)
 		local v12Count = #arg_4_1._owner:getBattleCardsByInfoId("B", 12142) + #arg_4_1._owner._opponent:getBattleCardsByInfoId("B", 12142)
@@ -105,25 +116,27 @@ function var_0_0.removeCardFromCover(arg_7_0, arg_7_1)
 end
 
 function var_0_0.removeCardFromShow(arg_8_0, arg_8_1)
-	local var_8_0 = arg_8_0:getCardSprite(arg_8_1)
+	local var_8_0 = resolveStatusUiCardSprite(arg_8_0, arg_8_1)
 
-	for iter_8_0 = 1, Data.MAX_CARD_COUNT_ON_COVER do
-		if arg_8_0._pShowCards[iter_8_0] == var_8_0 then
-			arg_8_0._pShowCards[iter_8_0] = nil
+	if var_8_0 ~= nil then
+		for iter_8_0 = 1, Data.MAX_CARD_COUNT_ON_COVER do
+			if arg_8_0._pShowCards[iter_8_0] == var_8_0 then
+				arg_8_0._pShowCards[iter_8_0] = nil
 
-			break
+				break
+			end
 		end
 	end
 
 	arg_8_1._mark7376 = nil
 
-	if var_8_0._natureIcon then
+	if var_8_0 ~= nil and var_8_0._natureIcon then
 		var_8_0._natureIcon:removeFromParent()
 
 		var_8_0._natureIcon = nil
 	end
 
-	if var_8_0._categoryLabel then
+	if var_8_0 ~= nil and var_8_0._categoryLabel then
 		var_8_0._categoryLabel:removeFromParent()
 
 		var_8_0._categoryLabel = nil
@@ -131,15 +144,18 @@ function var_0_0.removeCardFromShow(arg_8_0, arg_8_1)
 end
 
 function var_0_0.removeCardFromField(arg_9_0, arg_9_1)
-	local var_9_0 = arg_9_0:getCardSprite(arg_9_1)
+	local var_9_0 = resolveStatusUiCardSprite(arg_9_0, arg_9_1)
 
-	if arg_9_0._pFieldCard == var_9_0 then
+	if var_9_0 ~= nil and arg_9_0._pFieldCard == var_9_0 then
 		arg_9_0._pFieldCard = nil
 	end
 end
 
 function var_0_0.addCardToLeave(arg_10_0, arg_10_1, arg_10_2, arg_10_3)
-	local var_10_0 = arg_10_0:getCardSprite(arg_10_1)
+	local var_10_0 = resolveStatusUiCardSprite(arg_10_0, arg_10_1)
+	if var_10_0 == nil then
+		return arg_10_3, arg_10_3
+	end
 
 	if arg_10_1._sourceStatus == BattleData.CardStatus.board then
 		arg_10_3 = var_10_0:playBoardToLeave(arg_10_3)
@@ -159,9 +175,12 @@ function var_0_0.addCardToLeave(arg_10_0, arg_10_1, arg_10_2, arg_10_3)
 end
 
 function var_0_0.addCardToPile(arg_11_0, arg_11_1, arg_11_2, arg_11_3)
-	local var_11_0 = arg_11_0:getCardSprite(arg_11_1)
+	local var_11_0 = resolveStatusUiCardSprite(arg_11_0, arg_11_1)
 
 	arg_11_0:sendEvent(var_0_0.EventType.update_card_pile_count)
+	if var_11_0 == nil then
+		return arg_11_3, arg_11_3
+	end
 
 	if arg_11_1._statusVal == BattleData.CardStatusVal.e2x_fast or arg_11_1._statusVal == BattleData.CardStatusVal.g2p_fast then
 		arg_11_3 = var_11_0:fastToPile(arg_11_3)
@@ -376,7 +395,10 @@ function var_0_0.addCardToBoard(arg_13_0, arg_13_1, arg_13_2, arg_13_3)
 end
 
 function var_0_0.addCardToGrave(arg_14_0, arg_14_1, arg_14_2, arg_14_3)
-	local var_14_0 = arg_14_0:getCardSprite(arg_14_1)
+	local var_14_0 = resolveStatusUiCardSprite(arg_14_0, arg_14_1)
+	if var_14_0 == nil then
+		return arg_14_3, arg_14_3
+	end
 
 	table.insert(arg_14_0._pGraveCards, var_14_0)
 
@@ -403,7 +425,10 @@ function var_0_0.addCardToGrave(arg_14_0, arg_14_1, arg_14_2, arg_14_3)
 end
 
 function var_0_0.addCardToRare(arg_15_0, arg_15_1, arg_15_2, arg_15_3)
-	local var_15_0 = arg_15_0:getCardSprite(arg_15_1)
+	local var_15_0 = resolveStatusUiCardSprite(arg_15_0, arg_15_1)
+	if var_15_0 == nil then
+		return arg_15_3, arg_15_3
+	end
 
 	table.insert(arg_15_0._pRareCards, var_15_0)
 
@@ -509,19 +534,19 @@ function var_0_0.accountStatus(arg_20_0, arg_20_1, arg_20_2)
 	elseif var_20_2 == BattleData.CardStatus.pile then
 		var_20_1 = arg_20_0:removeCardFromPile(arg_20_1)
 	elseif var_20_2 == BattleData.CardStatus.hand then
-		var_20_1._ownerUi:removeCardFromHand(arg_20_1)
+		(var_20_1 and var_20_1._ownerUi or arg_20_0):removeCardFromHand(arg_20_1)
 	elseif var_20_2 == BattleData.CardStatus.board then
-		var_20_1._ownerUi:removeCardFromBoard(arg_20_1)
+		(var_20_1 and var_20_1._ownerUi or arg_20_0):removeCardFromBoard(arg_20_1)
 	elseif var_20_2 == BattleData.CardStatus.grave then
-		var_20_1._ownerUi:removeCardFromGrave(arg_20_1)
+		(var_20_1 and var_20_1._ownerUi or arg_20_0):removeCardFromGrave(arg_20_1)
 	elseif var_20_2 == BattleData.CardStatus.rare then
 		(var_20_1 and var_20_1._ownerUi or arg_20_0):removeCardFromRare(arg_20_1)
 	elseif var_20_2 == BattleData.CardStatus.cover then
-		var_20_1._ownerUi:removeCardFromCover(arg_20_1)
+		(var_20_1 and var_20_1._ownerUi or arg_20_0):removeCardFromCover(arg_20_1)
 	elseif var_20_2 == BattleData.CardStatus.show then
-		var_20_1._ownerUi:removeCardFromShow(arg_20_1)
+		(var_20_1 and var_20_1._ownerUi or arg_20_0):removeCardFromShow(arg_20_1)
 	elseif var_20_2 == BattleData.CardStatus.field then
-		var_20_1._ownerUi:removeCardFromField(arg_20_1)
+		(var_20_1 and var_20_1._ownerUi or arg_20_0):removeCardFromField(arg_20_1)
 	end
 
 	if var_20_1 and var_20_1._ownerUi._player ~= arg_20_1._owner then

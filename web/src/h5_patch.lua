@@ -7104,6 +7104,18 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_modes = { 2 }, _nameSid = 60298, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
 						_quality = 5, _refCards = { 0 }, _refSkills = { 12002 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 500 }
 					}
+					Data._skillInfo[20944] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60301, _effectVal = { 0 }, _targetType = 0, _id = 20944, _isIgnoreDefend = 0,
+						_modes = { 14, 24 }, _nameSid = 60300, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 5, _refCards = { 0 }, _refSkills = { 1008, 1125 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 0 }
+					}
+					Data._skillInfo[20945] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60303, _effectVal = { 0 }, _targetType = 0, _id = 20945, _isIgnoreDefend = 0,
+						_modes = { 4 }, _nameSid = 60302, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 5, _refCards = { 0 }, _refSkills = { 20944 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
 				end
 				if Data._skillInfo[20037] then
 					Data._skillInfo[20037]._modes = { 61 }
@@ -8342,7 +8354,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
 				_maxCount = 3, _nameSid = 60115, _nature = 2, _option = 1026, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "vuonglamtanma", _quality = 5, _recruitable = 0,
-				_skillId = { 6753, 20872, 20873, 20874, 20875, 20876, 20877 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
+				_skillId = { 6753, 20872, 20873, 20874, 20875, 20876, 20877, 20945 }, _skin = { 0 }, _star = 8, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40843] = {
 				_atk = { 5000 }, _attackEffect = 2, _available = 1, _bgId = 103, _briefNameSid = 60129, _category = 20,
@@ -17429,6 +17441,11 @@ function patchClientData()
 		[60297] = "Khi lá bài này trên sân, đối phương triệu hồi quái thuộc tính Quang sẽ kích hoạt, phe ta nhận 300 LP.",
 		[60298] = "ES-Dân chủ - Hào Quang Áp Chế",
 		[60299] = "Khi lá bài này trên sân, tất cả quái thú đối phương bị giảm 500 ATK (xuyên qua Khiên Chắn Quái).",
+		-- Chặn đòn chí mạng (20944) & Vương Lâm - Tán ma (40842 / 20945)
+		[60300] = "Chặn đòn chí mạng",
+		[60301] = "Khi người chơi nhận sát thương chiến đấu trực tiếp hoặc sát thương hiệu ứng, sát thương sẽ bị giảm 1 nửa.",
+		[60302] = "Tán Ma - Chí Mạng Chi Thuẫn",
+		[60303] = "Khi bị phá hủy trong chiến đấu hoặc hiệu quả của đối thủ, 2 bên nhận \"Chặn đòn chí mạng\" trong 1 lượt.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",
@@ -17773,7 +17790,7 @@ function patchClientData()
 		[57008] = "Huyết Tổ-Huyết Tế Trùng Sinh",
 		[57009] = "Kĩ năng chủ động tay - mộ: Hi sinh 1 nửa LP, Triệu Hồi Đặc Biệt lá bài này lên sân.",
 		[57010] = "Huyết Tổ-Huyết Khí Thao Thiên",
-		[57011] = "Khi lên sân: Nhận ATK bằng số LP hiện có của phe ta.",
+		[57011] = "Khi lên sân: Nhận ATK bằng số LP hiện có của phe ta (tối đa 10000).",
 		[57012] = "Huyết Tổ-Huyết Năng Thôn Phệ",
 		[57013] = "Kĩ năng chủ động trên sân: 1 lượt 1 lần, chọn hiến tế tối đa 2 quái trên sân, phe ta nhận LP bằng ATK của quái bị hiến tế.",
 		[57014] = "Huyết Tổ-Huyết Hồn Quy Hoàn",

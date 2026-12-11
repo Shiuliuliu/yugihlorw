@@ -47952,6 +47952,146 @@ function var_0_0.executeVuongLamTanMa20877(arg_player, arg_card, arg_choiceVal, 
 end
 
 -- ============================================================================
+-- Chặn đòn chí mạng (20944) & Vương Lâm - Tán ma (40842 / 20945)
+-- ============================================================================
+function var_0_0.hasFortressCritBlock20944(arg_player, arg_fortress)
+	local f = arg_fortress or (arg_player and arg_player._fortress)
+	if not f then
+		return false
+	end
+	return (f.hasShieldInType and f:hasShieldInType(BattleData.PositiveType.shieldHalfHp))
+		or (f.hasBuff and (f:hasBuff(true, BattleData.PositiveType.shieldHalfHp) or f:hasBuff(true, BattleData.PositiveType.shieldHaloHalfHp)))
+		or false
+end
+
+local function isCritBlock20944ExemptSkill(arg_us)
+	if not arg_us then
+		return true
+	end
+	if arg_us._mode == Data.SkillMode.cost or arg_us._sid == Data.ATTACKING_SKILL_ID then
+		return true
+	end
+	local sid = arg_us._sid
+	if sid and sid ~= 0 then
+		if sid == 20509 or sid == 20511 or sid == 20846 or sid == 20884 or sid == 20890 then
+			return true
+		end
+		local sInfo = Data and Data._skillInfo and Data._skillInfo[sid]
+		if sInfo and (sInfo._isIgnoreDefend == 1 or sInfo._isIgnoreDefend == 9) then
+			return true
+		end
+	end
+	return false
+end
+
+function var_0_0.applyCritBlock20944OnFortressUnderSkills(arg_player, arg_fortress, arg_isFallbackPass)
+	local f = arg_fortress or (arg_player and arg_player._fortress)
+	if not f or type(f._underSkills) ~= "table" then
+		return false
+	end
+	local appliedAny = false
+	for i = 1, #f._underSkills do
+		local us = f._underSkills[i]
+		if us and us._damage ~= nil and us._damage > 0 and us._disabled ~= true and not us._critBlock20944Applied then
+			local shouldHalve = true
+			if isCritBlock20944ExemptSkill(us) then
+				shouldHalve = false
+			elseif arg_isFallbackPass then
+				local sid = us._sid
+				shouldHalve = (sid == 0 or (sid ~= nil and sid ~= Data.ATTACKING_SKILL_ID))
+			end
+			if shouldHalve then
+				us._damage = math.floor(us._damage / 2)
+				us._critBlock20944Applied = true
+				appliedAny = true
+			end
+		end
+	end
+	return appliedAny
+end
+
+function var_0_0.tryTriggerTanMa20945OnDestroyed(arg_card)
+	if not arg_card or arg_card._tanMa20945DestroyHandled then
+		return false
+	end
+	if not (var_0_0.isVuongLamTanMa40842Card(arg_card) or (arg_card.hasSkillFast and arg_card:hasSkillFast(20945))) then
+		return false
+	end
+	local fromStatus = arg_card._dieFromStatus or arg_card._sourceStatus
+	if fromStatus ~= BattleData.CardStatus.board then
+		return false
+	end
+	local dstStatus = arg_card._destStatus or arg_card._status
+	if dstStatus ~= BattleData.CardStatus.grave and dstStatus ~= BattleData.CardStatus.leave then
+		return false
+	end
+	local sv = arg_card._statusVal
+	local isNonDestroy = (arg_card.isStatusValSacrifice and arg_card:isStatusValSacrifice())
+		or (arg_card.isStatusValCost and arg_card:isStatusValCost())
+		or (arg_card.isStatusValLeaveTemp and arg_card:isStatusValLeaveTemp())
+		or (sv ~= nil and (
+			sv == BattleData.CardStatusVal.sacrifice
+			or sv == BattleData.CardStatusVal.b2g_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_oppo_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_sync_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_link_sacrifice
+			or sv == BattleData.CardStatusVal.b2g_summon_sacrifice
+			or sv == BattleData.CardStatusVal.x2gl_cost
+			or sv == BattleData.CardStatusVal.x2gl_oppo_cost
+			or sv == BattleData.CardStatusVal.h2l_temp
+			or sv == BattleData.CardStatusVal.x2l_temp_oppo
+			or sv == BattleData.CardStatusVal.h2g_drop
+			or sv == BattleData.CardStatusVal.d2g_replace
+			or sv == BattleData.CardStatusVal.x2g_oppo
+		))
+	if isNonDestroy then
+		return false
+	end
+	local isBattleDestroy = (arg_card._dieByAttack == true) or (sv == BattleData.CardStatusVal.b2g_kill_by_attack)
+	if dstStatus == BattleData.CardStatus.leave and not isBattleDestroy and arg_card._origDestStatus == BattleData.CardStatus.leave then
+		return false
+	end
+	local owner = arg_card._originOwner or arg_card._owner
+	local oppo = owner and owner._opponent
+	if not owner or not oppo then
+		return false
+	end
+	if arg_card._canTrigger20945OnDie == false or owner._isSkillDisabled or owner._isMonsterSkillDisabled or arg_card._isSkillDisabled or arg_card._isCardSkillDisabledInRound then
+		return false
+	end
+	local isOppoEffectDestroy = false
+	if not isBattleDestroy and arg_card._dieByEffect then
+		local byOppo = arg_card._dieByOppo
+			or (arg_card._triggerCard ~= nil and arg_card._triggerCard._owner == oppo)
+			or (arg_card._dieByCard ~= nil and arg_card._dieByCard._owner == oppo)
+		if not byOppo and owner.getActionPlayer then
+			local actP = owner:getActionPlayer()
+			if actP == oppo and arg_card._triggerCard == nil and arg_card._dieByCard == nil then
+				byOppo = true
+			end
+		end
+		isOppoEffectDestroy = (byOppo == true)
+	end
+	if not isBattleDestroy and not isOppoEffectDestroy then
+		return false
+	end
+	arg_card._tanMa20945DestroyHandled = true
+	for _, pl in ipairs({ owner, oppo }) do
+		if pl and pl._fortress and pl.incShield then
+			pl:incShield(pl._fortress, { 20944 }, true, false, arg_card._id, 20945, Data.SkillMode.b2gl_normal)
+			pl._fortress._needAccount = true
+			if pl.accountTarget then
+				pl:accountTarget(pl._fortress)
+			end
+		end
+	end
+	if owner.battleLog then
+		owner:battleLog("[BATTLE] Vương Lâm - Tán ma (40842 / 20945) destroyed -> granted Chặn đòn chí mạng (20944) to both players for 1 turn")
+	end
+	return true
+end
+
+-- ============================================================================
 -- Tiên đế Bạch Phàm (40843 - Link 5 HR) & Token Đậu Binh (12475)
 -- Skills: 12002, 12003, 12004, 20878..20882
 -- ============================================================================
@@ -49522,6 +49662,7 @@ function var_0_0.setDauDaoNiemFortressLp(arg_player, arg_lp)
 	for _, pl in ipairs({ arg_player, arg_player and arg_player._opponent }) do
 		if pl and pl._fortress then
 			local f = pl._fortress
+			local prevHp = f._hp or pl._fortressHp or 8000
 			if type(f._underSkills) == "table" then
 				for i = #f._underSkills, 1, -1 do
 					local us = f._underSkills[i]
@@ -49535,8 +49676,10 @@ function var_0_0.setDauDaoNiemFortressLp(arg_player, arg_lp)
 			f._maxHpInc = 0
 			f._hpInc = 0
 			pl._fortressHp = targetLp
+			f._dauDaoNiemPrevUiHp = (prevHp ~= targetLp) and prevHp or nil
+			f._dauDaoNiemForceUiHpSync = true
 			f._needAccount = true
-			if pl.accountTarget then
+			if (not arg_player or arg_player._stepStatus ~= BattleData.Status.spelling) and pl.accountTarget then
 				pl:accountTarget(f)
 			end
 			f._hp = targetLp
@@ -49564,7 +49707,7 @@ function var_0_0.executeDauDaoNiem20890(arg_player, arg_trapCard, arg_mode)
 	end
 
 	local zones = { "C", "S", "F", "B", "G", "L", "H" }
-	queueDauDaoNiemReturnZonesToOwnerDeck(arg_player, { arg_player, oppo }, zones, arg_trapCard, mode, true)
+	queueDauDaoNiemReturnZonesToOwnerDeck(arg_player, { arg_player, oppo }, zones, arg_trapCard, mode, false)
 
 	var_0_0.setDauDaoNiemFortressLp(arg_player, 100000)
 

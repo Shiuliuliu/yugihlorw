@@ -1692,7 +1692,7 @@ function var_0_0.incShield(arg_25_0, arg_25_1, arg_25_2, arg_25_3, arg_25_4, arg
 	for iter_25_0 = 1, #arg_25_2 do
 		if arg_25_2[iter_25_0] ~= 12008 and arg_25_2[iter_25_0] ~= 12009 and arg_25_2[iter_25_0] ~= 12010 or not arg_25_1._markIgnoreOppoShield and not arg_25_1._owner._mark9517 and (not arg_25_1._mark1142 or not arg_25_1._mark1142[arg_25_2[iter_25_0]]) then
 			local var_25_0 = B.getShieldTypeBySkillId(arg_25_2[iter_25_0], arg_25_4)
-			local var_25_1 = (var_25_0 == BattleData.PositiveType.shieldHp or var_25_0 == BattleData.PositiveType.shieldExHp) and arg_25_0._fortress or arg_25_1
+			local var_25_1 = (var_25_0 == BattleData.PositiveType.shieldHp or var_25_0 == BattleData.PositiveType.shieldExHp or var_25_0 == BattleData.PositiveType.shieldHalfHp) and arg_25_0._fortress or arg_25_1
 
 			if var_25_0 == BattleData.PositiveType.shieldHp and var_25_1 then
 				var_25_1._shieldHpStacks = (var_25_1:hasBuff(true, BattleData.PositiveType.shieldHp) and math.max(1, var_25_1._shieldHpStacks or 1) or 0) + 1
@@ -1919,7 +1919,7 @@ function var_0_0.account(arg_37_0)
 	for iter_37_0 = 1, #var_37_0 do
 		local var_37_4 = var_37_0[iter_37_0]
 
-		if var_37_4._status == BattleData.CardStatus.board or var_37_4._status == BattleData.CardStatus.show or var_37_4._status == BattleData.CardStatus.field or next(var_37_4._underSkills) ~= nil then
+		if var_37_4._status == BattleData.CardStatus.board or var_37_4._status == BattleData.CardStatus.show or var_37_4._status == BattleData.CardStatus.field or next(var_37_4._underSkills) ~= nil or (var_37_4._type == Data.CardType.fortress and var_37_4._dauDaoNiemPrevUiHp ~= nil) then
 			if var_37_4:isV12() or var_37_4:hasSkillFast(6074) or var_37_4._infoId == 11710 and var_37_4._status ~= BattleData.CardStatus.board or var_37_4:hasCanCastMonsterSkillFast(13722) and var_37_4._status == BattleData.CardStatus.board and not var_37_4:hasChangeStatusUnderSkill({
 				BattleData.CardStatus.grave,
 				BattleData.CardStatus.leave,
@@ -1995,7 +1995,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 		arg_38_1._old._positiveStatus[iter_38_1] = arg_38_1._positiveStatus and arg_38_1._positiveStatus[iter_38_1]
 		arg_38_1._old._positiveValues[iter_38_1] = arg_38_1._positiveValues and arg_38_1._positiveValues[iter_38_1]
 
-		if arg_38_1._positiveStatus and (iter_38_1 >= BattleData.PositiveType.haloSkillBegin and iter_38_1 <= BattleData.PositiveType.haloSkillEnd or iter_38_1 == BattleData.PositiveType.shieldHaloDestroy or iter_38_1 == BattleData.PositiveType.shieldHaloEffectDestroy or iter_38_1 >= BattleData.PositiveType.shieldHaloOppoMonster and iter_38_1 <= BattleData.PositiveType.shieldHaloOppoTrap) then
+		if arg_38_1._positiveStatus and (iter_38_1 >= BattleData.PositiveType.haloSkillBegin and iter_38_1 <= BattleData.PositiveType.haloSkillEnd or iter_38_1 == BattleData.PositiveType.shieldHaloDestroy or iter_38_1 == BattleData.PositiveType.shieldHaloEffectDestroy or iter_38_1 >= BattleData.PositiveType.shieldHaloOppoMonster and iter_38_1 <= BattleData.PositiveType.shieldHaloOppoTrap or iter_38_1 == BattleData.PositiveType.shieldHaloHalfHp) then
 			arg_38_1._positiveStatus[iter_38_1] = false
 		end
 	end
@@ -2038,7 +2038,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 	local var_38_17 = 0
 
 	local function var_38_18(arg_39_0)
-		return arg_39_0 >= BattleData.PositiveType.shieldHaloBegin and arg_39_0 <= BattleData.PositiveType.shieldExEnd and arg_39_0 ~= BattleData.PositiveType.shieldHaloAttack and arg_39_0 ~= BattleData.PositiveType.shieldAttack and arg_39_0 ~= BattleData.PositiveType.shieldExAttack or arg_39_0 >= BattleData.PositiveType.shieldDestroy and arg_39_0 <= BattleData.PositiveType.shieldHaloOppoTrap
+		return arg_39_0 >= BattleData.PositiveType.shieldHaloBegin and arg_39_0 <= BattleData.PositiveType.shieldExEnd and arg_39_0 ~= BattleData.PositiveType.shieldHaloAttack and arg_39_0 ~= BattleData.PositiveType.shieldAttack and arg_39_0 ~= BattleData.PositiveType.shieldExAttack or arg_39_0 >= BattleData.PositiveType.shieldDestroy and arg_39_0 <= BattleData.PositiveType.shieldHaloOppoTrap or arg_39_0 == BattleData.PositiveType.shieldHaloHalfHp
 	end
 
 	local function var_is_halo_under_skill_dead(arg_under_skill)
@@ -2105,7 +2105,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 	end
 
 	if arg_38_1._positiveStatus ~= nil then
-		for iter_38_12 = BattleData.PositiveType.shieldHaloBegin, BattleData.PositiveType.shieldHaloOppoTrap do
+		for iter_38_12 = BattleData.PositiveType.shieldHaloBegin, BattleData.PositiveType.shieldHaloHalfHp do
 			if var_38_18(iter_38_12) then
 				if var_38_9[iter_38_12] then
 					arg_38_1._positiveStatus[iter_38_12] = false
@@ -2120,6 +2120,10 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 				end
 			end
 		end
+	end
+
+	if arg_38_1._type == Data.CardType.fortress and B and B.applyCritBlock20944OnFortressUnderSkills and B.hasFortressCritBlock20944 and B.hasFortressCritBlock20944(arg_38_0, arg_38_1) then
+		B.applyCritBlock20944OnFortressUnderSkills(arg_38_0, arg_38_1, true)
 	end
 
 	for iter_38_13 = 1, #arg_38_1._underSkills do
@@ -2459,7 +2463,7 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 
 		if (arg_38_1._infoId == 12324 or arg_38_1:hasSkillFast(14700)) and arg_38_1._status == BattleData.CardStatus.board then
 			local owner = arg_38_1._owner or arg_38_0
-			local ht_val = math.max(0, (owner and owner._fortress and owner._fortress._hp) or arg_38_1._htAtk or 0)
+			local ht_val = math.min(10000, math.max(0, (owner and owner._fortress and owner._fortress._hp) or arg_38_1._htAtk or 0))
 			arg_38_1._htAtk = ht_val
 			arg_38_1._maxAtk = 0
 			arg_38_1._atk = math.max(0, ht_val + var_38_5)
@@ -3135,13 +3139,17 @@ arg_38_1._haloedMaxAtkInc = var_38_4
 		if arg_38_1._hp ~= nil and arg_38_1._hp ~= arg_38_1._old._hp then
 			arg_38_1._changed._hp = arg_38_1._hp - arg_38_1._old._hp
 		end
-	elseif arg_38_1._hp ~= nil and arg_38_1._hp ~= arg_38_1._old._hp and arg_38_1._hp > 0 and arg_38_1._hp ~= arg_38_1._old._hp - var_38_11 then
-		arg_38_1._changed._hp = arg_38_1._hp - arg_38_1._old._hp + var_38_11
+	elseif arg_38_1._hp ~= nil and (arg_38_1._hp ~= arg_38_1._old._hp or arg_38_1._dauDaoNiemPrevUiHp ~= nil) and arg_38_1._hp > 0 then
+		local prevFortHp = (arg_38_1._dauDaoNiemPrevUiHp ~= nil) and arg_38_1._dauDaoNiemPrevUiHp or arg_38_1._old._hp
+		arg_38_1._dauDaoNiemPrevUiHp = nil
+		if arg_38_1._hp ~= prevFortHp - var_38_11 then
+			arg_38_1._changed._hp = arg_38_1._hp - prevFortHp + var_38_11
 
-		if arg_38_1._changed._hp > 0 then
-			arg_38_1._hpAdded = arg_38_1._changed._hp
+			if arg_38_1._changed._hp > 0 then
+				arg_38_1._hpAdded = arg_38_1._changed._hp
 
-			arg_38_0:changeCardStatus(arg_38_1, arg_38_1._status, arg_38_1._status, BattleData.CardStatusVal.f2f_fortress_hp_added)
+				arg_38_0:changeCardStatus(arg_38_1, arg_38_1._status, arg_38_1._status, BattleData.CardStatusVal.f2f_fortress_hp_added)
+			end
 		end
 	end
 

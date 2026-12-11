@@ -63,7 +63,7 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 		return
 	end
 
-	if not arg_1_1._isTieuBach14689Returning then
+	if not arg_1_1._isTieuBach14689Returning and not (arg_1_5 and B and B.isDauDaoNiem30634Card and B.isDauDaoNiem30634Card(arg_1_5)) then
 		if B and B.trySubstituteTokenDestroy20508 and B.trySubstituteTokenDestroy20508(arg_1_0, arg_1_1, arg_1_3, arg_1_5 and arg_1_5._id, nil, arg_1_4) then
 			return
 		end
@@ -697,6 +697,10 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	if arg_6_1._infoId == 40854 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20938)) then
 		arg_6_1._es40854_20938DestroyHandled = nil
 		arg_6_1._canTrigger20938OnDie = arg_6_1:canCastMonsterSkill(nil, 20938)
+	end
+	if arg_6_1._infoId == 40842 or (arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20945)) then
+		arg_6_1._tanMa20945DestroyHandled = nil
+		arg_6_1._canTrigger20945OnDie = arg_6_1:canCastMonsterSkill(nil, 20945)
 	end
 	arg_6_1._gray20385LockExpireSum = nil
 	arg_6_1._gray20386BuffTurn = nil
@@ -1843,7 +1847,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 				end
 
 			if arg_15_1._infoId == 12324 or arg_15_1:hasSkillFast(14700) then
-				local cur_lp = math.max(0, (arg_15_0._fortress and arg_15_0._fortress._hp) or arg_15_0._hp or 8000)
+				local cur_lp = math.min(10000, math.max(0, (arg_15_0._fortress and arg_15_0._fortress._hp) or arg_15_0._hp or 8000))
 				arg_15_1._htAtk = cur_lp
 				arg_15_1._maxAtk = 0
 				arg_15_1._atk = cur_lp
@@ -3763,6 +3767,9 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if B and B.tryTriggerEsChiChiEmEm20938OnDestroyed then
 		B.tryTriggerEsChiChiEmEm20938OnDestroyed(arg_16_1)
 	end
+	if B and B.tryTriggerTanMa20945OnDestroyed then
+		B.tryTriggerTanMa20945OnDestroyed(arg_16_1)
+	end
 	if B and B.tryTriggerElsu20672OnDestroyed then
 		B.tryTriggerElsu20672OnDestroyed(arg_16_1)
 	end
@@ -3857,6 +3864,9 @@ function var_0_0.addCardToLeave(arg_17_0, arg_17_1)
 	end
 	if B and B.tryTriggerEsChiChiEmEm20938OnDestroyed then
 		B.tryTriggerEsChiChiEmEm20938OnDestroyed(arg_17_1)
+	end
+	if B and B.tryTriggerTanMa20945OnDestroyed then
+		B.tryTriggerTanMa20945OnDestroyed(arg_17_1)
 	end
 	if B and B.tryTriggerElsu20672OnDestroyed then
 		B.tryTriggerElsu20672OnDestroyed(arg_17_1)
