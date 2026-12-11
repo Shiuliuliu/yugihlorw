@@ -23581,6 +23581,54 @@
     "res/thumb_rare/12476_3.lcres": [
       "12476_3.jpg",
       "12476_3.jpm"
+    ],
+    "res/thumb_monster/40850.lcres": [
+      "40850.jpg",
+      "40850.jpm"
+    ],
+    "res/thumb_rare/40850.lcres": [
+      "40850.jpg",
+      "40850.jpm"
+    ],
+    "res/thumb_monster/40850_3.lcres": [
+      "40850_3.jpg",
+      "40850_3.jpm"
+    ],
+    "res/thumb_rare/40850_3.lcres": [
+      "40850_3.jpg",
+      "40850_3.jpm"
+    ],
+    "res/thumb_monster/40851.lcres": [
+      "40851.jpg",
+      "40851.jpm"
+    ],
+    "res/thumb_rare/40851.lcres": [
+      "40851.jpg",
+      "40851.jpm"
+    ],
+    "res/thumb_monster/40851_3.lcres": [
+      "40851_3.jpg",
+      "40851_3.jpm"
+    ],
+    "res/thumb_rare/40851_3.lcres": [
+      "40851_3.jpg",
+      "40851_3.jpm"
+    ],
+    "res/thumb_monster/40852.lcres": [
+      "40852.jpg",
+      "40852.jpm"
+    ],
+    "res/thumb_rare/40852.lcres": [
+      "40852.jpg",
+      "40852.jpm"
+    ],
+    "res/thumb_monster/40852_3.lcres": [
+      "40852_3.jpg",
+      "40852_3.jpm"
+    ],
+    "res/thumb_rare/40852_3.lcres": [
+      "40852_3.jpg",
+      "40852_3.jpm"
     ]
   },
   "files": [
@@ -30760,7 +30808,58 @@
     "res/thumb_monster/12476_3.lcres/12476_3.jpg",
     "res/thumb_monster/12476_3.lcres/12476_3.jpm",
     "res/thumb_rare/12476_3.lcres/12476_3.jpg",
-    "res/thumb_rare/12476_3.lcres/12476_3.jpm"
+    "res/thumb_rare/12476_3.lcres/12476_3.jpm",
+    "res/new/thumb/trick/shore.png",
+    "res/thumb_monster/40850.lcres/40850.jpg",
+    "res/thumb_monster/40850.lcres/40850.jpm",
+    "res/thumb_rare/40850.lcres/40850.jpg",
+    "res/thumb_rare/40850.lcres/40850.jpm",
+    "res/40850.jpg",
+    "res/40850_mask.png",
+    "res/card_ico_40850.png",
+    "res/new/thumb/card_ico_40850.png",
+    "res/thumb_monster/40850_3.lcres/40850_3.jpg",
+    "res/thumb_monster/40850_3.lcres/40850_3.jpm",
+    "res/thumb_rare/40850_3.lcres/40850_3.jpg",
+    "res/thumb_rare/40850_3.lcres/40850_3.jpm",
+    "res/40850_3.jpg",
+    "res/40850_3_mask.png",
+    "res/card_ico_40850_3.png",
+    "res/new/thumb/card_ico_40850_3.png",
+    "res/new/thumb/trick/thanhtieu.png",
+    "res/new/thumb/trick/cantarella.png",
+    "res/thumb_monster/40851.lcres/40851.jpg",
+    "res/thumb_monster/40851.lcres/40851.jpm",
+    "res/thumb_rare/40851.lcres/40851.jpg",
+    "res/thumb_rare/40851.lcres/40851.jpm",
+    "res/40851.jpg",
+    "res/40851_mask.png",
+    "res/card_ico_40851.png",
+    "res/new/thumb/card_ico_40851.png",
+    "res/thumb_monster/40851_3.lcres/40851_3.jpg",
+    "res/thumb_monster/40851_3.lcres/40851_3.jpm",
+    "res/thumb_rare/40851_3.lcres/40851_3.jpg",
+    "res/thumb_rare/40851_3.lcres/40851_3.jpm",
+    "res/40851_3.jpg",
+    "res/40851_3_mask.png",
+    "res/card_ico_40851_3.png",
+    "res/new/thumb/card_ico_40851_3.png",
+    "res/thumb_monster/40852.lcres/40852.jpg",
+    "res/thumb_monster/40852.lcres/40852.jpm",
+    "res/thumb_rare/40852.lcres/40852.jpg",
+    "res/thumb_rare/40852.lcres/40852.jpm",
+    "res/40852.jpg",
+    "res/40852_mask.png",
+    "res/card_ico_40852.png",
+    "res/new/thumb/card_ico_40852.png",
+    "res/thumb_monster/40852_3.lcres/40852_3.jpg",
+    "res/thumb_monster/40852_3.lcres/40852_3.jpm",
+    "res/thumb_rare/40852_3.lcres/40852_3.jpg",
+    "res/thumb_rare/40852_3.lcres/40852_3.jpm",
+    "res/40852_3.jpg",
+    "res/40852_3_mask.png",
+    "res/card_ico_40852_3.png",
+    "res/new/thumb/card_ico_40852_3.png"
   ],
   "sizes": {
     "res/bat_loading/bat_loading_bg1.jpg": [
@@ -58060,6 +58159,102 @@
     "12476_3.jpg": [
       256,
       256
+    ],
+    "res/new/thumb/card_ico_40850.png": [
+      82,
+      82
+    ],
+    "card_ico_40850.png": [
+      82,
+      82
+    ],
+    "res/40850.jpg": [
+      256,
+      256
+    ],
+    "40850.jpg": [
+      256,
+      256
+    ],
+    "res/new/thumb/card_ico_40850_3.png": [
+      82,
+      82
+    ],
+    "card_ico_40850_3.png": [
+      82,
+      82
+    ],
+    "res/40850_3.jpg": [
+      256,
+      256
+    ],
+    "40850_3.jpg": [
+      256,
+      256
+    ],
+    "res/new/thumb/card_ico_40851.png": [
+      82,
+      82
+    ],
+    "card_ico_40851.png": [
+      82,
+      82
+    ],
+    "res/40851.jpg": [
+      256,
+      256
+    ],
+    "40851.jpg": [
+      256,
+      256
+    ],
+    "res/new/thumb/card_ico_40851_3.png": [
+      82,
+      82
+    ],
+    "card_ico_40851_3.png": [
+      82,
+      82
+    ],
+    "res/40851_3.jpg": [
+      256,
+      256
+    ],
+    "40851_3.jpg": [
+      256,
+      256
+    ],
+    "res/new/thumb/card_ico_40852.png": [
+      82,
+      82
+    ],
+    "card_ico_40852.png": [
+      82,
+      82
+    ],
+    "res/40852.jpg": [
+      256,
+      256
+    ],
+    "40852.jpg": [
+      256,
+      256
+    ],
+    "res/new/thumb/card_ico_40852_3.png": [
+      82,
+      82
+    ],
+    "card_ico_40852_3.png": [
+      82,
+      82
+    ],
+    "res/40852_3.jpg": [
+      256,
+      256
+    ],
+    "40852_3.jpg": [
+      256,
+      256
     ]
   },
   "thumbs": {
@@ -60582,7 +60777,13 @@
       "40849",
       "40849_3",
       "12476",
-      "12476_3"
+      "12476_3",
+      "40850",
+      "40850_3",
+      "40851",
+      "40851_3",
+      "40852",
+      "40852_3"
     ],
     "thumb_rare": [
       "40727",
@@ -60910,7 +61111,13 @@
       "21216",
       "12476",
       "21216_3",
-      "12476_3"
+      "12476_3",
+      "40850",
+      "40850_3",
+      "40851",
+      "40851_3",
+      "40852",
+      "40852_3"
     ]
   },
   "audios": [

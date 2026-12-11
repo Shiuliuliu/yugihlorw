@@ -6954,6 +6954,76 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_modes = { 32 }, _nameSid = 60233, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
 						_quality = 4, _refCards = { 254 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
 					}
+					Data._skillInfo[20919] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60238, _effectVal = { 0 }, _targetType = 0, _id = 20919, _isIgnoreDefend = 0,
+						_modes = { 33 }, _nameSid = 60237, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 260 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+					Data._skillInfo[20920] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60240, _effectVal = { 0 }, _targetType = 0, _id = 20920, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60239, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 260 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 20000 }
+					}
+					Data._skillInfo[20921] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60242, _effectVal = { 0 }, _targetType = 0, _id = 20921, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 60241, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 260 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+					Data._skillInfo[20922] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60244, _effectVal = { 0 }, _targetType = 0, _id = 20922, _isIgnoreDefend = 4,
+						_modes = { 32 }, _nameSid = 60243, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 12008 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 10000 }
+					}
+					Data._skillInfo[20923] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60248, _effectVal = { 0 }, _targetType = 0, _id = 20923, _isIgnoreDefend = 0,
+						_modes = { 33 }, _nameSid = 60247, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 260 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 2 }
+					}
+					Data._skillInfo[20924] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60250, _effectVal = { 0 }, _targetType = 0, _id = 20924, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60249, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 260 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+					Data._skillInfo[20925] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60252, _effectVal = { 0 }, _targetType = 0, _id = 20925, _isIgnoreDefend = 4,
+						_modes = { 2 }, _nameSid = 60251, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 12008 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1000 }
+					}
+					Data._skillInfo[20926] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60254, _effectVal = { 0 }, _targetType = 0, _id = 20926, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 60253, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 4, _refCards = { 0 }, _refSkills = { 12002 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+					Data._skillInfo[20927] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60258, _effectVal = { 0 }, _targetType = 0, _id = 20927, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60257, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 260 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+					Data._skillInfo[20928] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60260, _effectVal = { 0 }, _targetType = 0, _id = 20928, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60259, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 260 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+					Data._skillInfo[20929] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60262, _effectVal = { 0 }, _targetType = 0, _id = 20929, _isIgnoreDefend = 0,
+						_modes = { 16 }, _nameSid = 60261, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 4, _refCards = { 260 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 2 }
+					}
+				end
+				if Data._skillInfo[20037] then
+					Data._skillInfo[20037]._modes = { 61 }
+					Data._skillInfo[20037]._descSid = 60267
 				end
 				if Data._skillInfo[14705] then Data._skillInfo[14705]._refCards = { 21134 } end
 				if Data._skillInfo[14706] then Data._skillInfo[14706]._refSkills = { 12008, 12009, 12010, 12002, 12003, 12004 } end
@@ -8252,6 +8322,33 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_maxCount = 3, _nameSid = 60209, _nature = 2, _option = 1026, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "eskarmael", _quality = 4, _recruitable = 0,
 				_skillId = { 20909, 20910, 20911, 20912 }, _skin = { 0 }, _star = 4, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40850] = {
+				_atk = { 2600 }, _attackEffect = 1, _available = 1, _bgId = 101, _briefNameSid = 60235, _category = 24,
+				_cost = 0, _descSid = 60236, _guideSid = 0, _hp = { 2300 }, _id = 40850, _isHide = 0,
+				_joinComponent = { 5, 5 }, _joinResult = { 0 }, _keyword = 260, _link = { 0 },
+				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
+				_maxCount = 3, _nameSid = 60235, _nature = 1, _option = 1026, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "trickstartheshorekeeper", _quality = 4, _recruitable = 0,
+				_skillId = { 14218, 20919, 20920, 20921, 20922 }, _skin = { 0 }, _star = 5, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40851] = {
+				_atk = { 2400 }, _attackEffect = 1, _available = 1, _bgId = 101, _briefNameSid = 60245, _category = 24,
+				_cost = 0, _descSid = 60246, _guideSid = 0, _hp = { 2800 }, _id = 40851, _isHide = 0,
+				_joinComponent = { 2, 2, 2 }, _joinResult = { 0 }, _keyword = 260, _link = { 0 },
+				_linkAllCandidates = "0.0", _linkCandidate = "0.0", _linkCount = "0.0", _linkSelectedCandidates = "0.0",
+				_maxCount = 3, _nameSid = 60245, _nature = 1, _option = 1026, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "trickstarthanhtieu", _quality = 4, _recruitable = 0,
+				_skillId = { 14218, 20923, 20924, 20925, 20926 }, _skin = { 0 }, _star = 2, _syncComponent = { { 0 } }
+			}
+			Data._rareInfo[40852] = {
+				_atk = { 1400 }, _attackEffect = 1, _available = 1, _bgId = 102, _briefNameSid = 60255, _category = 24,
+				_cost = 0, _descSid = 60256, _guideSid = 0, _hp = { 0 }, _id = 40852, _isHide = 0,
+				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 260, _link = { 1 },
+				_linkAllCandidates = "0.0", _linkCandidate = "K==260", _linkCount = "#==1", _linkSelectedCandidates = "0.0",
+				_maxCount = 3, _nameSid = 60255, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_picId = 0, _py = "trickstarcantarella", _quality = 4, _recruitable = 0,
+				_skillId = { 14218, 14234, 20927, 20928, 20929 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -14513,7 +14610,7 @@ function patchClientData()
 				[20525] = true, [20804] = true, [20805] = true, [20806] = true, [20807] = true,
 				[20808] = true, [20809] = true, [20810] = true, [30439] = true, [11309] = true,
 				[20233] = true, [20236] = true, [11753] = true, [20230] = true, [20891] = true,
-				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true, [40839] = true, [30632] = true, [30634] = true, [12437] = true, [12470] = true, [12471] = true, [12472] = true, [12473] = true, [40840] = true, [40841] = true, [12474] = true, [40842] = true, [40843] = true, [40844] = true, [12475] = true, [40845] = true, [40846] = true, [40847] = true, [40848] = true
+				[40805] = true, [40806] = true, [12451] = true, [40825] = true, [12458] = true, [40831] = true, [12459] = true, [40839] = true, [30632] = true, [30634] = true, [12437] = true, [12470] = true, [12471] = true, [12472] = true, [12473] = true, [40840] = true, [40841] = true, [12474] = true, [40842] = true, [40843] = true, [40844] = true, [12475] = true, [40845] = true, [40846] = true, [40847] = true, [40848] = true, [40849] = true, [21216] = true, [12476] = true, [40850] = true, [40851] = true, [40852] = true
 			}
 			ClientData._forbiddenCardIds = FORBIDDEN_CIDS
 			local cardPackMap = {}
@@ -17153,6 +17250,48 @@ function patchClientData()
 		[60232] = "Kĩ năng chủ động tay: 1 lượt 1 lần, chọn 1 quái \"CS\" trong Bộ bài phe ta lên tay, Triệu hồi Đặc biệt lá bài này.",
 		[60233] = "Es - Stella-Chan - Xyz Tiếp Ứng",
 		[60234] = "Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ bản thân, chọn 1 quái Xyz \"CS\" trên sân phe ta nhận 1 chỉ thị Xyz.",
+		-- TrickStar-The Shorekeeper (40850): Skills 14218, 20919..20922
+		[60235] = "TrickStar-The Shorekeeper",
+		[60236] = "[Cyberse / Hiệu Ứng / Xyz]\nNguyên liệu: Quái có từ khóa \"TrickStar\" 5 sao x2.\nĐộc quyền: TuongDuy",
+		[60237] = "TrickStar-The Shorekeeper - Giáng Lâm Hải Vực",
+		[60238] = "Kĩ năng chủ động bộ bài thêm: Hy sinh 1 quái Xyz \"TrickStar\" chưa hành động trên sân phe ta, triệu hồi Xyz lá bài này lên sân nhận chỉ thị Xyz bằng số chỉ thị Xyz của quái mục tiêu + 1.",
+		[60239] = "TrickStar-The Shorekeeper - Hồi Âm Sinh Mệnh",
+		[60240] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn hy sinh 1 quái \"TrickStar\" trên sân phe ta, nếu phe ta có LP dưới 20000, phe ta nhận LP bằng ATK quái mục tiêu, bằng không thay vào đó sẽ nhận LP bằng 1/2 ATK quái thú mục tiêu.",
+		[60241] = "TrickStar-The Shorekeeper - Nhịp Sóng Hộ Mệnh",
+		[60242] = "Khi lá bài này trên sân và có chỉ thị Xyz: đối phương triệu hồi quái sẽ kích hoạt, bỏ 1 chỉ thị Xyz phe ta tăng LP bằng ATK quái đối phương vừa triệu hồi.",
+		[60243] = "TrickStar-The Shorekeeper - Mộ Khúc Hải Triều",
+		[60244] = "Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ bản thân, chọn phá hủy 1 quái trên sân đối phương (xuyên qua 12008), đối phương nhận LP bằng ATK quái đó (nếu LP đối phương dưới 10000 sẽ nhận x2).",
+		-- TrickStar-Thanh Tiêu (40851): Skills 14218, 20923..20926
+		[60245] = "TrickStar-Thanh Tiêu",
+		[60246] = "[Cyberse / Hiệu Ứng / Xyz]\nNguyên liệu: Quái có từ khóa \"TrickStar\" 2 sao x3.\nĐộc quyền: TuongDuy",
+		[60247] = "TrickStar-Thanh Tiêu - Tinh Tú Nhị Tinh",
+		[60248] = "Kĩ năng chủ động bộ bài thêm: 1 lượt 1 lần, tất cả quái thú \"TrickStar\" trên sân trở thành 2 sao.",
+		[60249] = "TrickStar-Thanh Tiêu - Luân Hồi Tìm Ảnh",
+		[60250] = "Kĩ năng chủ động: 1 lượt 1 lần, bỏ 1 chỉ thị Xyz, chọn 1 quái \"TrickStar\" trong mộ phe ta đưa về bộ bài sau đó chọn 1 quái \"TrickStar\" 2 sao từ bộ bài lên tay.",
+		[60251] = "TrickStar-Thanh Tiêu - Hàn Quang Suy Yếu",
+		[60252] = "Khi lá bài này trên sân và có chỉ thị Xyz, đối phương tấn công sẽ kích hoạt: bỏ 1 chỉ thị Xyz, giảm tất cả quái thú trên sân đối phương 1000 ATK (xuyên qua 12008).",
+		[60253] = "TrickStar-Thanh Tiêu - Bạch Ngân Thủ Vệ",
+		[60254] = "Khi lá bài này trong thế phòng thủ, nhận 12002.",
+		-- TrickStar-cantarella (40852): Skills 14218, 14234, 20927..20929
+		[60255] = "TrickStar-cantarella",
+		[60256] = "[Cyberse / Hiệu Ứng / Link 1]\nNguyên liệu: 1 quái có từ khóa \"TrickStar\" bất kì.\nĐộc quyền: TuongDuy",
+		[60257] = "TrickStar-cantarella - Độc Hương Mê Điệp",
+		[60258] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn loại bỏ 1 quái từ khóa \"TrickStar\" trong mộ phe ta, ngẫu nhiên phá hủy 1 bài trên tay đối phương, 2 bên nhận LP bằng ATK quái bị loại bỏ.",
+		[60259] = "TrickStar-cantarella - Hy Sinh Hiến Tế",
+		[60260] = "Kĩ năng chủ động: 1 lượt 1 lần, hy sinh bản thân, chọn triệu hồi đặc biệt 1 quái \"TrickStar\" trong bộ bài lên sân.",
+		[60261] = "TrickStar-cantarella - Dư Ảnh Tán Độc",
+		[60262] = "Khi lá bài này nằm trong mộ, đối phương tấn công trực tiếp điểm gốc sẽ kích hoạt, loại bỏ bản thân, giảm 1 nửa thiệt hại phe ta phải chịu, đối phương cũng phải chịu thiệt hại tương tự.",
+		-- Thiên Không Hoàng Spells: Không còn giới hạn 1 lượt 1 lần
+		[57591] = "Khi kích hoạt: lấy 1 quái \"Thiên Không Hoàng\" từ bộ bài vào tay. Nếu mộ phe ta có từ 3 bài phép trở lên: rút thêm 1 lá.",
+		[57750] = "Khi kích hoạt (điều kiện: trên sân phe ta không có quái): triệu hồi đặc biệt 1 quái \"Thiên Không Hoàng\" từ Bộ Bài Thêm (Extra Deck) lên sân; sau khi kích hoạt bạn chỉ có thể triệu hồi quái \"Thiên Không Hoàng\" từ bộ bài thêm.",
+		[57751] = "Khi kích hoạt (điều kiện: trên sân phe ta không có quái): triệu hồi đặc biệt 1 quái \"Thiên Không Hoàng\" từ mộ, sau đó lấy 1 quái \"Thiên Không Hoàng\" từ bộ bài vào tay.",
+		[57754] = "Khi kích hoạt: triệu hồi đặc biệt 2 Token \"Thiên Không Hoàng\" (1500 tấn công) lên sân phe ta, sau đó lấy 1 quái \"Thiên Không Hoàng\" từ bộ bài vào tay.",
+		[57802] = "Khi kích hoạt: phá hủy 1 bài phép hoặc bẫy trên sân đối phương (xuyên \"Khiên ma thuật\", \"Khiên Chắn Phá Hủy\", \"Khiên Chắn Hiệu Quả\"). Nếu mộ phe ta có từ 3 bài phép trở lên: phá hủy thêm quái đối phương có tấn công cao nhất. Nếu không có mục tiêu nào: rút 1 lá.",
+		[57804] = "Khi kích hoạt: vô hiệu kỹ năng của quái đối phương có tấn công cao nhất (xuyên \"Khiên ma thuật\"). Nếu mộ phe ta có từ 3 bài phép trở lên: lấy quái đó về sân phe ta. Nếu không có mục tiêu nào: rút 1 lá.",
+		[57805] = "Khi kích hoạt (điều kiện: đưa 1 lá bài \"Thiên Không Hoàng\" ngẫu nhiên từ tay vào mộ): phá hủy quái đối phương có tấn công cao nhất (không xuyên tường chắn). Nếu mộ phe ta có từ 3 bài phép trở lên: phá hủy thêm 1 bài phép hoặc bẫy trên sân đối phương. Nếu không có mục tiêu nào: rút 1 lá.",
+		[57807] = "Khi kích hoạt: đưa quái đối phương có tấn công cao nhất về tay chủ (xuyên \"Khiên ma thuật\"), sau đó rút 1 lá (không có mục tiêu thì vẫn rút 1 lá).",
+		[57826] = "[Phép Thường] Khi kích hoạt: đưa 1 quái \"Thiên Không Hoàng\" trên sân phe ta vào mộ; vô hiệu hóa toàn bộ bài trên tay đối phương (đối phương không thể kích hoạt hiệu quả bài trên tay) trong lượt này. Tác dụng và kích hoạt của lá bài này không thể bị ngăn chặn.",
+		[60267] = "[Phép Thường] Khi kích hoạt: đưa 1 quái \"Thiên Không Hoàng\" trên sân phe ta vào mộ; vô hiệu hóa toàn bộ bài trên tay đối phương trong lượt này. Tác dụng và kích hoạt không thể bị ngăn chặn.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",

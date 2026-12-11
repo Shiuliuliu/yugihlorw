@@ -6189,6 +6189,10 @@ function var_0_0.getXYZCandidates(arg_254_0, arg_254_1, arg_254_2, arg_254_3, ar
 		var_254_4 = B.filterInStarCards(B.filterInKeywordCards(var_254_4, 260), 4)
 	elseif arg_254_1._infoId == 40849 then
 		var_254_4 = B.filterInStarCards(B.filterInKeywordCards(var_254_4, 254), 4)
+	elseif arg_254_1._infoId == 40850 then
+		var_254_4 = B.filterInStarCards(B.filterInKeywordCards(var_254_4, 260), 5)
+	elseif arg_254_1._infoId == 40851 then
+		var_254_4 = B.filterInStarCards(B.filterInKeywordCards(var_254_4, 260), 2)
 	end
 
 	for iter_254_3 = 1, #var_254_4 do
@@ -6316,6 +6320,18 @@ function var_0_0.isValidXYZComponents(arg_255_0, arg_255_1, arg_255_2, arg_255_3
 		local var_cs4 = B.filterInStarCards(B.filterInKeywordCards(arg_255_2, 254), 4)
 
 		if #var_cs4 < var_255_0 or #var_cs4 < #arg_255_2 then
+			return false
+		end
+	elseif arg_255_1._infoId == 40850 then
+		local var_ts5 = B.filterInStarCards(B.filterInKeywordCards(arg_255_2, 260), 5)
+
+		if #var_ts5 < var_255_0 or #var_ts5 < #arg_255_2 then
+			return false
+		end
+	elseif arg_255_1._infoId == 40851 then
+		local var_ts2 = B.filterInStarCards(B.filterInKeywordCards(arg_255_2, 260), 2)
+
+		if #var_ts2 < var_255_0 or #var_ts2 < #arg_255_2 then
 			return false
 		end
 	elseif arg_255_1._infoId == 40353 then
@@ -6989,8 +7005,11 @@ local function allTrickStarCardsInList(arg_cards)
 end
 
 function var_0_0.isValidTrickStarCustomLinkComb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice)
-	local targetLink = (var_0_0.isTrickStar40848Card and var_0_0.isTrickStar40848Card(arg_rareCard)) and 2
-		or ((var_0_0.isTrickStar40847Card and var_0_0.isTrickStar40847Card(arg_rareCard)) and 3 or 4)
+	local is40852 = var_0_0.isTrickStar40852Card and var_0_0.isTrickStar40852Card(arg_rareCard)
+	local minMats = is40852 and 1 or 2
+	local targetLink = is40852 and 1
+		or ((var_0_0.isTrickStar40848Card and var_0_0.isTrickStar40848Card(arg_rareCard)) and 2
+		or ((var_0_0.isTrickStar40847Card and var_0_0.isTrickStar40847Card(arg_rareCard)) and 3 or 4))
 	if not arg_strict then
 		local validCards = {}
 		for _, c in ipairs(arg_cards or {}) do
@@ -6998,7 +7017,7 @@ function var_0_0.isValidTrickStarCustomLinkComb(arg_player, arg_rareCard, arg_ca
 				table.insert(validCards, c)
 			end
 		end
-		local ok, err, _, comb = isValidKeywordLinkComb(arg_player, arg_rareCard, validCards, false, arg_getChoice, 2, targetLink, targetLink, allTrickStarCardsInList)
+		local ok, err, _, comb = isValidKeywordLinkComb(arg_player, arg_rareCard, validCards, false, arg_getChoice, minMats, targetLink, targetLink, allTrickStarCardsInList)
 		if not ok then
 			return false
 		end
@@ -7009,7 +7028,7 @@ function var_0_0.isValidTrickStarCustomLinkComb(arg_player, arg_rareCard, arg_ca
 		end
 		return true
 	end
-	return isValidKeywordLinkComb(arg_player, arg_rareCard, arg_cards, true, arg_getChoice, 2, targetLink, targetLink, allTrickStarCardsInList)
+	return isValidKeywordLinkComb(arg_player, arg_rareCard, arg_cards, true, arg_getChoice, minMats, targetLink, targetLink, allTrickStarCardsInList)
 end
 
 function var_0_0.isValidTrickStar40846Comb(arg_player, arg_rareCard, arg_cards, arg_strict, arg_getChoice)
@@ -7105,7 +7124,7 @@ function var_0_0.isValidLinkComponents(arg_261_0, arg_261_1, arg_261_2, arg_261_
 
 	local var_261_4 = arg_261_0:getEmptyLinkPos() == nil
 
-	if arg_261_1._infoId == 40729 or arg_261_1._infoId == 40731 or arg_261_1._infoId == 40748 or arg_261_1._infoId == 40751 or arg_261_1._infoId == 40752 or arg_261_1._infoId == 40753 or arg_261_1._infoId == 40776 or arg_261_1._infoId == 40796 or arg_261_1._infoId == 40805 or arg_261_1._infoId == 40810 or arg_261_1._infoId == 40824 or arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838 or arg_261_1._infoId == 40840 or arg_261_1._infoId == 40843 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_261_1)) or (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_261_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_261_1)) or (var_0_0.isTrickStar40846Card and var_0_0.isTrickStar40846Card(arg_261_1)) then
+	if arg_261_1._infoId == 40729 or arg_261_1._infoId == 40731 or arg_261_1._infoId == 40748 or arg_261_1._infoId == 40751 or arg_261_1._infoId == 40752 or arg_261_1._infoId == 40753 or arg_261_1._infoId == 40776 or arg_261_1._infoId == 40796 or arg_261_1._infoId == 40805 or arg_261_1._infoId == 40810 or arg_261_1._infoId == 40824 or arg_261_1._infoId == 40833 or arg_261_1._infoId == 40836 or arg_261_1._infoId == 40838 or arg_261_1._infoId == 40840 or arg_261_1._infoId == 40843 or (var_0_0.isSelene40831Card and var_0_0.isSelene40831Card(arg_261_1)) or (var_0_0.isNatsu40832Card and var_0_0.isNatsu40832Card(arg_261_1)) or (var_0_0.isErza40839Card and var_0_0.isErza40839Card(arg_261_1)) or (var_0_0.isMalissLink3 and var_0_0.isMalissLink3(arg_261_1)) or (var_0_0.isMalissLinkProMax and var_0_0.isMalissLinkProMax(arg_261_1)) or (var_0_0.isTrickStarCustomLinkCard and var_0_0.isTrickStarCustomLinkCard(arg_261_1)) then
 		if not arg_261_0:getEmptyBoardPos() and not arg_261_0:getEmptyLinkPos() and #B.filterBoardCards(arg_261_2) == 0 then
 			return false
 		end
@@ -18132,6 +18151,9 @@ local function hasCardType12002Shield(arg_card, arg_skillId, arg_buffEx, arg_buf
 		end
 	end
 	if (arg_skillId == 12002 or arg_skillId == 12003 or arg_skillId == 12004) and var_0_0.hasVuongLamTanMa40842XyzShield and var_0_0.hasVuongLamTanMa40842XyzShield(arg_card) then
+		return true
+	end
+	if arg_skillId == 12002 and var_0_0.hasTrickStar20926DefShield and var_0_0.hasTrickStar20926DefShield(arg_card) then
 		return true
 	end
 	return false
@@ -50046,6 +50068,7 @@ end
 
 function var_0_0.isTrickStarCustomLinkCard(arg_card)
 	return var_0_0.isTrickStar40846Card(arg_card) or var_0_0.isTrickStar40847Card(arg_card) or var_0_0.isTrickStar40848Card(arg_card)
+		or (var_0_0.isTrickStar40852Card and var_0_0.isTrickStar40852Card(arg_card))
 end
 
 -- 20894 (Hỗ trợ TrickStar): khi có quái TrickStar được triệu hồi lên sân phe ta, phe ta nhận 400 LP
@@ -51775,6 +51798,907 @@ function var_0_0.executeEsStella20918(arg_player, arg_card, arg_choiceVal, arg_m
 		arg_player:battleLog("[BATTLE] Es - Stella-Chan (12476 / 20918) banished self from GY -> +1 XYZ mark to CS Xyz #%d", picked._infoId or 0)
 	end
 	return true
+end
+
+-- =============================================================================
+-- TrickStar-The Shorekeeper (40850 - Cyberse / Hiệu Ứng / Xyz 5) - Độc quyền: TuongDuy
+--   Skills: 14218, 20919 (ED active: sac unacted TrickStar Xyz -> XYZ Summon self w/ targetMarks + 1),
+--           20920 (Board active 1/turn: sac 1 TrickStar -> gain LP = ATK if LP < 20000 else 1/2 ATK),
+--           20921 (On board w/ XYZ mark: oppo summon -> detach 1 XYZ mark, gain LP = summoned ATK),
+--           20922 (GY active 1/turn: banish self, destroy 1 oppo monster pierce 12008, oppo +LP = ATK or 2x if LP < 10000)
+-- =============================================================================
+function var_0_0.isTrickStar40850Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	if arg_card._infoId == 40850 or (arg_card._info and arg_card._info._id == 40850) or (arg_card.isInfoId and arg_card:isInfoId(40850)) then
+		return true
+	end
+	return arg_card.hasSkillFast ~= nil and (arg_card:hasSkillFast(20919) or arg_card:hasSkillFast(20920) or arg_card:hasSkillFast(20921) or arg_card:hasSkillFast(20922))
+end
+
+local function isMonsterUnactedOnBoard(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if arg_card._acted then
+		return false
+	end
+	if arg_card.hasAttackedOnBoard and arg_card:hasAttackedOnBoard() then
+		return false
+	end
+	if arg_card.actioned and arg_card:actioned() then
+		return false
+	end
+	return true
+end
+
+-- 20919: Kĩ năng chủ động bộ bài thêm: Hy sinh 1 quái Xyz TrickStar chưa hành động trên sân phe ta,
+-- triệu hồi Xyz lá bài này lên sân nhận chỉ thị Xyz bằng số chỉ thị Xyz của quái mục tiêu + 1
+function var_0_0.getTrickStar20919BoardCands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBoardCards then
+		return res
+	end
+	local hasEmptySlot = findNextEmptyBoardSlot(arg_player, arg_card) ~= nil
+	for _, bc in ipairs(var_0_0.sortCardsByBoardPos(arg_player:getBoardCards() or {})) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc) and not bc._isDying
+			and var_0_0.isAnyMonster(bc) and isMonsterXyzType(bc) and var_0_0.isTrickStarKeyword(bc)
+			and isMonsterUnactedOnBoard(bc)
+			and (not bc.canChangeToGrave or bc:canChangeToGrave())
+			and (not bc.hasChangeStatusUnderSkill or not bc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave })) then
+			local slotOk = hasEmptySlot or (bc._pos ~= nil and (not arg_player.isBoardPosLocked or not arg_player:isBoardPosLocked(bc._pos)))
+			if slotOk then
+				table.insert(res, bc)
+				if arg_firstOnly == true then
+					return res
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canTrickStar20919Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare or arg_card._isDying then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_player._isSummonDisabled or arg_player._isSummonDisabledEx or arg_player._isSpecialSummonDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20919) then
+		return false
+	end
+	if isBoardSummonBlockedForCard(arg_player, arg_card) then
+		return false
+	end
+	if arg_card.canChangeToBoard and not arg_card:canChangeToBoard() then
+		return false
+	end
+	if arg_card.hasChangeStatusUnderSkill and arg_card:hasChangeStatusUnderSkill({ BattleData.CardStatus.board }) then
+		return false
+	end
+	if arg_player.canXYZSummon and not arg_player:canXYZSummon(arg_card) then
+		return false
+	end
+	if arg_player.canSpecialSummon and not arg_player:canSpecialSummon(arg_card) then
+		return false
+	end
+	return #var_0_0.getTrickStar20919BoardCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeTrickStar20919(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canTrickStar20919Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getTrickStar20919BoardCands(arg_player, arg_card)
+	local picked = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not picked or picked._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	local targetMarks = (picked.getBuffValue and picked:getBuffValue(true, BattleData.PositiveType.xyzMark)) or picked._xyzMark or 0
+	local targetPos = picked._pos
+	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.grave, arg_card._id, 20919, mode, BattleData.CardStatusVal.b2g_sacrifice)
+	if not isCardQueuedOrInStatus(arg_player, picked, BattleData.CardStatus.grave) then
+		return false
+	end
+	local summonPos = findNextEmptyBoardSlot(arg_player, arg_card) or targetPos
+	if not summonPos then
+		return false
+	end
+	local addMarks = math.max(0, targetMarks) + 1
+	arg_card._saved = arg_card._saved or {}
+	arg_card._saved._pos = summonPos
+	arg_card._saved._addXyzMarks = addMarks
+	arg_card._saved._addXyzMarksSid = 20919
+	arg_card._saved._addXyzMarksMode = mode
+	arg_card._xyzSkillId = nil
+	arg_card._needAccount = true
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.board, arg_card._id, 20919, mode, BattleData.CardStatusVal.r2b_xyz)
+	if arg_card._status == BattleData.CardStatus.board and (arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark) or 0) == 0 and arg_card.addXYZMark then
+		arg_card:addXYZMark(addMarks, arg_card, arg_card._id, 20919, mode)
+		if arg_card.accountBuffValue then
+			arg_card:accountBuffValue(true, BattleData.PositiveType.xyzMark)
+		end
+	end
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] TrickStar-The Shorekeeper (40850 / 20919) sacrificed unacted TrickStar Xyz #%d (%d marks) -> XYZ Summoned w/ %d XYZ marks", picked._infoId or 0, targetMarks, addMarks)
+	end
+	return true
+end
+
+-- 20920: Kĩ năng chủ động: 1 lượt 1 lần, chọn hy sinh 1 quái TrickStar trên sân phe ta,
+-- nếu phe ta có LP < 20000 -> nhận LP = ATK quái mục tiêu, ngược lại nhận LP = 1/2 ATK quái mục tiêu
+function var_0_0.getTrickStar20920BoardCands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBoardCards then
+		return res
+	end
+	for _, bc in ipairs(var_0_0.sortCardsByBoardPos(arg_player:getBoardCards() or {})) do
+		if bc and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc) and not bc._isDying
+			and var_0_0.isAnyMonster(bc) and var_0_0.isTrickStarKeyword(bc)
+			and (not bc.canChangeToGrave or bc:canChangeToGrave())
+			and (not bc.hasChangeStatusUnderSkill or not bc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave })) then
+			table.insert(res, bc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canTrickStar20920Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) or arg_card._isDying then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20920] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20920) then
+		return false
+	end
+	return #var_0_0.getTrickStar20920BoardCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeTrickStar20920(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canTrickStar20920Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getTrickStar20920BoardCands(arg_player, arg_card)
+	local picked = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not picked or picked._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local targetAtk = math.max(0, picked._atk or 0)
+	local ownLp = (arg_player._fortress and arg_player._fortress._hp) or arg_player._hp or 0
+	arg_player._castedSkillCounts[20920] = 1
+	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.grave, arg_card._id, 20920, mode, BattleData.CardStatusVal.b2g_sacrifice)
+	if not isCardQueuedOrInStatus(arg_player, picked, BattleData.CardStatus.grave) then
+		arg_player._castedSkillCounts[20920] = nil
+		return false
+	end
+	local healLp = (ownLp < 20000) and targetAtk or math.floor(targetAtk / 2)
+	if healLp > 0 and arg_player.incHp and arg_player._fortress then
+		arg_player:incHp(arg_player._fortress, healLp, false, arg_card._id, 20920, mode)
+		if arg_player.accountTarget then
+			arg_player:accountTarget(arg_player._fortress)
+		end
+	end
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] TrickStar-The Shorekeeper (40850 / 20920) sacrificed TrickStar #%d (ATK=%d, ownLP=%d) -> +%d LP", picked._infoId or 0, targetAtk, ownLp, healLp)
+	end
+	return true
+end
+
+-- 20921: Khi lá bài này trên sân và có chỉ thị Xyz: đối phương triệu hồi quái sẽ kích hoạt,
+-- bỏ 1 chỉ thị Xyz phe ta tăng LP bằng ATK quái đối phương vừa triệu hồi
+function var_0_0.onTrickStar20921CardSummoned(arg_summonerPlayer, arg_summonedCard)
+	if not arg_summonerPlayer or not arg_summonedCard or arg_summonedCard._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if not var_0_0.isAnyMonster(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard.isStatusValNotSummon and arg_summonedCard:isStatusValNotSummon() then
+		return false
+	end
+	local bCnt = arg_summonedCard._boardCount or 0
+	if arg_summonedCard._ts20921HandledBoardCount == bCnt then
+		return false
+	end
+	arg_summonedCard._ts20921HandledBoardCount = bCnt
+	local oppo = arg_summonerPlayer._opponent
+	if not oppo or oppo._isSkillDisabled or oppo._isMonsterSkillDisabled then
+		return false
+	end
+	if var_0_0.isOppoLockedBySynchro6421 and var_0_0.isOppoLockedBySynchro6421(arg_summonerPlayer) then
+		return false
+	end
+	local summonedAtk = math.max(0, arg_summonedCard._atk or 0)
+	local triggered = false
+	for _, bc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBattleCards("B") or {})) do
+		if bc and bc ~= arg_summonedCard and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc) and not bc._isDying
+			and (var_0_0.isTrickStar40850Card(bc) or (bc.hasSkillFast and bc:hasSkillFast(20921)))
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.using, 20921))
+			and ((bc.getBuffValue and bc:getBuffValue(true, BattleData.PositiveType.xyzMark)) or bc._xyzMark or 0) >= 1 then
+			if detachOneXyzMark(oppo, bc) then
+				if summonedAtk > 0 and oppo.incHp and oppo._fortress then
+					oppo:incHp(oppo._fortress, summonedAtk, false, bc._id, 20921, Data.SkillMode.using)
+					if oppo.accountTarget then
+						oppo:accountTarget(oppo._fortress)
+					end
+				end
+				triggered = true
+				if oppo.battleLog then
+					oppo:battleLog("[BATTLE] TrickStar-The Shorekeeper (40850 / 20921) detached 1 XYZ mark on oppo summon #%d -> +%d LP", arg_summonedCard._infoId or 0, summonedAtk)
+				end
+			end
+		end
+	end
+	return triggered
+end
+
+-- 20922: Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ bản thân, chọn phá hủy 1 quái trên sân đối phương (xuyên qua 12008),
+-- đối phương nhận LP bằng ATK quái đó (nếu LP đối phương dưới 10000 sẽ nhận x2)
+function var_0_0.getTrickStar20922OppoCands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	local oppo = arg_player and arg_player._opponent
+	if not oppo or not oppo.getBoardCards then
+		return res
+	end
+	for _, oc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBoardCards() or {})) do
+		if oc and oc._status == BattleData.CardStatus.board and var_0_0.isAlive(oc) and not oc._isDying
+			and var_0_0.isAnyMonster(oc)
+			and (not oc.canChangeToGrave or oc:canChangeToGrave())
+			and (not oc.hasChangeStatusUnderSkill or not oc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave }))
+			and not (var_0_0.hasMonster12002Shield and var_0_0.hasMonster12002Shield(oc)) then
+			local ok = runWithPvzPierce(oc, false, true, function()
+				return var_0_0.canDestroyMonsterBypass12008(oc)
+					and (not oc.hasShieldInType or not oc:hasShieldInType(BattleData.PositiveType.shieldMonster, false))
+			end)
+			if ok then
+				table.insert(res, oc)
+				if arg_firstOnly == true then
+					return res
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canTrickStar20922Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.grave or arg_card._isDying then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20922] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_grave, 20922) then
+		return false
+	end
+	if arg_card.canChangeToLeave and not arg_card:canChangeToLeave() then
+		return false
+	end
+	if arg_card.hasChangeStatusUnderSkill and arg_card:hasChangeStatusUnderSkill({ BattleData.CardStatus.leave }) then
+		return false
+	end
+	return #var_0_0.getTrickStar20922OppoCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeTrickStar20922(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canTrickStar20922Use(arg_player, arg_card) then
+		return false
+	end
+	local oppo = arg_player._opponent
+	local cands = var_0_0.getTrickStar20922OppoCands(arg_player, arg_card)
+	local picked = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not picked or picked._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_grave
+	local mOwner = picked._owner or oppo
+	local oldStatus = picked._status
+	local targetAtk = math.max(0, picked._atk or 0)
+	local oppoLp = (oppo and ((oppo._fortress and oppo._fortress._hp) or oppo._hp)) or 0
+	arg_player._castedSkillCounts[20922] = 1
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.leave, arg_card._id, 20922, mode, 0)
+	if not isCardQueuedOrInStatus(arg_player, arg_card, BattleData.CardStatus.leave) then
+		arg_player._castedSkillCounts[20922] = nil
+		return false
+	end
+	runWithPvzPierce(picked, false, true, function()
+		flushSetCardStatus(mOwner, picked, BattleData.CardStatus.grave, arg_card._id, 20922, mode, BattleData.CardStatusVal.b2g_destroy)
+	end)
+	local healLp = 0
+	if isCardQueuedOrInStatus(mOwner, picked, BattleData.CardStatus.grave)
+		or isCardQueuedOrInStatus(mOwner, picked, BattleData.CardStatus.leave)
+		or picked._status ~= oldStatus then
+		healLp = (oppoLp < 10000) and (targetAtk * 2) or targetAtk
+		if healLp > 0 and oppo and oppo.incHp and oppo._fortress then
+			oppo:incHp(oppo._fortress, healLp, false, arg_card._id, 20922, mode)
+			if oppo.accountTarget then
+				oppo:accountTarget(oppo._fortress)
+			end
+		end
+	end
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] TrickStar-The Shorekeeper (40850 / 20922) banished self from GY, destroyed oppo #%d (ATK=%d, pierce 12008) -> oppo LP %d +%d", picked._infoId or 0, targetAtk, oppoLp, healLp)
+	end
+	return true
+end
+
+-- =============================================================================
+-- TrickStar-Thanh Tiêu (40851 - Cyberse / Hiệu Ứng / Xyz 2) - Độc quyền: TuongDuy
+--   Skills: 14218, 20923 (ED active HOPT: all TrickStar on field become Lv2),
+--           20924 (Board active HOPT: detach 1 XYZ, return 1 GY TrickStar -> Deck, search 1 Lv2 TrickStar -> Hand),
+--           20925 (On board w/ XYZ: oppo attack -> detach 1 XYZ, -1000 ATK all oppo monsters pierce 12008),
+--           20926 (Defense Position -> gain 12002).
+-- =============================================================================
+
+function var_0_0.isTrickStar40851Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	return arg_card._infoId == 40851
+		or (arg_card._info and arg_card._info._id == 40851)
+		or (arg_card.isInfoId and arg_card:isInfoId(40851))
+		or (arg_card.hasSkillFast and (
+			arg_card:hasSkillFast(20923)
+			or arg_card:hasSkillFast(20924)
+			or arg_card:hasSkillFast(20925)
+			or arg_card:hasSkillFast(20926)
+		))
+end
+
+local function isLv2MainDeckTrickStar(arg_c)
+	if not arg_c or not var_0_0.isAnyMonster(arg_c) or not var_0_0.isTrickStarKeyword(arg_c) then
+		return false
+	end
+	if arg_c._type == Data.CardType.rare or (arg_c.isLink and arg_c:isLink()) or (arg_c.isXYZ and arg_c:isXYZ()) then
+		return false
+	end
+	local star = (arg_c._info and arg_c._info._star) or (arg_c.getBaseStar and arg_c:getBaseStar()) or (arg_c.getStar and arg_c:getStar()) or 0
+	return star == 2
+end
+
+-- 20923: Kĩ năng chủ động bộ bài thêm: 1 lượt 1 lần, tất cả quái thú TrickStar trên sân trở thành 2 sao
+function var_0_0.getTrickStar20923BoardTargets(arg_player, arg_firstOnly)
+	local res = {}
+	if not arg_player then
+		return res
+	end
+	for _, ownerP in ipairs({ arg_player, arg_player._opponent }) do
+		if ownerP and ownerP.getBoardCards then
+			for _, bc in ipairs(var_0_0.sortCardsByBoardPos(ownerP:getBoardCards() or {})) do
+				if bc and bc._status == BattleData.CardStatus.board and not bc._isDying and var_0_0.isAlive(bc)
+					and var_0_0.isAnyMonster(bc) and var_0_0.isTrickStarKeyword(bc)
+					and not (bc.isLink and bc:isLink()) and not (bc.isXYZ and bc:isXYZ()) then
+					table.insert(res, bc)
+					if arg_firstOnly == true then
+						return res
+					end
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canTrickStar20923Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.rare or arg_card._isDying then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20923] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_rare, 20923) then
+		return false
+	end
+	return #var_0_0.getTrickStar20923BoardTargets(arg_player, true) >= 1
+end
+
+function var_0_0.executeTrickStar20923(arg_player, arg_card, arg_mode)
+	if not var_0_0.canTrickStar20923Use(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_rare
+	local targets = var_0_0.getTrickStar20923BoardTargets(arg_player)
+	if #targets == 0 then
+		return false
+	end
+	arg_player._castedSkillCounts[20923] = 1
+	local changed = 0
+	for _, bc in ipairs(targets) do
+		local curStar = (bc.getStar and bc:getStar()) or 0
+		if curStar ~= 2 then
+			local delta = 2 - curStar
+			local bOwner = bc._owner or arg_player
+			bOwner:incPositiveStatus(bc, { BattleData.PositiveType.extraStar }, true, arg_card._id, 20923, mode)
+			bOwner:incPositiveValue(bc, BattleData.PositiveType.extraStar, delta, Data.AggregateType.sum, arg_card._id, 20923, mode)
+			bc._needAccount = true
+			if bOwner.accountTarget then
+				bOwner:accountTarget(bc)
+			end
+			changed = changed + 1
+		end
+	end
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] TrickStar-Thanh Tiêu (40851 / 20923) made %d TrickStar monster(s) on field Level 2 (%d changed)", #targets, changed)
+	end
+	return true
+end
+
+-- 20924: 1 lượt 1 lần, bỏ 1 chỉ thị Xyz, chọn 1 quái "TrickStar" trong mộ phe ta đưa về bộ bài sau đó chọn 1 quái TrickStar 2 sao từ bộ bài lên tay
+function var_0_0.getTrickStar20924DeckCands(arg_player, arg_card, arg_returnedCard, arg_firstOnly)
+	if type(arg_returnedCard) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_returnedCard
+		arg_returnedCard = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBattleCards then
+		return res
+	end
+	local seen = {}
+	for _, pc in ipairs(arg_player:getBattleCards("P") or {}) do
+		if pc and pc._status == BattleData.CardStatus.pile and not pc._isDying
+			and isLv2MainDeckTrickStar(pc)
+			and (not pc.canChangeToHand or pc:canChangeToHand(true)) then
+			seen[pc._id] = true
+			table.insert(res, pc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	if arg_returnedCard and not seen[arg_returnedCard._id] and isLv2MainDeckTrickStar(arg_returnedCard)
+		and (not arg_returnedCard.canChangeToHand or arg_returnedCard:canChangeToHand(true)) then
+		table.insert(res, arg_returnedCard)
+	end
+	return res
+end
+
+function var_0_0.getTrickStar20924GyCands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBattleCards then
+		return res
+	end
+	local hasDeckLv2 = #var_0_0.getTrickStar20924DeckCands(arg_player, arg_card, nil, true) >= 1
+	for _, gc in ipairs(arg_player:getBattleCards("G") or {}) do
+		if gc and gc._status == BattleData.CardStatus.grave and not gc._isDying
+			and var_0_0.isAnyMonster(gc) and var_0_0.isTrickStarKeyword(gc) then
+			local isEd = (gc._type == Data.CardType.rare) or (gc.isLink and gc:isLink()) or (gc.isXYZ and gc:isXYZ()) or (gc.isSync and gc:isSync())
+			local dst = isEd and BattleData.CardStatus.rare or BattleData.CardStatus.pile
+			local canRet = (not gc.canChangeToStatus or gc:canChangeToStatus(dst))
+				and (not gc.hasChangeStatusUnderSkill or not gc:hasChangeStatusUnderSkill({ dst }))
+			local canSearchAfter = hasDeckLv2 or (not isEd and isLv2MainDeckTrickStar(gc) and (not gc.canChangeToHand or gc:canChangeToHand(true)))
+			if canRet and canSearchAfter then
+				table.insert(res, gc)
+				if arg_firstOnly == true then
+					return res
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canTrickStar20924Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) or arg_card._isDying then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20924] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20924) then
+		return false
+	end
+	if ((arg_card.getBuffValue and arg_card:getBuffValue(true, BattleData.PositiveType.xyzMark)) or arg_card._xyzMark or 0) < 1 then
+		return false
+	end
+	return #var_0_0.getTrickStar20924GyCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeTrickStar20924(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canTrickStar20924Use(arg_player, arg_card) then
+		return false
+	end
+	local s1Id = (type(arg_extraIds) == "table" and arg_extraIds[1]) or (tonumber(arg_choiceVal) and math.floor(tonumber(arg_choiceVal))) or 0
+	local s2Id = (type(arg_extraIds) == "table" and arg_extraIds[2]) or 0
+	local gyCands = var_0_0.getTrickStar20924GyCands(arg_player, arg_card)
+	local s1Card = nil
+	for _, gc in ipairs(gyCands) do
+		if gc._id == s1Id then
+			s1Card = gc
+			break
+		end
+	end
+	if not s1Card then
+		s1Card = gyCands[1]
+	end
+	if not s1Card or s1Card._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	if not detachOneXyzMark(arg_player, arg_card) then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20924] = 1
+	local dst1 = ((s1Card._type == Data.CardType.rare) or (s1Card.isLink and s1Card:isLink()) or (s1Card.isXYZ and s1Card:isXYZ()) or (s1Card.isSync and s1Card:isSync()))
+		and BattleData.CardStatus.rare or BattleData.CardStatus.pile
+	local deckCands = var_0_0.getTrickStar20924DeckCands(arg_player, arg_card, (dst1 == BattleData.CardStatus.pile) and s1Card or nil)
+	local s2Card = nil
+	if s2Id and s2Id ~= 0 then
+		for _, pc in ipairs(deckCands) do
+			if pc._id == s2Id then
+				s2Card = pc
+				break
+			end
+		end
+	end
+	if not s2Card then
+		s2Card = deckCands[1]
+	end
+	if s2Card == s1Card then
+		flushSetCardStatus(arg_player, s1Card, BattleData.CardStatus.hand, arg_card._id, 20924, mode, BattleData.CardStatusVal.p2h_show)
+	else
+		flushSetCardStatus(arg_player, s1Card, dst1, arg_card._id, 20924, mode, BattleData.CardStatusVal.g2p_fast)
+		if s2Card and s2Card._status == BattleData.CardStatus.pile then
+			flushSetCardStatus(arg_player, s2Card, BattleData.CardStatus.hand, arg_card._id, 20924, mode, BattleData.CardStatusVal.p2h_show)
+		end
+	end
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] TrickStar-Thanh Tiêu (40851 / 20924) detached 1 XYZ, returned GY #%d to deck, searched Lv2 #%d to hand", s1Card._infoId or 0, s2Card and s2Card._infoId or 0)
+	end
+	return true
+end
+
+-- 20925: Khi lá bài này trên sân và có chỉ thị Xyz, đối phương tấn công sẽ kích hoạt: bỏ 1 chỉ thị Xyz, giảm tất cả quái thú trên sân đối phương 1000 ATK (xuyên qua 12008)
+function var_0_0.tryTriggerTrickStar20925BeforeAttack(arg_battleStep, arg_attackerCard)
+	if not arg_attackerCard or not var_0_0.isAlive(arg_attackerCard) or arg_attackerCard._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	local atkOwner = arg_attackerCard._owner
+	local defender = atkOwner and atkOwner._opponent
+	if not atkOwner or not defender or defender._isSkillDisabled or defender._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_attackerCard.hasDisableMonsterBeforeAttackSkills and arg_attackerCard:hasDisableMonsterBeforeAttackSkills(true) then
+		return false
+	end
+	local atkIdx = arg_battleStep and arg_battleStep._attackIndex
+	if arg_battleStep and atkIdx ~= nil then
+		if arg_battleStep._ts20925HandledAttackIndex == atkIdx then
+			return false
+		end
+		arg_battleStep._ts20925HandledAttackIndex = atkIdx
+	end
+	local triggered = false
+	for _, bc in ipairs(var_0_0.sortCardsByBoardPos(defender:getBattleCards("B") or {})) do
+		if bc and bc ~= arg_attackerCard and bc._status == BattleData.CardStatus.board and var_0_0.isAlive(bc) and not bc._isDying
+			and var_0_0.isTrickStar40851Card(bc)
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.before_attack, 20925))
+			and ((bc.getBuffValue and bc:getBuffValue(true, BattleData.PositiveType.xyzMark)) or bc._xyzMark or 0) >= 1 then
+			if detachOneXyzMark(defender, bc) then
+				triggered = true
+				for _, oc in ipairs(var_0_0.sortCardsByBoardPos(atkOwner:getBoardCards() or {})) do
+					if oc and oc ~= bc and oc._status == BattleData.CardStatus.board
+						and oc._destStatus ~= BattleData.CardStatus.grave
+						and oc._destStatus ~= BattleData.CardStatus.leave
+						and var_0_0.isAlive(oc) and var_0_0.isAnyMonster(oc) then
+						local canAffect = not (var_0_0.hasMonster12002Shield and var_0_0.hasMonster12002Shield(oc))
+						if canAffect then
+							canAffect = runWithPvzPierce(oc, false, true, function()
+								return not oc.hasShieldInType or not oc:hasShieldInType(BattleData.PositiveType.shieldMonster, false)
+							end)
+						end
+						if canAffect then
+							local curAtk = math.max(0, tonumber((oc.getAtk and oc:getAtk()) or oc._atk) or 0)
+							local decAmt = math.min(1000, curAtk)
+							if decAmt > 0 then
+								local tOwner = oc._owner or atkOwner
+								runWithPvzPierce(oc, false, true, function()
+									if tOwner and tOwner.decAtk then
+										tOwner:decAtk(oc, decAmt, true, bc._id, 20925, Data.SkillMode.before_attack)
+										oc._needAccount = true
+										if tOwner.accountTarget then
+											tOwner:accountTarget(oc)
+										end
+									else
+										oc._atk = math.max(0, (oc._atk or 0) - decAmt)
+									end
+								end)
+							end
+						end
+					end
+				end
+				if defender.battleLog then
+					defender:battleLog("[BATTLE] TrickStar-Thanh Tiêu (40851 / 20925) detached 1 XYZ on oppo attack -> reduced all oppo monsters by 1000 ATK (pierce 12008)")
+				end
+			end
+		end
+	end
+	return triggered
+end
+
+-- 20926: Khi lá bài này trong thế phòng thủ, nhận 12002
+function var_0_0.hasTrickStar20926DefShield(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or arg_card._isDying or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if not var_0_0.isTrickStar40851Card(arg_card) then
+		return false
+	end
+	if not arg_card.hasBuff or not arg_card:hasBuff(true, BattleData.PositiveType.defendPosture) then
+		return false
+	end
+	local owner = arg_card._owner
+	if owner and (owner._isSkillDisabled or owner._isMonsterSkillDisabled) then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.halo, 20926) then
+		return false
+	end
+	return true
+end
+
+-- =============================================================================
+-- TrickStar-cantarella (40852 - Cyberse / Hiệu Ứng / Link 1) - Độc quyền: TuongDuy
+--   Skills: 14218, 14234,
+--           20927 (Board active HOPT: banish 1 GY TrickStar -> random destroy 1 oppo hand -> both +LP = ATK),
+--           20928 (Board active HOPT: sac self -> SS 1 TrickStar from Deck),
+--           20929 (In GY, oppo direct attack -> banish self, halve damage taken & oppo takes same damage).
+-- =============================================================================
+
+function var_0_0.isTrickStar40852Card(arg_card)
+	if not arg_card then
+		return false
+	end
+	return arg_card._infoId == 40852
+		or (arg_card._info and arg_card._info._id == 40852)
+		or (arg_card.isInfoId and arg_card:isInfoId(40852))
+		or (arg_card.hasSkillFast and (
+			arg_card:hasSkillFast(20927)
+			or arg_card:hasSkillFast(20928)
+			or arg_card:hasSkillFast(20929)
+		))
+end
+
+-- 20927: 1 lượt 1 lần, chọn loại bỏ 1 quái từ khóa TrickStar trong mộ phe ta, ngẫu nhiên phá hủy 1 bài trên tay đối phương, 2 bên nhận LP bằng ATK quái bị loại bỏ
+function var_0_0.getTrickStar20927GyCands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBattleCards then
+		return res
+	end
+	for _, gc in ipairs(arg_player:getBattleCards("G") or {}) do
+		if gc and gc._status == BattleData.CardStatus.grave and not gc._isDying
+			and var_0_0.isAnyMonster(gc) and var_0_0.isTrickStarKeyword(gc)
+			and (not gc.canChangeToLeave or gc:canChangeToLeave())
+			and (not gc.hasChangeStatusUnderSkill or not gc:hasChangeStatusUnderSkill({ BattleData.CardStatus.leave })) then
+			table.insert(res, gc)
+			if arg_firstOnly == true then
+				return res
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canTrickStar20927Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) or arg_card._isDying then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20927] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20927) then
+		return false
+	end
+	return #var_0_0.getTrickStar20927GyCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeTrickStar20927(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canTrickStar20927Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getTrickStar20927GyCands(arg_player, arg_card)
+	local picked = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not picked or picked._status ~= BattleData.CardStatus.grave then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local oppo = arg_player._opponent
+	local gainLp = math.max(0, tonumber((picked.getAtk and picked:getAtk()) or picked._atk or picked._maxAtk or (picked._info and picked._info._atk and picked._info._atk[1])) or 0)
+	arg_player._castedSkillCounts[20927] = 1
+	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.leave, arg_card._id, 20927, mode, BattleData.CardStatusVal.g2l_cost)
+	local destroyedCid = 0
+	if oppo and oppo.getBattleCards then
+		local handCands = {}
+		for _, hc in ipairs(oppo:getBattleCards("H") or {}) do
+			if hc and hc._status == BattleData.CardStatus.hand and not hc._isDying
+				and (not hc.canChangeToGrave or hc:canChangeToGrave())
+				and (not hc.hasChangeStatusUnderSkill or not hc:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave })) then
+				table.insert(handCands, hc)
+			end
+		end
+		if #handCands > 0 then
+			local pickedHand = (arg_player.randomOne and arg_player:randomOne(handCands)) or handCands[math.random(1, #handCands)]
+			if pickedHand then
+				destroyedCid = pickedHand._infoId or 0
+				pickedHand._dieByEffect = true
+				flushSetCardStatus(oppo, pickedHand, BattleData.CardStatus.grave, arg_card._id, 20927, mode, BattleData.CardStatusVal.h2g_drop)
+			end
+		end
+	end
+	if gainLp > 0 then
+		for _, hpPlayer in ipairs({ arg_player, oppo }) do
+			if hpPlayer and hpPlayer.incHp and hpPlayer._fortress then
+				hpPlayer:incHp(hpPlayer._fortress, gainLp, false, arg_card._id, 20927, mode)
+				if hpPlayer.accountTarget then
+					hpPlayer:accountTarget(hpPlayer._fortress)
+				end
+			end
+		end
+	end
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] TrickStar-cantarella (40852 / 20927) banished GY #%d (ATK=%d), destroyed oppo hand #%d -> both +%d LP", picked._infoId or 0, gainLp, destroyedCid, gainLp)
+	end
+	return true
+end
+
+-- 20928: 1 lượt 1 lần, hy sinh bản thân, chọn triệu hồi đặc biệt 1 quái TrickStar trong bộ bài lên sân
+function var_0_0.getTrickStar20928DeckCands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBattleCards or arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
+		return res
+	end
+	local freesBoardPos = arg_card and arg_card._status == BattleData.CardStatus.board
+		and arg_card._pos ~= nil and arg_card._pos >= 1 and arg_card._pos <= Data.MAX_CARD_COUNT_ON_BOARD
+	for _, pc in ipairs(arg_player:getBattleCards("P") or {}) do
+		if pc and pc._status == BattleData.CardStatus.pile and not pc._isDying
+			and var_0_0.isAnyMonster(pc) and var_0_0.isTrickStarKeyword(pc)
+			and (not arg_player.canSpecialSummon or arg_player:canSpecialSummon(pc)) then
+			local slotOk = (arg_player.getEmptyBoardPos and arg_player:getEmptyBoardPos(pc) ~= nil) or freesBoardPos
+			if slotOk then
+				table.insert(res, pc)
+				if arg_firstOnly == true then
+					return res
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canTrickStar20928Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) or arg_card._isDying then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20928] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled or arg_player._isSummonDisabled or arg_player._isSpecialSummonDisabled then
+		return false
+	end
+	if arg_card.canChangeToGrave and not arg_card:canChangeToGrave() then
+		return false
+	end
+	if arg_card.hasChangeStatusUnderSkill and arg_card:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave }) then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20928) then
+		return false
+	end
+	return #var_0_0.getTrickStar20928DeckCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeTrickStar20928(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canTrickStar20928Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getTrickStar20928DeckCands(arg_player, arg_card)
+	local picked = sangenResolveSingleTarget(arg_player, arg_choiceVal, arg_extraIds, cands)
+	if not picked or picked._status ~= BattleData.CardStatus.pile then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	arg_player._castedSkillCounts[20928] = 1
+	flushSetCardStatus(arg_player, arg_card, BattleData.CardStatus.grave, arg_card._id, 20928, mode, BattleData.CardStatusVal.b2g_sacrifice)
+	flushSetCardStatus(arg_player, picked, BattleData.CardStatus.board, arg_card._id, 20928, mode, BattleData.CardStatusVal.p2b_normal)
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] TrickStar-cantarella (40852 / 20928) sacrificed self -> Special Summoned TrickStar #%d from Deck", picked._infoId or 0)
+	end
+	return true
+end
+
+-- 20929: Khi lá bài này nằm trong mộ, đối phương tấn công trực tiếp điểm gốc sẽ kích hoạt, loại bỏ bản thân,
+--        giảm 1 nửa thiệt hại phe ta phải chịu, đối phương cũng phải chịu thiệt hại tương tự.
+function var_0_0.tryTriggerTrickStar20929OnDirectAttackDamage(arg_battleStep, arg_attackerCard, arg_defPlayer, arg_rawDmg)
+	local dmg = tonumber(arg_rawDmg) or 0
+	if dmg <= 0 or not arg_battleStep or not arg_attackerCard or not arg_defPlayer then
+		return dmg
+	end
+	local atkOwner = arg_attackerCard._owner
+	if not atkOwner or atkOwner == arg_defPlayer or not var_0_0.isAlive(arg_attackerCard) then
+		return dmg
+	end
+	if arg_defPlayer._isSkillDisabled or arg_defPlayer._isMonsterSkillDisabled then
+		return dmg
+	end
+	if arg_attackerCard.hasDisableMonsterBeforeAttackSkills and arg_attackerCard:hasDisableMonsterBeforeAttackSkills(true) then
+		return dmg
+	end
+	local gyCard = nil
+	for _, gc in ipairs(arg_defPlayer:getBattleCards("G") or {}) do
+		if gc and gc._status == BattleData.CardStatus.grave and not gc._isDying
+			and var_0_0.isTrickStar40852Card(gc)
+			and (not gc.canCastMonsterSkill or gc:canCastMonsterSkill(Data.SkillMode.before_attack, 20929))
+			and (not gc.canChangeToLeave or gc:canChangeToLeave())
+			and (not gc.hasChangeStatusUnderSkill or not gc:hasChangeStatusUnderSkill({ BattleData.CardStatus.leave })) then
+			gyCard = gc
+			break
+		end
+	end
+	if not gyCard then
+		return dmg
+	end
+	flushSetCardStatus(arg_defPlayer, gyCard, BattleData.CardStatus.leave, gyCard._id, 20929, Data.SkillMode.before_attack, BattleData.CardStatusVal.g2l_self)
+	if not isCardQueuedOrInStatus(arg_defPlayer, gyCard, BattleData.CardStatus.leave) then
+		return dmg
+	end
+	local halvedDmg = math.floor(dmg / 2)
+	if halvedDmg > 0 and atkOwner._fortress then
+		arg_battleStep:addDamage(atkOwner._fortress, halvedDmg, gyCard._id, 20929, Data.SkillMode.under_attack_damage)
+	end
+	if arg_defPlayer.battleLog then
+		arg_defPlayer:battleLog("[BATTLE] TrickStar-cantarella (40852 / 20929) banished self from GY on direct attack -> dmg %d -> %d, oppo also takes %d", dmg, halvedDmg, halvedDmg)
+	end
+	return halvedDmg
 end
 
 end)()

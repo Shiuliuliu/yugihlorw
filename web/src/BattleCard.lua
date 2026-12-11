@@ -1506,6 +1506,11 @@ function var_0_0.hasShieldInType(arg_40_0, arg_40_1, arg_40_2)
 		return true
 	end
 
+	-- TrickStar-Thanh Tieu (40851 / 20926): Khi trong the phong thu, nhan Khiên Chắn Quái (12002)
+	if not pierceTheEnd1017 and not pierceTienKiem1017 and not arg_40_0._pvzPierce12002And12008 and isPvzMonShield and B and B.hasTrickStar20926DefShield and B.hasTrickStar20926DefShield(arg_40_0) then
+		return true
+	end
+
 	if not arg_40_2 and not (pierceTheEnd1017 and isMonShield) and not (piercePvz12008 and isMonShield) and arg_40_1 >= BattleData.PositiveType.shieldMonster and arg_40_1 <= BattleData.PositiveType.shieldTrap and (arg_40_0:hasBuff(true, arg_40_1 - BattleData.PositiveType.shieldMonster + BattleData.PositiveType.shieldOppoMonster) or arg_40_0:hasBuff(true, arg_40_1 - BattleData.PositiveType.shieldMonster + BattleData.PositiveType.shieldHaloOppoMonster)) then
 		return true
 	end

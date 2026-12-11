@@ -40,6 +40,9 @@ forbidden_cids = {
     40849,                              # Es Karmael (Độc quyền Linh Nhi - Không mở bán)
     21216,                              # ES - Betrayal (Độc quyền Linh Nhi - Không mở bán)
     12476,                              # Es - Stella-Chan (Độc quyền Linh Nhi - Không mở bán)
+    40850,                              # TrickStar-The Shorekeeper (Độc quyền TuongDuy - Không mở bán)
+    40851,                              # TrickStar-Thanh Tiêu (Độc quyền TuongDuy - Không mở bán)
+    40852,                              # TrickStar-cantarella (Độc quyền TuongDuy - Không mở bán)
 }
 
 files = ['char_cards_map.json', 'liya_cards_map.json', 'extra_cards_map.json', 'expansion_cards_map.json', 'fairy_hero_cards_map.json']
@@ -92,7 +95,7 @@ for cid in shop_catalog_helper._BASE_SPECIAL_CARD_PRICES:
     if cid in shop_catalog_helper.LIMITED_NON_PACK_CARD_IDS:
         violations.append(('shop_catalog_helper._BASE_SPECIAL_CARD_PRICES', cid))
 
-tien_nghich_exclusives = (12437, 12473, 12474, 12475, 40840, 40841, 40842, 40843, 40844, 30634, 40845, 40846, 40847, 40848, 40849, 21216, 12476)
+tien_nghich_exclusives = (12437, 12473, 12474, 12475, 40840, 40841, 40842, 40843, 40844, 30634, 40845, 40846, 40847, 40848, 40849, 21216, 12476, 40850, 40851, 40852)
 for cid in tien_nghich_exclusives:
     if cid not in shop_catalog_helper.LIMITED_NON_PACK_CARD_IDS:
         violations.append(('MISSING_FROM_LIMITED_NON_PACK_CARD_IDS', cid))

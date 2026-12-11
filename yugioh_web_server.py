@@ -2655,7 +2655,7 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             (30632, 1), (12470, 1), (12471, 3),
                                             (12473, 3), (12474, 3), (40840, 3), (40841, 3), (40842, 3), (40843, 3),
                                             (30633, 3), (30634, 3), (40844, 3),
-                                            (40845, 3), (40846, 3), (40847, 3), (40848, 3),
+                                            (40845, 3), (40846, 3), (40847, 3), (40848, 3), (40850, 3), (40851, 3), (40852, 3),
                                         ):
                                             cur.execute(
                                                 "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "
@@ -2679,6 +2679,17 @@ class WebAppHandler(http.server.SimpleHTTPRequestHandler):
                                             (40846, 2),
                                             (40847, 2),
                                             (40848, 2),
+                                            (40850, 3),
+                                        ):
+                                            cur.execute(
+                                                "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "
+                                                "ON DUPLICATE KEY UPDATE count = GREATEST(count, %s)",
+                                                (acc_id, _ex_cid, _ex_cnt, _ex_cnt)
+                                            )
+                                    if uname == 'tduytngan47' or cname == 'tduytngan47':
+                                        for _ex_cid, _ex_cnt in (
+                                            (40851, 3),
+                                            (40852, 3),
                                         ):
                                             cur.execute(
                                                 "INSERT INTO user_cards (account_id, card_id, count) VALUES (%s, %s, %s) "

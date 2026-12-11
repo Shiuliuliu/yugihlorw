@@ -601,6 +601,13 @@ function var_0_0.createItem(arg_9_0, arg_9_1, arg_9_2)
 			[20914] = "ES - Betrayal - Triệu Hồi Đồng Thanh",
 			[20917] = "Es - Stella-Chan - Tinh Linh Triệu Hồi",
 			[20918] = "Es - Stella-Chan - Xyz Tiếp Ứng",
+			[20919] = "TrickStar-The Shorekeeper - Giáng Lâm Hải Vực",
+			[20920] = "TrickStar-The Shorekeeper - Hồi Âm Sinh Mệnh",
+			[20922] = "TrickStar-The Shorekeeper - Mộ Khúc Hải Triều",
+			[20923] = "TrickStar-Thanh Tiêu - Tinh Tú Nhị Tinh",
+			[20924] = "TrickStar-Thanh Tiêu - Luân Hồi Tìm Ảnh",
+			[20927] = "TrickStar-cantarella - Độc Hương Mê Điệp",
+			[20928] = "TrickStar-cantarella - Hy Sinh Hiến Tế",
 		}
 		local var_9_8 = Data._skillInfo[iter_9_1._id]
 		local var_9_9 = dbSkillNames[iter_9_1._id] or (var_9_8 and Str(var_9_8._nameSid))

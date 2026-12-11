@@ -40,7 +40,7 @@
 	var PRIORITY_CARD_IDS = [
 		'30383', '30598', '30599', '30600', '30601', '30602', '30603', '30604', '30605', '30606', '30607',
 		'40801', '40802', '40803', '40804', '40805', '40806', '40807', '40808', '40809', '40810',
-		'40837', '21215', '40838', '40839', '30632', '12470', '12471', '12472', '12473', '40840', '40841', '12474', '40842', '40843', '12475', '40849', '21216', '12476'
+		'40837', '21215', '40838', '40839', '30632', '12470', '12471', '12472', '12473', '40840', '40841', '12474', '40842', '40843', '12475', '40849', '21216', '12476', '40850', '40851', '40852'
 	];
 
 	function runWorkerPool(items, concurrency, handlerFn) {
@@ -288,6 +288,12 @@
 	}
 
 	var CUSTOM_ICON_REPLACEMENTS = {
+		'card_ico_40851': { path: 'res/new/thumb/card_ico_40851.png', w: 82, h: 82 },
+		'card_ico_40851_3': { path: 'res/new/thumb/card_ico_40851_3.png', w: 82, h: 82 },
+		'card_ico_40852': { path: 'res/new/thumb/card_ico_40852.png', w: 82, h: 82 },
+		'card_ico_40852_3': { path: 'res/new/thumb/card_ico_40852_3.png', w: 82, h: 82 },
+		'card_ico_40850': { path: 'res/new/thumb/card_ico_40850.png', w: 82, h: 82 },
+		'card_ico_40850_3': { path: 'res/new/thumb/card_ico_40850_3.png', w: 82, h: 82 },
 		'card_ico_12476': { path: 'res/new/thumb/card_ico_12476.png', w: 82, h: 82 },
 		'card_ico_12476_3': { path: 'res/new/thumb/card_ico_12476_3.png', w: 82, h: 82 },
 		'card_ico_21216': { path: 'res/new/thumb/card_ico_21216.png', w: 82, h: 82 },

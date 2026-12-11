@@ -1,5 +1,5 @@
 local var_0_0 = {}
-local GOLD_LIGHTNING_CARD_IDS = { [40846] = true, [40847] = true, [40848] = true }
+local GOLD_LIGHTNING_CARD_IDS = { [40846] = true, [40847] = true, [40848] = true, [40851] = true, [40852] = true }
 
 V = var_0_0
 var_0_0.SCR_SIZE = lc.Director:getVisibleSize()

@@ -1530,7 +1530,7 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 
 		if isUniqueBlocked then
 			var_15_0 = nil
-		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or arg_15_1._infoId == 40839 or arg_15_1._infoId == 40840 or arg_15_1._infoId == 40843 or arg_15_1._infoId == 40846 or arg_15_1._infoId == 40847 or arg_15_1._infoId == 40848 or (B and B.isTrickStarCustomLinkCard and B.isTrickStarCustomLinkCard(arg_15_1)) or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
+		elseif arg_15_1._infoId == 40729 or arg_15_1._infoId == 40731 or arg_15_1._infoId == 40776 or arg_15_1._infoId == 40796 or arg_15_1._infoId == 40805 or arg_15_1._infoId == 40810 or arg_15_1._infoId == 40831 or arg_15_1._infoId == 40832 or arg_15_1._infoId == 40833 or arg_15_1._infoId == 40836 or arg_15_1._infoId == 40838 or arg_15_1._infoId == 40839 or arg_15_1._infoId == 40840 or arg_15_1._infoId == 40843 or arg_15_1._infoId == 40846 or arg_15_1._infoId == 40847 or arg_15_1._infoId == 40848 or arg_15_1._infoId == 40852 or (B and B.isTrickStarCustomLinkCard and B.isTrickStarCustomLinkCard(arg_15_1)) or (arg_15_1._saved and arg_15_1._saved._bypassLink) then
 			var_15_0 = arg_15_1._saved._pos and (arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) or arg_15_0:isBoardPosEmpty(arg_15_1._saved._pos)) and arg_15_1._saved._pos or (arg_15_0:getEmptyLinkPos(arg_15_1) or arg_15_0:getEmptyBoardPos(arg_15_1))
 		elseif arg_15_1:isStatusValLinkSummon() then
 			var_15_0 = arg_15_1._saved._pos and arg_15_0:isLinkPosEmpty(arg_15_1._saved._pos) and arg_15_1._saved._pos or arg_15_0:getEmptyLinkPos(arg_15_1)
@@ -3035,6 +3035,9 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	end
 	if B.onTrickStar40847EnterBoard then
 		B.onTrickStar40847EnterBoard(arg_15_0, arg_15_1)
+	end
+	if B.onTrickStar20921CardSummoned then
+		B.onTrickStar20921CardSummoned(arg_15_0, arg_15_1)
 	end
 	if B.onDiaLiet20510EnterBoard then
 		B.onDiaLiet20510EnterBoard(arg_15_0, arg_15_1)
