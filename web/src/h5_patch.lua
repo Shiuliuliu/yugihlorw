@@ -6026,7 +6026,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
 						_descSid = 59865, _effectVal = { 0 }, _targetType = 0, _id = 20777, _isIgnoreDefend = 0,
 						_modes = { 1 }, _nameSid = 59864, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
-						_quality = 4, _refCards = { 0 }, _refSkills = { 9348, 13033, 2794, 12002, 12003, 12004, 12001, 12006 }, _sourceStatus = 0, _target = 1, _val = { 1 }
+						_quality = 4, _refCards = { 0 }, _refSkills = { 9348, 13033, 2794, 12002, 12003, 12004, 12001, 12006 }, _sourceStatus = 0, _target = 1, _val = { 3 }
 					}
 					Data._skillInfo[20778] = {
 						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
@@ -7085,6 +7085,24 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_descSid = 60293, _effectVal = { 0 }, _targetType = 0, _id = 20940, _isIgnoreDefend = 0,
 						_modes = { 33 }, _nameSid = 60292, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
 						_quality = 6, _refCards = { 254 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 2 }
+					}
+					Data._skillInfo[20941] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60295, _effectVal = { 0 }, _targetType = 0, _id = 20941, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 60294, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
+					}
+					Data._skillInfo[20942] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60297, _effectVal = { 0 }, _targetType = 0, _id = 20942, _isIgnoreDefend = 0,
+						_modes = { 2 }, _nameSid = 60296, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 6, _refCards = { 0 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 300 }
+					}
+					Data._skillInfo[20943] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 0, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60299, _effectVal = { 0 }, _targetType = 0, _id = 20943, _isIgnoreDefend = 4,
+						_modes = { 2 }, _nameSid = 60298, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
+						_quality = 5, _refCards = { 0 }, _refSkills = { 12002 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 500 }
 					}
 				end
 				if Data._skillInfo[20037] then
@@ -8421,9 +8439,9 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 60269, _guideSid = 0, _hp = { 0 }, _id = 40853, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 254, _link = { 1, 2, 3, 7 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==254", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
-				_maxCount = 3, _nameSid = 60268, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_maxCount = 1, _nameSid = 60268, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "esdanchu", _quality = 5, _recruitable = 0,
-				_skillId = { 20930, 13885, 12002, 20931, 20932, 20933, 13911, 13913, 13916, 13917, 20908, 13923, 13951, 20934, 20935 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 20930, 13885, 12002, 20931, 20932, 20933, 13911, 20943, 13916, 13917, 20908, 13923, 13951, 20934, 20935 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40854] = {
 				_atk = { 6000 }, _attackEffect = 1, _available = 1, _bgId = 103, _briefNameSid = 60282, _category = 6,
@@ -8432,7 +8450,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "K==254", _linkCount = "#>=4", _linkSelectedCandidates = "0.0",
 				_maxCount = 1, _nameSid = 60282, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "eschichiemem", _quality = 6, _recruitable = 0,
-				_skillId = { 13885, 12002, 12003, 12004, 20936, 13911, 20937, 13913, 13916, 13917, 20908, 13923, 13951, 20938, 20939, 20940 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 13885, 12002, 12003, 12004, 20936, 13911, 20937, 20941, 13916, 20942, 20908, 13923, 13951, 20938, 20939, 20940 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -8894,7 +8912,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 59497, _guideSid = 0, _hp = { 0 }, _id = 12445, _isHide = 0,
 				_joinResult = { 0 }, _keyword = 0, _maxCount = 3, _nameSid = 59496, _nature = 7, _option = 196610,
 				_originId = 0, _packageId = { 0 }, _picId = 0, _py = "osirit", _quality = 5, _recruitable = 1,
-				_skillId = { 3131, 3043, 6061, 20624, 9678, 12007 }, _skin = { 0 }, _star = 10
+				_skillId = { 3131, 3043, 6061, 20624, 9678, 12007, 6018 }, _skin = { 0 }, _star = 10
 			}
 			Data._monsterInfo[12446] = {
 				_atk = { 1200 }, _attackEffect = 2, _available = 1, _bgId = 101, _briefNameSid = 59500, _category = 18,
@@ -16946,7 +16964,7 @@ function patchClientData()
 		[59862] = "Hành Trình Chiều Không Gian",
 		[59863] = "Khi lá bài này trong Bộ bài, bắt đầu lượt phe ta, lập tức Triệu hồi Đặc biệt lá bài này lên sân vô điều kiện, phe ta nhận 1 tầng “Khiên Sinh Mệnh”, sau đó rút 1 lá bài.",
 		[59864] = "Tình Ái Bất Bại",
-		[59865] = "Khi lên sân, nhận “Từ Chối Hi Sinh”, “Từ Chối Hi Sinh Dung Hợp”, “Khiên Chắn Quái”, “Khiên Chắn Phép”, “Khiên Chắn Bẫy”, “Tường Chắn Chiến Đấu” và “Khiên Chắn Phá Hủy” trong 1 lượt.",
+		[59865] = "Khi lên sân, nhận “Từ Chối Hi Sinh”, “Từ Chối Hi Sinh Dung Hợp”, “Khiên Chắn Quái”, “Khiên Chắn Phép”, “Khiên Chắn Bẫy”, “Tường Chắn Chiến Đấu” và “Khiên Chắn Phá Hủy” trong 3 lượt.",
 		[59866] = "Natsu Dragneel Fire Fury",
 		[59867] = "[Phù Thủy / Hiệu Ứng / Link 4]\nNguyên liệu: 3+ quái thú, trong đó có ít nhất 1 quái thú có từ khóa \"Fairy Tail\".\nđộc quyền TranPhu",
 		[59868] = "Hỏa Long Tầm Phép",
@@ -17344,7 +17362,7 @@ function patchClientData()
 		[60241] = "TrickStar-The Shorekeeper - Nhịp Sóng Hộ Mệnh",
 		[60242] = "Khi lá bài này trên sân và có chỉ thị Xyz: đối phương triệu hồi quái sẽ kích hoạt, bỏ 1 chỉ thị Xyz phe ta tăng LP bằng ATK quái đối phương vừa triệu hồi.",
 		[60243] = "TrickStar-The Shorekeeper - Mộ Khúc Hải Triều",
-		[60244] = "Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ bản thân, chọn phá hủy 1 quái trên sân đối phương (xuyên qua 12008), đối phương nhận LP bằng ATK quái đó (nếu LP đối phương dưới 10000 sẽ nhận x2).",
+		[60244] = "Kĩ năng chủ động mộ: 1 lượt 1 lần, loại bỏ bản thân, chọn phá hủy 1 quái trên sân đối phương (xuyên qua Tường Chắn Quái), đối phương nhận LP bằng ATK quái đó (nếu LP đối phương dưới 10000 sẽ nhận x2).",
 		-- TrickStar-Thanh Tiêu (40851): Skills 14218, 20923..20926
 		[60245] = "TrickStar-Thanh Tiêu",
 		[60246] = "[Cyberse / Hiệu Ứng / Xyz]\nNguyên liệu: Quái có từ khóa \"TrickStar\" 2 sao x3.\nĐộc quyền: TuongDuy",
@@ -17353,9 +17371,9 @@ function patchClientData()
 		[60249] = "TrickStar-Thanh Tiêu - Luân Hồi Tìm Ảnh",
 		[60250] = "Kĩ năng chủ động: 1 lượt 1 lần, bỏ 1 chỉ thị Xyz, chọn 1 quái \"TrickStar\" trong mộ phe ta đưa về bộ bài sau đó chọn 1 quái \"TrickStar\" 2 sao từ bộ bài lên tay.",
 		[60251] = "TrickStar-Thanh Tiêu - Hàn Quang Suy Yếu",
-		[60252] = "Khi lá bài này trên sân và có chỉ thị Xyz, đối phương tấn công sẽ kích hoạt: bỏ 1 chỉ thị Xyz, giảm tất cả quái thú trên sân đối phương 1000 ATK (xuyên qua 12008).",
+		[60252] = "Khi lá bài này trên sân và có chỉ thị Xyz, đối phương tấn công sẽ kích hoạt: bỏ 1 chỉ thị Xyz, giảm tất cả quái thú trên sân đối phương 1000 ATK (xuyên qua Tường Chắn Quái).",
 		[60253] = "TrickStar-Thanh Tiêu - Bạch Ngân Thủ Vệ",
-		[60254] = "Khi lá bài này trong thế phòng thủ, nhận 12002.",
+		[60254] = "Khi lá bài này trong thế phòng thủ, nhận Khiên Chắn Quái.",
 		-- TrickStar-cantarella (40852): Skills 14218, 14234, 20927..20929
 		[60255] = "TrickStar-cantarella",
 		[60256] = "[Cyberse / Hiệu Ứng / Link 1]\nNguyên liệu: 1 quái có từ khóa \"TrickStar\" bất kì.\nĐộc quyền: TuongDuy",
@@ -17376,34 +17394,41 @@ function patchClientData()
 		[57807] = "Khi kích hoạt: đưa quái đối phương có tấn công cao nhất về tay chủ (xuyên \"Khiên ma thuật\"), sau đó rút 1 lá (không có mục tiêu thì vẫn rút 1 lá).",
 		[57826] = "[Phép Thường] Khi kích hoạt: đưa 1 quái \"Thiên Không Hoàng\" trên sân phe ta vào mộ; vô hiệu hóa toàn bộ bài trên tay đối phương (đối phương không thể kích hoạt hiệu quả bài trên tay) trong lượt này. Tác dụng và kích hoạt của lá bài này không thể bị ngăn chặn.",
 		[60267] = "[Phép Thường] Khi kích hoạt: đưa 1 quái \"Thiên Không Hoàng\" trên sân phe ta vào mộ; vô hiệu hóa toàn bộ bài trên tay đối phương trong lượt này. Tác dụng và kích hoạt không thể bị ngăn chặn.",
-		-- ES-Dân chủ (40853): Skills 20930, 13885, 12002, 20931, 20932, 20933, 13911, 13913, 13916, 13917, 20908, 13923, 13951, 20934, 20935
+		-- ES-Dân chủ (40853): Skills 20930, 13885, 12002, 20931, 20932, 20933, 13911, 20943, 13916, 13917, 20908, 13923, 13951, 20934, 20935
 		[60268] = "ES-Dân chủ",
 		[60269] = "[Chiến Binh / Hiệu Ứng / Link 4]\nNguyên liệu: 2 quái có từ khóa \"ES\" trở lên.\nĐộc quyền: Linh Nhi",
 		[60270] = "ES-Dân chủ - Kế Thừa Danh Hiệu",
-		[60271] = "Lá bài này được xem như là <40657>.",
+		[60271] = "Lá bài này được xem như là <ES-Ca Tụng>.",
 		[60272] = "ES-Dân chủ - Cộng Hưởng Chiến Ý",
 		[60273] = "Khi lên sân, tăng ATK bằng tổng ATK các quái thú có từ khóa \"CS\" / \"ES\" dùng làm nguyên liệu triệu hồi.",
 		[60274] = "ES-Dân chủ - Hộ Thuẫn Đơn Liên Kết",
-		[60275] = "Khi dùng 1 quái Link \"ES\" làm nguyên liệu triệu hồi, khi lên sân nhận <12003> và <12004>.",
+		[60275] = "Khi dùng 1 quái Link \"ES\" làm nguyên liệu triệu hồi, khi lên sân nhận Khiên Chắn Phép và Khiên Chắn Bẫy.",
 		[60276] = "ES-Dân chủ - Hộ Thuẫn Song Liên Kết",
-		[60277] = "Khi dùng 2 quái Link \"ES\" làm nguyên liệu triệu hồi, khi lên sân nhận <12003>, <12004> và 1 tầng <11001>.",
+		[60277] = "Khi dùng 2 quái Link \"ES\" làm nguyên liệu triệu hồi, khi lên sân nhận Khiên Chắn Phép, Khiên Chắn Bẫy và 1 tầng Khiên Chiến Đấu.",
 		[60278] = "ES-Dân chủ - Phán Quyết Dân Chủ",
-		[60279] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối thủ để phá hủy (xuyên qua 12002), nếu quái bị phá hủy là quái có từ khóa \"ES\" phe ta rút 1 lá.",
+		[60279] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối thủ để phá hủy (xuyên qua Khiên Chắn Quái), nếu quái bị phá hủy là quái có từ khóa \"ES\" phe ta rút 1 lá.",
 		[60280] = "ES-Dân chủ - Chiêu Mộ Thánh Ca",
 		[60281] = "Kĩ năng chủ động Bộ Bài Thêm: Mỗi trận chỉ có thể kích hoạt 1 lần, chọn lấy 1 lá quái thú \"ES\" từ Bộ bài lên tay.",
-		-- ES-Chị chị em em (40854): Skills 13885, 12002..12004, 20936, 13911, 20937, 13913, 13916, 13917, 20908, 13923, 13951, 20938..20940
+		-- ES-Chị chị em em (40854): Skills 13885, 12002..12004, 20936, 13911, 20937, 20941, 13916, 20942, 20908, 13923, 13951, 20938..20940
 		[60282] = "ES-Chị chị em em",
 		[60283] = "[Chiến Binh / Hiệu Ứng / Link 10]\nNguyên liệu: 4 quái có từ khóa \"ES\" trở lên.\nĐộc quyền: Linh Nhi",
 		[60284] = "ES-Chị chị em em - Kết Nghĩa Đồng Tâm",
 		[60285] = "Nhận 3000 ATK cho mỗi quái Link \"ES\" sử dụng làm nguyên liệu triệu hồi lá bài này, và 1000 ATK cho mỗi nguyên liệu \"ES\" không phải Link dùng để triệu hồi lá bài này.",
 		[60286] = "ES-Chị chị em em - Kim Thân Hộ Mệnh",
-		[60287] = "Khi được triệu hồi Link lên sân, nhận <12007> trong 1 lượt.",
+		[60287] = "Khi được triệu hồi Link lên sân, nhận Khiên Chắn Hiệu Quả (không thể bị hiệu quả phá hủy) trong 1 lượt.",
 		[60288] = "ES-Chị chị em em - Tái Thế Trợ Trận",
-		[60289] = "Chỉ kích hoạt duy nhất 1 lần trong trận đấu, khi bị phá hủy bởi chiến đấu hoặc hiệu ứng của đối thủ: triệu hồi đặc biệt tối đa 5 quái \"ES\" (không phải Link) ngẫu nhiên trong Mộ phe ta lên sân trong thế thủ và nhận <4339>.",
+		[60289] = "Chỉ kích hoạt duy nhất 1 lần trong trận đấu, khi bị phá hủy bởi chiến đấu hoặc hiệu ứng của đối thủ: triệu hồi đặc biệt tối đa 5 quái \"ES\" (không phải Link) ngẫu nhiên trong Mộ phe ta lên sân trong thế thủ và nhận <Quá Tải> (khi bài này rời khỏi sân sẽ bị loại bỏ).",
 		[60290] = "ES-Chị chị em em - Song Đao Phán Quyết",
-		[60291] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 quái trên sân đối thủ để phá hủy (xuyên qua 12002).",
+		[60291] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 2 quái trên sân đối thủ để phá hủy (xuyên qua Khiên Chắn Quái).",
 		[60292] = "ES-Chị chị em em - Huyết Mạch Chiêu Hồi",
 		[60293] = "Kĩ năng chủ động Bộ Bài Thêm: Mỗi trận chỉ có thể kích hoạt 1 lần, chọn lấy tối đa 2 lá quái thú \"ES\" từ Bộ bài phe ta đưa vào Mộ, phe ta rút bài bằng số quái đã chọn. Lượt này phe ta chỉ có thể triệu hồi quái \"ES\".",
+		-- Updated skills for 40854 & 40853 (20941..20943)
+		[60294] = "ES-Chị chị em em - Chặn Rút Quái Thú",
+		[60295] = "Khi lá bài này trên sân, 1 lượt 1 lần, đối phương rút bài quái thú bằng hiệu quả sẽ kích hoạt, đưa lá bài đó vào Mộ.",
+		[60296] = "ES-Chị chị em em - Hấp Thụ Quang Minh",
+		[60297] = "Khi lá bài này trên sân, đối phương triệu hồi quái thuộc tính Quang sẽ kích hoạt, phe ta nhận 300 LP.",
+		[60298] = "ES-Dân chủ - Hào Quang Áp Chế",
+		[60299] = "Khi lá bài này trên sân, tất cả quái thú đối phương bị giảm 500 ATK (xuyên qua Khiên Chắn Quái).",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",

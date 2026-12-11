@@ -41070,7 +41070,7 @@ function var_0_0.grantD4C12459EnterBoardShields(arg_player, arg_card)
 	arg_card._d4cEnterShieldsDone = true
 	local owner = arg_card._owner or arg_player
 	arg_card._d4c20777GrantOwner = owner
-	arg_card._d4c20777ExpireOwnerRound = (owner and owner._round) or 0
+	arg_card._d4c20777ExpireOwnerRound = ((owner and owner._round) or 0) + 2
 	local addedSids = {}
 	for _, gsid in ipairs(D4C_20777_GIVEN_SKILLS) do
 		if arg_card.addSkill and (not arg_card.hasSkillFast or not arg_card:hasSkillFast(gsid)) then
@@ -41150,6 +41150,10 @@ function var_0_0.triggerD4C12459HiddenOppoOsiris(arg_player, arg_card)
 	local owner = arg_card._owner or arg_player
 	local oppo = owner and owner._opponent
 	if not oppo or not oppo.getEmptyBoardPos then
+		return false
+	end
+	if oppo.getBattleCardsBySpecifiedInfoId and #(oppo:getBattleCardsBySpecifiedInfoId("B", 12445) or {}) > 0 then
+		arg_card._d4cEnter12445Done = true
 		return false
 	end
 	local emptyPos = oppo:getEmptyBoardPos(nil)
@@ -52812,7 +52816,7 @@ end
 --           20931 (ATK + sum of CS/ES mat ATK),
 --           20932 (1+ ES Link mat -> 12003, 12004),
 --           20933 (2+ ES Link mats -> 12003, 12004, 1 stack 11001),
---           13911, 13913, 13916, 13917, 20908 (Siêu phản sát thương), 13923, 13951,
+--           13911, 20943 (all oppo monsters -500 ATK, pierce 12002), 13916, 13917, 20908 (Siêu phản sát thương), 13923, 13951,
 --           20934 (Board HOPT: destroy oppo monster pierce 12002; draw 1 if target has kw "ES"),
 --           20935 (ED 1/duel: search 1 "ES" monster Deck -> Hand)
 -- =============================================================================
@@ -52830,7 +52834,100 @@ function var_0_0.isEsDanChu40853Card(arg_card)
 		or arg_card:hasSkillFast(20933)
 		or arg_card:hasSkillFast(20934)
 		or arg_card:hasSkillFast(20935)
+		or arg_card:hasSkillFast(20943)
 	)
+end
+
+-- 20943: Khi lá bài này trên sân, tất cả quái đối phương bị giảm 500 ATK (xuyên qua 12002)
+function var_0_0.getEsDanChu20943OppoAtkDebuff(arg_card)
+	if not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return 0
+	end
+	if not var_0_0.isAnyMonster(arg_card) then
+		return 0
+	end
+	local owner = arg_card._owner
+	local oppo = owner and owner._opponent
+	if not oppo or oppo._isSkillDisabled or oppo._isMonsterSkillDisabled then
+		return 0
+	end
+	local canAffect = var_0_0.runWithPierce12002Only(arg_card, function()
+		if arg_card.hasSkillFast and arg_card:hasSkillFast(12008)
+			and (not arg_card.canCastMonsterSkill or arg_card:canCastMonsterSkill()) then
+			return false
+		end
+		if arg_card.hasShieldInType and arg_card:hasShieldInType(BattleData.PositiveType.shieldMonster, false) then
+			return false
+		end
+		return true
+	end)
+	if not canAffect then
+		return 0
+	end
+	local activeCnt = 0
+	for _, oc in ipairs(oppo:getBattleCards("B") or {}) do
+		if oc and oc ~= arg_card and oc._status == BattleData.CardStatus.board
+			and oc._destStatus ~= BattleData.CardStatus.grave
+			and oc._destStatus ~= BattleData.CardStatus.leave
+			and var_0_0.isAlive(oc) and not oc._isDying
+			and oc.hasSkillFast and oc:hasSkillFast(20943)
+			and not oc._isSkillDisabled and not oc._isCardSkillDisabledInRound
+			and (not oc.canCastMonsterSkill or oc:canCastMonsterSkill(Data.SkillMode.board, 20943)) then
+			activeCnt = activeCnt + 1
+		end
+	end
+	return activeCnt * 500
+end
+
+function var_0_0.refreshEsDanChu20943BoardDebuffs(arg_player)
+	if not arg_player or arg_player._refreshingEs20943 then
+		return
+	end
+	arg_player._refreshingEs20943 = true
+	local oppo = arg_player._opponent
+	if oppo then
+		oppo._refreshingEs20943 = true
+	end
+	local players = {}
+	if oppo then
+		table.insert(players, oppo)
+	end
+	table.insert(players, arg_player)
+	for _, pl in ipairs(players) do
+		if pl and pl.getBoardCards and pl.accountTarget then
+			local changed = false
+			for _, bc in ipairs(pl:getBoardCards() or {}) do
+				if bc and bc._status == BattleData.CardStatus.board then
+					local curDebuff = var_0_0.getEsDanChu20943OppoAtkDebuff(bc)
+					if curDebuff > 0 or (bc._es20943AtkSub or 0) > 0 then
+						bc._needAccount = true
+						pl:accountTarget(bc)
+						changed = true
+					end
+				end
+			end
+			if changed and pl.account then
+				pl:account()
+			end
+		end
+	end
+	local scene = ClientData and ClientData._battleScene
+	local bUi = scene and (scene._battleUiNormal or scene._battleUi)
+	if bUi then
+		for _, sideUi in ipairs({ bUi._playerUi, bUi._opponentUi }) do
+			if sideUi and sideUi._pBoardCards then
+				for _, spr in pairs(sideUi._pBoardCards) do
+					if spr and spr.updateAtkHp then
+						spr:updateAtkHp()
+					end
+				end
+			end
+		end
+	end
+	arg_player._refreshingEs20943 = nil
+	if oppo then
+		oppo._refreshingEs20943 = nil
+	end
 end
 
 local function grantEsDanChu40853Shields(arg_owner, arg_card, arg_sourceSid, arg_grant11001)
@@ -52964,6 +53061,7 @@ function var_0_0.onEsDanChu40853LeaveBoard(arg_player, arg_card)
 	arg_card._es40853_20932Applied = nil
 	arg_card._es40853_20933Applied = nil
 	arg_card._es40853_11001Granted = nil
+	arg_card._es20943LastActive = nil
 	if arg_card._saved then
 		arg_card._saved._es40853MatAtkSum = nil
 		arg_card._saved._es40853EsLinkCount = nil
@@ -53131,7 +53229,10 @@ end
 --   Skills: 13885, 12002, 12003, 12004,
 --           20936 (ATK +3000 per ES Link mat, +1000 per other mat),
 --           13911, 20937 (12007 for 1 turn when Link Summoned),
---           13913, 13916, 13917, 20908 (Siêu phản sát thương), 13923, 13951,
+--           20941 (Board HOPT: oppo draws monster by effect -> send to GY),
+--           13916,
+--           20942 (Board: oppo summons LIGHT monster -> gain 300 LP),
+--           20908 (Siêu phản sát thương), 13923, 13951,
 --           20938 (1/duel on battle or oppo effect destroy -> SS up to 5 random non-Link ES from GY in DEF + 4339),
 --           20939 (Board HOPT: destroy up to 2 oppo monsters pierce 12002),
 --           20940 (ED 1/duel: mill up to 2 ES from Deck -> GY, draw same count; turn ES summon lock)
@@ -53149,7 +53250,135 @@ function var_0_0.isEsChiChiEmEm40854Card(arg_card)
 		or arg_card:hasSkillFast(20938)
 		or arg_card:hasSkillFast(20939)
 		or arg_card:hasSkillFast(20940)
+		or arg_card:hasSkillFast(20941)
+		or arg_card:hasSkillFast(20942)
 	)
+end
+
+-- 20941: Khi lá bài này trên sân, 1 lượt 1 lần, đối phương rút bài quái thú bằng hiệu quả sẽ kích hoạt, đưa lá bài đó vào mộ
+function var_0_0.tryTriggerEsChiChiEmEm20941OnOppoEffectDraw(arg_drawerPlayer, arg_drawnCard, arg_srcStatus, arg_destStatus, arg_statusVal, arg_triggerCard)
+	if not arg_drawerPlayer or not arg_drawnCard then
+		return false, nil
+	end
+	if arg_srcStatus ~= BattleData.CardStatus.pile or arg_destStatus ~= BattleData.CardStatus.hand then
+		return false, nil
+	end
+	if math.max(arg_drawerPlayer._round or 0, (arg_drawerPlayer._opponent and arg_drawerPlayer._opponent._round) or 0) <= 0 then
+		return false, nil
+	end
+	if arg_drawerPlayer._macroStatus == BattleData.Status.initial_deal or arg_drawerPlayer._isTurnStartDealTransition then
+		return false, nil
+	end
+	if arg_statusVal == BattleData.CardStatusVal.p2h_show
+		or arg_statusVal == BattleData.CardStatusVal.p2h_deal
+		or arg_statusVal == BattleData.CardStatusVal.p2h_deal_show
+		or arg_statusVal == BattleData.CardStatusVal.p2h_oppo then
+		return false, nil
+	end
+	local isEffectDraw = arg_drawnCard._drawnByDrawEffect == true
+		or arg_statusVal == BattleData.CardStatusVal.p2h_draw
+		or arg_statusVal == BattleData.CardStatusVal.p2h_6576
+	if not isEffectDraw then
+		return false, nil
+	end
+	if not var_0_0.isAnyMonster(arg_drawnCard) then
+		return false, nil
+	end
+	if (arg_drawnCard.canChangeToGrave and not arg_drawnCard:canChangeToGrave())
+		or (arg_drawnCard.hasChangeStatusUnderSkill and arg_drawnCard:hasChangeStatusUnderSkill({ BattleData.CardStatus.grave })) then
+		return false, nil
+	end
+	local defender = arg_drawerPlayer._opponent
+	if not defender or not defender.getBattleCards or defender._isSkillDisabled or defender._isMonsterSkillDisabled then
+		return false, nil
+	end
+	local turnId = var_0_0.getBattleTurnId(defender)
+	if defender._es20941TurnId ~= turnId then
+		defender._es20941TurnId = turnId
+		defender._castedSkillCounts = defender._castedSkillCounts or {}
+		defender._castedSkillCounts[20941] = 0
+	end
+	if (defender._castedSkillCounts and defender._castedSkillCounts[20941] or 0) >= 1 then
+		return false, nil
+	end
+	local esCard = nil
+	for _, bc in ipairs(var_0_0.sortCardsByBoardPos(defender:getBattleCards("B") or {})) do
+		if bc and bc._status == BattleData.CardStatus.board
+			and bc._destStatus ~= BattleData.CardStatus.grave
+			and bc._destStatus ~= BattleData.CardStatus.leave
+			and var_0_0.isAlive(bc) and not bc._isDying
+			and bc.hasSkillFast and bc:hasSkillFast(20941)
+			and not bc._isSkillDisabled and not bc._isCardSkillDisabledInRound
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.using, 20941)) then
+			esCard = bc
+			break
+		end
+	end
+	if not esCard then
+		return false, nil
+	end
+	defender._castedSkillCounts[20941] = 1
+	arg_drawnCard._drawnByDrawEffect = nil
+	if defender.battleLog then
+		defender:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20941) intercepted opponent effect-drawn monster #%d -> sent to GY", arg_drawnCard._infoId or 0)
+	end
+	return true, esCard
+end
+
+-- 20942: Khi lá bài này trên sân, đối phương triệu hồi quái thuộc tính Quang sẽ kích hoạt, phe ta nhận 300 LP
+function var_0_0.onEsChiChiEmEm20942OppoLightSummon(arg_summonerPlayer, arg_summonedCard)
+	if not arg_summonerPlayer or not arg_summonedCard or arg_summonedCard._status ~= BattleData.CardStatus.board then
+		return false
+	end
+	if not var_0_0.isAnyMonster(arg_summonedCard) then
+		return false
+	end
+	if arg_summonedCard.isStatusValNotSummon and arg_summonedCard:isStatusValNotSummon() then
+		return false
+	end
+	local isLight = (arg_summonedCard.isNature and arg_summonedCard:isNature(Data.CardNature.light))
+		or (arg_summonedCard._nature == Data.CardNature.light)
+		or (arg_summonedCard._info and arg_summonedCard._info._nature == Data.CardNature.light)
+	if not isLight then
+		return false
+	end
+	local bCnt = arg_summonedCard._boardCount or 0
+	if arg_summonedCard._es20942HandledBoardCount == bCnt then
+		return false
+	end
+	arg_summonedCard._es20942HandledBoardCount = bCnt
+	local oppo = arg_summonerPlayer._opponent
+	if not oppo or not oppo.getBattleCards or not oppo._fortress or (oppo._fortress._hp or 0) <= 0 then
+		return false
+	end
+	if oppo._isSkillDisabled or oppo._isMonsterSkillDisabled then
+		return false
+	end
+	if var_0_0.isOppoLockedBySynchro6421 and var_0_0.isOppoLockedBySynchro6421(arg_summonerPlayer) then
+		return false
+	end
+	local triggered = false
+	for _, bc in ipairs(var_0_0.sortCardsByBoardPos(oppo:getBattleCards("B") or {})) do
+		if bc and bc ~= arg_summonedCard and bc._status == BattleData.CardStatus.board
+			and bc._destStatus ~= BattleData.CardStatus.grave
+			and bc._destStatus ~= BattleData.CardStatus.leave
+			and var_0_0.isAlive(bc) and not bc._isDying
+			and bc.hasSkillFast and bc:hasSkillFast(20942)
+			and not bc._isSkillDisabled and not bc._isCardSkillDisabledInRound
+			and (not bc.canCastMonsterSkill or bc:canCastMonsterSkill(Data.SkillMode.using, 20942)) then
+			if oppo.incHp then
+				oppo:incHp(oppo._fortress, 300, false, bc._id, 20942, Data.SkillMode.using)
+				if oppo.accountTarget then
+					oppo:accountTarget(oppo._fortress)
+				end
+				triggered = true
+				if oppo.battleLog then
+					oppo:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20942) oppo summoned LIGHT monster #%d -> +300 LP", arg_summonedCard._infoId or 0)
+				end
+			end
+		end
+	end
+	return triggered
 end
 
 function var_0_0.isOnlyEsSummonLocked(arg_player, arg_card)

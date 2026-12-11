@@ -3076,6 +3076,24 @@ function var_0_0.accountTarget(arg_38_0, arg_38_1)
 			end
 		end
 
+		local es20943Debuff = (B and B.getEsDanChu20943OppoAtkDebuff and B.getEsDanChu20943OppoAtkDebuff(arg_38_1)) or 0
+		local newEs20943Sub = math.min(math.max(0, arg_38_1._atk or 0), es20943Debuff)
+		if newEs20943Sub > 0 then
+			arg_38_1._atk = math.max(0, (arg_38_1._atk or 0) - newEs20943Sub)
+		end
+		arg_38_1._es20943AtkSub = newEs20943Sub
+		if cardOwner and arg_38_1._status == BattleData.CardStatus.board and arg_38_1.hasSkillFast and arg_38_1:hasSkillFast(20943) then
+			local cur20943Active = (not arg_38_1._isSkillDisabled and not arg_38_1._isCardSkillDisabledInRound
+				and not cardOwner._isSkillDisabled and not cardOwner._isMonsterSkillDisabled
+				and (not arg_38_1.canCastMonsterSkill or arg_38_1:canCastMonsterSkill(Data.SkillMode.board, 20943))) and true or false
+			if arg_38_1._es20943LastActive ~= cur20943Active and B and B.refreshEsDanChu20943BoardDebuffs and not cardOwner._refreshingEs20943 then
+				arg_38_1._es20943LastActive = cur20943Active
+				B.refreshEsDanChu20943BoardDebuffs(cardOwner)
+			else
+				arg_38_1._es20943LastActive = cur20943Active
+			end
+		end
+
 		if B and B.isOsirisZeroedByPtbd20621 and B.isOsirisZeroedByPtbd20621(arg_38_1) then
 			arg_38_1._atk = 0
 		end

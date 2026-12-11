@@ -247,11 +247,21 @@ function var_0_0.changeCardStatus(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, a
 	if arg_1_1 then
 		arg_1_1._isDauDaoNiemDraw = nil
 	end
-	if not skipDauDaoNiemDraw and arg_1_2 == BattleData.CardStatus.pile and arg_1_3 == BattleData.CardStatus.hand and (arg_1_0._round or 0) > 0 and arg_1_0._macroStatus ~= BattleData.Status.initial_deal and not arg_1_0._isTurnStartDealTransition then
-		if B and B.recordAndCheckDuaHauBang20608ExtraDraw and B.recordAndCheckDuaHauBang20608ExtraDraw(arg_1_0) == false then
+	if not skipDauDaoNiemDraw and arg_1_2 == BattleData.CardStatus.pile and arg_1_3 == BattleData.CardStatus.hand and arg_1_0._macroStatus ~= BattleData.Status.initial_deal and not arg_1_0._isTurnStartDealTransition then
+		if (arg_1_0._round or 0) > 0 and B and B.recordAndCheckDuaHauBang20608ExtraDraw and B.recordAndCheckDuaHauBang20608ExtraDraw(arg_1_0) == false then
 			return
 		end
-		if B and B.tryNamCham20618InterceptDraw then
+		if B and B.tryTriggerEsChiChiEmEm20941OnOppoEffectDraw then
+			local ok20941, esSrc20941 = B.tryTriggerEsChiChiEmEm20941OnOppoEffectDraw(arg_1_0, arg_1_1, arg_1_2, arg_1_3, arg_1_4, arg_1_5)
+			if ok20941 then
+				arg_1_3 = BattleData.CardStatus.grave
+				arg_1_4 = BattleData.CardStatusVal.p2g_fast
+				if esSrc20941 then
+					arg_1_5 = esSrc20941
+				end
+			end
+		end
+		if (arg_1_0._round or 0) > 0 and arg_1_3 == BattleData.CardStatus.hand and B and B.tryNamCham20618InterceptDraw then
 			local ncDrawCard = B.tryNamCham20618InterceptDraw(arg_1_0, arg_1_1, arg_1_4, arg_1_5)
 			if ncDrawCard then
 				arg_1_4 = BattleData.CardStatusVal.p2h_oppo
@@ -785,6 +795,9 @@ function var_0_0.removeCardFromBoard(arg_6_0, arg_6_1)
 	end
 	if B and B.refreshPtbd20621Auras then
 		B.refreshPtbd20621Auras(arg_6_0)
+	end
+	if B and B.refreshEsDanChu20943BoardDebuffs and ((arg_6_1.hasSkillFast and arg_6_1:hasSkillFast(20943)) or (B.isEsDanChu40853Card and B.isEsDanChu40853Card(arg_6_1))) then
+		B.refreshEsDanChu20943BoardDebuffs(arg_6_0)
 	end
 
 	arg_6_1._wendy20399ExpireSum = nil
@@ -3069,6 +3082,12 @@ function var_0_0.addCardToBoard(arg_15_0, arg_15_1)
 	if B.onEsChiChiEmEm40854EnterBoard then
 		B.onEsChiChiEmEm40854EnterBoard(arg_15_0, arg_15_1)
 	end
+	if B.onEsChiChiEmEm20942OppoLightSummon then
+		B.onEsChiChiEmEm20942OppoLightSummon(arg_15_0, arg_15_1)
+	end
+	if B.refreshEsDanChu20943BoardDebuffs and arg_15_1.hasSkillFast and arg_15_1:hasSkillFast(20943) then
+		B.refreshEsDanChu20943BoardDebuffs(arg_15_0)
+	end
 	if B.onDiaLiet20510EnterBoard then
 		B.onDiaLiet20510EnterBoard(arg_15_0, arg_15_1)
 	end
@@ -3565,6 +3584,7 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 	if ((arg_16_1._leavingBoardWith4339 or arg_16_1:hasSkillFast(4339)) and arg_16_1._sourceStatus == BattleData.CardStatus.board)
 		or ((arg_16_0._mark14255 or arg_16_0._mark14788) and (arg_16_1._sourceStatus == BattleData.CardStatus.board or arg_16_1._sourceStatus == BattleData.CardStatus.show or arg_16_1._sourceStatus == BattleData.CardStatus.cover or arg_16_1._sourceStatus == BattleData.CardStatus.field)) then
 		arg_16_1._leavingBoardWith4339 = nil
+	arg_16_1._drawnByDrawEffect = nil
 		arg_16_1._destStatus = BattleData.CardStatus.leave
 
 		arg_16_0:addCardToLeave(arg_16_1)
@@ -3577,6 +3597,7 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 		end
 		if B.shouldRedirectMucThanKy30632ToLeave and B.shouldRedirectMucThanKy30632ToLeave(arg_16_1, arg_16_1._sourceStatus or arg_16_1._dieFromStatus, BattleData.CardStatus.grave) then
 			arg_16_1._leavingBoardWith4339 = nil
+	arg_16_1._drawnByDrawEffect = nil
 			arg_16_1._destStatus = BattleData.CardStatus.leave
 			arg_16_0:addCardToLeave(arg_16_1)
 			return
@@ -3589,6 +3610,7 @@ function var_0_0.addCardToGrave(arg_16_0, arg_16_1)
 		arg_16_1._quyTac30633SelfBanishing = nil
 	end
 	arg_16_1._leavingBoardWith4339 = nil
+	arg_16_1._drawnByDrawEffect = nil
 
 		if (arg_16_1._infoId == 12348 or arg_16_1:hasSkillFast(14822)) and arg_16_1._sourceStatus == BattleData.CardStatus.board then
 		local oppo = arg_16_0._opponent
