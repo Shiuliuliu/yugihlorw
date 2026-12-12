@@ -7116,6 +7116,12 @@ if Data._rareInfo and Data._rareInfo[40747] then
 						_modes = { 4 }, _nameSid = 60302, _needExtraGem = 0, _needNoGem = 0, _option = { 0 }, _priority = 0,
 						_quality = 5, _refCards = { 0 }, _refSkills = { 20944 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 1 }
 					}
+					Data._skillInfo[20946] = {
+						_against = { 0 }, _avoidP2B = 0, _count = 1, _decrease = { 0, 0, 0, 0, 0 },
+						_descSid = 60305, _effectVal = { 0 }, _targetType = 0, _id = 20946, _isIgnoreDefend = 0,
+						_modes = { 31 }, _nameSid = 60304, _needExtraGem = 0, _needNoGem = 0, _option = { 1 }, _priority = 0,
+						_quality = 6, _refCards = { 254 }, _refSkills = { 0 }, _removeMode = { 0 }, _sourceStatus = 0, _target = 0, _val = { 5 }
+					}
 				end
 				if Data._skillInfo[20037] then
 					Data._skillInfo[20037]._modes = { 61 }
@@ -8451,9 +8457,9 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_cost = 0, _descSid = 60269, _guideSid = 0, _hp = { 0 }, _id = 40853, _isHide = 0,
 				_joinComponent = { 0 }, _joinResult = { 0 }, _keyword = 254, _link = { 1, 2, 3, 7 },
 				_linkAllCandidates = "0.0", _linkCandidate = "K==254", _linkCount = "#>=2", _linkSelectedCandidates = "0.0",
-				_maxCount = 1, _nameSid = 60268, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
+				_maxCount = 2, _nameSid = 60268, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "esdanchu", _quality = 5, _recruitable = 0,
-				_skillId = { 20930, 13885, 12002, 20931, 20932, 20933, 13911, 20943, 13916, 13917, 20908, 13923, 13951, 20934, 20935 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 20930, 13885, 12002, 20931, 20932, 20933, 13911, 20943, 13916, 13917, 20908, 13951, 20934, 20935 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			Data._rareInfo[40854] = {
 				_atk = { 6000 }, _attackEffect = 1, _available = 1, _bgId = 103, _briefNameSid = 60282, _category = 6,
@@ -8462,7 +8468,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "K==254", _linkCount = "#>=4", _linkSelectedCandidates = "0.0",
 				_maxCount = 1, _nameSid = 60282, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "eschichiemem", _quality = 6, _recruitable = 0,
-				_skillId = { 13885, 12002, 12003, 12004, 20936, 13911, 20937, 20941, 13916, 20942, 20908, 13923, 13951, 20938, 20939, 20940 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 13885, 12002, 12003, 12004, 20936, 13911, 20937, 20941, 13916, 20942, 20908, 13923, 13951, 20938, 20939, 20940, 20946 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -17406,7 +17412,7 @@ function patchClientData()
 		[57807] = "Khi kích hoạt: đưa quái đối phương có tấn công cao nhất về tay chủ (xuyên \"Khiên ma thuật\"), sau đó rút 1 lá (không có mục tiêu thì vẫn rút 1 lá).",
 		[57826] = "[Phép Thường] Khi kích hoạt: đưa 1 quái \"Thiên Không Hoàng\" trên sân phe ta vào mộ; vô hiệu hóa toàn bộ bài trên tay đối phương (đối phương không thể kích hoạt hiệu quả bài trên tay) trong lượt này. Tác dụng và kích hoạt của lá bài này không thể bị ngăn chặn.",
 		[60267] = "[Phép Thường] Khi kích hoạt: đưa 1 quái \"Thiên Không Hoàng\" trên sân phe ta vào mộ; vô hiệu hóa toàn bộ bài trên tay đối phương trong lượt này. Tác dụng và kích hoạt không thể bị ngăn chặn.",
-		-- ES-Dân chủ (40853): Skills 20930, 13885, 12002, 20931, 20932, 20933, 13911, 20943, 13916, 13917, 20908, 13923, 13951, 20934, 20935
+		-- ES-Dân chủ (40853): Skills 20930, 13885, 12002, 20931, 20932, 20933, 13911, 20943, 13916, 13917, 20908, 13951, 20934, 20935
 		[60268] = "ES-Dân chủ",
 		[60269] = "[Chiến Binh / Hiệu Ứng / Link 4]\nNguyên liệu: 2 quái có từ khóa \"ES\" trở lên.\nĐộc quyền: Linh Nhi",
 		[60270] = "ES-Dân chủ - Kế Thừa Danh Hiệu",
@@ -17421,7 +17427,7 @@ function patchClientData()
 		[60279] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối thủ để phá hủy (xuyên qua Khiên Chắn Quái), nếu quái bị phá hủy là quái có từ khóa \"ES\" phe ta rút 1 lá.",
 		[60280] = "ES-Dân chủ - Chiêu Mộ Thánh Ca",
 		[60281] = "Kĩ năng chủ động Bộ Bài Thêm: Mỗi trận chỉ có thể kích hoạt 1 lần, chọn lấy 1 lá quái thú \"ES\" từ Bộ bài lên tay.",
-		-- ES-Chị chị em em (40854): Skills 13885, 12002..12004, 20936, 13911, 20937, 20941, 13916, 20942, 20908, 13923, 13951, 20938..20940
+		-- ES-Chị chị em em (40854): Skills 13885, 12002..12004, 20936, 13911, 20937, 20941, 13916, 20942, 20908, 13923, 13951, 20938..20940, 20946
 		[60282] = "ES-Chị chị em em",
 		[60283] = "[Chiến Binh / Hiệu Ứng / Link 10]\nNguyên liệu: 4 quái có từ khóa \"ES\" trở lên.\nĐộc quyền: Linh Nhi",
 		[60284] = "ES-Chị chị em em - Kết Nghĩa Đồng Tâm",
@@ -17446,6 +17452,9 @@ function patchClientData()
 		[60301] = "Khi người chơi nhận sát thương chiến đấu trực tiếp hoặc sát thương hiệu ứng, sát thương sẽ bị giảm 1 nửa.",
 		[60302] = "Tán Ma - Chí Mạng Chi Thuẫn",
 		[60303] = "Khi bị phá hủy trong chiến đấu hoặc hiệu quả của đối thủ, 2 bên nhận \"Chặn đòn chí mạng\" trong 1 lượt.",
+		-- ES-Chị chị em em (40854): Skill 20946
+		[60304] = "ES-Chị chị em em - Luân Hồi Quy Đội",
+		[60305] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 5 quái thú có từ khóa \"CS\" trong Mộ phe ta đưa về lại Bộ bài.",
 		-- PvP Quick Chat (33517..33526)
 		[33517] = "Tha em",
 		[33518] = "nhanh cái tay lên",

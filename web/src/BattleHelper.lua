@@ -52959,7 +52959,7 @@ end
 --           20931 (ATK + sum of CS/ES mat ATK),
 --           20932 (1+ ES Link mat -> 12003, 12004),
 --           20933 (2+ ES Link mats -> 12003, 12004, 1 stack 11001),
---           13911, 20943 (all oppo monsters -500 ATK, pierce 12002), 13916, 13917, 20908 (Siêu phản sát thương), 13923, 13951,
+--           13911, 20943 (all oppo monsters -500 ATK, pierce 12002), 13916, 13917, 20908 (Siêu phản sát thương), 13951,
 --           20934 (Board HOPT: destroy oppo monster pierce 12002; draw 1 if target has kw "ES"),
 --           20935 (ED 1/duel: search 1 "ES" monster Deck -> Hand)
 -- =============================================================================
@@ -53378,7 +53378,8 @@ end
 --           20908 (Siêu phản sát thương), 13923, 13951,
 --           20938 (1/duel on battle or oppo effect destroy -> SS up to 5 random non-Link ES from GY in DEF + 4339),
 --           20939 (Board HOPT: destroy up to 2 oppo monsters pierce 12002),
---           20940 (ED 1/duel: mill up to 2 ES from Deck -> GY, draw same count; turn ES summon lock)
+--           20940 (ED 1/duel: mill up to 2 ES from Deck -> GY, draw same count; turn ES summon lock),
+--           20946 (Board HOPT: select up to 5 CS monsters in own GY -> return to Deck)
 -- =============================================================================
 function var_0_0.isEsChiChiEmEm40854Card(arg_card)
 	if not arg_card then
@@ -53395,6 +53396,7 @@ function var_0_0.isEsChiChiEmEm40854Card(arg_card)
 		or arg_card:hasSkillFast(20940)
 		or arg_card:hasSkillFast(20941)
 		or arg_card:hasSkillFast(20942)
+		or arg_card:hasSkillFast(20946)
 	)
 end
 
@@ -54003,6 +54005,78 @@ function var_0_0.executeEsChiChiEmEm20940(arg_player, arg_card, arg_choiceVal, a
 		arg_player:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20940) 1/duel milled %d ES monster(s) -> drew %d, ES summon lock active", sentCount, drewCount)
 	end
 	return sentCount > 0
+end
+
+-- 20946: Kĩ năng chủ động: 1 lượt 1 lần, chọn tối đa 5 quái "CS" trong Mộ đưa về lại Bộ bài
+function var_0_0.getEsChiChiEmEm20946GyCands(arg_player, arg_card, arg_firstOnly)
+	if type(arg_card) == "boolean" and arg_firstOnly == nil then
+		arg_firstOnly = arg_card
+		arg_card = nil
+	end
+	local res = {}
+	if not arg_player or not arg_player.getBattleCards then
+		return res
+	end
+	for _, gc in ipairs(arg_player:getBattleCards("G") or {}) do
+		if gc and gc._status == BattleData.CardStatus.grave and not gc._isDying
+			and var_0_0.isAnyMonster(gc) and var_0_0.isCsKeyword and var_0_0.isCsKeyword(gc) then
+			local isExtra = (gc._type == Data.CardType.rare)
+			local dst = isExtra and BattleData.CardStatus.rare or BattleData.CardStatus.pile
+			local dstOk = isExtra and (not gc.canChangeToRare or gc:canChangeToRare()) or (not gc.canChangeToPile or gc:canChangeToPile())
+			if dstOk and (not gc.hasChangeStatusUnderSkill or not gc:hasChangeStatusUnderSkill({ dst })) then
+				table.insert(res, gc)
+				if arg_firstOnly == true then
+					return res
+				end
+			end
+		end
+	end
+	return res
+end
+
+function var_0_0.canEsChiChiEmEm20946Use(arg_player, arg_card)
+	if not arg_player or not arg_card or arg_card._status ~= BattleData.CardStatus.board or not var_0_0.isAlive(arg_card) then
+		return false
+	end
+	if (arg_player._castedSkillCounts[20946] or 0) > 0 then
+		return false
+	end
+	if arg_player._isSkillDisabled or arg_player._isMonsterSkillDisabled then
+		return false
+	end
+	if arg_card.canCastMonsterSkill and not arg_card:canCastMonsterSkill(Data.SkillMode.initiative_bcs, 20946) then
+		return false
+	end
+	return #var_0_0.getEsChiChiEmEm20946GyCands(arg_player, arg_card, true) >= 1
+end
+
+function var_0_0.executeEsChiChiEmEm20946(arg_player, arg_card, arg_choiceVal, arg_mode, arg_extraIds)
+	if not var_0_0.canEsChiChiEmEm20946Use(arg_player, arg_card) then
+		return false
+	end
+	local cands = var_0_0.getEsChiChiEmEm20946GyCands(arg_player, arg_card)
+	local picks = sangenResolveMultiTargets(arg_choiceVal, arg_extraIds, cands, 5)
+	if #picks == 0 then
+		return false
+	end
+	local mode = arg_mode or Data.SkillMode.initiative_bcs
+	local returned = 0
+	for _, gc in ipairs(picks) do
+		if gc and gc._status == BattleData.CardStatus.grave and not gc._isDying then
+			local dst = (gc._type == Data.CardType.rare) and BattleData.CardStatus.rare or BattleData.CardStatus.pile
+			local sVal = (gc._originOwner and gc._originOwner ~= arg_player) and BattleData.CardStatusVal.g2p_oppo or nil
+			flushSetCardStatus(arg_player, gc, dst, arg_card._id, 20946, mode, sVal)
+			returned = returned + 1
+		end
+	end
+	if returned == 0 then
+		return false
+	end
+	arg_player._castedSkillCounts[20946] = 1
+	if arg_player.battleLog then
+		arg_player:battleLog("[BATTLE] ES-Chị chị em em (40854 / 20946) returned %d CS monster(s) from GY to Deck", returned)
+	end
+	return true
 end
 
 end)()
