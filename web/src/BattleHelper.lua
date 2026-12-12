@@ -53374,7 +53374,7 @@ end
 --           13911, 20937 (12007 for 1 turn when Link Summoned),
 --           20941 (Board HOPT: oppo draws monster by effect -> send to GY),
 --           13916,
---           20942 (Board: oppo summons LIGHT monster -> gain 300 LP),
+--           20942 (Board: oppo summons LIGHT monster -> gain 300 LP), 13917 (CS-Thánh Quang),
 --           20908 (Siêu phản sát thương), 13923, 13951,
 --           20938 (1/duel on battle or oppo effect destroy -> SS up to 5 random non-Link ES from GY in DEF + 4339),
 --           20939 (Board HOPT: destroy up to 2 oppo monsters pierce 12002),

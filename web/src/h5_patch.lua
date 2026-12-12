@@ -8468,7 +8468,7 @@ if Data._rareInfo and Data._rareInfo[40747] then
 				_linkAllCandidates = "0.0", _linkCandidate = "K==254", _linkCount = "#>=4", _linkSelectedCandidates = "0.0",
 				_maxCount = 1, _nameSid = 60282, _nature = 1, _option = 8194, _originId = 0, _packageId = { 0 },
 				_picId = 0, _py = "eschichiemem", _quality = 6, _recruitable = 0,
-				_skillId = { 13885, 12002, 12003, 12004, 20936, 13911, 20937, 20941, 13916, 20942, 20908, 13923, 13951, 20938, 20939, 20940, 20946 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
+				_skillId = { 13885, 12002, 12003, 12004, 20936, 13911, 20937, 20941, 13916, 20942, 13917, 20908, 13923, 13951, 20938, 20939, 20940, 20946 }, _skin = { 0 }, _star = 0, _syncComponent = { { 0 } }
 			}
 			if Data._rareInfo[40731] then
 				Data._rareInfo[40731]._keyword = 303
@@ -17427,7 +17427,7 @@ function patchClientData()
 		[60279] = "Kĩ năng chủ động: 1 lượt 1 lần, chọn 1 quái trên sân đối thủ để phá hủy (xuyên qua Khiên Chắn Quái), nếu quái bị phá hủy là quái có từ khóa \"ES\" phe ta rút 1 lá.",
 		[60280] = "ES-Dân chủ - Chiêu Mộ Thánh Ca",
 		[60281] = "Kĩ năng chủ động Bộ Bài Thêm: Mỗi trận chỉ có thể kích hoạt 1 lần, chọn lấy 1 lá quái thú \"ES\" từ Bộ bài lên tay.",
-		-- ES-Chị chị em em (40854): Skills 13885, 12002..12004, 20936, 13911, 20937, 20941, 13916, 20942, 20908, 13923, 13951, 20938..20940, 20946
+		-- ES-Chị chị em em (40854): Skills 13885, 12002..12004, 20936, 13911, 20937, 20941, 13916, 20942, 13917, 20908, 13923, 13951, 20938..20940, 20946
 		[60282] = "ES-Chị chị em em",
 		[60283] = "[Chiến Binh / Hiệu Ứng / Link 10]\nNguyên liệu: 4 quái có từ khóa \"ES\" trở lên.\nĐộc quyền: Linh Nhi",
 		[60284] = "ES-Chị chị em em - Kết Nghĩa Đồng Tâm",
